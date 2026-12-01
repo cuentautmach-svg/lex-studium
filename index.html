@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f3f0e8">
 <meta name="description" content="Tu espacio para estudiar Derecho ecuatoriano. Consulta fuentes oficiales, guarda tus normas y practica con tus propios apuntes.">
 <script>
-(()=>{document.documentElement.dataset.design='campus';try{document.documentElement.dataset.theme=localStorage.getItem('lexAppearance')==='dark'?'dark':'light'}catch{}})();
+(()=>{document.documentElement.dataset.design='campus';try{document.documentElement.dataset.theme=localStorage.getItem('lexAppearance')==='light'?'light':'dark'}catch{}})();
 </script>
 <link rel="preload" href="materiales/identidad/manrope.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="materiales/identidad/fraunces.woff" as="font" type="font/woff" crossorigin>
@@ -19,6 +19,57 @@
   html[data-design="archivo"] .nav,
   html[data-design="orbita"] .nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+</style>
+<style>
+
+/* Lex Studium — colección de materias, edición visual. */
+:root[data-design="campus"][data-theme="dark"]{--bg:#10151f;--paper:#182131;--paper-2:#222d3d;--ink:#f3efe6;--muted:#b3bdcc;--line:#323e50;--blue:#e1c48b;--teal:#e1c48b;--seal:#e1c48b;--nav:#111925;--nav-ink:#f3efe6;--nav-muted:#aeb9c9;--nav-line:#303b4a;--nav-selection:#263344;--control:#182131;--soft:#222e40;--selection:#28354a;--selected-muted:#b9c3d1}
+:root[data-design="campus"] .library-heading{margin-bottom:26px}
+:root[data-design="campus"] .library-heading h1{font-size:clamp(37px,5.4vw,70px);line-height:1.04}
+:root[data-design="campus"] .library-heading p{max-width:58ch;margin-top:10px;font-size:16px}
+.lex-collection[hidden],.lex-back-areas[hidden]{display:none!important}
+.lex-eyebrow{display:flex;align-items:center;gap:9px;margin:0 0 13px!important;font:700 11px/1.2 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--seal)!important}
+.lex-eyebrow:before{content:"";width:23px;height:1px;background:currentColor}
+.lex-collection{margin-top:28px;min-width:0}
+.lex-collection-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.lex-collection-label{font:700 11px/1.2 var(--ui);letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.lex-carousel-controls{display:flex;align-items:center;gap:8px}
+.lex-carousel-count{font:600 12px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--muted);margin-right:5px}
+.lex-carousel-controls button{display:grid;place-items:center;min-width:42px;min-height:42px;border:1px solid var(--line);border-radius:50%;color:var(--ink);background:var(--paper);cursor:pointer}
+.lex-carousel-controls button:disabled{opacity:.38;cursor:default}
+.lex-carousel-controls svg,.lex-back-areas svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.lex-carousel{display:flex;gap:17px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:2px;padding:2px 2px 12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior-x:contain}
+.lex-topic{position:relative;isolation:isolate;flex:0 0 clamp(250px,32%,370px);min-height:328px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:20px 22px;border:1px solid #ffffff24;border-radius:23px;overflow:hidden;scroll-snap-align:start;cursor:pointer;color:#fff9ec;background:linear-gradient(145deg,var(--tone),#101722);box-shadow:0 12px 24px #0002;transition:transform .25s,border-color .25s}
+.lex-topic:after{content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 82% 25%,var(--glow),transparent 65%),repeating-linear-gradient(120deg,transparent 0 21px,#ffffff05 21px 22px)}
+.lex-topic-kicker{display:flex;align-items:center;justify-content:space-between;width:100%;color:#f1d7a3;font:700 10px/1.3 var(--ui);letter-spacing:.12em;text-transform:uppercase}
+.lex-topic-art{width:100%;height:124px;margin:8px 0 7px;display:grid;place-items:center}
+.lex-topic-art svg{width:100%;height:100%;overflow:visible}
+.lex-topic h2{font:400 clamp(23px,2.3vw,31px)/1.08 var(--display);letter-spacing:-.025em;color:#fff9ec;margin:0 0 7px;max-width:100%;text-wrap:balance}
+:root[data-design="campus"] .library-heading .lex-topic p{color:#e2e7ee;font:400 13px/1.5 var(--ui);margin:0 0 16px;max-width:32ch}
+.lex-topic-footer{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;padding-top:13px;border-top:1px solid #ffffff26;font:700 12px/1.25 var(--ui);color:#f2d7a1}
+.lex-topic-footer span:last-child{font-size:21px;line-height:1}
+.lex-back-areas{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:7px 0;color:var(--seal);background:transparent;border:0;font:700 12px/1.4 var(--ui);cursor:pointer}
+:root[data-design="campus"] .catalog-index-head{margin-top:20px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+:root[data-design="campus"] .catalog-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:15px;align-items:stretch}
+:root[data-design="campus"] .catalog-list .catalog-entry{position:relative;display:block;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:0 8px 22px #00000008;transition:transform .2s,border-color .2s}
+:root[data-design="campus"] .catalog-list .catalog-entry:before{display:none;content:none}
+:root[data-design="campus"] .catalog-list .catalog-select{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;width:100%;height:100%;min-height:236px;padding:18px 19px 16px;cursor:pointer}
+.lex-law-top{display:flex;align-items:center;gap:9px;min-height:38px;padding-right:38px;color:var(--seal);font:700 10px/1.2 var(--ui);letter-spacing:.12em;text-transform:uppercase}
+.lex-law-top svg{width:36px;height:36px;padding:7px;border-radius:10px;background:color-mix(in srgb,var(--seal) 14%,transparent);fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+:root[data-design="campus"] .catalog-list .catalog-title{font:400 clamp(21px,2.2vw,27px)/1.16 var(--display);color:var(--ink);margin:0;text-wrap:pretty}
+:root[data-design="campus"] .catalog-list .catalog-meta{margin:0;font:700 10px/1.4 var(--ui);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.lex-law-summary{color:var(--muted);font:400 13px/1.55 var(--ui);margin:0}
+:root[data-design="campus"] .catalog-list .catalog-open{display:flex;align-items:center;gap:7px;margin-top:auto;padding-top:11px;color:var(--seal);font:700 12px/1.2 var(--ui);opacity:1;visibility:visible;position:static;transform:none}
+:root[data-design="campus"] .catalog-list .catalog-open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
+:root[data-design="campus"] .catalog-list .save-law{position:absolute;top:13px;right:13px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--muted);z-index:2}
+:root[data-design="campus"] .catalog-list .save-law.saved{color:var(--seal)}
+:root[data-design="campus"] .catalog-list .catalog-empty{grid-column:1/-1}
+:root[data-design="campus"] .library-toolbar .control{font-size:16px;min-height:50px;border-radius:12px}
+.lex-topic:focus-visible,.lex-carousel-controls button:focus-visible,.lex-back-areas:focus-visible{outline:3px solid var(--seal);outline-offset:3px}
+@media (hover:hover) and (pointer:fine){.lex-topic:hover{transform:translateY(-2px);border-color:#e1c48b}.lex-carousel-controls button:not(:disabled):hover{border-color:var(--seal);color:var(--seal)}:root[data-design="campus"] .catalog-list .catalog-entry:hover{transform:translateY(-2px);border-color:var(--seal)}}
+@media(max-width:760px){.lex-topic{flex-basis:min(82%,320px);min-height:310px;padding:18px}.lex-topic-art{height:110px}.lex-collection{margin-top:21px}.lex-carousel{gap:12px}.lex-carousel-controls button{min-width:40px;min-height:40px}:root[data-design="campus"] .library-heading h1{font-size:clamp(35px,9vw,53px)}:root[data-design="campus"] .catalog-list .catalog-select{min-height:215px}:root[data-design="campus"] .library-workspace.reading .catalog-index{display:none}}
+@media(prefers-reduced-motion:reduce){.lex-topic,.lex-carousel-controls button,:root[data-design="campus"] .catalog-list .catalog-entry{transition:none}}
+
 </style>
 </head>
 <body class="campus">
@@ -837,7 +888,7 @@ function toggleTheme(){
   try{localStorage.setItem("lexAppearance",theme)}catch(e){}
   applyTheme(theme);
 }
-try{applyTheme(localStorage.getItem("lexAppearance")==="dark"?"dark":"light")}catch(e){applyTheme("light")}
+try{applyTheme(localStorage.getItem("lexAppearance")==="light"?"light":"dark")}catch(e){applyTheme("light")}
 renderSubjects();renderLibraryFilters();refreshAll();restorePracticeDraft();
 if (!SIMULATOR_ENABLED && location.hash.startsWith("#exam=")) {
   history.replaceState(null, "", location.pathname + location.search);
@@ -852,5 +903,109 @@ if (!SIMULATOR_ENABLED && location.hash.startsWith("#exam=")) {
 <script src="simulator-flow.js"></script>
 <script src="learning-feedback.js"></script>
 <script src="campus.js"></script>
+<script>
+
+/* Visual collection: reuse the existing catalogue, storage and source records. */
+(()=>{
+  'use strict';
+  const host=document.querySelector('.library-heading');
+  const grid=document.getElementById('lawGrid');
+  if(!host||!grid)return;
+  const entries={
+    Constitucional:['Derecho Constitucional','Estado, derechos fundamentales y garantías.',' #263f60','#7796c24d','landmark'],
+    Civil:['Derecho Civil','Personas, bienes, obligaciones y relaciones jurídicas.','#583344','#c47c9955','scale'],
+    Niñez:['Niñez y Adolescencia','Protección integral, derechos y garantías.','#1f4b43','#67bda36b','shield'],
+    Penal:['Derecho Penal','Delitos, responsabilidad y justicia penal.','#493b5b','#af92d154','gavel'],
+    Procesal:['Derecho Procesal','Procedimientos, justicia y resolución de conflictos.','#35485c','#7899bd4f','book'],
+    Laboral:['Derecho Laboral','Trabajo, derechos y relaciones laborales.','#51432d','#c4a36361','people']
+  };
+  const fallback=[['#34465a','#829ebf50'],['#3a4d40','#83b29455'],['#513849','#c18eab55'],['#554630','#c4a36b55']];
+  const shapes={
+    landmark:'<path d="M20 44 64 15l44 29H20Zm8 6h72M32 54v36m21-36v36m22-36v36m21-36v36M24 94h80M18 102h92"/>',
+    scale:'<path d="M64 17v84M41 102h46M27 35h74M64 22l-37 13m37-13 37 13M27 35 12 66h30L27 35Zm74 0L86 66h30l-15-31ZM12 66q15 22 30 0m44 0q15 22 30 0"/><circle cx="64" cy="17" r="4"/>',
+    shield:'<path d="M64 12 102 27v26c0 26-17 42-38 55-21-13-38-29-38-55V27L64 12Z"/><path d="m46 61 12 12 25-29"/><path d="M19 34v20m90-20v20"/>',
+    gavel:'<path d="m40 24 13-13 26 26-13 13-26-26Zm-9 9 9-9 26 26-9 9-26-26Zm41 7 35 35-11 11-35-35M20 89h55v12H20zM15 106h65"/>',
+    people:'<circle cx="64" cy="32" r="13"/><circle cx="30" cy="42" r="9"/><circle cx="98" cy="42" r="9"/><path d="M40 91V74a24 24 0 0 1 48 0v17M12 86V70a18 18 0 0 1 22-17m82 33V70a18 18 0 0 0-22-17M40 91h48"/>',
+    book:'<path d="M64 26c-15-13-32-15-49-9v76c17-6 34-4 49 9 15-13 32-15 49-9V17c-17-6-34-4-49 9Zm0 0v76M25 35q17-3 29 5m-29 12q17-3 29 5m20-17q12-8 29-5M74 57q12-8 29-5"/>'
+  };
+  const getInfo=(area,i=0)=>entries[area]||['Derecho '+area,'Consulta las normas y fuentes de esta materia.',...fallback[i%fallback.length],'book'];
+  const art=(kind,large=true)=>large?
+    '<svg viewBox="0 0 260 130" aria-hidden="true"><g fill="none" stroke="#e9c98a" opacity=".24" stroke-width=".8"><circle cx="130" cy="65" r="60"/><circle cx="130" cy="65" r="48"/><path d="M20 65h220M130 2v126M46 24l168 82M46 106l168-82"/></g><g transform="translate(66 5)" fill="none" stroke="#f0d3a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shapes[kind]+'</g><g fill="#e9c98a" opacity=".7"><circle cx="33" cy="65" r="2"/><circle cx="227" cy="65" r="2"/><circle cx="130" cy="4" r="2"/><circle cx="130" cy="126" r="2"/></g></svg>':
+    '<svg viewBox="0 0 128 128" aria-hidden="true">'+shapes[kind].replaceAll('<path','<path stroke-width="5"').replaceAll('<circle','<circle stroke-width="5"')+'</svg>';
+  const arrow=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(d<0?'m14 6-6 6 6 6':'m10 6 6 6-6 6')+'"/></svg>';
+  const eyebrow=document.createElement('p');eyebrow.className='lex-eyebrow';eyebrow.textContent='Tu espacio jurídico';host.prepend(eyebrow);
+  const back=document.createElement('button');back.type='button';back.className='lex-back-areas';back.hidden=true;back.innerHTML=arrow(-1)+' Todas las materias';host.prepend(back);
+  const collection=document.createElement('section');collection.className='lex-collection';collection.setAttribute('aria-label','Explorar materias');
+  collection.innerHTML='<div class="lex-collection-bar"><span class="lex-collection-label">Explora por materia</span><div class="lex-carousel-controls"><span class="lex-carousel-count" id="lexCarouselCount" aria-live="polite"></span><button id="lexPrevArea" type="button" aria-label="Materia anterior">'+arrow(-1)+'</button><button id="lexNextArea" type="button" aria-label="Materia siguiente">'+arrow(1)+'</button></div></div><div id="lexTopicCarousel" class="lex-carousel" role="region" aria-label="Materias jurídicas" tabindex="0"></div>';
+  host.append(collection);
+  const rail=document.getElementById('lexTopicCarousel'),prev=document.getElementById('lexPrevArea'),next=document.getElementById('lexNextArea'),count=document.getElementById('lexCarouselCount');
+  const areas=[...new Set(laws.map(l=>l[1]))],priority=['Constitucional','Civil','Niñez','Penal','Procesal','Laboral'];
+  const order=[...priority.filter(a=>areas.includes(a)),...areas.filter(a=>!priority.includes(a))];
+  order.forEach((area,i)=>{
+    const info=getInfo(area,i),n=laws.filter(l=>l[1]===area).length;
+    const button=document.createElement('button');button.type='button';button.className='lex-topic';button.style.setProperty('--tone',info[2].trim());button.style.setProperty('--glow',info[3]);
+    button.innerHTML='<span class="lex-topic-kicker"><span>'+String(i+1).padStart(2,'0')+' / '+esc(area)+'</span><span>'+n+' '+(n===1?'norma':'normas')+'</span></span><span class="lex-topic-art">'+art(info[4])+'</span><h2>'+esc(info[0])+'</h2><p>'+esc(info[1])+'</p><span class="lex-topic-footer"><span>Explorar materia</span><span aria-hidden="true">→</span></span>';
+    button.addEventListener('click',()=>{
+      if(document.getElementById('catalog').classList.contains('reading'))return;
+      openLibrary('leyes',false);
+      document.getElementById('lawSearch').value='';
+      document.getElementById('lawType').selectedIndex=0;
+      document.getElementById('lawArea').value=area;
+      renderLibrary();
+      const title=document.getElementById('libraryHeading');title.tabIndex=-1;title.focus({preventScroll:true});
+    });
+    rail.append(button);
+  });
+  function syncRail(){
+    if(collection.hidden)return;
+    const first=rail.firstElementChild;
+    const gap=Number.parseFloat(getComputedStyle(rail).columnGap)||0;
+    const step=(first?.getBoundingClientRect().width||1)+gap;
+    const current=Math.min(order.length,Math.max(1,Math.round(rail.scrollLeft/step)+1));
+    count.textContent=String(current).padStart(2,'0')+' / '+String(order.length).padStart(2,'0');
+    prev.disabled=rail.scrollLeft<=2;next.disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2;
+  }
+  function move(d){
+    const step=rail.firstElementChild?.getBoundingClientRect().width||280;
+    rail.scrollBy({left:d*(step+(Number.parseFloat(getComputedStyle(rail).columnGap)||0)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  }
+  prev.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
+  rail.addEventListener('scroll',syncRail,{passive:true});window.addEventListener('resize',syncRail);
+  rail.addEventListener('keydown',e=>{if(e.target===rail&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}});
+  back.addEventListener('click',()=>{openLibrary('leyes');document.getElementById('libraryHeading').tabIndex=-1;document.getElementById('libraryHeading').focus({preventScroll:true})});
+  const originalHeading=updateLibraryHeading;
+  updateLibraryHeading=function(){
+    originalHeading();
+    const area=document.getElementById('lawArea').value,q=document.getElementById('lawSearch').value.trim(),type=document.getElementById('lawType').value;
+    const onLaws=lexShelf==='leyes',home=onLaws&&area==='Todas las áreas'&&!q&&type==='Todos los tipos';
+    collection.hidden=!home;back.hidden=!onLaws||home;eyebrow.hidden=!onLaws;
+    if(home){
+      document.getElementById('libraryHeading').textContent='¿Qué estudiamos hoy?';
+      document.getElementById('libraryIntro').textContent='Elige una materia, descubre sus normas y construye tu propia biblioteca jurídica.';
+      document.getElementById('catalogIndexTitle').textContent='Explorar normas';
+      requestAnimationFrame(syncRail);
+    }else if(onLaws&&area!=='Todas las áreas'){
+      const info=getInfo(area,order.indexOf(area));
+      document.getElementById('libraryHeading').textContent=info[0];
+      document.getElementById('libraryIntro').textContent=info[1];
+      document.getElementById('catalogIndexTitle').textContent='Normas de la materia';
+    }else document.getElementById('catalogIndexTitle').textContent=lexShelf==='guardadas'?'Normas guardadas':'Resultados de la búsqueda';
+  };
+  const originalRender=renderLibrary;
+  renderLibrary=function(){
+    originalRender();
+    grid.querySelectorAll('.catalog-entry').forEach(entry=>{
+      const index=Number(entry.dataset.lawIndex),law=laws[index],button=entry.querySelector('.catalog-select');
+      if(!law||!button||button.querySelector('.lex-law-top'))return;
+      const info=getInfo(law[1],order.indexOf(law[1]));
+      const top=document.createElement('span');top.className='lex-law-top';top.innerHTML=art(info[4],false)+'<span>Ficha '+String(index+1).padStart(2,'0')+'</span>';
+      const summary=document.createElement('p');summary.className='lex-law-summary';summary.textContent=law[3];
+      button.prepend(top);button.querySelector('.catalog-open')?.before(summary);
+    });
+  };
+  renderLibrary();
+})();
+
+</script>
 </body>
 </html>
