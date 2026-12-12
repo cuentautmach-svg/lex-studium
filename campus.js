@@ -1,7 +1,24 @@
 /* Navegación: estado de presentación. Las claves de almacenamiento y los registros jurídicos no cambian. */
+/* Secciones en preparación: se muestran como «Muy pronto». Su código se conserva para reactivarlas. */
+const LEX_UPCOMING = {
+  guardadas: ['Mis lecturas', 'Pronto podrás guardar normas y volver a ellas desde aquí.'],
+  archivos: ['Material compartido', 'Pronto encontrarás aquí apuntes, guías y documentos para consultar y descargar.'],
+  perfil: ['Mi espacio', 'Pronto tendrás aquí tu perfil y tu actividad de estudio.']
+};
+let lexUpcoming = null;
+function openUpcoming(section) {
+  const copy = LEX_UPCOMING[section];
+  if (!copy) return openLibrary('leyes');
+  lexUpcoming = section;
+  document.getElementById('prontoTitle').textContent = copy[0];
+  document.getElementById('prontoText').textContent = copy[1];
+  const changed = !document.getElementById('pronto').classList.contains('active');
+  go('pronto');
+  if (!changed) document.getElementById('prontoTitle').focus({ preventScroll: true });
+}
 function syncCampusNavigation(page) {
   const currentPage = page || document.querySelector('.page.active')?.id || 'biblioteca';
-  const currentSection = currentPage === 'biblioteca' ? lexShelf : currentPage;
+  const currentSection = currentPage === 'biblioteca' ? lexShelf : currentPage === 'pronto' ? lexUpcoming : currentPage;
   document.body.dataset.section = currentSection;
   document.querySelectorAll('.lex-nav button').forEach(button => {
     if (button.dataset.section === currentSection) button.setAttribute('aria-current', 'page');

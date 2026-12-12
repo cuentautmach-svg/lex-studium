@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-12T18:28:31.854Z",
+  "fecha": "2026-12-12T18:42:16.735Z",
   "navegador": "159.0.4402.55",
   "anchos": [
     320,
@@ -13,12 +13,12 @@
     1920
   ],
   "peso": {
-    "kb": 170,
+    "kb": 171,
     "requests": 8,
     "cls": 0
   },
-  "total": 467,
-  "superadas": 467,
+  "total": 390,
+  "superadas": 390,
   "fallidas": [],
   "resultados": [
     {
@@ -184,104 +184,74 @@
       "detail": ""
     },
     {
-      "group": "biblioteca 1440",
-      "name": "guardar marca aria-pressed",
+      "group": "muy pronto",
+      "name": "sin botón de guardar en la lista ni en la ficha",
       "ok": true,
       "detail": ""
     },
     {
-      "group": "biblioteca 1440",
-      "name": "favorito en localStorage",
+      "group": "muy pronto",
+      "name": "Mis lecturas: muestra «Muy pronto»",
       "ok": true,
       "detail": ""
     },
     {
-      "group": "biblioteca 1440",
-      "name": "contador de Mis lecturas",
+      "group": "muy pronto",
+      "name": "Mis lecturas: marcada en la navegación",
       "ok": true,
       "detail": ""
     },
     {
-      "group": "biblioteca 1440",
-      "name": "guardar desde la ficha",
+      "group": "muy pronto",
+      "name": "Mis lecturas: foco en el título",
       "ok": true,
       "detail": ""
     },
     {
-      "group": "biblioteca 1440",
-      "name": "Mis lecturas muestra las guardadas",
+      "group": "muy pronto",
+      "name": "Material compartido: muestra «Muy pronto»",
       "ok": true,
       "detail": ""
     },
     {
-      "group": "biblioteca 1440",
-      "name": "Mis lecturas marcada en la navegación",
+      "group": "muy pronto",
+      "name": "Material compartido: marcada en la navegación",
       "ok": true,
       "detail": ""
     },
     {
-      "group": "biblioteca 1440",
-      "name": "favoritos persisten al recargar",
+      "group": "muy pronto",
+      "name": "Material compartido: foco en el título",
       "ok": true,
       "detail": ""
     },
     {
-      "group": "biblioteca 1440",
-      "name": "Mis lecturas vacía con mensaje",
+      "group": "muy pronto",
+      "name": "Mi espacio: muestra «Muy pronto»",
       "ok": true,
       "detail": ""
     },
     {
-      "group": "material compartido",
-      "name": "lista los archivos de materiales/ (excluye _ y README y fuentes)",
+      "group": "muy pronto",
+      "name": "Mi espacio: marcada en la navegación",
       "ok": true,
       "detail": ""
     },
     {
-      "group": "material compartido",
-      "name": "búsqueda y filtros de normas ocultos",
+      "group": "muy pronto",
+      "name": "Mi espacio: foco en el título",
       "ok": true,
       "detail": ""
     },
     {
-      "group": "material compartido",
-      "name": "enlaces a GitHub Pages",
+      "group": "muy pronto",
+      "name": "«Ir a la biblioteca» vuelve a la Biblioteca",
       "ok": true,
       "detail": ""
     },
     {
-      "group": "material compartido",
-      "name": "enlace de subida para administración",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "material compartido",
-      "name": "búsqueda de archivos",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "material compartido",
-      "name": "error de red con alternativa a GitHub",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "comunidad y perfil",
-      "name": "Comunidad muestra Próximamente",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "comunidad y perfil",
-      "name": "perfil guardado sin alertas",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "comunidad y perfil",
-      "name": "perfil persiste al recargar",
+      "group": "muy pronto",
+      "name": "Comunidad muestra «Muy pronto»",
       "ok": true,
       "detail": ""
     },
@@ -473,7 +443,7 @@
     },
     {
       "group": "320px claro",
-      "name": "biblioteca: contraste AA (55 textos)",
+      "name": "biblioteca: contraste AA (54 textos)",
       "ok": true,
       "detail": ""
     },
@@ -497,31 +467,31 @@
     },
     {
       "group": "320px claro",
-      "name": "ficha: contraste AA (27 textos)",
+      "name": "ficha: contraste AA (25 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "320px claro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "320px claro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "320px claro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "320px claro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -545,31 +515,7 @@
     },
     {
       "group": "320px claro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "320px claro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "320px claro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "320px claro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "320px claro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -605,7 +551,7 @@
     },
     {
       "group": "360px claro",
-      "name": "biblioteca: contraste AA (55 textos)",
+      "name": "biblioteca: contraste AA (54 textos)",
       "ok": true,
       "detail": ""
     },
@@ -629,31 +575,31 @@
     },
     {
       "group": "360px claro",
-      "name": "ficha: contraste AA (27 textos)",
+      "name": "ficha: contraste AA (25 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "360px claro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "360px claro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "360px claro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "360px claro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -677,31 +623,7 @@
     },
     {
       "group": "360px claro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "360px claro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "360px claro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "360px claro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "360px claro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -737,7 +659,7 @@
     },
     {
       "group": "390px claro",
-      "name": "biblioteca: contraste AA (55 textos)",
+      "name": "biblioteca: contraste AA (54 textos)",
       "ok": true,
       "detail": ""
     },
@@ -761,31 +683,31 @@
     },
     {
       "group": "390px claro",
-      "name": "ficha: contraste AA (27 textos)",
+      "name": "ficha: contraste AA (25 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "390px claro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "390px claro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "390px claro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "390px claro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -809,31 +731,7 @@
     },
     {
       "group": "390px claro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "390px claro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "390px claro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "390px claro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "390px claro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -869,7 +767,7 @@
     },
     {
       "group": "600px claro",
-      "name": "biblioteca: contraste AA (55 textos)",
+      "name": "biblioteca: contraste AA (54 textos)",
       "ok": true,
       "detail": ""
     },
@@ -893,31 +791,31 @@
     },
     {
       "group": "600px claro",
-      "name": "ficha: contraste AA (27 textos)",
+      "name": "ficha: contraste AA (25 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "600px claro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "600px claro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "600px claro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "600px claro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -941,31 +839,7 @@
     },
     {
       "group": "600px claro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "600px claro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "600px claro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "600px claro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "600px claro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1001,7 +875,7 @@
     },
     {
       "group": "768px claro",
-      "name": "biblioteca: contraste AA (55 textos)",
+      "name": "biblioteca: contraste AA (54 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1025,31 +899,31 @@
     },
     {
       "group": "768px claro",
-      "name": "ficha: contraste AA (27 textos)",
+      "name": "ficha: contraste AA (25 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "768px claro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "768px claro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "768px claro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "768px claro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1073,31 +947,7 @@
     },
     {
       "group": "768px claro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "768px claro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "768px claro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "768px claro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "768px claro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1133,7 +983,7 @@
     },
     {
       "group": "1024px claro",
-      "name": "biblioteca: contraste AA (69 textos)",
+      "name": "biblioteca: contraste AA (67 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1157,31 +1007,31 @@
     },
     {
       "group": "1024px claro",
-      "name": "ficha: contraste AA (72 textos)",
+      "name": "ficha: contraste AA (70 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1024px claro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1024px claro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1024px claro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1024px claro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1205,31 +1055,7 @@
     },
     {
       "group": "1024px claro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1024px claro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1024px claro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1024px claro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1024px claro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1265,7 +1091,7 @@
     },
     {
       "group": "1280px claro",
-      "name": "biblioteca: contraste AA (69 textos)",
+      "name": "biblioteca: contraste AA (67 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1289,31 +1115,31 @@
     },
     {
       "group": "1280px claro",
-      "name": "ficha: contraste AA (72 textos)",
+      "name": "ficha: contraste AA (70 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1280px claro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1280px claro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1280px claro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1280px claro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1337,31 +1163,7 @@
     },
     {
       "group": "1280px claro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1280px claro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1280px claro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1280px claro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1280px claro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1397,7 +1199,7 @@
     },
     {
       "group": "1440px claro",
-      "name": "biblioteca: contraste AA (69 textos)",
+      "name": "biblioteca: contraste AA (67 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1421,31 +1223,31 @@
     },
     {
       "group": "1440px claro",
-      "name": "ficha: contraste AA (72 textos)",
+      "name": "ficha: contraste AA (70 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1440px claro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1440px claro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1440px claro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1440px claro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1469,31 +1271,7 @@
     },
     {
       "group": "1440px claro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1440px claro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1440px claro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1440px claro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1440px claro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1529,7 +1307,7 @@
     },
     {
       "group": "1920px claro",
-      "name": "biblioteca: contraste AA (69 textos)",
+      "name": "biblioteca: contraste AA (67 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1553,31 +1331,31 @@
     },
     {
       "group": "1920px claro",
-      "name": "ficha: contraste AA (72 textos)",
+      "name": "ficha: contraste AA (70 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1920px claro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1920px claro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1920px claro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1920px claro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1601,31 +1379,7 @@
     },
     {
       "group": "1920px claro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1920px claro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1920px claro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1920px claro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1920px claro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1661,7 +1415,7 @@
     },
     {
       "group": "320px oscuro",
-      "name": "biblioteca: contraste AA (55 textos)",
+      "name": "biblioteca: contraste AA (54 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1685,31 +1439,31 @@
     },
     {
       "group": "320px oscuro",
-      "name": "ficha: contraste AA (27 textos)",
+      "name": "ficha: contraste AA (25 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "320px oscuro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "320px oscuro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "320px oscuro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "320px oscuro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1733,31 +1487,7 @@
     },
     {
       "group": "320px oscuro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "320px oscuro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "320px oscuro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "320px oscuro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "320px oscuro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1793,7 +1523,7 @@
     },
     {
       "group": "360px oscuro",
-      "name": "biblioteca: contraste AA (55 textos)",
+      "name": "biblioteca: contraste AA (54 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1817,31 +1547,31 @@
     },
     {
       "group": "360px oscuro",
-      "name": "ficha: contraste AA (27 textos)",
+      "name": "ficha: contraste AA (25 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "360px oscuro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "360px oscuro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "360px oscuro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "360px oscuro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1865,31 +1595,7 @@
     },
     {
       "group": "360px oscuro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "360px oscuro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "360px oscuro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "360px oscuro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "360px oscuro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1925,7 +1631,7 @@
     },
     {
       "group": "390px oscuro",
-      "name": "biblioteca: contraste AA (55 textos)",
+      "name": "biblioteca: contraste AA (54 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1949,31 +1655,31 @@
     },
     {
       "group": "390px oscuro",
-      "name": "ficha: contraste AA (27 textos)",
+      "name": "ficha: contraste AA (25 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "390px oscuro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "390px oscuro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "390px oscuro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "390px oscuro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1997,31 +1703,7 @@
     },
     {
       "group": "390px oscuro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "390px oscuro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "390px oscuro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "390px oscuro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "390px oscuro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2057,7 +1739,7 @@
     },
     {
       "group": "600px oscuro",
-      "name": "biblioteca: contraste AA (55 textos)",
+      "name": "biblioteca: contraste AA (54 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2081,31 +1763,31 @@
     },
     {
       "group": "600px oscuro",
-      "name": "ficha: contraste AA (27 textos)",
+      "name": "ficha: contraste AA (25 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "600px oscuro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "600px oscuro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "600px oscuro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "600px oscuro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2129,31 +1811,7 @@
     },
     {
       "group": "600px oscuro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "600px oscuro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "600px oscuro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "600px oscuro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "600px oscuro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2189,7 +1847,7 @@
     },
     {
       "group": "768px oscuro",
-      "name": "biblioteca: contraste AA (55 textos)",
+      "name": "biblioteca: contraste AA (54 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2213,31 +1871,31 @@
     },
     {
       "group": "768px oscuro",
-      "name": "ficha: contraste AA (27 textos)",
+      "name": "ficha: contraste AA (25 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "768px oscuro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "768px oscuro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "768px oscuro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "768px oscuro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2261,31 +1919,7 @@
     },
     {
       "group": "768px oscuro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "768px oscuro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "768px oscuro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "768px oscuro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "768px oscuro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2321,7 +1955,7 @@
     },
     {
       "group": "1024px oscuro",
-      "name": "biblioteca: contraste AA (69 textos)",
+      "name": "biblioteca: contraste AA (67 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2345,31 +1979,31 @@
     },
     {
       "group": "1024px oscuro",
-      "name": "ficha: contraste AA (72 textos)",
+      "name": "ficha: contraste AA (70 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1024px oscuro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1024px oscuro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1024px oscuro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1024px oscuro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2393,31 +2027,7 @@
     },
     {
       "group": "1024px oscuro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1024px oscuro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1024px oscuro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1024px oscuro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1024px oscuro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2453,7 +2063,7 @@
     },
     {
       "group": "1280px oscuro",
-      "name": "biblioteca: contraste AA (69 textos)",
+      "name": "biblioteca: contraste AA (67 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2477,31 +2087,31 @@
     },
     {
       "group": "1280px oscuro",
-      "name": "ficha: contraste AA (72 textos)",
+      "name": "ficha: contraste AA (70 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1280px oscuro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1280px oscuro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1280px oscuro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1280px oscuro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2525,31 +2135,7 @@
     },
     {
       "group": "1280px oscuro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1280px oscuro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1280px oscuro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1280px oscuro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1280px oscuro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2585,7 +2171,7 @@
     },
     {
       "group": "1440px oscuro",
-      "name": "biblioteca: contraste AA (69 textos)",
+      "name": "biblioteca: contraste AA (67 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2609,31 +2195,31 @@
     },
     {
       "group": "1440px oscuro",
-      "name": "ficha: contraste AA (72 textos)",
+      "name": "ficha: contraste AA (70 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1440px oscuro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1440px oscuro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1440px oscuro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1440px oscuro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2657,31 +2243,7 @@
     },
     {
       "group": "1440px oscuro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1440px oscuro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1440px oscuro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1440px oscuro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1440px oscuro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2717,7 +2279,7 @@
     },
     {
       "group": "1920px oscuro",
-      "name": "biblioteca: contraste AA (69 textos)",
+      "name": "biblioteca: contraste AA (67 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2741,31 +2303,31 @@
     },
     {
       "group": "1920px oscuro",
-      "name": "ficha: contraste AA (72 textos)",
+      "name": "ficha: contraste AA (70 textos)",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1920px oscuro",
-      "name": "material: sin desbordamiento horizontal",
+      "name": "muy-pronto: sin desbordamiento horizontal",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1920px oscuro",
-      "name": "material: texto ≥ 12 px",
+      "name": "muy-pronto: texto ≥ 12 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1920px oscuro",
-      "name": "material: controles ≥ 44 px",
+      "name": "muy-pronto: controles ≥ 44 px",
       "ok": true,
       "detail": ""
     },
     {
       "group": "1920px oscuro",
-      "name": "material: contraste AA (26 textos)",
+      "name": "muy-pronto: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2789,31 +2351,7 @@
     },
     {
       "group": "1920px oscuro",
-      "name": "comunidad: contraste AA (13 textos)",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1920px oscuro",
-      "name": "mi-espacio: sin desbordamiento horizontal",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1920px oscuro",
-      "name": "mi-espacio: texto ≥ 12 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1920px oscuro",
-      "name": "mi-espacio: controles ≥ 44 px",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "group": "1920px oscuro",
-      "name": "mi-espacio: contraste AA (34 textos)",
+      "name": "comunidad: contraste AA (12 textos)",
       "ok": true,
       "detail": ""
     },
