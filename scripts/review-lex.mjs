@@ -125,7 +125,7 @@ try {
   check('CSS sin degradados', !/gradient\(/i.test(css));
   check('sombras discretas (sin text-shadow)', !/text-shadow/i.test(css));
   check('CSS sin cursivas ni monoespaciadas', !/font-style:\s*italic/i.test(css) && !/monospace/i.test(css));
-  check('tipografías locales con licencia OFL', ['instrument-sans.woff2', '_OFL-instrument-sans.txt'].every(f => existsSync(resolve(root, 'materiales/identidad', f))));
+  check('tipografías locales con licencia OFL', ['schibsted-grotesk.woff2', '_OFL-schibsted-grotesk.txt'].every(f => existsSync(resolve(root, 'materiales/identidad', f))));
   const durations = [...css.matchAll(/(\d+(?:\.\d+)?)(ms|s)\b/g)].map(m => m[2] === 's' ? Number(m[1]) * 1000 : Number(m[1]));
   check('todas las duraciones < 300 ms', durations.every(d => d < 300), durations.filter(d => d >= 300).join(','));
   check('curva cubic-bezier(.23,1,.32,1)', css.includes('cubic-bezier(.23, 1, .32, 1)'));
@@ -134,7 +134,7 @@ try {
   /* ── Biblioteca en escritorio ── */
   current = 'biblioteca 1440';
   let page = await newPage();
-  check('fuentes cargadas', await page.evaluate(() => document.fonts.check('16px "Instrument Sans"')));
+  check('fuentes cargadas', await page.evaluate(() => document.fonts.check('16px "Schibsted Grotesk"')));
   check('41 normas, se muestran 10', (await status(page)) === '10 de 41 normas' && await rows(page).count() === 10, await status(page));
   await page.click('#lawLoadMore');
   check('"Ver más normas" añade 10', await rows(page).count() === 20);

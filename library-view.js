@@ -16,6 +16,8 @@ const lexBookmark = () => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="
 const lexMonths = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const lexTypeCodes = { 'Constitución': 'CRE', 'Código': 'CÓD', 'Ley orgánica': 'LO', 'Ley': 'LEY', 'Normativa': 'NOR', 'Reglamento': 'REG', 'Jurisprudencia': 'JUR' };
 const lexTypeCode = type => lexTypeCodes[type] || type.slice(0, 3).toUpperCase();
+/* Clave sin acentos para el color propio de cada tipo de norma. */
+const lexTypeKey = type => ({ 'Constitución': 'cre', 'Código': 'cod', 'Ley orgánica': 'lo', 'Ley': 'ley', 'Normativa': 'nor', 'Reglamento': 'reg', 'Jurisprudencia': 'jur' })[type] || 'otro';
 const lexQuickSearches = [['Constitución', 'constitucion'], ['COIP', 'coip'], ['Código Civil', 'codigo civil'], ['COGEP', 'cogep'], ['Código del Trabajo', 'codigo del trabajo'], ['Datos personales', 'datos personales']];
 
 /* Accesos rápidos y cifras reales del catálogo. Se llama cuando los datos ya están cargados. */
@@ -85,7 +87,7 @@ function renderLibrary() {
     const saved = favorites.has(law[0]);
     const selected = index === lexSelectedLaw;
     return `<li class="lex-row catalog-entry${selected ? ' selected' : ''}" data-law-index="${index}" style="--i:${Math.min(position, 7)}">
-      <button class="lex-row-open catalog-select" type="button" data-law-index="${index}" aria-controls="lawDetail"${selected ? ' aria-current="true"' : ''} onclick="openLaw(${index}, this)"><span class="lex-doc-badge" aria-hidden="true">${esc(lexTypeCode(law[2]))}</span><span class="lex-row-text"><span class="lex-row-title catalog-title" id="lawTitle${index}">${esc(law[0])}</span><span class="lex-row-meta"><span class="lex-tag">${esc(law[1])}</span><span>${esc(law[2])}</span></span></span></button>
+      <button class="lex-row-open catalog-select" type="button" data-law-index="${index}" aria-controls="lawDetail"${selected ? ' aria-current="true"' : ''} onclick="openLaw(${index}, this)"><span class="lex-doc-badge" data-kind="${lexTypeKey(law[2])}" aria-hidden="true">${esc(lexTypeCode(law[2]))}</span><span class="lex-row-text"><span class="lex-row-title catalog-title" id="lawTitle${index}">${esc(law[0])}</span><span class="lex-row-meta"><span class="lex-tag">${esc(law[1])}</span><span>${esc(law[2])}</span></span></span></button>
       ${LEX_SAVED_ENABLED ? `<button class="lex-row-save save-law${saved ? ' saved' : ''}" type="button" data-law-index="${index}" aria-label="${saved ? 'Quitar de Mis lecturas' : 'Guardar en Mis lecturas'}: ${esc(law[0])}" aria-pressed="${saved}" onclick="toggleSavedByIndex(${index})">${lexBookmark()}</button>` : ''}
     </li>`;
   }).join('') : `<li class="lex-empty catalog-empty"><h3>${savedOnly ? 'Aún no guardas ninguna norma.' : 'No encontramos esa norma.'}</h3><p>${savedOnly ? 'Usa el marcador junto a cada norma para tenerla aquí.' : 'Prueba con otra palabra o cambia los filtros.'}</p><button class="lex-link" type="button" onclick="${savedOnly ? "openLibrary('leyes')" : 'resetLibraryFilters()'}">${savedOnly ? 'Explorar la biblioteca' : 'Limpiar búsqueda y filtros'}</button></li>`;
@@ -125,7 +127,7 @@ function renderLawDetail() {
   const reviewed = lexReviewDate(reference.review);
   const reviewedText = reviewed ? `<time datetime="${reviewed.iso}">${reviewed.text}</time>` : esc(reference.review);
   pane.innerHTML = `${back}<div class="lex-record-body">
-    <div class="lex-record-kind"><span class="lex-doc-badge" aria-hidden="true">${esc(lexTypeCode(law[2]))}</span><span><b>${esc(law[2])}</b>${esc(law[1])}</span></div>
+    <div class="lex-record-kind"><span class="lex-doc-badge" data-kind="${lexTypeKey(law[2])}" aria-hidden="true">${esc(lexTypeCode(law[2]))}</span><span><b>${esc(law[2])}</b>${esc(law[1])}</span></div>
     <h2 id="recordTitle" class="lex-record-title" tabindex="-1">${esc(law[0])}</h2>
     <p class="lex-record-summary">${esc(law[3])}</p>
     <div class="lex-record-actions">${url ? `<a class="lex-button primary record-source" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Consultar fuente oficial${lexExternal}</a>` : '<span class="lex-unavailable">Fuente no disponible</span>'}${pdf ? `<a class="lex-button record-pdf" href="${esc(pdf)}" target="_blank" rel="noopener noreferrer">Abrir PDF${lexExternal}</a>` : ''}${LEX_SAVED_ENABLED ? `<button id="detailSave" class="lex-button lex-save${saved ? ' saved' : ''}" type="button" aria-pressed="${saved}" onclick="toggleSavedByIndex(${index})">${lexBookmark()}${saved ? 'Guardada' : 'Guardar'}</button>` : ''}</div>
