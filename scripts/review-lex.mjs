@@ -171,54 +171,21 @@ try {
   check('fecha real del enlace revisado', seal === review.split('/').reverse().join('-'), `${seal} vs ${review}`);
   await page.screenshot({ path: resolve(shots, 'biblioteca-ficha-1440-claro.png') });
 
-  /* Favoritos */
-  await rows(page).nth(2).locator('.lex-row-save').click();
-  check('guardar marca aria-pressed', (await rows(page).nth(2).locator('.lex-row-save').getAttribute('aria-pressed')) === 'true');
-  check('favorito en localStorage', await page.evaluate(() => JSON.parse(localStorage.lexData).savedLaws.includes(laws[2][0])));
-  check('contador de Mis lecturas', (await page.locator('#savedNavCount').textContent()) === '1');
-  await page.click('#detailSave');
-  check('guardar desde la ficha', await page.evaluate(() => JSON.parse(localStorage.lexData).savedLaws.length === 2));
-  await page.click('.lex-nav button[data-section="guardadas"]');
-  check('Mis lecturas muestra las guardadas', await rows(page).count() === 2 && (await page.locator('#libraryHeading').textContent()) === 'Mis lecturas');
-  check('Mis lecturas marcada en la navegación', (await page.locator('.lex-nav button[data-section="guardadas"]').getAttribute('aria-current')) === 'page');
-  await page.screenshot({ path: resolve(shots, 'mis-lecturas-1440-claro.png') });
-  await page.reload(); await page.click('.lex-nav button[data-section="guardadas"]');
-  check('favoritos persisten al recargar', await rows(page).count() === 2);
-  await rows(page).nth(0).locator('.lex-row-save').click(); await rows(page).nth(0).locator('.lex-row-save').click();
-  check('Mis lecturas vacía con mensaje', (await page.locator('.lex-empty h3').textContent()).includes('Aún no guardas'));
-
-  /* Material compartido (respuesta de GitHub simulada) */
-  current = 'material compartido';
-  await page.click('.lex-nav button[data-section="archivos"]');
-  await page.waitForSelector('.lex-doc');
-  check('lista los archivos de materiales/ (excluye _ y README y fuentes)', await page.locator('.lex-doc').count() === 2);
-  check('búsqueda y filtros de normas ocultos', await page.locator('#catalogToolbar').isHidden());
-  const docLinks = await page.locator('.lex-doc a').evaluateAll(as => as.map(a => a.href));
-  check('enlaces a GitHub Pages', docLinks.every(h => h.startsWith('https://cuentautmach-svg.github.io/lex-studium/materiales/')));
-  check('enlace de subida para administración', /^https:\/\/github\.com\/cuentautmach-svg\/lex-studium\/upload\//.test(await page.locator('.lex-docs-admin a').getAttribute('href')));
-  await page.fill('#lexDocsSearch', 'civil');
-  check('búsqueda de archivos', await page.locator('.lex-doc').count() === 1);
-  await page.screenshot({ path: resolve(shots, 'material-1440-claro.png'), fullPage: true });
-  await page.context().unroute(API);
-  await page.context().route(API, route => route.abort('failed'));
-  await page.click('.lex-docs-tools .lex-button');
-  await page.waitForSelector('.lex-docs-empty a');
-  check('error de red con alternativa a GitHub', /^https:\/\/github\.com\//.test(await page.locator('.lex-docs-empty a').getAttribute('href')));
-  page.lexErrors.length = 0; /* el fallo de red provocado deja un error esperado en la consola */
-
-  /* Comunidad y Mi espacio */
-  current = 'comunidad y perfil';
+  /* Secciones en preparación */
+  current = 'muy pronto';
+  check('sin botón de guardar en la lista ni en la ficha', await page.locator('.lex-row-save').count() === 0 && await page.locator('#detailSave').count() === 0);
+  for (const [section, title] of [['guardadas', 'Mis lecturas'], ['archivos', 'Material compartido'], ['perfil', 'Mi espacio']]) {
+    await page.click(`.lex-nav button[data-section="${section}"]`);
+    check(`${title}: muestra «Muy pronto»`, await page.locator('#pronto').isVisible() && (await page.locator('#prontoTitle').textContent()) === title && (await page.locator('#pronto').textContent()).includes('Muy pronto'));
+    check(`${title}: marcada en la navegación`, (await page.locator(`.lex-nav button[data-section="${section}"]`).getAttribute('aria-current')) === 'page');
+    check(`${title}: foco en el título`, await page.evaluate(() => document.activeElement.id === 'prontoTitle'));
+  }
+  await page.screenshot({ path: resolve(shots, 'muy-pronto-1440-claro.png') });
+  await page.click('#pronto .lex-button');
+  check('«Ir a la biblioteca» vuelve a la Biblioteca', await page.locator('#biblioteca').isVisible() && await rows(page).count() === 10);
   await page.click('.lex-nav button[data-section="comunidad"]');
-  check('Comunidad muestra Próximamente', await page.locator('#comunidad').isVisible() && (await page.locator('#comunidad').textContent()).includes('Próximamente'));
+  check('Comunidad muestra «Muy pronto»', await page.locator('#comunidad').isVisible() && (await page.locator('#comunidad').textContent()).includes('Muy pronto'));
   await page.screenshot({ path: resolve(shots, 'comunidad-1440-claro.png') });
-  await page.click('.lex-nav button[data-section="perfil"]');
-  await page.fill('#profileName', 'Ana Prueba'); await page.fill('#institution', 'UTMACH');
-  await page.click('.profile-save .lex-button');
-  await page.waitForFunction(() => document.getElementById('profileSaveStatus').textContent.length > 0);
-  check('perfil guardado sin alertas', (await page.locator('#profileDisplayName').textContent()) === 'Ana Prueba' && (await page.locator('#profileSaveStatus').textContent()).includes('guardado'));
-  await page.reload(); await page.click('.lex-nav button[data-section="perfil"]');
-  check('perfil persiste al recargar', (await page.locator('#profileDisplayName').textContent()) === 'Ana Prueba');
-  await page.screenshot({ path: resolve(shots, 'mi-espacio-1440-claro.png') });
 
   /* Tema */
   current = 'tema';
@@ -273,7 +240,7 @@ try {
   await page.focus('#lawGrid .lex-row-open'); await page.keyboard.press('Enter');
   check('Enter abre la ficha y mueve el foco', await page.evaluate(() => document.activeElement.id === 'recordTitle'));
   check('con teclado la ficha no se anima', await page.evaluate(() => !document.getElementById('lawDetail').classList.contains('is-entering')));
-  const ring = await page.evaluate(() => { const b = document.querySelector('#lawGrid .lex-row-save'); b.focus(); return getComputedStyle(b).outlineStyle; });
+  const ring = await page.evaluate(() => { const b = document.querySelector('#libraryReset'); b.focus(); return getComputedStyle(b).outlineStyle; });
   check('anillo de foco en controles', ring !== 'none', ring);
   await page.context().close();
 
@@ -325,9 +292,8 @@ try {
       const screens = [
         ['biblioteca', async () => {}],
         ['ficha', async () => { await rows(page).nth(1).locator('.lex-row-open').click(); }],
-        ['material', async () => { await page.click('.lex-nav button[data-section="archivos"]'); await page.waitForSelector('.lex-doc'); }],
-        ['comunidad', async () => { await page.click('.lex-nav button[data-section="comunidad"]'); }],
-        ['mi-espacio', async () => { await page.click('.lex-nav button[data-section="perfil"]'); }]
+        ['muy-pronto', async () => { await page.click('.lex-nav button[data-section="guardadas"]'); }],
+        ['comunidad', async () => { await page.click('.lex-nav button[data-section="comunidad"]'); }]
       ];
       for (const [name, open] of screens) {
         await open(); await page.waitForTimeout(350);

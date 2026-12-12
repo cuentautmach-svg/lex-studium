@@ -1,6 +1,7 @@
 /* Biblioteca: lista, ficha y estantes. Los registros jurídicos de index.html son la única fuente. */
 'use strict';
 const LEX_PAGE_SIZE = 10;
+const LEX_SAVED_ENABLED = false; /* Mis lecturas en preparación: se oculta el botón de guardar. */
 let lexLibraryLimit = LEX_PAGE_SIZE;
 let lexLibraryFilter = '';
 let lexSelectedLaw = 0;
@@ -85,7 +86,7 @@ function renderLibrary() {
     const selected = index === lexSelectedLaw;
     return `<li class="lex-row catalog-entry${selected ? ' selected' : ''}" data-law-index="${index}" style="--i:${Math.min(position, 7)}">
       <button class="lex-row-open catalog-select" type="button" data-law-index="${index}" aria-controls="lawDetail"${selected ? ' aria-current="true"' : ''} onclick="openLaw(${index}, this)"><span class="lex-doc-badge" aria-hidden="true">${esc(lexTypeCode(law[2]))}</span><span class="lex-row-text"><span class="lex-row-title catalog-title" id="lawTitle${index}">${esc(law[0])}</span><span class="lex-row-meta"><span class="lex-tag">${esc(law[1])}</span><span>${esc(law[2])}</span></span></span></button>
-      <button class="lex-row-save save-law${saved ? ' saved' : ''}" type="button" data-law-index="${index}" aria-label="${saved ? 'Quitar de Mis lecturas' : 'Guardar en Mis lecturas'}: ${esc(law[0])}" aria-pressed="${saved}" onclick="toggleSavedByIndex(${index})">${lexBookmark()}</button>
+      ${LEX_SAVED_ENABLED ? `<button class="lex-row-save save-law${saved ? ' saved' : ''}" type="button" data-law-index="${index}" aria-label="${saved ? 'Quitar de Mis lecturas' : 'Guardar en Mis lecturas'}: ${esc(law[0])}" aria-pressed="${saved}" onclick="toggleSavedByIndex(${index})">${lexBookmark()}</button>` : ''}
     </li>`;
   }).join('') : `<li class="lex-empty catalog-empty"><h3>${savedOnly ? 'Aún no guardas ninguna norma.' : 'No encontramos esa norma.'}</h3><p>${savedOnly ? 'Usa el marcador junto a cada norma para tenerla aquí.' : 'Prueba con otra palabra o cambia los filtros.'}</p><button class="lex-link" type="button" onclick="${savedOnly ? "openLibrary('leyes')" : 'resetLibraryFilters()'}">${savedOnly ? 'Explorar la biblioteca' : 'Limpiar búsqueda y filtros'}</button></li>`;
   const status = document.getElementById('libraryResultStatus');
@@ -127,7 +128,7 @@ function renderLawDetail() {
     <div class="lex-record-kind"><span class="lex-doc-badge" aria-hidden="true">${esc(lexTypeCode(law[2]))}</span><span><b>${esc(law[2])}</b>${esc(law[1])}</span></div>
     <h2 id="recordTitle" class="lex-record-title" tabindex="-1">${esc(law[0])}</h2>
     <p class="lex-record-summary">${esc(law[3])}</p>
-    <div class="lex-record-actions">${url ? `<a class="lex-button primary record-source" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Consultar fuente oficial${lexExternal}</a>` : '<span class="lex-unavailable">Fuente no disponible</span>'}${pdf ? `<a class="lex-button record-pdf" href="${esc(pdf)}" target="_blank" rel="noopener noreferrer">Abrir PDF${lexExternal}</a>` : ''}<button id="detailSave" class="lex-button lex-save${saved ? ' saved' : ''}" type="button" aria-pressed="${saved}" onclick="toggleSavedByIndex(${index})">${lexBookmark()}${saved ? 'Guardada' : 'Guardar'}</button></div>
+    <div class="lex-record-actions">${url ? `<a class="lex-button primary record-source" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Consultar fuente oficial${lexExternal}</a>` : '<span class="lex-unavailable">Fuente no disponible</span>'}${pdf ? `<a class="lex-button record-pdf" href="${esc(pdf)}" target="_blank" rel="noopener noreferrer">Abrir PDF${lexExternal}</a>` : ''}${LEX_SAVED_ENABLED ? `<button id="detailSave" class="lex-button lex-save${saved ? ' saved' : ''}" type="button" aria-pressed="${saved}" onclick="toggleSavedByIndex(${index})">${lexBookmark()}${saved ? 'Guardada' : 'Guardar'}</button>` : ''}</div>
     <dl class="lex-facts"><div><dt>Materia</dt><dd>${esc(law[1])}</dd></div><div><dt>Tipo de fuente</dt><dd>${esc(law[2])}</dd></div>${reference.edition ? `<div><dt>Edición o referencia</dt><dd>${esc(reference.edition)}</dd></div>` : ''}</dl>
     <p class="lex-note law-note">${esc(reference.note)}</p>
     <div class="lex-verified">${lexIcon('<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/>')}<p>Enlace revisado el ${reviewedText}<span>Contrasta siempre las reformas vigentes en el Registro Oficial.</span></p></div>

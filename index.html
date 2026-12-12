@@ -20,10 +20,10 @@
     <button class="lex-brand" type="button" onclick="openLibrary('leyes')" aria-label="Lex Studium, ir a la Biblioteca"><svg class="lex-brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--accent)"/><path d="M9.5 7.5v13h9.5M13.5 11.5h5M13.5 15.5h5" fill="none" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lex-brand-name">Lex Studium</span></button>
     <nav class="lex-nav" aria-label="Principal">
       <button type="button" data-page="biblioteca" data-section="leyes" aria-current="page" onclick="openLibrary('leyes')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4Z"/><path d="M12 5v15"/></svg><span class="nav-long">Biblioteca</span><span class="nav-short">Biblioteca</span></button>
-      <button type="button" data-page="biblioteca" data-section="guardadas" onclick="openLibrary('guardadas')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span class="nav-long">Mis lecturas</span><span class="nav-short">Lecturas</span><span class="saved-total" id="savedNavCount" data-count="0"></span></button>
-      <button type="button" data-page="biblioteca" data-section="archivos" onclick="openLibrary('archivos')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 3h9v11H3Z"/></svg><span class="nav-long">Material compartido</span><span class="nav-short">Material</span></button>
+      <button type="button" data-page="biblioteca" data-section="guardadas" onclick="openUpcoming('guardadas')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span class="nav-long">Mis lecturas</span><span class="nav-short">Lecturas</span></button>
+      <button type="button" data-page="biblioteca" data-section="archivos" onclick="openUpcoming('archivos')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 3h9v11H3Z"/></svg><span class="nav-long">Material compartido</span><span class="nav-short">Material</span></button>
       <button type="button" data-page="comunidad" data-section="comunidad" onclick="goById('comunidad')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4Z"/></svg><span class="nav-long">Comunidad</span><span class="nav-short">Comunidad</span></button>
-      <button type="button" data-page="perfil" data-section="perfil" onclick="goById('perfil')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg><span class="nav-long">Mi espacio</span><span class="nav-short">Mi espacio</span></button>
+      <button type="button" data-page="perfil" data-section="perfil" onclick="openUpcoming('perfil')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg><span class="nav-long">Mi espacio</span><span class="nav-short">Mi espacio</span></button>
     </nav>
     <button type="button" class="lex-theme" id="themeToggle" onclick="toggleTheme()" aria-pressed="false"><span id="themeIcon"></span><span id="themeText" class="sr-only">Modo oscuro</span></button>
   </div>
@@ -117,8 +117,17 @@
     <div class="lex-community">
       <h1 class="lex-page-title">El Derecho también se aprende conversando.</h1>
       <p>Un lugar para compartir preguntas, contrastar ideas y aprender con otros estudiantes. Estamos preparando ese próximo capítulo.</p>
-      <p class="lex-status">Próximamente.</p>
+      <p class="lex-status">Muy pronto.</p>
       <button class="lex-button primary" type="button" onclick="openLibrary('leyes')">Explorar la biblioteca</button>
+    </div>
+  </section>
+
+  <section id="pronto" class="page">
+    <div class="lex-community">
+      <h1 class="lex-page-title" id="prontoTitle">Muy pronto</h1>
+      <p id="prontoText"></p>
+      <p class="lex-status">Muy pronto.</p>
+      <button class="lex-button primary" type="button" onclick="openLibrary('leyes')">Ir a la biblioteca</button>
     </div>
   </section>
 
