@@ -7,10 +7,8 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "build:design": "node scripts/build-designs.mjs",
-    "test:design": "node scripts/review-campus.mjs",
     "test:content": "node scripts/verify-content.mjs",
-    "test:campus": "node scripts/review-campus.mjs"
+    "test:lex": "node scripts/review-lex.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
