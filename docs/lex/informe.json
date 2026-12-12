@@ -1,0 +1,2827 @@
+{
+  "fecha": "2026-12-12T18:28:31.854Z",
+  "navegador": "159.0.4402.55",
+  "anchos": [
+    320,
+    360,
+    390,
+    600,
+    768,
+    1024,
+    1280,
+    1440,
+    1920
+  ],
+  "peso": {
+    "kb": 170,
+    "requests": 8,
+    "cls": 0
+  },
+  "total": 467,
+  "superadas": 467,
+  "fallidas": [],
+  "resultados": [
+    {
+      "group": "estructura",
+      "name": "simulador desactivado (SIMULATOR_ENABLED = false)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "estructura",
+      "name": "una sola hoja de estilos cargada (css/lex.css)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "estructura",
+      "name": "sin bloques <style> en index.html",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "estructura",
+      "name": "CSS sin degradados",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "estructura",
+      "name": "sombras discretas (sin text-shadow)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "estructura",
+      "name": "CSS sin cursivas ni monoespaciadas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "estructura",
+      "name": "tipografías locales con licencia OFL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "estructura",
+      "name": "todas las duraciones < 300 ms",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "estructura",
+      "name": "curva cubic-bezier(.23,1,.32,1)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "estructura",
+      "name": "pulsación scale(.97)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "fuentes cargadas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "41 normas, se muestran 10",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "\"Ver más normas\" añade 10",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "al llegar a 41 se oculta \"Ver más normas\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "búsqueda sin tildes encuentra el COIP",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "búsqueda con mayúsculas y tildes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "estado vacío con acción",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "limpiar filtros vuelve a 41",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "filtro por materia",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "filtro por tipo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "la ficha se lee junto a la lista",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "la ficha no es un modal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "título de ficha correcto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "enlace #norma-1 en la dirección",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "foco en el título de la ficha",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "enlaces externos https, nueva pestaña y noopener",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "fecha real del enlace revisado",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "guardar marca aria-pressed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "favorito en localStorage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "contador de Mis lecturas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "guardar desde la ficha",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "Mis lecturas muestra las guardadas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "Mis lecturas marcada en la navegación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "favoritos persisten al recargar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "biblioteca 1440",
+      "name": "Mis lecturas vacía con mensaje",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "material compartido",
+      "name": "lista los archivos de materiales/ (excluye _ y README y fuentes)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "material compartido",
+      "name": "búsqueda y filtros de normas ocultos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "material compartido",
+      "name": "enlaces a GitHub Pages",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "material compartido",
+      "name": "enlace de subida para administración",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "material compartido",
+      "name": "búsqueda de archivos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "material compartido",
+      "name": "error de red con alternativa a GitHub",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "comunidad y perfil",
+      "name": "Comunidad muestra Próximamente",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "comunidad y perfil",
+      "name": "perfil guardado sin alertas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "comunidad y perfil",
+      "name": "perfil persiste al recargar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "tema",
+      "name": "tema oscuro se aplica y se guarda",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "tema",
+      "name": "botón de tema con aria-pressed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "tema",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "simulador",
+      "name": "sección del simulador oculta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "simulador",
+      "name": "#exam= no abre el simulador",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "ficha 768",
+      "name": "sin ficha visible antes de abrir",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "ficha 768",
+      "name": "la ficha ocupa la página",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "ficha 768",
+      "name": "botón \"Volver a la lista\" visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "ficha 768",
+      "name": "Escape vuelve a la lista con el foco en la norma",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "ficha 768",
+      "name": "Atrás del navegador vuelve a la lista",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "ficha 768",
+      "name": "Adelante reabre la ficha",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "ficha 768",
+      "name": "\"Volver a la lista\" funciona",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "ficha 768",
+      "name": "enlace directo #norma-5 abre su ficha",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "ficha 768",
+      "name": "al ensanchar a 1280 la ficha pasa a columna",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "ficha 768",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "teclado",
+      "name": "primer Tab: enlace \"Ir al contenido\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "teclado",
+      "name": "foco visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "teclado",
+      "name": "escribir no anima la lista",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "teclado",
+      "name": "Enter abre la ficha y mueve el foco",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "teclado",
+      "name": "con teclado la ficha no se anima",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "teclado",
+      "name": "anillo de foco en controles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "movimiento",
+      "name": "todo :hover dentro de @media (hover:hover)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "movimiento",
+      "name": "las primeras filas entran con animación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "movimiento",
+      "name": "prefers-reduced-motion apaga animaciones y transiciones",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "rendimiento",
+      "name": "CLS ≤ 0,05",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "rendimiento",
+      "name": "peso de carga < 300 KB",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "rendimiento",
+      "name": "sin peticiones a dominios externos al cargar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "barra de pestañas inferior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "biblioteca: contraste AA (55 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "ficha: contraste AA (27 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px claro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "barra de pestañas inferior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "biblioteca: contraste AA (55 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "ficha: contraste AA (27 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px claro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "barra de pestañas inferior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "biblioteca: contraste AA (55 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "ficha: contraste AA (27 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px claro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "barra de pestañas inferior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "biblioteca: contraste AA (55 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "ficha: contraste AA (27 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px claro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "navegación en la barra superior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "biblioteca: contraste AA (55 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "ficha: contraste AA (27 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px claro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "navegación en la barra superior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "biblioteca: contraste AA (69 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "ficha: contraste AA (72 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px claro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "navegación en la barra superior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "biblioteca: contraste AA (69 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "ficha: contraste AA (72 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px claro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "navegación en la barra superior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "biblioteca: contraste AA (69 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "ficha: contraste AA (72 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px claro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "navegación en la barra superior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "biblioteca: contraste AA (69 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "ficha: contraste AA (72 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px claro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "barra de pestañas inferior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "biblioteca: contraste AA (55 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "ficha: contraste AA (27 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "320px oscuro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "barra de pestañas inferior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "biblioteca: contraste AA (55 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "ficha: contraste AA (27 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "360px oscuro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "barra de pestañas inferior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "biblioteca: contraste AA (55 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "ficha: contraste AA (27 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "390px oscuro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "barra de pestañas inferior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "biblioteca: contraste AA (55 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "ficha: contraste AA (27 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "600px oscuro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "navegación en la barra superior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "biblioteca: contraste AA (55 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "ficha: contraste AA (27 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "768px oscuro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "navegación en la barra superior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "biblioteca: contraste AA (69 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "ficha: contraste AA (72 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1024px oscuro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "navegación en la barra superior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "biblioteca: contraste AA (69 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "ficha: contraste AA (72 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1280px oscuro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "navegación en la barra superior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "biblioteca: contraste AA (69 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "ficha: contraste AA (72 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1440px oscuro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "navegación en la barra superior",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "biblioteca: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "biblioteca: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "biblioteca: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "biblioteca: contraste AA (69 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "ficha: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "ficha: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "ficha: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "ficha: contraste AA (72 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "material: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "material: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "material: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "material: contraste AA (26 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "comunidad: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "comunidad: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "comunidad: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "comunidad: contraste AA (13 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "mi-espacio: sin desbordamiento horizontal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "mi-espacio: texto ≥ 12 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "mi-espacio: controles ≥ 44 px",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "mi-espacio: contraste AA (34 textos)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "group": "1920px oscuro",
+      "name": "sin errores de consola",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

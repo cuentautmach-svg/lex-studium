@@ -4,144 +4,73 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Lex Studium — El Derecho, más claro</title>
-<meta name="theme-color" content="#f3f0e8">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="Tu espacio para estudiar Derecho ecuatoriano. Consulta fuentes oficiales, guarda tus normas y practica con tus propios apuntes.">
 <script>
-(()=>{document.documentElement.dataset.design='campus';try{document.documentElement.dataset.theme=localStorage.getItem('lexAppearance')==='light'?'light':'dark'}catch{}})();
+(()=>{let t=null;try{t=localStorage.getItem('lexAppearance')}catch{}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})();
 </script>
-<link rel="preload" href="materiales/identidad/manrope.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="materiales/identidad/fraunces.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="experience.css">
-<!-- Pausa temporal del simulador: conservamos su código para reactivarlo. -->
-<style>
-.nav button[data-page="practicar"], #practicar { display:none !important; }
-@media (max-width: 900px) {
-  html[data-design="archivo"] .nav,
-  html[data-design="orbita"] .nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
-}
-</style>
-<style>
-
-/* Lex Studium — colección de materias, edición visual. */
-:root[data-design="campus"][data-theme="dark"]{--bg:#10151f;--paper:#182131;--paper-2:#222d3d;--ink:#f3efe6;--muted:#b3bdcc;--line:#323e50;--blue:#e1c48b;--teal:#e1c48b;--seal:#e1c48b;--nav:#111925;--nav-ink:#f3efe6;--nav-muted:#aeb9c9;--nav-line:#303b4a;--nav-selection:#263344;--control:#182131;--soft:#222e40;--selection:#28354a;--selected-muted:#b9c3d1}
-:root[data-design="campus"] .library-heading{margin-bottom:26px}
-:root[data-design="campus"] .library-heading h1{font-size:clamp(37px,5.4vw,70px);line-height:1.04}
-:root[data-design="campus"] .library-heading p{max-width:58ch;margin-top:10px;font-size:16px}
-.lex-collection[hidden],.lex-back-areas[hidden]{display:none!important}
-.lex-eyebrow{display:flex;align-items:center;gap:9px;margin:0 0 13px!important;font:700 11px/1.2 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--seal)!important}
-.lex-eyebrow:before{content:"";width:23px;height:1px;background:currentColor}
-.lex-collection{margin-top:28px;min-width:0}
-.lex-collection-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.lex-collection-label{font:700 11px/1.2 var(--ui);letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
-.lex-carousel-controls{display:flex;align-items:center;gap:8px}
-.lex-carousel-count{font:600 12px/1 var(--ui);font-variant-numeric:tabular-nums;color:var(--muted);margin-right:5px}
-.lex-carousel-controls button{display:grid;place-items:center;min-width:42px;min-height:42px;border:1px solid var(--line);border-radius:50%;color:var(--ink);background:var(--paper);cursor:pointer}
-.lex-carousel-controls button:disabled{opacity:.38;cursor:default}
-.lex-carousel-controls svg,.lex-back-areas svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.lex-carousel{display:flex;gap:17px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:2px;padding:2px 2px 12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior-x:contain}
-.lex-topic{position:relative;isolation:isolate;flex:0 0 clamp(250px,32%,370px);min-height:328px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:20px 22px;border:1px solid #ffffff24;border-radius:23px;overflow:hidden;scroll-snap-align:start;cursor:pointer;color:#fff9ec;background:linear-gradient(145deg,var(--tone),#101722);box-shadow:0 12px 24px #0002;transition:transform .25s,border-color .25s}
-.lex-topic:after{content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 82% 25%,var(--glow),transparent 65%),repeating-linear-gradient(120deg,transparent 0 21px,#ffffff05 21px 22px)}
-.lex-topic-kicker{display:flex;align-items:center;justify-content:space-between;width:100%;color:#f1d7a3;font:700 10px/1.3 var(--ui);letter-spacing:.12em;text-transform:uppercase}
-.lex-topic-art{width:100%;height:124px;margin:8px 0 7px;display:grid;place-items:center}
-.lex-topic-art svg{width:100%;height:100%;overflow:visible}
-.lex-topic h2{font:400 clamp(23px,2.3vw,31px)/1.08 var(--display);letter-spacing:-.025em;color:#fff9ec;margin:0 0 7px;max-width:100%;text-wrap:balance}
-:root[data-design="campus"] .library-heading .lex-topic p{color:#e2e7ee;font:400 13px/1.5 var(--ui);margin:0 0 16px;max-width:32ch}
-.lex-topic-footer{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;padding-top:13px;border-top:1px solid #ffffff26;font:700 12px/1.25 var(--ui);color:#f2d7a1}
-.lex-topic-footer span:last-child{font-size:21px;line-height:1}
-.lex-back-areas{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:7px 0;color:var(--seal);background:transparent;border:0;font:700 12px/1.4 var(--ui);cursor:pointer}
-:root[data-design="campus"] .catalog-index-head{margin-top:20px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-:root[data-design="campus"] .catalog-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:15px;align-items:stretch}
-:root[data-design="campus"] .catalog-list .catalog-entry{position:relative;display:block;min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--paper);box-shadow:0 8px 22px #00000008;transition:transform .2s,border-color .2s}
-:root[data-design="campus"] .catalog-list .catalog-entry:before{display:none;content:none}
-:root[data-design="campus"] .catalog-list .catalog-select{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;width:100%;height:100%;min-height:236px;padding:18px 19px 16px;cursor:pointer}
-.lex-law-top{display:flex;align-items:center;gap:9px;min-height:38px;padding-right:38px;color:var(--seal);font:700 10px/1.2 var(--ui);letter-spacing:.12em;text-transform:uppercase}
-.lex-law-top svg{width:36px;height:36px;padding:7px;border-radius:10px;background:color-mix(in srgb,var(--seal) 14%,transparent);fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-:root[data-design="campus"] .catalog-list .catalog-title{font:400 clamp(21px,2.2vw,27px)/1.16 var(--display);color:var(--ink);margin:0;text-wrap:pretty}
-:root[data-design="campus"] .catalog-list .catalog-meta{margin:0;font:700 10px/1.4 var(--ui);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.lex-law-summary{color:var(--muted);font:400 13px/1.55 var(--ui);margin:0}
-:root[data-design="campus"] .catalog-list .catalog-open{display:flex;align-items:center;gap:7px;margin-top:auto;padding-top:11px;color:var(--seal);font:700 12px/1.2 var(--ui);opacity:1;visibility:visible;position:static;transform:none}
-:root[data-design="campus"] .catalog-list .catalog-open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
-:root[data-design="campus"] .catalog-list .save-law{position:absolute;top:13px;right:13px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--muted);z-index:2}
-:root[data-design="campus"] .catalog-list .save-law.saved{color:var(--seal)}
-:root[data-design="campus"] .catalog-list .catalog-empty{grid-column:1/-1}
-:root[data-design="campus"] .library-toolbar .control{font-size:16px;min-height:50px;border-radius:12px}
-.lex-topic:focus-visible,.lex-carousel-controls button:focus-visible,.lex-back-areas:focus-visible{outline:3px solid var(--seal);outline-offset:3px}
-@media (hover:hover) and (pointer:fine){.lex-topic:hover{transform:translateY(-2px);border-color:#e1c48b}.lex-carousel-controls button:not(:disabled):hover{border-color:var(--seal);color:var(--seal)}:root[data-design="campus"] .catalog-list .catalog-entry:hover{transform:translateY(-2px);border-color:var(--seal)}}
-@media(max-width:760px){.lex-topic{flex-basis:min(82%,320px);min-height:310px;padding:18px}.lex-topic-art{height:110px}.lex-collection{margin-top:21px}.lex-carousel{gap:12px}.lex-carousel-controls button{min-width:40px;min-height:40px}:root[data-design="campus"] .library-heading h1{font-size:clamp(35px,9vw,53px)}:root[data-design="campus"] .catalog-list .catalog-select{min-height:215px}:root[data-design="campus"] .library-workspace.reading .catalog-index{display:none}}
-@media(prefers-reduced-motion:reduce){.lex-topic,.lex-carousel-controls button,:root[data-design="campus"] .catalog-list .catalog-entry{transition:none}}
-
-</style>
+<link rel="preload" href="materiales/identidad/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/lex.css">
 </head>
-<body class="campus">
+<body>
 <a class="skip-link" href="#mainContent">Ir al contenido</a>
 
-<div id="app" class="campus-app">
-  <header class="mobile-masthead">
-    <button class="mobile-brand" type="button" onclick="openLibrary('leyes')">Lex Studium<span>Biblioteca jurídica</span></button>
-    <button id="menuToggle" class="menu-toggle" type="button" aria-label="Abrir navegación" aria-controls="campusNavigation" aria-expanded="false" onclick="setCampusMenu(true)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menú</span></button>
-  </header>
-  <div id="menuBackdrop" class="menu-backdrop" hidden onclick="setCampusMenu(false)"></div>
-  <div class="campus-sidebar" id="campusNavigation">
-    <button id="menuClose" class="menu-close" type="button" aria-label="Cerrar navegación" onclick="setCampusMenu(false)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-    <button class="campus-brand" type="button" onclick="openLibrary('leyes')" aria-label="Lex Studium, volver a Biblioteca"><span class="campus-wordmark">Lex<span>Studium</span></span><span class="campus-brand-note">El Derecho, más claro.</span></button>
-    <nav class="nav campus-nav" aria-label="Principal">
-      <button class="active" aria-current="page" data-page="biblioteca" data-section="leyes" onclick="openLibrary('leyes')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4Z"/><path d="M12 5v15"/></svg><span>Biblioteca</span></button>
-      <button data-page="biblioteca" data-section="guardadas" onclick="openLibrary('guardadas')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span>Mis lecturas</span><span class="saved-total" id="savedNavCount" aria-label="normas guardadas">0</span></button>
-      <button data-page="biblioteca" data-section="archivos" onclick="openLibrary('archivos')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 3h9v12H3Z"/><path d="M3 6V3h7l2 3h8v3"/></svg><span>Material compartido</span></button>
-      <button data-page="comunidad" data-section="comunidad" onclick="goById('comunidad')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4Z"/><path d="M8 8h8M8 12h5"/></svg><span>Comunidad</span></button>
-      <button data-page="perfil" data-section="perfil" onclick="goById('perfil')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Mi espacio</span></button>
+<header class="lex-bar">
+  <div class="lex-bar-inner">
+    <button class="lex-brand" type="button" onclick="openLibrary('leyes')" aria-label="Lex Studium, ir a la Biblioteca"><svg class="lex-brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--accent)"/><path d="M9.5 7.5v13h9.5M13.5 11.5h5M13.5 15.5h5" fill="none" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lex-brand-name">Lex Studium</span></button>
+    <nav class="lex-nav" aria-label="Principal">
+      <button type="button" data-page="biblioteca" data-section="leyes" aria-current="page" onclick="openLibrary('leyes')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4Z"/><path d="M12 5v15"/></svg><span class="nav-long">Biblioteca</span><span class="nav-short">Biblioteca</span></button>
+      <button type="button" data-page="biblioteca" data-section="guardadas" onclick="openLibrary('guardadas')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span class="nav-long">Mis lecturas</span><span class="nav-short">Lecturas</span><span class="saved-total" id="savedNavCount" data-count="0"></span></button>
+      <button type="button" data-page="biblioteca" data-section="archivos" onclick="openLibrary('archivos')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 3h9v11H3Z"/></svg><span class="nav-long">Material compartido</span><span class="nav-short">Material</span></button>
+      <button type="button" data-page="comunidad" data-section="comunidad" onclick="goById('comunidad')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4Z"/></svg><span class="nav-long">Comunidad</span><span class="nav-short">Comunidad</span></button>
+      <button type="button" data-page="perfil" data-section="perfil" onclick="goById('perfil')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg><span class="nav-long">Mi espacio</span><span class="nav-short">Mi espacio</span></button>
     </nav>
-    <section class="sidebar-areas" aria-labelledby="areaIndexHeading"><h2 id="areaIndexHeading">Materias</h2><div id="areaIndex"></div><button id="areaIndexMore" class="area-more" type="button" aria-expanded="false" onclick="toggleAreaIndex()">Ver todas las materias <span aria-hidden="true">+</span></button></section>
-    <div class="sidebar-bottom">
-      <button type="button" class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Cambiar apariencia"><span id="themeIcon"></span><span id="themeText">Modo oscuro</span></button>
-      <button class="side-profile" type="button" onclick="goById('perfil')" aria-label="Abrir mi espacio local"><span id="sideAvatar"></span><span><strong id="sideName">Estudiante</strong><small>Tu espacio personal</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
-      <p class="local-note">Tus favoritos se guardan en este dispositivo.</p>
-    </div>
+    <button type="button" class="lex-theme" id="themeToggle" onclick="toggleTheme()" aria-pressed="false"><span id="themeIcon"></span><span id="themeText" class="sr-only">Modo oscuro</span></button>
   </div>
-  <main class="campus-main" id="mainContent">
-    <header class="campus-topbar"><span>Lex Studium <span aria-hidden="true">/</span> <strong id="workspaceSection">Biblioteca</strong></span><div><span class="source-location">Fuentes de Ecuador</span><button class="top-profile" type="button" onclick="goById('perfil')">Mi espacio <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></button></div></header>
-    <section id="biblioteca" class="page active">
-      <header class="library-heading"><h1 id="libraryHeading">Biblioteca jurídica</h1><p id="libraryIntro">Encuentra una norma. Abre su ficha. Consulta la fuente.</p></header>
-      <div class="library-toolbar" id="catalogToolbar">
-        <div class="filter-field search-field"><label for="lawSearch" class="sr-only">Buscar norma o tema</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg><input id="lawSearch" class="control" type="search" placeholder="¿Qué necesitas consultar?" oninput="renderLibrary()" aria-controls="lawGrid" aria-describedby="libraryResultStatus" enterkeyhint="search"></div>
-        <details class="library-advanced" id="libraryAdvanced"><summary>Filtros <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg></summary><div class="library-filter-fields">
-          <div class="filter-field"><label for="lawArea">Área jurídica</label><select id="lawArea" class="control" onchange="renderLibrary()"></select></div>
-          <div class="filter-field"><label for="lawType">Tipo de fuente</label><select id="lawType" class="control" onchange="renderLibrary()"></select></div>
-          <div class="filter-field"><label for="lawSaved">Colección</label><select id="lawSaved" class="control" onchange="renderLibrary()"><option value="all">Todas las normas</option><option value="saved">Mis lecturas guardadas</option></select></div>
-          <button class="quiet-link" id="libraryReset" onclick="resetLibraryFilters()">Limpiar filtros</button>
-        </div></details>
-      </div>
-      <div id="lexShelfLaws">
-        <div class="library-workspace" id="catalog">
-          <section class="catalog-index" aria-labelledby="catalogIndexTitle"><div class="catalog-index-head"><h2 class="catalog-index-title" id="catalogIndexTitle">Catálogo</h2><p id="libraryResultStatus" class="library-result-status" role="status" aria-live="polite"></p></div><span class="sr-only" id="visibleLawCount">41</span><span class="sr-only" id="mobileLawCount">41</span><div id="lawGrid" class="catalog-list"></div><div class="library-more"><button id="lawLoadMore" class="btn btn-outline" type="button" onclick="loadMoreLaws()">Ver más normas</button></div></section>
-          <article id="lawDetail" class="record-pane" aria-labelledby="recordTitle"></article>
-        </div>
-      </div>
-      <section id="lexShelfFiles" class="lex-docs-shell hidden" aria-label="Material compartido">
-        <div class="lex-docs-head">
-          <div>
+</header>
 
-            <p>Apuntes, guías y documentos subidos por la administración. Puedes consultarlos y descargarlos gratuitamente.</p>
-          </div>
-        </div>
-        <div class="lex-docs-tools">
-          <label class="lex-docs-search-label" for="lexDocsSearch">Buscar archivo
-            <input class="control" id="lexDocsSearch" placeholder="Ej.: Derecho Civil, guía, examen..." oninput="lexRenderDocuments()">
-          </label>
-          <button class="btn btn-outline" type="button" onclick="lexLoadDocuments(true)"><svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v6h-6M4 17v-6h6M5 8a8 8 0 0 1 14-3l1 2M4 17l1 2a8 8 0 0 0 14-3"/></svg> Actualizar</button>
-        </div>
-        <div id="lexDocsStatus" class="lex-docs-status" role="status">Abre esta sección para consultar los materiales.</div>
-        <div id="lexDocsGrid" class="lex-docs-grid" aria-live="polite"></div>
-        <div class="lex-docs-admin">
-          <div><strong>¿Administras Lex Studium?</strong><p>Sube documentos desde tu cuenta de GitHub. Aparecerán aquí para todo el público.</p></div>
-          <a class="btn btn-soft" href="https://github.com/cuentautmach-svg/lex-studium/upload/main/materiales" target="_blank" rel="noopener noreferrer">Subir archivos en GitHub <svg class="icon-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
-        </div>
-        <p class="lex-docs-footnote">Solo comparte archivos que tengas permiso de publicar. No subas información privada ni datos personales de estudiantes. Los documentos son públicos.</p>
-      </section>
+<main class="lex-main" id="mainContent">
+  <section id="biblioteca" class="page active">
+    <header class="library-heading lex-heading"><h1 id="libraryHeading" tabindex="-1">Biblioteca jurídica</h1><p id="libraryIntro">Encuentra una norma. Abre su ficha. Consulta la fuente.</p></header>
+    <div class="lex-tools" id="catalogToolbar">
+      <div class="lex-search"><label for="lawSearch" class="sr-only">Buscar norma o tema</label><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="lawSearch" class="control" type="search" placeholder="Busca una norma, materia o tema" oninput="lexSearchChanged()" aria-controls="lawGrid" aria-describedby="libraryResultStatus" enterkeyhint="search" autocomplete="off"><kbd class="lex-kbd" aria-hidden="true">/</kbd></div>
+      <div class="lex-tools-row">
+      <div class="lex-quick" id="lexQuick" role="group" aria-label="Accesos rápidos"></div>
+      <div class="lex-filters">
+        <div class="lex-field"><label class="field-label" for="lawArea">Materia</label><select id="lawArea" class="control" onchange="lexFilterChanged()"></select></div>
+        <div class="lex-field"><label class="field-label" for="lawType">Tipo de fuente</label><select id="lawType" class="control" onchange="lexFilterChanged()"></select></div>
+        <div class="lex-field" hidden><label class="field-label" for="lawSaved">Colección</label><select id="lawSaved" class="control" onchange="lexFilterChanged()"><option value="all">Todas las normas</option><option value="saved">Mis lecturas guardadas</option></select></div>
+        <button class="lex-link" type="button" id="libraryReset" onclick="resetLibraryFilters()">Limpiar filtros</button>
+      </div>
+      </div>
+    </div>
+    <div id="lexShelfLaws">
+      <div class="lex-workspace" id="catalog">
+        <section class="lex-list" aria-labelledby="catalogIndexTitle">
+          <div class="lex-list-head"><div class="lex-list-title"><h2 id="catalogIndexTitle">Normas</h2><p class="lex-stats" id="lexStats"></p></div><p id="libraryResultStatus" class="library-result-status" role="status" aria-live="polite"></p></div>
+          <ul id="lawGrid" class="lex-rows"></ul>
+          <div class="lex-more"><button id="lawLoadMore" class="lex-button" type="button" onclick="loadMoreLaws()">Ver más normas</button></div>
+        </section>
+        <article id="lawDetail" class="lex-record" aria-labelledby="recordTitle"></article>
+      </div>
+    </div>
+    <section id="lexShelfFiles" class="lex-docs" aria-label="Material compartido" hidden>
+      <div class="lex-docs-tools">
+        <div class="lex-field"><label class="field-label" for="lexDocsSearch">Buscar archivo</label><input class="control" id="lexDocsSearch" type="search" placeholder="Por ejemplo: Derecho Civil, guía, examen" oninput="lexRenderDocuments()" autocomplete="off"></div>
+        <button class="lex-button" type="button" onclick="lexLoadDocuments(true)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5"/><path d="M19 10a7.5 7.5 0 0 0-13.4-3M5 14a7.5 7.5 0 0 0 13.4 3"/></svg>Actualizar</button>
+      </div>
+      <div id="lexDocsStatus" class="lex-docs-status" role="status">Abre esta sección para consultar los materiales.</div>
+      <div id="lexDocsGrid" class="lex-docs-grid" aria-live="polite"></div>
+      <div class="lex-docs-admin">
+        <div><strong>¿Administras Lex Studium?</strong><p>Sube documentos desde tu cuenta de GitHub. Aparecerán aquí para todo el público.</p></div>
+        <a class="lex-button" href="https://github.com/cuentautmach-svg/lex-studium/upload/main/materiales" target="_blank" rel="noopener noreferrer">Subir archivos en GitHub<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+      <p class="lex-docs-footnote">Solo comparte archivos que tengas permiso de publicar. No subas información privada ni datos personales de estudiantes. Los documentos son públicos.</p>
     </section>
+  </section>
 
-    <!-- PRACTICAR -->
-    <section id="practicar" class="page">
+  <!-- PRACTICAR: simulador en pausa (SIMULATOR_ENABLED = false). Se conserva su marcado para reactivarlo. -->
+    <section id="practicar" class="page" hidden>
       <div class="practice-v6">
         <header class="practice-heading"><h2>Practica a tu ritmo.</h2><p>Empieza por tus apuntes. Lo demás, paso a paso.</p></header>
         <div class="practice-flowbar">
@@ -184,68 +113,59 @@
       </div>
     </section>
 
-    <!-- COMUNIDAD: sin simulación de usuarios ni publicaciones -->
-    <section id="comunidad" class="page">
-      <div class="community-page">
-        <h1>El Derecho también se aprende conversando.</h1>
-        <p>Un lugar para compartir preguntas, contrastar ideas y aprender con otros estudiantes. Estamos preparando ese próximo capítulo.</p>
-        <p class="availability-label">Comunidad · Próximamente</p>
-        <button class="btn btn-primary" onclick="goById('biblioteca')">Explorar la biblioteca</button>
+  <section id="comunidad" class="page">
+    <div class="lex-community">
+      <h1 class="lex-page-title">El Derecho también se aprende conversando.</h1>
+      <p>Un lugar para compartir preguntas, contrastar ideas y aprender con otros estudiantes. Estamos preparando ese próximo capítulo.</p>
+      <p class="lex-status">Próximamente.</p>
+      <button class="lex-button primary" type="button" onclick="openLibrary('leyes')">Explorar la biblioteca</button>
+    </div>
+  </section>
+
+  <section id="perfil" class="page">
+    <div id="profileCover" class="profile-cover">
+      <input id="coverInput" class="file-input" type="file" accept="image/*" onchange="handleCover(event)">
+      <label class="lex-button" for="coverInput">Cambiar portada</label>
+    </div>
+    <div class="profile-identity">
+      <div class="profile-avatar-wrap">
+        <div id="profileAvatar"></div>
+        <input id="avatarInput" class="file-input" type="file" accept="image/*" onchange="handleAvatar(event)">
+        <label class="lex-link" for="avatarInput">Cambiar foto</label>
       </div>
-    </section>
-
-    <!-- PERFIL -->
-    <section id="perfil" class="page">
-      <div class="profile-wrap">
-        <div class="profile-hero">
-          <div id="profileCover" class="profile-cover">
-            <label class="btn btn-soft upload-cover" for="coverInput">Cambiar portada</label>
-            <input id="coverInput" class="file-input" type="file" accept="image/*" onchange="handleCover(event)">
-          </div>
-          <div class="profile-body">
-            <div class="profile-avatar-wrap">
-              <div id="profileAvatar"></div>
-              <label class="upload-avatar" for="avatarInput">＋</label>
-              <input id="avatarInput" class="file-input" type="file" accept="image/*" onchange="handleAvatar(event)">
-            </div>
-            <div class="profile-title-row">
-              <div class="profile-title">
-                <h2 id="profileDisplayName">Estudiante</h2>
-                <p id="profileDisplayMeta">Perfil jurídico</p>
-                <div id="profileBioText" class="profile-bio">Tus preferencias se guardan solo en este navegador.</div>
-                <div class="profile-stats">
-                  <div class="profile-stat"><b id="profileTests">0</b><span>Evaluaciones</span></div>
-                  <div class="profile-stat"><b id="profileAvg">0%</b><span>Promedio</span></div>
-                  <div class="profile-stat"><b id="profileSavedCount">0</b><span>Guardados</span></div>
-                </div>
-              </div>
-              <button class="btn btn-primary" onclick="document.getElementById('profileName').focus()">Editar perfil</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="profile-grid">
-          <div class="card">
-            <div class="section-heading"><div><h3>Actividad de estudio</h3><p>Resultados de pruebas y normas guardadas en este dispositivo.</p></div></div>
-            <div id="profileActivity" class="activity-list"></div>
-          </div>
-          <div class="card">
-            <div class="section-heading"><div><h3>Información del perfil</h3><p>Opcional. Se guarda solo en este navegador, sin registro ni contraseña.</p></div></div>
-            <div class="form-grid">
-              <div><label class="lbl" for="profileName">Nombre visible</label><input id="profileName" class="control"></div>
-              <div><label class="lbl" for="institution">Universidad / institución</label><input id="institution" class="control"></div>
-              <div><label class="lbl" for="semester">Semestre o nivel</label><input id="semester" class="control"></div>
-              <div><label class="lbl" for="interest">Área de interés</label><input id="interest" class="control"></div>
-              <div class="full"><label class="lbl" for="bio">Biografía</label><textarea id="bio" class="control" style="min-height:105px" placeholder="Temas que quieres estudiar o reforzar."></textarea></div>
-            </div>
-            <button class="btn btn-primary" style="margin-top:13px" onclick="saveProfile()">Guardar cambios</button>
-          </div>
+      <div class="profile-title">
+        <h1 id="profileDisplayName">Estudiante</h1>
+        <p id="profileDisplayMeta">Perfil jurídico</p>
+        <p id="profileBioText" class="profile-bio">Tus preferencias se guardan solo en este navegador.</p>
+        <div class="profile-stats">
+          <div class="profile-stat"><b id="profileTests">0</b><span>evaluaciones</span></div>
+          <div class="profile-stat"><b id="profileAvg">0%</b><span>promedio</span></div>
+          <div class="profile-stat"><b id="profileSavedCount">0</b><span>normas guardadas</span></div>
         </div>
       </div>
-    </section>
-    <footer class="campus-footer"><span>Lex Studium · Un espacio para estudiar Derecho ecuatoriano.</span></footer>
-  </main>
-</div>
+    </div>
+    <div class="profile-grid">
+      <section aria-labelledby="activityTitle">
+        <h2 id="activityTitle">Actividad de estudio</h2>
+        <p>Resultados y normas guardadas en este dispositivo.</p>
+        <div id="profileActivity" class="activity-list"></div>
+      </section>
+      <section aria-labelledby="profileFormTitle">
+        <h2 id="profileFormTitle">Información del perfil</h2>
+        <p>Opcional. Se guarda solo en este navegador, sin registro ni contraseña.</p>
+        <div class="form-grid">
+          <div><label class="lbl" for="profileName">Nombre visible</label><input id="profileName" class="control" autocomplete="name"></div>
+          <div><label class="lbl" for="institution">Universidad o institución</label><input id="institution" class="control"></div>
+          <div><label class="lbl" for="semester">Semestre o nivel</label><input id="semester" class="control"></div>
+          <div><label class="lbl" for="interest">Área de interés</label><input id="interest" class="control"></div>
+          <div class="full"><label class="lbl" for="bio">Biografía</label><textarea id="bio" class="control" placeholder="Temas que quieres estudiar o reforzar."></textarea></div>
+        </div>
+        <div class="profile-save"><button class="lex-button primary" type="button" onclick="saveProfile()">Guardar cambios</button><span id="profileSaveStatus" role="status"></span></div>
+      </section>
+    </div>
+  </section>
+</main>
+<footer class="lex-foot">Lex Studium · Un espacio para estudiar Derecho ecuatoriano. Tus datos se guardan solo en este dispositivo.</footer>
 
 <script src="library-view.js"></script>
 <script>
@@ -610,25 +530,18 @@ function avatarHTML(name,img,cls="avatar-img"){
 
 /* NAV */
 const SIMULATOR_ENABLED = false; // Cambiar a true y retirar el estilo de pausa al reactivarlo.
-function go(id,btn){
-  const menuWasOpen=document.body.classList.contains('menu-open');
+function go(id){
   if(history.state?.lexRecord)history.replaceState(null,'',location.pathname+location.search);
-  if (!SIMULATOR_ENABLED && id === "practicar") {
-    id = "biblioteca";
-    btn = document.querySelector('.nav button[data-page="biblioteca"]');
-  }
+  if (!SIMULATOR_ENABLED && id === "practicar") id = "biblioteca";
+  const changed=!document.getElementById(id).classList.contains("active");
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.getElementById(id).classList.add("active");
+  setLibraryReading(false);
   syncCampusNavigation(id);
-  setCampusMenu(false, false);
-  document.getElementById('catalog').classList.remove('reading');
-  document.querySelector('.library-heading').hidden=false;
-  document.getElementById('catalogToolbar').hidden=lexShelf==='archivos';
-  document.getElementById('workspaceSection').textContent=({biblioteca:'Biblioteca',practicar:'Simulador',comunidad:'Comunidad',perfil:'Mi espacio'})[id]||'Lex Studium';
-  if(menuWasOpen){const heading=document.querySelector('#'+id+' h1, #'+id+' h2');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
-  window.scrollTo({top:0,behavior:(matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.dataset.input==="keyboard")?"auto":"smooth"});
+  if(changed&&id!=="biblioteca"){const heading=document.querySelector('#'+id+' h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
+  window.scrollTo({top:0,behavior:"auto"});
 }
-function goById(id){go(id,document.querySelector(`.nav button[data-page="${id}"]`))}
+function goById(id){go(id)}
 function exploreLibrary(){
   goById('biblioteca');lexSwitchShelf('leyes');
   document.getElementById('catalog').scrollIntoView({block:'start',behavior:(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.input==='keyboard')?'auto':'smooth'});
@@ -838,17 +751,16 @@ function resizeImage(file,maxW,maxH,q=.84){return new Promise((resolve,reject)=>
 async function handleAvatar(e){const f=e.target.files?.[0];if(!f)return;const d=store();d.profile=d.profile||{};d.profile.avatar=await resizeImage(f,500,500,.88);save(d);refreshAll()}
 async function handleCover(e){const f=e.target.files?.[0];if(!f)return;const d=store();d.profile=d.profile||{};d.profile.cover=await resizeImage(f,1600,700,.84);save(d);refreshAll()}
 function saveProfile(){
-  const d=store();d.profile={...(d.profile||{}),name:document.getElementById("profileName").value.trim()||"Estudiante",institution:document.getElementById("institution").value.trim(),semester:document.getElementById("semester").value.trim(),interest:document.getElementById("interest").value.trim(),bio:document.getElementById("bio").value.trim()};save(d);refreshAll();alert("Perfil guardado.");
+  const d=store();d.profile={...(d.profile||{}),name:document.getElementById("profileName").value.trim()||"Estudiante",institution:document.getElementById("institution").value.trim(),semester:document.getElementById("semester").value.trim(),interest:document.getElementById("interest").value.trim(),bio:document.getElementById("bio").value.trim()};save(d);refreshAll();
+  const status=document.getElementById("profileSaveStatus");status.textContent="";requestAnimationFrame(()=>{status.textContent="Perfil guardado en este dispositivo."});
 }
 function renderProfile(){
   const p=store().profile||{},name=p.name||"Estudiante",meta=[p.institution,p.semester,p.interest].filter(Boolean).join(" · ")||"Perfil jurídico local";
-  document.getElementById("sideName").textContent=name;
-  document.getElementById("sideAvatar").innerHTML=avatarHTML(name,p.avatar);
   document.getElementById("profileDisplayName").textContent=name;
   document.getElementById("profileDisplayMeta").textContent=meta;
   document.getElementById("profileBioText").textContent=p.bio||"Tus preferencias se guardan solo en este navegador.";
   document.getElementById("profileAvatar").innerHTML=p.avatar?`<img class="profile-avatar" src="${p.avatar}" alt="Foto de perfil">`:avatarHTML(name,"","profile-avatar");
-  document.getElementById("profileCover").style.backgroundImage=p.cover?`linear-gradient(180deg,transparent 55%,rgba(19,29,45,.28)),url("${p.cover}")`:"";
+  document.getElementById("profileCover").style.backgroundImage=p.cover?`url("${p.cover}")`:"";
   document.getElementById("profileName").value=p.name||"";document.getElementById("institution").value=p.institution||"";document.getElementById("semester").value=p.semester||"";document.getElementById("interest").value=p.interest||"";document.getElementById("bio").value=p.bio||"";
 }
 function refreshStats(){
@@ -860,35 +772,34 @@ function refreshStats(){
   el("profileAvg").textContent=avg+"%";
   el("profileSavedCount").textContent=saved.length;
   const results=r.slice(0,5).map(x=>`<div class="activity"><div><strong>${esc(x.subject)}</strong><span>Evaluación · ${esc(x.date)}</span></div><div class="score">${Number(x.pct)||0}%</div></div>`);
-  const favorites=saved.slice(0,5).map(name=>`<div class="activity"><div><strong>${esc(name)}</strong><span>Norma favorita</span></div><button class="btn btn-soft" onclick="openSavedLawByIndex(${laws.findIndex(x=>x[0]===name)})">Ver</button></div>`);
+  const favorites=saved.slice(0,5).map(name=>`<div class="activity"><div><strong>${esc(name)}</strong><span>Norma guardada</span></div><button class="lex-button" type="button" onclick="openSavedLawByIndex(${laws.findIndex(x=>x[0]===name)})">Ver</button></div>`);
   el("profileActivity").innerHTML=results.concat(favorites).join("")||'<div class="empty">Todavía no tienes evaluaciones ni normas guardadas.</div>';
 }
 function openSavedLawByIndex(i){if(laws[i])openSavedLaw(laws[i][0]);}
 function openSavedLaw(name){
-  goById("biblioteca");
-  lexSwitchShelf("leyes");
-  document.getElementById("lawSaved").value="all";
-  document.getElementById("lawArea").value="Todas las áreas";
-  document.getElementById("lawType").value="Todos los tipos";
-  document.getElementById("lawSearch").value=name;
-  renderLibrary();
+  const index=laws.findIndex(x=>x[0]===name);
+  openLibrary("leyes");
+  if(index<0)return;
+  lexLibraryLimit=laws.length;
+  openLaw(index);
 }
 function refreshAll(){renderProfile();refreshStats();renderLibrary()}
 
 function applyTheme(theme){
   document.documentElement.dataset.theme=theme;
   const isDark=theme==="dark";
-  document.querySelector('meta[name="theme-color"]').setAttribute('content',isDark?'#18211f':'#f3f0e8');
-  document.getElementById("themeIcon").innerHTML=isDark?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>':'<svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4 9 9 0 1 0 20 15Z"/></svg>';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content',isDark?'#12151B':'#FFFFFF');
+  document.getElementById("themeIcon").innerHTML=isDark?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4 9 9 0 1 0 20 15Z"/></svg>';
   document.getElementById('themeToggle').setAttribute('aria-pressed',String(isDark));
-  document.getElementById("themeText").textContent=isDark?"Modo claro":"Modo oscuro";
+  document.getElementById("themeText").textContent="Modo oscuro";
+  document.getElementById('themeToggle').setAttribute('aria-label','Modo oscuro');
 }
 function toggleTheme(){
   const theme=document.documentElement.dataset.theme==="dark"?"light":"dark";
   try{localStorage.setItem("lexAppearance",theme)}catch(e){}
   applyTheme(theme);
 }
-try{applyTheme(localStorage.getItem("lexAppearance")==="light"?"light":"dark")}catch(e){applyTheme("light")}
+applyTheme(document.documentElement.dataset.theme==="dark"?"dark":"light");
 renderSubjects();renderLibraryFilters();refreshAll();restorePracticeDraft();
 if (!SIMULATOR_ENABLED && location.hash.startsWith("#exam=")) {
   history.replaceState(null, "", location.pathname + location.search);
@@ -903,109 +814,5 @@ if (!SIMULATOR_ENABLED && location.hash.startsWith("#exam=")) {
 <script src="simulator-flow.js"></script>
 <script src="learning-feedback.js"></script>
 <script src="campus.js"></script>
-<script>
-
-/* Visual collection: reuse the existing catalogue, storage and source records. */
-(()=>{
-  'use strict';
-  const host=document.querySelector('.library-heading');
-  const grid=document.getElementById('lawGrid');
-  if(!host||!grid)return;
-  const entries={
-    Constitucional:['Derecho Constitucional','Estado, derechos fundamentales y garantías.',' #263f60','#7796c24d','landmark'],
-    Civil:['Derecho Civil','Personas, bienes, obligaciones y relaciones jurídicas.','#583344','#c47c9955','scale'],
-    Niñez:['Niñez y Adolescencia','Protección integral, derechos y garantías.','#1f4b43','#67bda36b','shield'],
-    Penal:['Derecho Penal','Delitos, responsabilidad y justicia penal.','#493b5b','#af92d154','gavel'],
-    Procesal:['Derecho Procesal','Procedimientos, justicia y resolución de conflictos.','#35485c','#7899bd4f','book'],
-    Laboral:['Derecho Laboral','Trabajo, derechos y relaciones laborales.','#51432d','#c4a36361','people']
-  };
-  const fallback=[['#34465a','#829ebf50'],['#3a4d40','#83b29455'],['#513849','#c18eab55'],['#554630','#c4a36b55']];
-  const shapes={
-    landmark:'<path d="M20 44 64 15l44 29H20Zm8 6h72M32 54v36m21-36v36m22-36v36m21-36v36M24 94h80M18 102h92"/>',
-    scale:'<path d="M64 17v84M41 102h46M27 35h74M64 22l-37 13m37-13 37 13M27 35 12 66h30L27 35Zm74 0L86 66h30l-15-31ZM12 66q15 22 30 0m44 0q15 22 30 0"/><circle cx="64" cy="17" r="4"/>',
-    shield:'<path d="M64 12 102 27v26c0 26-17 42-38 55-21-13-38-29-38-55V27L64 12Z"/><path d="m46 61 12 12 25-29"/><path d="M19 34v20m90-20v20"/>',
-    gavel:'<path d="m40 24 13-13 26 26-13 13-26-26Zm-9 9 9-9 26 26-9 9-26-26Zm41 7 35 35-11 11-35-35M20 89h55v12H20zM15 106h65"/>',
-    people:'<circle cx="64" cy="32" r="13"/><circle cx="30" cy="42" r="9"/><circle cx="98" cy="42" r="9"/><path d="M40 91V74a24 24 0 0 1 48 0v17M12 86V70a18 18 0 0 1 22-17m82 33V70a18 18 0 0 0-22-17M40 91h48"/>',
-    book:'<path d="M64 26c-15-13-32-15-49-9v76c17-6 34-4 49 9 15-13 32-15 49-9V17c-17-6-34-4-49 9Zm0 0v76M25 35q17-3 29 5m-29 12q17-3 29 5m20-17q12-8 29-5M74 57q12-8 29-5"/>'
-  };
-  const getInfo=(area,i=0)=>entries[area]||['Derecho '+area,'Consulta las normas y fuentes de esta materia.',...fallback[i%fallback.length],'book'];
-  const art=(kind,large=true)=>large?
-    '<svg viewBox="0 0 260 130" aria-hidden="true"><g fill="none" stroke="#e9c98a" opacity=".24" stroke-width=".8"><circle cx="130" cy="65" r="60"/><circle cx="130" cy="65" r="48"/><path d="M20 65h220M130 2v126M46 24l168 82M46 106l168-82"/></g><g transform="translate(66 5)" fill="none" stroke="#f0d3a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shapes[kind]+'</g><g fill="#e9c98a" opacity=".7"><circle cx="33" cy="65" r="2"/><circle cx="227" cy="65" r="2"/><circle cx="130" cy="4" r="2"/><circle cx="130" cy="126" r="2"/></g></svg>':
-    '<svg viewBox="0 0 128 128" aria-hidden="true">'+shapes[kind].replaceAll('<path','<path stroke-width="5"').replaceAll('<circle','<circle stroke-width="5"')+'</svg>';
-  const arrow=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(d<0?'m14 6-6 6 6 6':'m10 6 6 6-6 6')+'"/></svg>';
-  const eyebrow=document.createElement('p');eyebrow.className='lex-eyebrow';eyebrow.textContent='Tu espacio jurídico';host.prepend(eyebrow);
-  const back=document.createElement('button');back.type='button';back.className='lex-back-areas';back.hidden=true;back.innerHTML=arrow(-1)+' Todas las materias';host.prepend(back);
-  const collection=document.createElement('section');collection.className='lex-collection';collection.setAttribute('aria-label','Explorar materias');
-  collection.innerHTML='<div class="lex-collection-bar"><span class="lex-collection-label">Explora por materia</span><div class="lex-carousel-controls"><span class="lex-carousel-count" id="lexCarouselCount" aria-live="polite"></span><button id="lexPrevArea" type="button" aria-label="Materia anterior">'+arrow(-1)+'</button><button id="lexNextArea" type="button" aria-label="Materia siguiente">'+arrow(1)+'</button></div></div><div id="lexTopicCarousel" class="lex-carousel" role="region" aria-label="Materias jurídicas" tabindex="0"></div>';
-  host.append(collection);
-  const rail=document.getElementById('lexTopicCarousel'),prev=document.getElementById('lexPrevArea'),next=document.getElementById('lexNextArea'),count=document.getElementById('lexCarouselCount');
-  const areas=[...new Set(laws.map(l=>l[1]))],priority=['Constitucional','Civil','Niñez','Penal','Procesal','Laboral'];
-  const order=[...priority.filter(a=>areas.includes(a)),...areas.filter(a=>!priority.includes(a))];
-  order.forEach((area,i)=>{
-    const info=getInfo(area,i),n=laws.filter(l=>l[1]===area).length;
-    const button=document.createElement('button');button.type='button';button.className='lex-topic';button.style.setProperty('--tone',info[2].trim());button.style.setProperty('--glow',info[3]);
-    button.innerHTML='<span class="lex-topic-kicker"><span>'+String(i+1).padStart(2,'0')+' / '+esc(area)+'</span><span>'+n+' '+(n===1?'norma':'normas')+'</span></span><span class="lex-topic-art">'+art(info[4])+'</span><h2>'+esc(info[0])+'</h2><p>'+esc(info[1])+'</p><span class="lex-topic-footer"><span>Explorar materia</span><span aria-hidden="true">→</span></span>';
-    button.addEventListener('click',()=>{
-      if(document.getElementById('catalog').classList.contains('reading'))return;
-      openLibrary('leyes',false);
-      document.getElementById('lawSearch').value='';
-      document.getElementById('lawType').selectedIndex=0;
-      document.getElementById('lawArea').value=area;
-      renderLibrary();
-      const title=document.getElementById('libraryHeading');title.tabIndex=-1;title.focus({preventScroll:true});
-    });
-    rail.append(button);
-  });
-  function syncRail(){
-    if(collection.hidden)return;
-    const first=rail.firstElementChild;
-    const gap=Number.parseFloat(getComputedStyle(rail).columnGap)||0;
-    const step=(first?.getBoundingClientRect().width||1)+gap;
-    const current=Math.min(order.length,Math.max(1,Math.round(rail.scrollLeft/step)+1));
-    count.textContent=String(current).padStart(2,'0')+' / '+String(order.length).padStart(2,'0');
-    prev.disabled=rail.scrollLeft<=2;next.disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-2;
-  }
-  function move(d){
-    const step=rail.firstElementChild?.getBoundingClientRect().width||280;
-    rail.scrollBy({left:d*(step+(Number.parseFloat(getComputedStyle(rail).columnGap)||0)),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-  }
-  prev.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
-  rail.addEventListener('scroll',syncRail,{passive:true});window.addEventListener('resize',syncRail);
-  rail.addEventListener('keydown',e=>{if(e.target===rail&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}});
-  back.addEventListener('click',()=>{openLibrary('leyes');document.getElementById('libraryHeading').tabIndex=-1;document.getElementById('libraryHeading').focus({preventScroll:true})});
-  const originalHeading=updateLibraryHeading;
-  updateLibraryHeading=function(){
-    originalHeading();
-    const area=document.getElementById('lawArea').value,q=document.getElementById('lawSearch').value.trim(),type=document.getElementById('lawType').value;
-    const onLaws=lexShelf==='leyes',home=onLaws&&area==='Todas las áreas'&&!q&&type==='Todos los tipos';
-    collection.hidden=!home;back.hidden=!onLaws||home;eyebrow.hidden=!onLaws;
-    if(home){
-      document.getElementById('libraryHeading').textContent='¿Qué estudiamos hoy?';
-      document.getElementById('libraryIntro').textContent='Elige una materia, descubre sus normas y construye tu propia biblioteca jurídica.';
-      document.getElementById('catalogIndexTitle').textContent='Explorar normas';
-      requestAnimationFrame(syncRail);
-    }else if(onLaws&&area!=='Todas las áreas'){
-      const info=getInfo(area,order.indexOf(area));
-      document.getElementById('libraryHeading').textContent=info[0];
-      document.getElementById('libraryIntro').textContent=info[1];
-      document.getElementById('catalogIndexTitle').textContent='Normas de la materia';
-    }else document.getElementById('catalogIndexTitle').textContent=lexShelf==='guardadas'?'Normas guardadas':'Resultados de la búsqueda';
-  };
-  const originalRender=renderLibrary;
-  renderLibrary=function(){
-    originalRender();
-    grid.querySelectorAll('.catalog-entry').forEach(entry=>{
-      const index=Number(entry.dataset.lawIndex),law=laws[index],button=entry.querySelector('.catalog-select');
-      if(!law||!button||button.querySelector('.lex-law-top'))return;
-      const info=getInfo(law[1],order.indexOf(law[1]));
-      const top=document.createElement('span');top.className='lex-law-top';top.innerHTML=art(info[4],false)+'<span>Ficha '+String(index+1).padStart(2,'0')+'</span>';
-      const summary=document.createElement('p');summary.className='lex-law-summary';summary.textContent=law[3];
-      button.prepend(top);button.querySelector('.catalog-open')?.before(summary);
-    });
-  };
-  renderLibrary();
-})();
-
-</script>
 </body>
 </html>
