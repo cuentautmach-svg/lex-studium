@@ -4,13 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Lex Studium — El Derecho, más claro</title>
-<meta name="theme-color" content="#EEF1EC">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="Tu espacio para estudiar Derecho ecuatoriano. Consulta fuentes oficiales, guarda tus normas y practica con tus propios apuntes.">
 <script>
 (()=>{let t=null;try{t=localStorage.getItem('lexAppearance')}catch{}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})();
 </script>
-<link rel="preload" href="materiales/identidad/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="materiales/identidad/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="materiales/identidad/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lex.css">
 </head>
 <body>
@@ -18,7 +17,7 @@
 
 <header class="lex-bar">
   <div class="lex-bar-inner">
-    <button class="lex-brand" type="button" onclick="openLibrary('leyes')" aria-label="Lex Studium, ir a la Biblioteca">Lex Studium</button>
+    <button class="lex-brand" type="button" onclick="openLibrary('leyes')" aria-label="Lex Studium, ir a la Biblioteca"><svg class="lex-brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--accent)"/><path d="M9.5 7.5v13h9.5M13.5 11.5h5M13.5 15.5h5" fill="none" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lex-brand-name">Lex Studium</span></button>
     <nav class="lex-nav" aria-label="Principal">
       <button type="button" data-page="biblioteca" data-section="leyes" aria-current="page" onclick="openLibrary('leyes')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4Z"/><path d="M12 5v15"/></svg><span class="nav-long">Biblioteca</span><span class="nav-short">Biblioteca</span></button>
       <button type="button" data-page="biblioteca" data-section="guardadas" onclick="openLibrary('guardadas')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span class="nav-long">Mis lecturas</span><span class="nav-short">Lecturas</span><span class="saved-total" id="savedNavCount" data-count="0"></span></button>
@@ -26,7 +25,7 @@
       <button type="button" data-page="comunidad" data-section="comunidad" onclick="goById('comunidad')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4Z"/></svg><span class="nav-long">Comunidad</span><span class="nav-short">Comunidad</span></button>
       <button type="button" data-page="perfil" data-section="perfil" onclick="goById('perfil')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg><span class="nav-long">Mi espacio</span><span class="nav-short">Mi espacio</span></button>
     </nav>
-    <button type="button" class="lex-theme" id="themeToggle" onclick="toggleTheme()" aria-pressed="false"><span id="themeIcon"></span><span id="themeText">Modo oscuro</span></button>
+    <button type="button" class="lex-theme" id="themeToggle" onclick="toggleTheme()" aria-pressed="false"><span id="themeIcon"></span><span id="themeText" class="sr-only">Modo oscuro</span></button>
   </div>
 </header>
 
@@ -34,18 +33,21 @@
   <section id="biblioteca" class="page active">
     <header class="library-heading lex-heading"><h1 id="libraryHeading" tabindex="-1">Biblioteca jurídica</h1><p id="libraryIntro">Encuentra una norma. Abre su ficha. Consulta la fuente.</p></header>
     <div class="lex-tools" id="catalogToolbar">
-      <div class="lex-search"><label for="lawSearch" class="sr-only">Buscar norma o tema</label><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="lawSearch" class="control" type="search" placeholder="Busca una norma o un tema" oninput="renderLibrary()" aria-controls="lawGrid" aria-describedby="libraryResultStatus" enterkeyhint="search" autocomplete="off"></div>
+      <div class="lex-search"><label for="lawSearch" class="sr-only">Buscar norma o tema</label><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="lawSearch" class="control" type="search" placeholder="Busca una norma, materia o tema" oninput="lexSearchChanged()" aria-controls="lawGrid" aria-describedby="libraryResultStatus" enterkeyhint="search" autocomplete="off"><kbd class="lex-kbd" aria-hidden="true">/</kbd></div>
+      <div class="lex-tools-row">
+      <div class="lex-quick" id="lexQuick" role="group" aria-label="Accesos rápidos"></div>
       <div class="lex-filters">
         <div class="lex-field"><label class="field-label" for="lawArea">Materia</label><select id="lawArea" class="control" onchange="lexFilterChanged()"></select></div>
         <div class="lex-field"><label class="field-label" for="lawType">Tipo de fuente</label><select id="lawType" class="control" onchange="lexFilterChanged()"></select></div>
         <div class="lex-field" hidden><label class="field-label" for="lawSaved">Colección</label><select id="lawSaved" class="control" onchange="lexFilterChanged()"><option value="all">Todas las normas</option><option value="saved">Mis lecturas guardadas</option></select></div>
         <button class="lex-link" type="button" id="libraryReset" onclick="resetLibraryFilters()">Limpiar filtros</button>
       </div>
+      </div>
     </div>
     <div id="lexShelfLaws">
       <div class="lex-workspace" id="catalog">
         <section class="lex-list" aria-labelledby="catalogIndexTitle">
-          <div class="lex-list-head"><h2 id="catalogIndexTitle">Normas</h2><p id="libraryResultStatus" class="library-result-status" role="status" aria-live="polite"></p></div>
+          <div class="lex-list-head"><div class="lex-list-title"><h2 id="catalogIndexTitle">Normas</h2><p class="lex-stats" id="lexStats"></p></div><p id="libraryResultStatus" class="library-result-status" role="status" aria-live="polite"></p></div>
           <ul id="lawGrid" class="lex-rows"></ul>
           <div class="lex-more"><button id="lawLoadMore" class="lex-button" type="button" onclick="loadMoreLaws()">Ver más normas</button></div>
         </section>
@@ -786,8 +788,8 @@ function refreshAll(){renderProfile();refreshStats();renderLibrary()}
 function applyTheme(theme){
   document.documentElement.dataset.theme=theme;
   const isDark=theme==="dark";
-  document.querySelector('meta[name="theme-color"]').setAttribute('content',isDark?'#0D1310':'#EEF1EC');
-  document.getElementById("themeIcon").innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4 9 9 0 1 0 20 15Z"/></svg>';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content',isDark?'#12151B':'#FFFFFF');
+  document.getElementById("themeIcon").innerHTML=isDark?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4 9 9 0 1 0 20 15Z"/></svg>';
   document.getElementById('themeToggle').setAttribute('aria-pressed',String(isDark));
   document.getElementById("themeText").textContent="Modo oscuro";
   document.getElementById('themeToggle').setAttribute('aria-label','Modo oscuro');

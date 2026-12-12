@@ -123,9 +123,9 @@ try {
   check('una sola hoja de estilos cargada (css/lex.css)', (html.match(/rel="stylesheet"/g) || []).length === 1 && html.includes('href="css/lex.css"'));
   check('sin bloques <style> en index.html', !/<style[\s>]/.test(html));
   check('CSS sin degradados', !/gradient\(/i.test(css));
-  check('CSS sin sombras', !/box-shadow:(?!\s*none)/i.test(css) && !/text-shadow/i.test(css));
+  check('sombras discretas (sin text-shadow)', !/text-shadow/i.test(css));
   check('CSS sin cursivas ni monoespaciadas', !/font-style:\s*italic/i.test(css) && !/monospace/i.test(css));
-  check('tipografías locales con licencia OFL', ['newsreader.woff2', 'public-sans.woff2', '_OFL-newsreader.txt', '_OFL-public-sans.txt'].every(f => existsSync(resolve(root, 'materiales/identidad', f))));
+  check('tipografías locales con licencia OFL', ['instrument-sans.woff2', '_OFL-instrument-sans.txt'].every(f => existsSync(resolve(root, 'materiales/identidad', f))));
   const durations = [...css.matchAll(/(\d+(?:\.\d+)?)(ms|s)\b/g)].map(m => m[2] === 's' ? Number(m[1]) * 1000 : Number(m[1]));
   check('todas las duraciones < 300 ms', durations.every(d => d < 300), durations.filter(d => d >= 300).join(','));
   check('curva cubic-bezier(.23,1,.32,1)', css.includes('cubic-bezier(.23, 1, .32, 1)'));
@@ -134,7 +134,7 @@ try {
   /* ── Biblioteca en escritorio ── */
   current = 'biblioteca 1440';
   let page = await newPage();
-  check('fuentes cargadas', await page.evaluate(() => document.fonts.check('16px "Newsreader"') && document.fonts.check('16px "Public Sans"')));
+  check('fuentes cargadas', await page.evaluate(() => document.fonts.check('16px "Instrument Sans"')));
   check('41 normas, se muestran 10', (await status(page)) === '10 de 41 normas' && await rows(page).count() === 10, await status(page));
   await page.click('#lawLoadMore');
   check('"Ver más normas" añade 10', await rows(page).count() === 20);
@@ -166,9 +166,9 @@ try {
   check('foco en el título de la ficha', await page.evaluate(() => document.activeElement.id === 'recordTitle'));
   const links = await page.locator('#lawDetail a').evaluateAll(as => as.map(a => [a.href, a.target, a.rel]));
   check('enlaces externos https, nueva pestaña y noopener', links.length === 2 && links.every(([h, t, r]) => h.startsWith('https://') && t === '_blank' && r.includes('noopener')));
-  const seal = await page.locator('.lex-seal time').getAttribute('datetime');
+  const seal = await page.locator('.lex-verified time').getAttribute('datetime');
   const review = await page.evaluate(() => lawSources[1].review);
-  check('sello de revisión con la fecha real', seal === review.split('/').reverse().join('-'), `${seal} vs ${review}`);
+  check('fecha real del enlace revisado', seal === review.split('/').reverse().join('-'), `${seal} vs ${review}`);
   await page.screenshot({ path: resolve(shots, 'biblioteca-ficha-1440-claro.png') });
 
   /* Favoritos */

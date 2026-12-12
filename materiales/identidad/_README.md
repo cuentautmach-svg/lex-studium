@@ -1,9 +1,7 @@
-# Tipografías de la identidad visual
+# Tipografía de la identidad visual
 
-Newsreader y Public Sans se alojan con el proyecto para no depender de servicios externos. Son los archivos WOFF2 variables (subconjunto latino, eje de peso) publicados por Fontsource en npm (`@fontsource-variable/newsreader` y `@fontsource-variable/public-sans`, versión 5.3.1), con sus licencias SIL OFL 1.1 adjuntas (`_OFL-*.txt`).
+Instrument Sans se aloja con el proyecto para no depender de servicios externos. Es el archivo WOFF2 variable (subconjunto latino, ejes de peso 400–700 y anchura 75–100 %) publicado por Fontsource en npm (`@fontsource-variable/instrument-sans`, versión 5.3.1), con su licencia SIL OFL 1.1 adjunta (`_OFL-instrument-sans.txt`).
 
-Se usa esta carpeta pública para que las fuentes funcionen en GitHub Pages. Los archivos WOFF2 no forman parte de los formatos del material compartido, y los archivos con prefijo `_` se excluyen de su listado.
+Se usa esta carpeta pública para que la fuente funcione en GitHub Pages. Los archivos WOFF2 no forman parte de los formatos del material compartido, y los archivos con prefijo `_` se excluyen de su listado.
 
-Fuentes originales:
-- https://github.com/productiontype/Newsreader
-- https://github.com/uswds/public-sans
+Fuente original: https://github.com/Instrument/instrument-sans

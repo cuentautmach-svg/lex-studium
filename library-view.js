@@ -13,6 +13,32 @@ const lexIcon = path => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true
 const lexExternal = lexIcon('<path d="M7 17 17 7M8 7h9v9"/>');
 const lexBookmark = () => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4Z"/></svg>';
 const lexMonths = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const lexTypeCodes = { 'Constitución': 'CRE', 'Código': 'CÓD', 'Ley orgánica': 'LO', 'Ley': 'LEY', 'Normativa': 'NOR', 'Reglamento': 'REG', 'Jurisprudencia': 'JUR' };
+const lexTypeCode = type => lexTypeCodes[type] || type.slice(0, 3).toUpperCase();
+const lexQuickSearches = [['Constitución', 'constitucion'], ['COIP', 'coip'], ['Código Civil', 'codigo civil'], ['COGEP', 'cogep'], ['Código del Trabajo', 'codigo del trabajo'], ['Datos personales', 'datos personales']];
+
+/* Accesos rápidos y cifras reales del catálogo. Se llama cuando los datos ya están cargados. */
+function lexInitHome() {
+  const quick = document.getElementById('lexQuick');
+  if (quick) quick.innerHTML = lexQuickSearches.map(([label, query]) => `<button class="lex-chip" type="button" data-query="${esc(query)}" aria-pressed="false" onclick="lexQuickSearch(this.dataset.query)">${esc(label)}</button>`).join('');
+  const stats = document.getElementById('lexStats');
+  if (stats) {
+    const latest = lawSources.map(source => lexReviewDate(source.review)).filter(Boolean).sort((a, b) => b.iso.localeCompare(a.iso))[0];
+    stats.innerHTML = latest ? `Enlaces revisados al <time datetime="${latest.iso}">${latest.text}</time>` : '';
+  }
+  lexSyncQuick();
+}
+function lexSyncQuick() {
+  const query = lexNormalizeSearch(document.getElementById('lawSearch')?.value || '').trim();
+  document.querySelectorAll('.lex-chip[data-query]').forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.query === query)));
+}
+function lexQuickSearch(query) {
+  const input = document.getElementById('lawSearch');
+  input.value = lexNormalizeSearch(input.value).trim() === query ? '' : query;
+  lexAnimateList = true;
+  renderLibrary();
+}
+function lexSearchChanged() { renderLibrary(); }
 
 function lexMotionAllowed() {
   return document.documentElement.dataset.input !== 'keyboard' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -58,7 +84,7 @@ function renderLibrary() {
     const saved = favorites.has(law[0]);
     const selected = index === lexSelectedLaw;
     return `<li class="lex-row catalog-entry${selected ? ' selected' : ''}" data-law-index="${index}" style="--i:${Math.min(position, 7)}">
-      <button class="lex-row-open catalog-select" type="button" data-law-index="${index}" aria-controls="lawDetail"${selected ? ' aria-current="true"' : ''} onclick="openLaw(${index}, this)"><span class="lex-row-title catalog-title" id="lawTitle${index}">${esc(law[0])}</span><span class="lex-row-meta">${esc(law[1])} · ${esc(law[2])}</span></button>
+      <button class="lex-row-open catalog-select" type="button" data-law-index="${index}" aria-controls="lawDetail"${selected ? ' aria-current="true"' : ''} onclick="openLaw(${index}, this)"><span class="lex-doc-badge" aria-hidden="true">${esc(lexTypeCode(law[2]))}</span><span class="lex-row-text"><span class="lex-row-title catalog-title" id="lawTitle${index}">${esc(law[0])}</span><span class="lex-row-meta"><span class="lex-tag">${esc(law[1])}</span><span>${esc(law[2])}</span></span></span></button>
       <button class="lex-row-save save-law${saved ? ' saved' : ''}" type="button" data-law-index="${index}" aria-label="${saved ? 'Quitar de Mis lecturas' : 'Guardar en Mis lecturas'}: ${esc(law[0])}" aria-pressed="${saved}" onclick="toggleSavedByIndex(${index})">${lexBookmark()}</button>
     </li>`;
   }).join('') : `<li class="lex-empty catalog-empty"><h3>${savedOnly ? 'Aún no guardas ninguna norma.' : 'No encontramos esa norma.'}</h3><p>${savedOnly ? 'Usa el marcador junto a cada norma para tenerla aquí.' : 'Prueba con otra palabra o cambia los filtros.'}</p><button class="lex-link" type="button" onclick="${savedOnly ? "openLibrary('leyes')" : 'resetLibraryFilters()'}">${savedOnly ? 'Explorar la biblioteca' : 'Limpiar búsqueda y filtros'}</button></li>`;
@@ -73,6 +99,7 @@ function renderLibrary() {
   const savedCount = document.getElementById('savedNavCount');
   if (savedCount) { savedCount.textContent = favorites.size; savedCount.dataset.count = favorites.size; savedCount.setAttribute('aria-label', `${favorites.size} guardadas`); }
   if (typeof syncCampusNavigation === 'function') syncCampusNavigation();
+  lexSyncQuick();
   if (lexAnimateList) { lexAnimateList = false; lexPlayEntrance(grid); }
   if (focusedFavorite !== null) {
     const replacement = grid.querySelector(`.lex-row-save[data-law-index="${focusedFavorite}"]`);
@@ -95,18 +122,15 @@ function renderLawDetail() {
   const url = /^https:\/\//.test(reference.url) ? reference.url : '';
   const pdf = /^https:\/\//.test(reference.pdf || '') ? reference.pdf : '';
   const reviewed = lexReviewDate(reference.review);
-  const seal = reviewed
-    ? `<time datetime="${reviewed.iso}">${reviewed.text}</time>`
-    : `<span>${esc(reference.review)}</span>`;
+  const reviewedText = reviewed ? `<time datetime="${reviewed.iso}">${reviewed.text}</time>` : esc(reference.review);
   pane.innerHTML = `${back}<div class="lex-record-body">
+    <div class="lex-record-kind"><span class="lex-doc-badge" aria-hidden="true">${esc(lexTypeCode(law[2]))}</span><span><b>${esc(law[2])}</b>${esc(law[1])}</span></div>
     <h2 id="recordTitle" class="lex-record-title" tabindex="-1">${esc(law[0])}</h2>
-    <p class="lex-record-meta">${esc(law[2])} · ${esc(law[1])}</p>
     <p class="lex-record-summary">${esc(law[3])}</p>
     <div class="lex-record-actions">${url ? `<a class="lex-button primary record-source" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Consultar fuente oficial${lexExternal}</a>` : '<span class="lex-unavailable">Fuente no disponible</span>'}${pdf ? `<a class="lex-button record-pdf" href="${esc(pdf)}" target="_blank" rel="noopener noreferrer">Abrir PDF${lexExternal}</a>` : ''}<button id="detailSave" class="lex-button lex-save${saved ? ' saved' : ''}" type="button" aria-pressed="${saved}" onclick="toggleSavedByIndex(${index})">${lexBookmark()}${saved ? 'Guardada' : 'Guardar'}</button></div>
     <dl class="lex-facts"><div><dt>Materia</dt><dd>${esc(law[1])}</dd></div><div><dt>Tipo de fuente</dt><dd>${esc(law[2])}</dd></div>${reference.edition ? `<div><dt>Edición o referencia</dt><dd>${esc(reference.edition)}</dd></div>` : ''}</dl>
     <p class="lex-note law-note">${esc(reference.note)}</p>
-    <div class="lex-seal" role="group" aria-label="Sello de revisión"><span class="lex-seal-label">Enlace revisado</span>${seal}<span class="lex-seal-org">Lex Studium</span></div>
-    <p class="lex-seal-caption">Contrasta siempre las reformas vigentes en el Registro Oficial.</p>
+    <div class="lex-verified">${lexIcon('<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/>')}<p>Enlace revisado el ${reviewedText}<span>Contrasta siempre las reformas vigentes en el Registro Oficial.</span></p></div>
   </div>`;
 }
 
@@ -162,7 +186,7 @@ function resetLibraryFilters() {
 }
 function updateLibraryHeading() {
   const headings = {
-    leyes: ['Biblioteca jurídica', 'Encuentra una norma. Abre su ficha. Consulta la fuente.'],
+    leyes: ['El Derecho ecuatoriano, en una sola búsqueda.', `${laws.length} normas con enlace a su fuente oficial, organizadas por materia y tipo. Abre la ficha y consulta el texto vigente.`],
     guardadas: ['Mis lecturas', 'Las normas que guardaste en este dispositivo.'],
     archivos: ['Material compartido', 'Apuntes, guías y documentos subidos por la administración. Consúltalos y descárgalos gratis.']
   };

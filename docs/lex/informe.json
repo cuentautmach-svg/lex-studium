@@ -1,6 +1,6 @@
 {
-  "fecha": "2026-12-12T18:17:37.880Z",
-  "navegador": "158.0.4370.61",
+  "fecha": "2026-12-12T18:28:31.854Z",
+  "navegador": "159.0.4402.55",
   "anchos": [
     320,
     360,
@@ -13,8 +13,8 @@
     1920
   ],
   "peso": {
-    "kb": 187,
-    "requests": 9,
+    "kb": 170,
+    "requests": 8,
     "cls": 0
   },
   "total": 467,
@@ -47,7 +47,7 @@
     },
     {
       "group": "estructura",
-      "name": "CSS sin sombras",
+      "name": "sombras discretas (sin text-shadow)",
       "ok": true,
       "detail": ""
     },
@@ -179,7 +179,7 @@
     },
     {
       "group": "biblioteca 1440",
-      "name": "sello de revisión con la fecha real",
+      "name": "fecha real del enlace revisado",
       "ok": true,
       "detail": ""
     },
@@ -473,7 +473,7 @@
     },
     {
       "group": "320px claro",
-      "name": "biblioteca: contraste AA (37 textos)",
+      "name": "biblioteca: contraste AA (55 textos)",
       "ok": true,
       "detail": ""
     },
@@ -605,7 +605,7 @@
     },
     {
       "group": "360px claro",
-      "name": "biblioteca: contraste AA (37 textos)",
+      "name": "biblioteca: contraste AA (55 textos)",
       "ok": true,
       "detail": ""
     },
@@ -737,7 +737,7 @@
     },
     {
       "group": "390px claro",
-      "name": "biblioteca: contraste AA (37 textos)",
+      "name": "biblioteca: contraste AA (55 textos)",
       "ok": true,
       "detail": ""
     },
@@ -869,7 +869,7 @@
     },
     {
       "group": "600px claro",
-      "name": "biblioteca: contraste AA (37 textos)",
+      "name": "biblioteca: contraste AA (55 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1001,7 +1001,7 @@
     },
     {
       "group": "768px claro",
-      "name": "biblioteca: contraste AA (37 textos)",
+      "name": "biblioteca: contraste AA (55 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1133,7 +1133,7 @@
     },
     {
       "group": "1024px claro",
-      "name": "biblioteca: contraste AA (52 textos)",
+      "name": "biblioteca: contraste AA (69 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1157,7 +1157,7 @@
     },
     {
       "group": "1024px claro",
-      "name": "ficha: contraste AA (55 textos)",
+      "name": "ficha: contraste AA (72 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1181,7 +1181,7 @@
     },
     {
       "group": "1024px claro",
-      "name": "material: contraste AA (27 textos)",
+      "name": "material: contraste AA (26 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1205,7 +1205,7 @@
     },
     {
       "group": "1024px claro",
-      "name": "comunidad: contraste AA (14 textos)",
+      "name": "comunidad: contraste AA (13 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1229,7 +1229,7 @@
     },
     {
       "group": "1024px claro",
-      "name": "mi-espacio: contraste AA (35 textos)",
+      "name": "mi-espacio: contraste AA (34 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1265,7 +1265,7 @@
     },
     {
       "group": "1280px claro",
-      "name": "biblioteca: contraste AA (52 textos)",
+      "name": "biblioteca: contraste AA (69 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1289,7 +1289,7 @@
     },
     {
       "group": "1280px claro",
-      "name": "ficha: contraste AA (55 textos)",
+      "name": "ficha: contraste AA (72 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1313,7 +1313,7 @@
     },
     {
       "group": "1280px claro",
-      "name": "material: contraste AA (27 textos)",
+      "name": "material: contraste AA (26 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1337,7 +1337,7 @@
     },
     {
       "group": "1280px claro",
-      "name": "comunidad: contraste AA (14 textos)",
+      "name": "comunidad: contraste AA (13 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1361,7 +1361,7 @@
     },
     {
       "group": "1280px claro",
-      "name": "mi-espacio: contraste AA (35 textos)",
+      "name": "mi-espacio: contraste AA (34 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1397,7 +1397,7 @@
     },
     {
       "group": "1440px claro",
-      "name": "biblioteca: contraste AA (52 textos)",
+      "name": "biblioteca: contraste AA (69 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1421,7 +1421,7 @@
     },
     {
       "group": "1440px claro",
-      "name": "ficha: contraste AA (55 textos)",
+      "name": "ficha: contraste AA (72 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1445,7 +1445,7 @@
     },
     {
       "group": "1440px claro",
-      "name": "material: contraste AA (27 textos)",
+      "name": "material: contraste AA (26 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1469,7 +1469,7 @@
     },
     {
       "group": "1440px claro",
-      "name": "comunidad: contraste AA (14 textos)",
+      "name": "comunidad: contraste AA (13 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1493,7 +1493,7 @@
     },
     {
       "group": "1440px claro",
-      "name": "mi-espacio: contraste AA (35 textos)",
+      "name": "mi-espacio: contraste AA (34 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1529,7 +1529,7 @@
     },
     {
       "group": "1920px claro",
-      "name": "biblioteca: contraste AA (52 textos)",
+      "name": "biblioteca: contraste AA (69 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1553,7 +1553,7 @@
     },
     {
       "group": "1920px claro",
-      "name": "ficha: contraste AA (55 textos)",
+      "name": "ficha: contraste AA (72 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1577,7 +1577,7 @@
     },
     {
       "group": "1920px claro",
-      "name": "material: contraste AA (27 textos)",
+      "name": "material: contraste AA (26 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1601,7 +1601,7 @@
     },
     {
       "group": "1920px claro",
-      "name": "comunidad: contraste AA (14 textos)",
+      "name": "comunidad: contraste AA (13 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1625,7 +1625,7 @@
     },
     {
       "group": "1920px claro",
-      "name": "mi-espacio: contraste AA (35 textos)",
+      "name": "mi-espacio: contraste AA (34 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1661,7 +1661,7 @@
     },
     {
       "group": "320px oscuro",
-      "name": "biblioteca: contraste AA (37 textos)",
+      "name": "biblioteca: contraste AA (55 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1793,7 +1793,7 @@
     },
     {
       "group": "360px oscuro",
-      "name": "biblioteca: contraste AA (37 textos)",
+      "name": "biblioteca: contraste AA (55 textos)",
       "ok": true,
       "detail": ""
     },
@@ -1925,7 +1925,7 @@
     },
     {
       "group": "390px oscuro",
-      "name": "biblioteca: contraste AA (37 textos)",
+      "name": "biblioteca: contraste AA (55 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2057,7 +2057,7 @@
     },
     {
       "group": "600px oscuro",
-      "name": "biblioteca: contraste AA (37 textos)",
+      "name": "biblioteca: contraste AA (55 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2189,7 +2189,7 @@
     },
     {
       "group": "768px oscuro",
-      "name": "biblioteca: contraste AA (37 textos)",
+      "name": "biblioteca: contraste AA (55 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2321,7 +2321,7 @@
     },
     {
       "group": "1024px oscuro",
-      "name": "biblioteca: contraste AA (52 textos)",
+      "name": "biblioteca: contraste AA (69 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2345,7 +2345,7 @@
     },
     {
       "group": "1024px oscuro",
-      "name": "ficha: contraste AA (55 textos)",
+      "name": "ficha: contraste AA (72 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2369,7 +2369,7 @@
     },
     {
       "group": "1024px oscuro",
-      "name": "material: contraste AA (27 textos)",
+      "name": "material: contraste AA (26 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2393,7 +2393,7 @@
     },
     {
       "group": "1024px oscuro",
-      "name": "comunidad: contraste AA (14 textos)",
+      "name": "comunidad: contraste AA (13 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2417,7 +2417,7 @@
     },
     {
       "group": "1024px oscuro",
-      "name": "mi-espacio: contraste AA (35 textos)",
+      "name": "mi-espacio: contraste AA (34 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2453,7 +2453,7 @@
     },
     {
       "group": "1280px oscuro",
-      "name": "biblioteca: contraste AA (52 textos)",
+      "name": "biblioteca: contraste AA (69 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2477,7 +2477,7 @@
     },
     {
       "group": "1280px oscuro",
-      "name": "ficha: contraste AA (55 textos)",
+      "name": "ficha: contraste AA (72 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2501,7 +2501,7 @@
     },
     {
       "group": "1280px oscuro",
-      "name": "material: contraste AA (27 textos)",
+      "name": "material: contraste AA (26 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2525,7 +2525,7 @@
     },
     {
       "group": "1280px oscuro",
-      "name": "comunidad: contraste AA (14 textos)",
+      "name": "comunidad: contraste AA (13 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2549,7 +2549,7 @@
     },
     {
       "group": "1280px oscuro",
-      "name": "mi-espacio: contraste AA (35 textos)",
+      "name": "mi-espacio: contraste AA (34 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2585,7 +2585,7 @@
     },
     {
       "group": "1440px oscuro",
-      "name": "biblioteca: contraste AA (52 textos)",
+      "name": "biblioteca: contraste AA (69 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2609,7 +2609,7 @@
     },
     {
       "group": "1440px oscuro",
-      "name": "ficha: contraste AA (55 textos)",
+      "name": "ficha: contraste AA (72 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2633,7 +2633,7 @@
     },
     {
       "group": "1440px oscuro",
-      "name": "material: contraste AA (27 textos)",
+      "name": "material: contraste AA (26 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2657,7 +2657,7 @@
     },
     {
       "group": "1440px oscuro",
-      "name": "comunidad: contraste AA (14 textos)",
+      "name": "comunidad: contraste AA (13 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2681,7 +2681,7 @@
     },
     {
       "group": "1440px oscuro",
-      "name": "mi-espacio: contraste AA (35 textos)",
+      "name": "mi-espacio: contraste AA (34 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2717,7 +2717,7 @@
     },
     {
       "group": "1920px oscuro",
-      "name": "biblioteca: contraste AA (52 textos)",
+      "name": "biblioteca: contraste AA (69 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2741,7 +2741,7 @@
     },
     {
       "group": "1920px oscuro",
-      "name": "ficha: contraste AA (55 textos)",
+      "name": "ficha: contraste AA (72 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2765,7 +2765,7 @@
     },
     {
       "group": "1920px oscuro",
-      "name": "material: contraste AA (27 textos)",
+      "name": "material: contraste AA (26 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2789,7 +2789,7 @@
     },
     {
       "group": "1920px oscuro",
-      "name": "comunidad: contraste AA (14 textos)",
+      "name": "comunidad: contraste AA (13 textos)",
       "ok": true,
       "detail": ""
     },
@@ -2813,7 +2813,7 @@
     },
     {
       "group": "1920px oscuro",
-      "name": "mi-espacio: contraste AA (35 textos)",
+      "name": "mi-espacio: contraste AA (34 textos)",
       "ok": true,
       "detail": ""
     },
