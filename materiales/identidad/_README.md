@@ -1,11 +1,9 @@
 # Tipografías de la identidad visual
 
-Fraunces (normal y cursiva) y Manrope se alojan con el proyecto para evitar solicitudes a servicios externos. Los archivos WOFF se convirtieron con fontTools desde las fuentes variables TTF del repositorio oficial de Google Fonts, conservando las licencias SIL OFL adjuntas.
+Newsreader y Public Sans se alojan con el proyecto para no depender de servicios externos. Son los archivos WOFF2 variables (subconjunto latino, eje de peso) publicados por Fontsource en npm (`@fontsource-variable/newsreader` y `@fontsource-variable/public-sans`, versión 5.3.1), con sus licencias SIL OFL 1.1 adjuntas (`_OFL-*.txt`).
 
-Se usa esta ruta pública existente para que las fuentes funcionen tanto en GitHub Pages como con el servidor actual, sin cambiar el backend. Los archivos WOFF no forman parte de los formatos del catálogo jurídico y los archivos con prefijo `_` se excluyen de su listado.
+Se usa esta carpeta pública para que las fuentes funcionen en GitHub Pages. Los archivos WOFF2 no forman parte de los formatos del material compartido, y los archivos con prefijo `_` se excluyen de su listado.
 
 Fuentes originales:
-- https://github.com/google/fonts/tree/main/ofl/fraunces
-- https://github.com/google/fonts/tree/main/ofl/manrope
-
-Para esta revisión se conservan los caracteres latinos, españoles, puntuación y símbolos empleados; Fraunces fija SOFT=25, WONK=1 y opsz=32 y mantiene el peso variable. La conversión y el subconjunto se realizaron con fontTools, sin añadir dependencias de ejecución.
+- https://github.com/productiontype/Newsreader
+- https://github.com/uswds/public-sans
