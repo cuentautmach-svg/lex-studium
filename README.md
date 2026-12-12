@@ -1,43 +1,39 @@
 # Lex Studium
 
-Biblioteca de estudio de Derecho ecuatoriano: 41 normas y fuentes institucionales, búsqueda, filtros, favoritos locales y materiales públicos. El perfil se guarda en el navegador. Comunidad permanece como «Próximamente» y el simulador conserva su pausa temporal en `main`.
+Biblioteca de estudio de Derecho ecuatoriano: 41 normas con sus fuentes institucionales, búsqueda sin tildes, filtros por materia y tipo, favoritos («Mis lecturas»), material compartido desde GitHub y un perfil local («Mi espacio»). Todo se guarda en el navegador; no hay backend ni registro. Comunidad aparece como «Próximamente» y el simulador está en pausa (`SIMULATOR_ENABLED = false` en `index.html`).
 
-## Sala de consulta
+## Diseño Atlas
 
-La rama `diseno/editorial-juridico` reemplaza la interfaz anterior por una sala de consulta: índice institucional lateral, catálogo de títulos y ficha bibliográfica de la norma seleccionada. En móvil, el catálogo y la ficha son vistas separadas con regreso y posición de lectura conservados.
+La rama `diseno/atlas-rediseno-total` rehace la interfaz desde cero: papel de timbre y tinta de sello, una sola hoja de estilos y la ficha de cada norma leída junto a la lista. Las decisiones están en [DESIGN.md](DESIGN.md).
 
-La publicación se realiza desde `main` mediante GitHub Pages, con autorización del propietario.
+## Estructura
 
-[Ver capturas reales del antes, la propuesta anterior y la nueva interfaz](docs/sala-de-consulta/README.md).
+| Archivo | Qué contiene |
+| --- | --- |
+| `index.html` | Esqueleto, datos jurídicos (protegidos) y JS de navegación, perfil y tema |
+| `css/lex.css` | Única hoja de estilos: tokens, componentes y movimiento. Sin compilación |
+| `library-view.js` | Lista de normas, ficha, sello de revisión y estantes |
+| `campus.js` | Navegación, Escape, botón Atrás y enlaces `#norma-N` |
+| `shared-files.js` | Material compartido (API pública de GitHub, carpeta `materiales/`) |
+| `simulator-flow.js`, `learning-feedback.js` | Simulador en pausa; su CSS está en `legacy/`, sin cargar |
+| `materiales/identidad/` | Newsreader y Public Sans (`.woff2`) con licencias OFL |
 
-La nueva organización incluye accesos propios a Biblioteca, Mis lecturas, Material compartido, Comunidad y Mi espacio; índice de materias; búsqueda y filtros; consulta de fuentes y PDF, cuando está disponible. La información jurídica y el almacenamiento local existente se conservan.
+## Desarrollo y pruebas
 
-## Desarrollo
-
-La aplicación es estática, sin instalación ni backend para estudiar. Para abrirla localmente desde la raíz:
-
-```sh
-python -m http.server 4174 --bind 127.0.0.1
-```
-
-Visitar `http://127.0.0.1:4174/`. Node 24 y Playwright se utilizan únicamente para compilación del CSS y comprobaciones:
+Requiere Node y Playwright solo para las pruebas; la página es estática.
 
 ```sh
 npm ci
-npm run build:design
-npm run test:content
-BASE_URL=http://127.0.0.1:4174 npm run test:design
+npm run test:content   # protege normas, fuentes, fechas y notas (7 comprobaciones)
+npm run test:lex       # suite completa; levanta su propio servidor
 ```
 
-El servidor debe seguir activo durante `test:design`. El runner utiliza Chromium en `/usr/bin/chromium`, configurable con `CHROMIUM_PATH`; guarda capturas e informe en `artifacts/campus/`. `OUTPUT_DIR` permite otra carpeta.
+`test:lex` usa `CHROMIUM_PATH` si está definido; si no, busca Edge, Chrome o `/usr/bin/chromium`. `CHROMIUM_ARGS` añade argumentos al navegador. Si no hay navegador: `npx playwright install chromium`. Guarda el informe en `docs/lex/informe.json` y las capturas en `docs/lex/capturas/`.
 
-El CSS editable actual está en `design-proposals/campus.css`. `experience.css` se compila a partir de `base.css`, `simulator.css` y `campus.css`. La fuente tipográfica se sirve localmente desde `materiales/identidad/`, con sus licencias OFL. La fotografía real del índice tiene su procedencia y licencia en `assets/photography/library.jpg.json`.
+Cubre: funciones (41 normas, búsqueda, filtros, favoritos, material compartido con respuesta de GitHub simulada, perfil, tema, simulador desactivado), ficha a página completa por debajo de 1024 px (Escape, Atrás, Adelante, `#norma-N`), teclado, 9 anchos de 320 a 1920 px en claro y oscuro, contraste AA, texto ≥ 12 px, controles ≥ 44 px, `:hover` protegido, movimiento reducido, CLS y peso de carga.
 
-## Evidencia y versiones anteriores
+Para abrirla a mano: `python -m http.server 4174 --bind 127.0.0.1` y visitar `http://127.0.0.1:4174/`.
 
-- [Arquitectura, capturas y límites de la nueva sala de consulta](docs/sala-de-consulta/README.md).
-- [Reporte de comprobaciones ejecutadas](docs/sala-de-consulta/verificacion.json).
-- [Primera propuesta editorial, conservada como referencia](docs/revision-editorial/README.md).
-- `DESIGN.md`, las propuestas Archivo/Foro/Órbita y sus capturas documentan exploraciones anteriores. Sus CSS no se incluyen en la compilación actual. Los parámetros `?design=archivo`, `?design=foro` y `?design=orbita` ya no seleccionan variantes: esta rama presenta una única interfaz coherente.
+## Publicación
 
-No se han incorporado servicios contratados, autenticación, un administrador de documentos ni almacenamiento remoto. Las normas y reformas deben contrastarse con las fuentes oficiales.
+Se publica desde `main` con GitHub Pages y solo con autorización del propietario. Las normas y sus reformas deben contrastarse con las fuentes oficiales.

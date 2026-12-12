@@ -1,24 +1,44 @@
-# Sistema visual en revisión
+# Atlas · sistema visual de Lex Studium
 
-Las superficies principales combinan **Read** (buscar, entender y consultar referencias) y **Operate** (configurar y resolver una práctica). La expresión de marca se concentra en navegación, tipografía, color y un acento geométrico pequeño; la columna de lectura permanece tranquila.
+**Papel de timbre y tinta de sello.** Lex Studium es una sala de consulta: se busca, se lee y se va a la fuente. El diseño se contiene (modo Operate + Read): la expresión está en la tipografía, en un único acento y en una marca propia, el sello de revisión.
 
-## Tres direcciones
+## Tokens (`css/lex.css`)
 
-- Archivo Vivo: composición editorial, marfil, bosque y lima; Fraunces en títulos, Manrope en controles, lista de normas por separadores y navegación lateral/inferior.
-- Foro: composición educativa con navegación superior, cobalto sobre superficies neutras, Manrope y una rejilla ligera de dos columnas.
-- Órbita: composición de producto digital con navegación compacta, grafito y menta, tipografía sans y lista de consulta precisa.
+| | Claro | Oscuro |
+| --- | --- | --- |
+| Papel `--paper` | `#EEF1EC` (verdoso) | `#0D1310` |
+| Tinta `--ink` | `#0F1C18` | `#E4EAE5` |
+| Tinta secundaria `--ink-2` | `#46534D` | `#9EABA4` |
+| Filete `--rule` | `#C7D0C6` | `#26312C` |
+| Acento único `--accent` | `#2B3A9E` | `#A9B4FF` |
 
-El usuario eligió **Foro, la dirección azul**, como diseño de Lex Studium. Es la vista predeterminada; Archivo Vivo y Órbita se conservan como alternativas de comparación. La recomendación inicial de Archivo Vivo quedó sustituida por esta decisión. La selección estética no autoriza fusionar ni desplegar.
+El tema sigue al sistema la primera vez y después se recuerda (`lexAppearance`).
 
-## Reglas compartidas
+## Tipografía
 
-- Una tarea visible: búsqueda en biblioteca; un paso a la vez en simulador.
-- Seis normas iniciales y ampliación por demanda. Los filtros avanzados, fechas, referencias y notas se despliegan sin eliminar información.
-- Sin estadísticas de portada, etiquetas decorativas sobre encabezados ni accesos duplicados.
-- Iconos SVG propios. Manrope autoalojada para Foro; Fraunces se carga solo al revisar Archivo Vivo. Ambas conservan sus licencias SIL OFL y están optimizadas para el contenido latino y español.
-- Controles principales de al menos 44 px; campos de 16 px en móvil; foco visible y affordances nativas de `details`, `select` y radio.
-- Texto normal y placeholders con contraste objetivo mínimo 4,5:1; títulos grandes 3:1. La medición automática acota su alcance a fondos sólidos; no implica certificación WCAG completa.
-- Teclado sin animaciones. Retroalimentación de pulsación con puntero de 140 ms y cambio de paso de 180 ms; `prefers-reduced-motion` elimina el movimiento.
-- El resultado de evaluaciones incluye texto de acierto/error y distingue preguntas abiertas sin cambiar el motor de puntuación.
+- **Newsreader**: títulos, nombres de normas y lectura.
+- **Public Sans**: interfaz, metadatos y controles.
+- Alojadas en `materiales/identidad/` (latín, peso variable, licencias OFL). Sin cursivas decorativas ni monoespaciadas.
 
-El CSS se mantiene en `design-proposals/` y se compila a `experience.css` sin dependencias de ejecución. Las capturas reales se generan con Playwright en 360, 390, 768 y 1280 px.
+## Estructura
+
+- **Barra superior**: Biblioteca, Mis lecturas, Material compartido, Comunidad, Mi espacio y tema. Entre 720 y 1023 px usa etiquetas cortas. Por debajo de 720 px la navegación pasa a una barra de pestañas inferior.
+- **Biblioteca**: búsqueda y filtros siempre visibles; la lista avanza de 10 en 10 («Ver más normas»). Filas separadas por filetes, no tarjetas.
+- **Ficha**: desde 1024 px se lee junto a la lista, en columna fija, sin modal ni tarjeta. Por debajo ocupa la página, con «Volver a la lista», Escape, el botón Atrás del navegador y el enlace `#norma-N`.
+- **Sello de revisión**: doble filete en el color del acento, con la fecha real del enlace revisado, al final de cada ficha.
+- **Material compartido, Comunidad y Mi espacio** usan el mismo lenguaje: filas, filetes y un único botón principal por pantalla.
+
+## Movimiento (criterios de Emil Kowalski)
+
+- Todo `:hover` va dentro de `@media (hover: hover) and (pointer: fine)`.
+- Al pulsar, `scale(.97)` en 140 ms. Curva `cubic-bezier(.23, 1, .32, 1)`. Todas las duraciones están por debajo de 300 ms.
+- La ficha y las primeras 8 filas entran con un desplazamiento breve. No se anima con teclado ni al escribir en la búsqueda.
+- `prefers-reduced-motion: reduce` lo apaga todo.
+
+## Prohibiciones (Impeccable · Taste)
+
+Etiquetas sobre títulos, numeración 01/02, ficha como modal, tarjetas anidadas o repetidas, degradados, sombras decorativas y glifos Unicode usados como iconos. Los iconos son SVG de trazo. `test:lex` comprueba degradados, sombras, cursivas, `:hover` y duraciones.
+
+## Pendiente de verificar
+
+Firefox y Safari, lectores de pantalla, dispositivos móviles reales, red real y la API real de GitHub (en las pruebas se simula).
