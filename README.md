@@ -37,3 +37,13 @@ Para abrirla a mano: `python -m http.server 4174 --bind 127.0.0.1` y visitar `ht
 ## Publicación
 
 Se publica desde `main` con GitHub Pages y solo con autorización del propietario. Las normas y sus reformas deben contrastarse con las fuentes oficiales.
+
+## Biblioteca visual (rama `diseno/biblioteca-visual`)
+
+`biblioteca.html` es la nueva dirección artística: una sala de lectura con estantería en 3D, portadas ilustradas por materia (representaciones no oficiales), sala internacional y fichas con cronología. Lee las 41 normas desde `biblioteca/catalogo.json`, que se genera desde los datos protegidos de `index.html` sin modificarlos:
+
+```sh
+npm run build:catalog   # regenera biblioteca/catalogo.json
+```
+
+Los tratados de la sala internacional son una propuesta: su situación para Ecuador sigue pendiente de verificación con cada depositario. No se ha fusionado con `main`.

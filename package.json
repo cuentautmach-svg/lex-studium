@@ -8,7 +8,8 @@
   },
   "scripts": {
     "test:content": "node scripts/verify-content.mjs",
-    "test:lex": "node scripts/review-lex.mjs"
+    "test:lex": "node scripts/review-lex.mjs",
+    "build:catalog": "node scripts/extract-catalog.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
