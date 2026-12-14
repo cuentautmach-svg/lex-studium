@@ -199,15 +199,16 @@ const cvr=d=>`<div class="cvr" style="--k:${pal(d).c}">${coverSVG(d)}</div>`;
 
 /* ---------- spines ---------- */
 /* el título del lomo cabe en tantas líneas como permite su ancho; si no, se corta en una palabra completa con «…» */
-function fitSpine(t,w,h,box){const len=Math.max(6,Math.floor((h-(box?110:104))/5.0)),lines=Math.max(1,Math.floor((w-(box?16:8))/12.5)),cap=len*lines;
- if(t.length<=cap)return t;const words=t.split(' ');let out='';for(const x of words){if((out+' '+x).trim().length>cap-1)break;out=(out+' '+x).trim()}
- return (out||t.slice(0,cap-1)).replace(/(?:[,;:]|\s+(?:y|de|del|la|las|el|los|e|para|por|con))+$/i,'')+'…'}
+function fitSpine(t,w,h,box){let cap=0,len=0;for(const k of [1,1.2]){len=Math.max(6,Math.floor((h-(box?110:104))*k/4.6));const lines=Math.max(1,Math.floor((w-(box?16:8))*k/12));cap=len*lines;
+  if(t.length<=cap&&t.split(' ').every(x=>x.length<=len))return[t,k>1]}
+ const words=t.split(' ');let out='';for(const x of words){if((out+' '+x).trim().length>cap-1||x.length>len)break;out=(out+' '+x).trim()}
+ return[(out||t.slice(0,len-1)).replace(/(?:[,;:]|\s+(?:y|de|del|la|las|el|los|e|para|por|con))+$/i,'')+'…',true]}
 function spine(d,i){const p=pal(d),R=rnd(hash(d.id+'s')),box=d.kind==='caja';
  const w=box?62:d.kind==='tratado'?Math.round(30+R()*12):Math.round((/Código|Constitución/.test(d.t)?46:34)+R()*14),h=box?150:Math.round((d.kind==='tratado'?162:164)+R()*30);
  const st=R(),sp=split(d),label=d.ab||sp.n;
  const sig=!box&&/^[A-ZÁÉÍÓÚÑ0-9]{2,7}$/.test(d.ab||'')?d.ab:'';
  const deco=box?'<span class="win"></span>':st<.34&&sig?'<span class="lb"></span>':st<.6?`<span class="bl"></span>`:'';
- return `<button class="sp${box?' box':''}${!box&&R()<.06?' lean':''}" data-id="${d.id}" data-spine style="--c:${p.c};--c2:${p.dk2};--f:${p.fg};--foil:${p.foil};--w:${w}px;--h:${h}px;--i:${i}" aria-label="${esc(d.t)}">${deco}${sig?`<span class="ab">${esc(sig)}</span>`:''}<span class="tt">${esc(fitSpine(d.st||(d.ab?sp.n:label),w,h,box))}</span><span class="cn">${d.n?AREA[d.area].code+'<br>'+String(d.n).padStart(2,'0'):esc(d.org)}</span></button>`}
+ return `<button class="sp${box?' box':''}${!box&&R()<.06?' lean':''}" data-id="${d.id}" data-spine style="--c:${p.c};--c2:${p.dk2};--f:${p.fg};--foil:${p.foil};--w:${w}px;--h:${h}px;--i:${i}" aria-label="${esc(d.t)}">${deco}${sig?`<span class="ab">${esc(sig)}</span>`:''}${(f=>`<span class="tt${f[1]?' sm':''}">${esc(f[0])}</span>`)(fitSpine(d.st||(d.ab?sp.n:label),w,h,box))}<span class="cn">${d.n?AREA[d.area].code+'<br>'+String(d.n).padStart(2,'0'):esc(d.org)}</span></button>`}
 
 /* ---------- state ---------- */
 let favs=new Set(clean.favs(store.get('favs',[])));
