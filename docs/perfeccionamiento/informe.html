@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Informe de perfeccionamiento</title>
+<meta name="claude:search" content="Informe de auditoría y propuestas para Lex Studium, una biblioteca jurídica digital del Ecuador con estantería en 3D. Reúne diagnóstico, comparación con plataformas de referencia, problemas clasificados por gravedad, prototipos de composición de la portada y un plan por fases. Tiene el aspecto de un dosier editorial nocturno con capturas de pantalla.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a review dossier for the project owner, calm and exact
+   IDEA the library's own catalogue dossier: same night ink, brass and cloth colours as Lex Studium
+   PICTURE the recommended home composition, large, then a tally of findings by severity
+   COLOUR night ink ground, parchment text, brass for emphasis, cloth red/amber/grey for severity
+   TYPE Newsreader for titles + Archivo for text and tables
+   LAYOUT laptop: title band, picture full width, then sections with text beside figures; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#0b0c10);--bg2:light-dark(#ffffff,#13151b);--ink:light-dark(#16171c,#ece6d8);--mute:light-dark(#555a66,#a3a6b2);--line:light-dark(#d9d6cd,#262932);--gold:light-dark(#7d560f,#e2c07a);--hi:light-dark(#a3302a,#ff7a66);--me:light-dark(#8a5a00,#f1b450);--lo:light-dark(#5f6372,#9a9daa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.02em;line-height:1.08;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+.top{padding-top:clamp(36px,6vw,72px)}
+.top h1{font-size:clamp(36px,5vw,58px);max-width:18ch}
+.lead{font:400 clamp(19px,1.8vw,22px)/1.5 Newsreader,serif;max-width:62ch;margin:16px 0 0}
+.meta{color:var(--mute);font-size:14px;margin-top:14px}
+figure{margin:0}
+.shot{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#000}
+.shot img{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.hero{margin-top:28px}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.tl{border-top:3px solid var(--k);padding-top:10px}
+.tl b{font:500 40px/1 Newsreader,serif;color:var(--k)}
+.tl span{display:block;font-size:14px;color:var(--mute)}
+section h2{font-size:clamp(28px,3vw,38px);margin-bottom:6px}
+section h2 small{display:block;font:500 14px/1.4 Archivo;color:var(--gold);letter-spacing:0;margin-bottom:6px}
+.sub{color:var(--mute);max-width:66ch;margin:0 0 20px}
+h3{font-size:22px;margin:26px 0 8px}
+p{max-width:68ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:13.5px;color:var(--mute)}
+tr:last-child td{border-bottom:0}
+.sev{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:4px;color:#fff;background:var(--k);white-space:nowrap}
+.hi{--k:var(--hi)}.me{--k:var(--me)}.lo{--k:var(--lo)}
+ul{padding-left:20px;margin:8px 0}
+li{margin:4px 0;max-width:70ch}
+.keep{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px 24px;padding:0;list-style:none}
+.keep li{border-left:2px solid var(--gold);padding-left:12px;margin:0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.opt h3{margin-top:12px}
+.verdict{display:inline-block;font-size:13px;font-weight:600;color:var(--gold);margin-bottom:2px}
+.phase{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.phase b{font:500 22px/1.1 Newsreader,serif}
+.phase small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.note{border-left:3px solid var(--gold);padding:2px 0 2px 14px;color:var(--mute);max-width:70ch}
+code{font-size:.92em;background:var(--bg2);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media(max-width:760px){.two,.opts{grid-template-columns:minmax(0,1fr)}.tally{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.tl b{font-size:30px}.phase{grid-template-columns:minmax(0,1fr);gap:4px}table{font-size:14px}th,td{padding:8px}}
+</style>
+
+<header class="band top"><div class="in">
+  <h1>Lex Studium: informe de perfeccionamiento</h1>
+  <p class="lead">La identidad está bien encaminada. Lo que hoy la delata como improvisada son los detalles de los lomos, la composición del mostrador central y el rendimiento en móviles de gama media. Recomiendo tres cosas: mover el buscador a una cartela lateral, corregir los lomos y verificar los datos jurídicos antes de añadir funciones nuevas.</p>
+  <p class="meta">Auditoría de la rama <code>integracion/plataforma-unica</code> (con Comunidad en pausa), 14 de diciembre de 2026. Nada se ha publicado ni se ha tocado <code>main</code>.</p>
+  <figure class="hero"><div class="shot"><img src="img/cartela-dark.jpg" alt="Prototipo de portada con el título y el buscador en una cartela a la izquierda y la estantería completa a la derecha" width="2160" height="1350"></div><figcaption>Propuesta recomendada, «Cartela»: un prototipo con estilos inyectados que no modifica el código. Arriba de esta captura aparecían todavía los defectos de los lomos que se describen abajo.</figcaption></figure>
+  <div class="tally" aria-label="Problemas por gravedad">
+    <div class="tl hi"><b>7</b><span>alta: se notan o afectan a la confianza</span></div>
+    <div class="tl me"><b>9</b><span>media: calidad y coherencia</span></div>
+    <div class="tl lo"><b>4</b><span>baja: acabado técnico</span></div>
+  </div>
+</div></header>
+
+<section class="band"><div class="in">
+  <h2><small>1 · Diagnóstico</small>La estantería convence; el mostrador y los lomos, todavía no</h2>
+  <div class="two">
+    <div>
+      <p>La sala nocturna, las lámparas, la textura de tela, las cartelas de cada estante y la extracción del libro forman una identidad propia que no se parece a una plantilla. La ficha documental separa bien los estados: enlace revisado, «referencia, por cotejar» y «pendiente de verificación».</p>
+      <p>Lo que rompe la ilusión está en primer plano. Los lomos sin sigla muestran una placa negra vacía, los títulos se cortan con puntos suspensivos y los libros quedan cortados en el borde de cada tramo. El mostrador central es un panel de vidrio oscuro que interrumpe el mueble, y su fila de cifras (41, 12, 20) es el recurso típico de un panel generado.</p>
+      <p><b>Medido en un móvil de gama media simulado</b> (CPU ×4, red 4G): el contenido principal aparece a los 2,2 s, pero hay una tarea de 821 ms que bloquea el toque y suma 1,1 s de bloqueo total. El DOM tiene 4.283 nodos y 76 SVG, y la página pesa 393 KB más 217 KB de fuentes. No hay saltos de diseño (CLS 0).</p>
+    </div>
+    <figure><div class="shot"><img src="img/detalle-lomos.jpg" alt="Detalle de lomos con placas negras vacías y títulos cortados con puntos suspensivos" width="860" height="480"></div><figcaption>Placas vacías en «Defensa del C…» e «Integral para Pr…», y títulos truncados. Son el defecto más visible de la portada.</figcaption>
+    <figure style="margin-top:18px"><div class="shot" style="max-width:300px"><img src="img/movil-actual.jpg" alt="Portada actual en móvil: el mostrador ocupa casi toda la primera pantalla" width="390" height="844"></div><figcaption>En móvil, el mostrador ocupa la primera pantalla y los libros apenas asoman.</figcaption></figure></figure>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2><small>2 · Comparación con plataformas profesionales</small>Lo que conviene aprender de cada una</h2>
+  <p class="note">Este análisis se basa en mi conocimiento de estas plataformas, no en una navegación en vivo: la red de este entorno no permite abrir sus sitios. No pude identificar con certeza a qué «Lomo» te refieres; si me pasas el enlace, lo incluyo.</p>
+  <div class="scroll" style="margin-top:16px"><table>
+    <thead><tr><th>Referencia</th><th>Qué hace bien</th><th>Principio para Lex Studium</th></tr></thead>
+    <tbody>
+    <tr><td>Apple Books</td><td>La portada es el objeto; «Seguir leyendo» siempre arriba; paso continuo de la portada a la lectura.</td><td>Un «Continuar leyendo» discreto en la sala, y la portada como hilo entre estante, ficha y lector.</td></tr>
+    <tr><td>EUR-Lex</td><td>Pestañas por documento (texto, datos, procedimiento, vínculos); versiones consolidadas con fecha; identificador ELI estable; indicador «en vigor».</td><td>Modelo de <b>eventos normativos</b> (aprobación, publicación en el R.O., vigencia, reformas) y enlaces estables por norma.</td></tr>
+    <tr><td>Congress.gov (Library of Congress)</td><td>Selector de versiones del texto, comparación entre versiones, citas listas para copiar.</td><td>«Cómo citar» en cada ficha y, a futuro, comparación entre versiones verificadas.</td></tr>
+    <tr><td>Internet Archive y Open Library</td><td>Distinguen la obra de cada edición; lector abierto con búsqueda dentro del texto.</td><td>Separar la <b>norma</b> de cada <b>texto o edición</b> fechado; buscar dentro del texto cuando exista una versión estructurada propia.</td></tr>
+    <tr><td>Google Arts &amp; Culture</td><td>Curaduría editorial, recorridos por tema o época e imágenes profundas.</td><td>Colecciones como recorridos («La Constitución de 2008 en 10 normas») y no solo como filtros.</td></tr>
+    <tr><td>Biblioteca Digital Mundial y BNE (Biblioteca Digital Hispánica)</td><td>Metadatos rigurosos, línea de tiempo y mapa, visor de alta resolución.</td><td>Ficha técnica con campos normalizados y fuente de cada dato; navegación por año en la sala internacional.</td></tr>
+    <tr><td>vLex y Google Scholar</td><td>Búsqueda rápida y sobria, filtros por fecha y jurisdicción, «citado por».</td><td>Resultados densos y legibles con el estado visible; relaciones entre normas («reforma a», «reglamenta a»). Sin asistentes de IA.</td></tr>
+    <tr><td>Awwwards y diseño editorial</td><td>Un concepto sostenido, tipografía con carácter y movimiento con propósito.</td><td>Mantener el mueble como único gesto grande; el resto, tipografía y espacio.</td></tr>
+    <tr><td>Emil Kowalski</td><td>Interfaz por debajo de 300 ms, curvas de salida, animaciones interrumpibles, solo <code>transform</code> y <code>opacity</code>, entrada distinta de la salida.</td><td>Ajustar los tiempos de libro, ficha y salas (sección 6).</td></tr>
+    <tr><td>Impeccable y Taste Skill</td><td>Evitar las señas de lo generado: cifras decorativas, todo en píldora, brillos radiales, frases hechas.</td><td>Lista de correcciones M2, M5, M6 y M7.</td></tr>
+    <tr><td>React Bits</td><td>Catálogo de efectos (tarjetas inclinadas, imanes, partículas).</td><td>Solo principios. La inclinación de portadas ya está hecha sin React; no hace falta ninguna dependencia.</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2><small>3 · Conservar</small>La base definitiva</h2>
+  <ul class="keep">
+    <li>Mueble de roble ahumado, lámparas y luz cálida, en claro y oscuro.</li>
+    <li>Lomos de tela con signatura y cartelas por estante, como una biblioteca real.</li>
+    <li>Portadas ilustradas marcadas como «Representación no oficial».</li>
+    <li>Extracción en 3D y transición de la portada a la ficha.</li>
+    <li>Ficha con índice, cronología y estados de verificación separados.</li>
+    <li>Sala internacional con organismo, materia y situación.</li>
+    <li>Mi espacio: perfil, lecturas, colecciones, notas, preferencias y copia de datos.</li>
+    <li>Comunidad: oculta, con su código intacto para reactivarla.</li>
+  </ul>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2><small>4 · Problemas por gravedad</small>Veinte hallazgos, ninguno exige rehacer el diseño</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Gravedad</th><th>Problema</th><th>Cómo resolverlo</th></tr></thead>
+    <tbody>
+    <tr><td><span class="sev hi">Alta</span></td><td>Placa negra vacía en lomos sin sigla.</td><td>No dibujar la placa cuando no hay sigla, o usar una palabra clave corta verificada del título.</td></tr>
+    <tr><td><span class="sev hi">Alta</span></td><td>Títulos de lomo truncados con «…».</td><td>Título corto propio de cada lomo (como hace una editorial), tipo condensado y dos líneas si hace falta.</td></tr>
+    <tr><td><span class="sev hi">Alta</span></td><td>Libros cortados en el borde de cada tramo, sin señal de que se puede deslizar.</td><td>Repartir los libros según el ancho real, o añadir un sujetalibros y una sombra de continuación.</td></tr>
+    <tr><td><span class="sev hi">Alta</span></td><td>Tarea de 821 ms y 1,1 s de bloqueo en un móvil de gama media.</td><td>Dibujar primero la estantería y diferir catálogo, colecciones y globo (<code>requestIdleCallback</code>, <code>content-visibility</code>); portadas SVG solo al hacerse visibles.</td></tr>
+    <tr><td><span class="sev hi">Alta</span></td><td>Al cerrar un libro con Escape, el foco del teclado se pierde.</td><td>Devolver el foco al lomo de origen y atrapar el foco dentro del libro abierto y de las salas.</td></tr>
+    <tr><td><span class="sev hi">Alta</span></td><td>Los 12 tratados no tienen fechas para Ecuador y la cronología de la Constitución está «por cotejar».</td><td>Verificar con los depositarios y el Registro Oficial (fase 2). Hoy están bien marcados; no hay datos inventados.</td></tr>
+    <tr><td><span class="sev hi">Alta</span></td><td>Una copia de datos manipulada puede inyectar código en la foto o la portada del perfil.</td><td>Aceptar solo imágenes <code>data:image/</code> válidas y escapar siempre. Se corrige en minutos.</td></tr>
+    <tr><td><span class="sev me">Media</span></td><td>Contraste en modo claro: acento 4,17:1 y «pendiente» 4,36:1, por debajo del 4,5:1 exigido.</td><td>Oscurecer dos tonos sin cambiar el carácter.</td></tr>
+    <tr><td><span class="sev me">Media</span></td><td>Fila de cifras 41, 12, 20 en el mostrador.</td><td>Sustituirla por una línea de catálogo: «41 normas nacionales y 12 tratados, revisado en …».</td></tr>
+    <tr><td><span class="sev me">Media</span></td><td>El mostrador de vidrio oscuro corta el mueble en dos.</td><td>Cartela lateral (sección 5).</td></tr>
+    <tr><td><span class="sev me">Media</span></td><td>En móvil, el mostrador ocupa la primera pantalla.</td><td>Título y buscador compactos arriba y estante visible sin desplazarse.</td></tr>
+    <tr><td><span class="sev me">Media</span></td><td>Todo es píldora: chips, botones y campos.</td><td>Reservar la píldora para filtros; botones con radio pequeño y campos rectos, como fichas de catálogo.</td></tr>
+    <tr><td><span class="sev me">Media</span></td><td>Brillos radiales dorados en las cabeceras de las salas.</td><td>Sustituirlos por la luz de la lámpara del propio mueble o por un fondo plano.</td></tr>
+    <tr><td><span class="sev me">Media</span></td><td>Colección de ejemplo «Examen de Procesal» precargada, como si fuera del usuario.</td><td>Empezar vacía, con una invitación clara a crear la primera.</td></tr>
+    <tr><td><span class="sev me">Media</span></td><td>217 KB de fuentes desde Google, que además recibe la IP del visitante.</td><td>Alojarlas en el sitio, solo latín y los ejes usados (unos 90 KB).</td></tr>
+    <tr><td><span class="sev me">Media</span></td><td>Página de 120 KB con CSS y JS en líneas compactas, sin pruebas propias; los datos se generan desde <code>anterior.html</code>.</td><td>Separar en archivos sin compilador (módulos nativos), hacer de <code>catalogo.json</code> la fuente con su validación y pasar mis pruebas a <code>scripts/</code>.</td></tr>
+    <tr><td><span class="sev lo">Baja</span></td><td>Sin descripción para buscadores, sin <code>noscript</code> y sin manifiesto de aplicación.</td><td>Añadirlos en la fase 1 o 4.</td></tr>
+    <tr><td><span class="sev lo">Baja</span></td><td>Sin política de seguridad de contenidos (CSP).</td><td>Meta CSP cuando el JS esté en archivos propios (GitHub Pages no admite cabeceras).</td></tr>
+    <tr><td><span class="sev lo">Baja</span></td><td>La foto de fondo pesa 248 KB y se muestra desenfocada.</td><td>Versión de unos 40 KB en WebP o AVIF.</td></tr>
+    <tr><td><span class="sev lo">Baja</span></td><td>Textos de sala con fórmulas hechas («Lo que estudiamos, compartido»).</td><td>Revisar el texto con voz de biblioteca: preciso y sin eslogan.</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2><small>5 · Mejoras visuales: el buscador</small>Tres alternativas al mostrador central</h2>
+  <p class="sub">Prototipos sobre la página real con estilos inyectados, en escritorio de 1440 px. No modifican archivos. Ninguno corrige todavía los lomos.</p>
+  <div class="opts">
+    <figure class="opt"><div class="shot"><img src="img/actual-dark.jpg" alt="Composición actual con el mostrador en el centro" width="2160" height="1350" loading="lazy"></div><h3>Actual</h3><p>Simétrica y teatral, pero el panel corta el mueble, compite con los libros y deja dos tramos estrechos que cortan lomos.</p></figure>
+    <figure class="opt"><div class="shot"><img src="img/cartela-dark.jpg" alt="Prototipo Cartela" width="2160" height="1350" loading="lazy"></div><span class="verdict">Recomendada</span><h3>Cartela</h3><p>El título y el buscador pasan a la pared, como la cartela de un museo. El mueble queda entero y gana anchura. En móvil se convierte de forma natural en «cartela arriba, estante debajo».</p></figure>
+    <figure class="opt"><div class="shot"><img src="img/placa-dark.jpg" alt="Prototipo Placa con el buscador en una franja bajo la cornisa" width="2160" height="1350" loading="lazy"></div><span class="verdict">Alternativa</span><h3>Placa</h3><p>El buscador va en una placa de latón bajo la cornisa, con toda la estantería debajo. Es muy limpia, pero los tramos anchos quedan medio vacíos: habría que redistribuir los libros.</p></figure>
+    <figure class="opt"><div class="shot"><img src="img/atril-dark.jpg" alt="Prototipo Atril con el buscador en una mesa al pie de la estantería" width="2160" height="1350" loading="lazy"></div><span class="verdict">No recomendada</span><h3>Atril</h3><p>El buscador queda en la mesa al pie del mueble. Es bonita, pero el buscador cae al borde de la primera pantalla, y en pantallas bajas queda fuera.</p></figure>
+  </div>
+  <figure style="margin-top:24px;max-width:760px"><div class="shot"><img src="img/cartela-light.jpg" alt="Prototipo Cartela en modo claro" width="2160" height="1350" loading="lazy"></div><figcaption>Cartela en modo claro: se mantiene la lectura sobre la pared de piedra.</figcaption></figure>
+  <h3>Otras mejoras visuales</h3>
+  <ul>
+    <li><b>Identidad ecuatoriana sin tópicos:</b> una fina <b>línea equinoccial</b> de latón como hilo gráfico (en el canto de los estantes, en la cartela y en el ecuador del globo, centrado por defecto en la longitud de Quito).</li>
+    <li><b>Signatura con referencia real:</b> cuando un dato esté verificado, la cartela del lomo puede mostrar el número de Registro Oficial; mientras tanto, la signatura actual.</li>
+    <li><b>Detalle editorial en la ficha:</b> una línea «Cómo citar» y un colofón con la fuente y la fecha de revisión, en lugar de más tarjetas.</li>
+  </ul>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2><small>6 · Animaciones</small>Rápidas, físicas e interrumpibles</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Momento</th><th>Propuesta</th><th>Tiempo y curva</th></tr></thead>
+    <tbody>
+    <tr><td>Sacar el libro</td><td>Primero se desliza hacia afuera y luego gira para mostrar la portada. La sombra se alarga al separarse del estante.</td><td>220 ms + 280 ms, <code>cubic-bezier(.23,1,.32,1)</code></td></tr>
+    <tr><td>Devolverlo</td><td>Hace el camino inverso hasta su hueco exacto, más rápido que la salida. El foco vuelve al lomo.</td><td>240 ms, curva de entrada suave</td></tr>
+    <tr><td>Portada a ficha</td><td>Mantener la transición compartida actual; acortarla y sin rebote.</td><td>300 ms</td></tr>
+    <tr><td>Lomo al pasar el puntero</td><td>Elevación de 8 px y un brillo de lámpara que se desplaza con el puntero mediante una variable de CSS, sin capas difuminadas.</td><td>150 ms</td></tr>
+    <tr><td>Salas y fichas</td><td>Entrada desde abajo y salida solo con fundido, más corta.</td><td>240 ms al entrar, 160 ms al salir</td></tr>
+    <tr><td>Botones</td><td>Presión al 97 % (ya existe); ningún efecto magnético.</td><td>100 ms</td></tr>
+    <tr><td>Globo internacional</td><td>Arrastrar para girar con inercia breve; al elegir un organismo, el globo gira hacia su sede. Lista equivalente para teclado.</td><td>Inercia por debajo de 600 ms</td></tr>
+    </tbody></table></div>
+  <p style="margin-top:14px">Todo respeta «movimiento reducido», el del sistema y el de Mi espacio: el libro aparece y desaparece sin trayecto. Se descartan partículas, paralaje, cursores decorativos y efectos de texto.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2><small>7 y 8 · Funciones nuevas, prioridades y viabilidad</small>Primero confianza, luego lectura</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Función</th><th>Valor</th><th>Viabilidad en la arquitectura actual</th><th>Fase</th></tr></thead>
+    <tbody>
+    <tr><td>Verificación jurídica con fuentes oficiales</td><td>Esencial</td><td>Investigación manual con fuentes; hay que abrir la red de este entorno a los sitios oficiales.</td><td>2</td></tr>
+    <tr><td>Eventos normativos (aprobación, R.O., vigencia, reformas)</td><td>Muy alto</td><td>Ampliar <code>catalogo.json</code> con un esquema y su validación. Sin servidor.</td><td>2</td></tr>
+    <tr><td>Continuar leyendo y historial</td><td>Alto</td><td>Ya existe el historial; falta mostrarlo en la sala. Muy barato.</td><td>1</td></tr>
+    <tr><td>Buscador avanzado (filtros, sigla, materia, estado)</td><td>Alto</td><td>En el navegador, sin dependencias.</td><td>1–3</td></tr>
+    <tr><td>Lector propio por artículos, búsqueda por artículo y marcadores</td><td>Muy alto</td><td>Exige convertir textos oficiales en datos estructurados. Piloto con la Constitución. Los PDF oficiales de otros sitios no se pueden mostrar con buen control por restricciones del navegador; mejor un texto propio estructurado y citado.</td><td>3</td></tr>
+    <tr><td>Historial de reformas y comparación de versiones</td><td>Alto</td><td>Depende de la fase 2; sin datos verificados no se debe mostrar.</td><td>5</td></tr>
+    <tr><td>Sala de jurisprudencia constitucional</td><td>Alto</td><td>Selección curada con datos de la Corte Constitucional; empezar con pocas sentencias verificadas.</td><td>5</td></tr>
+    <tr><td>Aplicación instalable (PWA) y acceso sin conexión</td><td>Medio-alto</td><td>Manifiesto y <i>service worker</i>, que GitHub Pages admite. Sin conexión: la propia web, el catálogo y los textos propios. No se guardan PDF de terceros.</td><td>4</td></tr>
+    <tr><td>Exportar y respaldar datos personales</td><td>Hecho</td><td>Ya está en Mi espacio; falta corregir la seguridad de la importación.</td><td>1</td></tr>
+    <tr><td>IA, chat, red social, publicidad, suscripciones, cuentas</td><td>—</td><td>Fuera del alcance sin tu autorización.</td><td>—</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2><small>9 y 10 · Plan de implementación</small>Cinco fases, cada una en su rama y con tu aprobación</h2>
+  <div class="phase"><div><b>Fase 1</b><small>Calidad visible</small></div><div>Lomos (placas, títulos y reparto), composición «Cartela», versión móvil compacta, foco de teclado, contraste en claro, seguridad de la importación, colección de ejemplo vacía, «Continuar leyendo», descripción y <code>noscript</code>. Pruebas automáticas propias.</div></div>
+  <div class="phase"><div><b>Fase 2</b><small>Rigor jurídico</small></div><div>Verificar los 12 tratados (firma, ratificación o adhesión, depósito, entrada en vigor, reservas y denuncia) y la cronología de la Constitución con fuentes oficiales. Modelo de eventos normativos. Cada dato con su fuente y su fecha de consulta.</div></div>
+  <div class="phase"><div><b>Fase 3</b><small>Lectura</small></div><div>Lector por artículos con la Constitución como piloto, búsqueda por artículo, marcadores y notas por artículo.</div></div>
+  <div class="phase"><div><b>Fase 4</b><small>Rendimiento y PWA</small></div><div>Carga diferida, fuentes alojadas en el sitio, imagen ligera, código separado, CSP, aplicación instalable y modo sin conexión.</div></div>
+  <div class="phase"><div><b>Fase 5</b><small>Nuevas salas</small></div><div>Jurisprudencia constitucional curada, globo interactivo, historial de reformas y comparación de versiones con datos verificados.</div></div>
+  <p class="note" style="margin-top:18px">Para la fase 2 necesito que el entorno pueda consultar los sitios oficiales: Registro Oficial, Asamblea Nacional, Corte Constitucional, Cancillería, Colección de Tratados de la ONU, OEA, OIT (NORMLEX) y Conferencia de La Haya. Hoy están bloqueados.</p>
+</div></section>
+
+</html>
