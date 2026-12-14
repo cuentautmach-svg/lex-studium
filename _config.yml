@@ -1,0 +1,13 @@
+# GitHub Pages (Jekyll) — qué NO se publica en el sitio.
+# Estos archivos siguen en el repositorio; solo dejan de servirse como páginas web.
+# El sitio no depende de ninguno de ellos (comprobado el 14/12/2026).
+exclude:
+  - docs/
+  - legacy/
+  - scripts/
+  - package.json
+  - package-lock.json
+  - DESIGN.md
+  - PRODUCT.md
+  - README.md
+  - biblioteca-visual.patch

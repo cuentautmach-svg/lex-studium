@@ -14,13 +14,13 @@ const safeImg=v=>typeof v==='string'&&v.length<3e6&&IMG_RE.test(v)?v:'';
 const idList=(v,max)=>Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'&&ID_RE.test(x)))].slice(0,max):[];
 const clean={
  profile(v){const o=v&&typeof v==='object'&&!Array.isArray(v)?v:{},r={};[['name',80],['inst',120],['sem',40],['interest',120],['bio',600]].forEach(([k,m])=>{const t=str(o[k],m);if(t)r[k]=t});const a=safeImg(o.avatar),c=safeImg(o.cover);if(a)r.avatar=a;if(c)r.cover=c;return r},
- ucols(v){if(!Array.isArray(v))return[];const seen=new Set();return v.filter(c=>c&&typeof c==='object'&&typeof c.id==='string'&&/^u\d{1,16}$/.test(c.id)&&typeof c.n==='string'&&c.n.trim()&&!seen.has(c.id)&&seen.add(c.id)).slice(0,60).map(c=>({id:c.id,n:c.n.trim().slice(0,80),ids:idList(c.ids,200)}))},
+ ucols(v){if(!Array.isArray(v))return[];const seen=new Set();return v.filter(c=>c&&typeof c==='object'&&typeof c.id==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(c.id)&&typeof c.n==='string'&&c.n.trim()&&!seen.has(c.id)&&seen.add(c.id)).slice(0,200).map(c=>({id:c.id,n:c.n.trim().slice(0,120),ids:idList(c.ids,500)}))},
  favs:v=>idList(v,500),recent:v=>idList(v,12),
  view:v=>['grid','shelf','list'].includes(v)?v:undefined,
  theme:v=>['light','dark'].includes(v)?v:undefined,
  motion:v=>v==='reduce'||v===''?v:undefined,
  migrated:v=>typeof v==='boolean'?v:undefined};
-const cleanEntry=(k,v)=>{if(Object.hasOwn(clean,k))return clean[k](v);const m=/^note\.(.+)$/.exec(k);if(m&&ID_RE.test(m[1])&&typeof v==='string')return v.slice(0,20000);return undefined};
+const cleanEntry=(k,v)=>{if(Object.hasOwn(clean,k))return clean[k](v);const m=/^note\.(.+)$/.exec(k);if(m&&ID_RE.test(m[1])&&typeof v==='string')return v.slice(0,200000);return undefined};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
 
 /* grain texture shared by spines and covers */
@@ -82,6 +82,19 @@ const CRE=[
  {k:'cc',l:'Control constitucional',d:'2018-08-01',t:'Sentencia N.º 018-18-SIN-CC: inconstitucionalidad por la forma de las enmiendas de 2015',s:'ref'}];
 const KC={ap:'var(--ink)',rf:'#3d5bd8',pu:'var(--acc)',vi:'var(--ok)',re:'var(--ref)',cc:'#8a63e0'};
 
+/* ---------- cómo citar y reportar errores ---------- */
+const SITE='https://cuentautmach-svg.github.io/lex-studium/',REPO='cuentautmach-svg/lex-studium';
+const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const largo=dt=>`${dt.getDate()} de ${MESL[dt.getMonth()]} de ${dt.getFullYear()}`;
+const isoLargo=s=>{const [y,m,d]=s.split('-').map(Number);return largo(new Date(y,m-1,d))};
+/* Cita de la norma: solo con datos que Lex Studium tiene; lo demás queda marcado para completar con la fuente oficial */
+function citaNorma(d){const sig=d.ab?` (${d.ab})`:'';
+ if(d.org)return{t:`${d.t}${sig}. Adoptado en ${d.pl} el ${isoLargo(d.ad)}. [Firma, ratificación o adhesión del Ecuador y su publicación: por completar con el depositario y el Registro Oficial].`,s:'ref',n:'Lugar y fecha de adopción: referencia por cotejar. La situación del Ecuador está pendiente de verificación.'};
+ if(d.n===1)return{t:`Ecuador. ${d.t}. Registro Oficial n.º 449, 20 de octubre de 2008. [Última reforma: por completar con el Registro Oficial].`,s:'ref',n:'Número y fecha del Registro Oficial: referencia por cotejar. La última reforma está pendiente de verificación.'};
+ return{t:`Ecuador. ${d.t}${sig}. Registro Oficial [tipo, número y fecha de publicación: por completar]. [Última reforma: por completar].`,s:'pend',n:'Lex Studium aún no ha verificado la publicación en el Registro Oficial de esta norma.'}}
+const citaLex=d=>`Lex Studium. (s. f.). ${d.t}: ficha documental. Recuperado el ${largo(new Date())}, de ${SITE}#ficha-${d.id}`;
+const reportUrl=d=>`https://github.com/${REPO}/issues/new?`+new URLSearchParams({template:'error-en-ficha.yml',title:`Error en ficha: ${d.ab||d.t}`,ficha:`${d.t} (${d.id}) · ${SITE}#ficha-${d.id}`});
+async function copiar(txt,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(_){const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();let done=false;try{done=document.execCommand('copy')}catch(e){}t.remove();toast(done?ok:'No se pudo copiar: selecciona el texto y cópialo a mano')}}
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const fmt=s=>{const [y,m,d]=s.split('-').map(Number);return `${d} ${MES[m-1]} ${y}`};
 const host=u=>{try{return new URL(u).hostname.replace(/^www\d?\./,'')}catch(e){return ''}};
@@ -305,7 +318,7 @@ const hay=d=>norm(`${d.t} ${d.ab} ${d.area} ${d.ty} ${d.desc||''} ${d.kw||''} ${
 let si=0;
 function suggest(){const q=norm($('#q').value.trim()),box=$('#sugg');if(!q){box.hidden=true;return}
  const r=ALL.filter(d=>hay(d).includes(q)).slice(0,6);si=0;
- box.innerHTML=(r.length?r.map((d,i)=>`<button type="button" class="sg${i?'':' on'}" id="sg${i}" tabindex="-1" data-open="${d.id}" role="option" aria-selected="${!i}">${cvr(d)}<div><b>${esc(d.t)}</b><span>${esc(d.org?ORGN[d.org]:d.area+' · '+d.ty)}</span></div></button>`).join(''):'<div class="sg">Sin coincidencias en el catálogo.</div>')+`<button type="button" class="sg" data-all><div><b>Ver en el catálogo</b><span>Filtrar por «${esc($('#q').value.trim())}»</span></div></button>`;box.hidden=false;$('#q').setAttribute('aria-activedescendant',r.length?'sg0':'')}
+ box.innerHTML=(r.length?r.map((d,i)=>`<button type="button" class="sg${i?'':' on'}" id="sg${i}" tabindex="-1" data-open="${d.id}" role="option" aria-selected="${!i}" aria-label="${esc(d.t+', '+(d.org?ORGN[d.org]:d.area+' · '+d.ty))}">${cvr(d)}<div><b>${esc(d.t)}</b><span>${esc(d.org?ORGN[d.org]:d.area+' · '+d.ty)}</span></div></button>`).join(''):'<div class="sg">Sin coincidencias en el catálogo.</div>')+`<button type="button" class="sg" data-all><div><b>Ver en el catálogo</b><span>Filtrar por «${esc($('#q').value.trim())}»</span></div></button>`;box.hidden=false;$('#q').setAttribute('aria-activedescendant',r.length?'sg0':'')}
 $('#q').addEventListener('input',suggest);
 $('#q').addEventListener('keydown',e=>{const it=$$('#sugg .sg[data-open]');if(!it.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();si=(si+(e.key==='ArrowDown'?1:-1)+it.length)%it.length;it.forEach((x,i)=>{x.classList.toggle('on',i===si);x.setAttribute('aria-selected',i===si)});$('#q').setAttribute('aria-activedescendant','sg'+si)}});
 new MutationObserver(()=>{const h=$('#sugg').hidden;$('#q').setAttribute('aria-expanded',!h);if(h)$('#q').removeAttribute('aria-activedescendant')}).observe($('#sugg'),{attributes:true,attributeFilter:['hidden']});
@@ -403,14 +416,19 @@ function renderFicha(id){const d=byId[id],p=pal(d),sp=split(d);
  ${d.desc?`<p class="desc">${esc(d.desc)}</p>`:'<span></span>'}
  <div class="fa"><button class="btn ghost fav" id="favb" aria-pressed="${favs.has(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>${favs.has(id)?'Guardado':'Guardar'}</span></button>${d.url?`<a class="btn" href="${esc(d.pdf||d.url)}" target="_blank" rel="noopener">${d.pdf?'Abrir PDF':'Leer'}</a>`:`<a class="btn" href="#s-fuentes">Fuentes</a>`}<a class="btn ghost" href="#s-notas">Notas</a><select id="addcol" aria-label="Añadir a una colección"><option value="">Añadir a una colección…</option>${ucols.map(c=>`<option value="${c.id}">${esc(c.n)}${c.ids.includes(id)?' ✓':''}</option>`).join('')}</select></div></div></div>
  <div class="facts">${facts(d).map(([a,b,c])=>`<div class="fact"><small>${esc(a)}</small><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join('')}</div>
- <div class="fbody"><nav class="toc" aria-label="Índice de la ficha">${d.n===1?'<a href="#s-crono">Cronología</a>':''}<a href="#s-datos">Ficha técnica</a><a href="#s-fuentes">Fuente y texto completo</a><a href="#s-notas">Mis notas</a><a href="#s-rel">Relacionados</a></nav><article class="fm">
+ <div class="fbody"><nav class="toc" aria-label="Índice de la ficha">${d.n===1?'<a href="#s-crono">Cronología</a>':''}<a href="#s-datos">Ficha técnica</a><a href="#s-fuentes">Fuente y texto completo</a><a href="#s-cita">Cómo citar</a><a href="#s-notas">Mis notas</a><a href="#s-rel">Relacionados</a></nav><article class="fm">
  <div class="legend"><span>Estado de cada dato:</span>${bd('ok','Revisado: enlace comprobado por Lex Studium')}${bd('ref')}${bd('pend')}</div>
  ${d.n===1?timeline():''}
  <section id="s-datos"><h2>Ficha técnica</h2><dl class="dl">${rows(d).map(([k,v,s])=>`<dt>${esc(k)}</dt><dd><span>${esc(v)}</span>${s?bd(s):''}</dd>`).join('')}</dl></section>
  <section id="s-fuentes"><h2>Fuente y texto completo</h2><div class="srcs">${srcs.map(([n,u,t])=>`<div class="src"><h3>${esc(n)}</h3><span class="host">${esc(host(u))}</span><p>${esc(t||'')}</p><a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Abrir la fuente ↗</a></div>`).join('')}${d.pdf?`<div class="src"><h3>Documento PDF</h3><span class="host">${esc(host(d.pdf))}</span><p>Archivo enlazado por el catálogo. Algunos portales no permiten mostrarlo dentro de otra página.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${esc(d.pdf)}" target="_blank" rel="noopener">Abrir PDF ↗</a><button class="btn ghost" id="viewpdf">Mostrar aquí</button></div></div>`:''}</div><div id="viewer"></div></section>
+  ${(c=>`<section id="s-cita"><h2>Cómo citar</h2><p class="cita-intro">Cita la norma por su publicación oficial. Cita Lex Studium solo si usas algo propio de esta ficha, como su resumen o su cronología.</p><div class="citas">
+   <div class="cita"><h3>La norma <small>fuente oficial</small></h3><p class="ctx" id="cnorma">${esc(c.t)}</p><p class="cnote">${bd(c.s)} ${esc(c.n)} Completa lo que está entre corchetes y adapta el orden al estilo que pida tu facultad.</p><button class="btn ghost" type="button" data-copy="cnorma" data-ok="Cita de la norma copiada">Copiar cita de la norma</button></div>
+   <div class="cita"><h3>Lex Studium <small>esta ficha</small></h3><p class="ctx" id="clex">${esc(citaLex(d))}</p><p class="cnote">Formato APA 7.ª edición para páginas web, con la fecha de hoy como fecha de consulta.</p><button class="btn ghost" type="button" data-copy="clex" data-ok="Cita de la ficha copiada">Copiar cita de la ficha</button></div></div></section>`)(citaNorma(d))}
  <section id="s-notas"><h2>Mis notas</h2><textarea class="notes" id="notes" placeholder="Artículos clave, dudas o conexiones con otras normas">${esc(note)}</textarea><div class="saved" id="saved">${note?'Guardado en este navegador':''}</div></section>
- <section id="s-rel"><h2>Relacionados</h2><div class="rel">${rel.map(x=>card(byId[x])).join('')}</div></section></article></div>`;
+ <section id="s-rel"><h2>Relacionados</h2><div class="rel">${rel.map(x=>card(byId[x])).join('')}</div></section>
+  <p class="report">¿Ves un dato incorrecto o un enlace roto? <a href="${esc(reportUrl(d))}" target="_blank" rel="noopener">Reportar un error en esta ficha</a> <span>(se abre en GitHub; necesitas una cuenta gratuita)</span> · <a href="metodologia.html">Cómo revisamos los datos</a></p></article></div>`;
  $('#fback').onclick=closeFicha;
+  $$('#ficha [data-copy]').forEach(b=>b.onclick=()=>copiar($('#'+b.dataset.copy).textContent,b.dataset.ok));
  $('#favb').onclick=e=>{const b=e.currentTarget,on=!favs.has(id);on?favs.add(id):favs.delete(id);store.set('favs',[...favs]);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Guardado':'Guardar';b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');toast(on?'Guardado en favoritos':'Quitado de favoritos');renderReads();renderCatalog()};
  $('#addcol').onchange=e=>{const c=ucols.find(x=>x.id===e.target.value);if(!c)return;if(!c.ids.includes(id))c.ids.push(id);store.set('ucols',ucols);toast(`Añadido a «${c.n}»`);renderReads();e.target.value=''};
  const vp=$('#viewpdf');if(vp)vp.onclick=()=>{$('#viewer').innerHTML=`<div class="viewer"><iframe src="${esc(d.pdf)}" title="PDF: ${esc(d.t)}" loading="lazy"></iframe><p>Si el visor queda en blanco, el portal no permite mostrar su archivo aquí: usa «Abrir PDF». Zoom, búsqueda y páginas son los del visor de tu navegador.</p></div>`;vp.remove()};

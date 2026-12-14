@@ -267,6 +267,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .newc input{flex:1;border:1px solid var(--line);background:var(--bg2);border-radius:12px;padding:10px 12px;font-size:16px}
 .foot{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 .foot p{max-width:85ch;margin:0 0 8px}
+.foot .flinks{margin-top:16px}.foot .flinks a{color:var(--ink)}
 /* ficha */
 .ficha{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;overscroll-behavior:contain}
 .ficha.enter{animation:fin .4s cubic-bezier(.23,1,.32,1)}
@@ -303,6 +304,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .toc a:hover{color:var(--ink);border-color:var(--ink)}
 .fm h2{font-size:29px;margin:10px 0 16px}
 .fm section{margin-bottom:46px}
+.cita-intro{color:var(--mute);margin:-6px 0 14px;max-width:62ch}
+.citas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.cita{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel);display:flex;flex-direction:column;gap:10px}
+.cita h3{font-size:20px}.cita h3 small{font:500 13px Archivo;color:var(--mute);margin-left:6px}
+.ctx{margin:0;font:400 16px/1.5 Newsreader,Georgia,serif;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);overflow-wrap:anywhere;user-select:all}
+.cnote{margin:0;font-size:13.5px;color:var(--mute)}
+.cita .btn{align-self:flex-start;margin-top:auto}
+.report{margin:-18px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.report a{color:var(--ink)}
+.report span{font-size:13px}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);background:var(--panel);border-radius:12px;padding:12px 14px;margin-bottom:34px}
 .bd{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;color:var(--mute)}
 .bd::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pend)}
@@ -612,6 +623,7 @@ body{padding-bottom:72px}
     <p><b>Portadas:</b> ilustraciones originales de Lex Studium, marcadas como «Representación no oficial». No reproducen sellos, escudos ni logotipos institucionales.</p>
     <p><b>Datos:</b> las 41 normas, sus enlaces, ediciones y fechas de revisión provienen del catálogo de Lex Studium. Las fechas de la Constitución y la situación de los tratados son datos de referencia pendientes de cotejo con el Registro Oficial y con cada depositario.</p>
     <p><b>Fotografía de la sala:</b> Ilya Semenov, Unsplash (licencia Unsplash).</p>
+    <p class="flinks"><a href="metodologia.html">Metodología</a> · <a href="metodologia.html#aviso-legal">Aviso legal</a> · <a href="metodologia.html#datos">Tus datos</a> · <a href="https://github.com/cuentautmach-svg/lex-studium/issues/new?template=error-en-ficha.yml" target="_blank" rel="noopener">Reportar un error</a></p>
   </div>
 </footer>
 

@@ -3,6 +3,7 @@
  "short_name": "Lex Studium",
  "description": "Biblioteca jurídica digital para estudiantes de Derecho del Ecuador.",
  "lang": "es-EC",
+ "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

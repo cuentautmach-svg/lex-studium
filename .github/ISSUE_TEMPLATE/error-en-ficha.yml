@@ -1,0 +1,40 @@
+name: Error en una ficha
+description: Un dato incorrecto, un enlace roto o una fecha que no coincide con la fuente oficial.
+title: "Error en ficha: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por ayudar a corregir Lex Studium. Este reporte es público: no incluyas datos personales.
+        Si puedes, indica la fuente oficial (Registro Oficial, Asamblea Nacional, Corte Constitucional o el depositario del tratado) que respalda la corrección.
+  - type: input
+    id: ficha
+    attributes:
+      label: Ficha
+      description: Se completa sola si llegas desde el enlace de la ficha.
+      placeholder: Nombre de la norma o enlace a la ficha
+    validations:
+      required: true
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo de error
+      options:
+        - Dato incorrecto
+        - Enlace roto o que no abre
+        - Fecha, publicación o reforma
+        - Falta información
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: detalle
+    attributes:
+      label: Qué está mal y qué debería decir
+    validations:
+      required: true
+  - type: input
+    id: fuente
+    attributes:
+      label: Fuente oficial que lo respalda
+      placeholder: Enlace a la publicación oficial
