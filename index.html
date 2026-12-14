@@ -453,7 +453,7 @@ body{padding-bottom:72px}
 .docsbar .st{font-size:14px;color:var(--mute)}
 :root[data-motion=reduce] *,:root[data-motion=reduce] *::before,:root[data-motion=reduce] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 @media(max-width:1099px){.steps{grid-template-columns:minmax(0,1fr)}.room .toc{display:flex;position:static;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:-6px}.room .toc a{flex:none;white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:7px 13px}}
-@media(max-width:760px){.pf{grid-template-columns:minmax(0,1fr)}.phead{padding-top:40px}.phead .pin{flex-direction:column;align-items:flex-start;gap:14px}.phead .big{width:84px;height:84px}.phead .big .av{font-size:30px}.phead .who{min-width:0;width:100%}.phead .bio{font-size:17px}.nt{grid-template-columns:36px minmax(0,1fr)}.nt .btn{grid-column:2;justify-self:start}.tabs{grid-template-columns:repeat(5,1fr)}.tabs .av{width:22px;height:22px;font-size:11px}.tabs .me-t{display:grid;justify-items:center}}
+@media(max-width:760px){.pf{grid-template-columns:minmax(0,1fr)}.phead{padding-top:40px}.phead .pin{flex-direction:column;align-items:flex-start;gap:14px}.phead .big{width:84px;height:84px}.phead .big .av{font-size:30px}.phead .who{min-width:0;width:100%}.phead .bio{font-size:17px}.nt{grid-template-columns:36px minmax(0,1fr)}.nt .btn{grid-column:2;justify-self:start}.tabs{grid-template-columns:repeat(4,1fr)}.tabs .av{width:22px;height:22px;font-size:11px}.tabs .me-t{display:grid;justify-items:center}}
 </style>
 </head>
 <body>
@@ -463,7 +463,7 @@ body{padding-bottom:72px}
     Lex Studium
   </a>
   <nav class="nav" aria-label="Secciones">
-    <a href="#colecciones">Colecciones</a><a href="#materias">Materias</a><a href="#catalogo">Catálogo</a><a href="#tratados">Sala internacional</a><a href="#comunidad">Comunidad</a>
+    <a href="#colecciones">Colecciones</a><a href="#materias">Materias</a><a href="#catalogo">Catálogo</a><a href="#tratados">Sala internacional</a><a href="#comunidad" data-community hidden>Comunidad</a>
   </nav>
   <button class="tbtn" id="theme" aria-label="Cambiar entre tema claro y oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
   <a class="me" href="#mi-espacio" id="mebtn" aria-label="Mi espacio"><span class="av" data-av></span></a>
@@ -562,7 +562,7 @@ body{padding-bottom:72px}
   <a href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4v16M9 6v14M14 4v16M18 7l3 13"/></svg>Sala</a>
   <a href="#catalogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="9"/><rect x="3" y="15" width="7" height="6"/><rect x="14" y="15" width="7" height="6"/></svg>Catálogo</a>
   <a href="#tratados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Tratados</a>
-  <a href="#comunidad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11v8H8l-4 3zM15 9h5v8l-3-2h-6v-2"/></svg>Comunidad</a>
+  <a href="#comunidad" data-community hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11v8H8l-4 3zM15 9h5v8l-3-2h-6v-2"/></svg>Comunidad</a>
   <a href="#mi-espacio" class="me-t"><span class="av" data-av style="width:24px;height:24px;font-size:11px"></span>Mi espacio</a>
 </nav>
 
@@ -1041,7 +1041,9 @@ function openFicha(id,src,push=true){if(!byId[id])return;$('#sugg').hidden=true;
  else{go();$('#ficha').classList.remove('enter');void $('#ficha').offsetWidth;$('#ficha').classList.add('enter')}}
 function hideFicha(){$('#ficha').hidden=true;document.body.style.overflow=openRoom()?'hidden':'';renderReads();renderNotes()}
 function closeFicha(){if(history.state&&history.state.f)history.back();else{history.replaceState(null,'','#catalogo');hideFicha();route()}}
-const ROOMS={'mi-espacio':'#r-espacio','lecturas':'#r-espacio','comunidad':'#r-comunidad'};
+/* Comunidad en pausa: para reactivarla, poner true, quitar «hidden» de los enlaces [data-community] y usar 5 columnas en .tabs (móvil). */
+const COMMUNITY_ENABLED=false;
+const ROOMS={'mi-espacio':'#r-espacio','lecturas':'#r-espacio',...(COMMUNITY_ENABLED?{'comunidad':'#r-comunidad'}:{})};
 const openRoom=()=>$$('.room').find(r=>!r.hidden);
 function showRoom(sel){$$('.room').forEach(r=>{if('#'+r.id===sel){if(r.hidden){r.hidden=false;r.scrollTop=0;r.classList.remove('enter');void r.offsetWidth;r.classList.add('enter');if(sel==='#r-espacio')renderSpace();else loadDocs()}}else r.hidden=true});document.body.style.overflow=sel||!$('#ficha').hidden?'hidden':''}
 function route(){const h=location.hash.slice(1);if(h.startsWith('ficha-')&&byId[h.slice(6)]){openFicha(h.slice(6),null,false);return}
