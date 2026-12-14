@@ -1,0 +1,206 @@
+<title>Informe de perfeccionamiento</title>
+<meta name="claude:search" content="Auditoría independiente de Lex Studium, biblioteca jurídica digital del Ecuador con estantería en 3D. Compara la plataforma con referencias internacionales, evalúa 18 áreas, clasifica las mejoras en críticas, importantes, recomendables y opcionales, propone funciones académicas y muestra prototipos antes y después. Tiene el aspecto de un dosier editorial nocturno con capturas.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an independent audit dossier for the project owner, calm and exact
+   IDEA the library's own catalogue dossier, in Lex Studium's night ink, brass and cloth colours
+   PICTURE the five gaps to an international reference, then before/after prototypes
+   COLOUR night ink ground, parchment text, brass emphasis; severity in cloth red, amber, blue-grey, grey
+   TYPE Newsreader titles + Archivo text and tables
+   LAYOUT laptop: title, verdict and gap list beside the recommended composition; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#0b0c10);--bg2:light-dark(#ffffff,#13151b);--ink:light-dark(#16171c,#ece6d8);--mute:light-dark(#555a66,#a3a6b2);--line:light-dark(#d9d6cd,#262932);--gold:light-dark(#7d560f,#e2c07a);--c1:light-dark(#a3302a,#ff7a66);--c2:light-dark(#8a5a00,#f1b450);--c3:light-dark(#2f5d8a,#8cb8e6);--c4:light-dark(#5f6372,#9a9daa);--ok:light-dark(#1b7a45,#56c98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.02em;line-height:1.08;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+.top{padding-top:clamp(36px,6vw,72px)}
+.top h1{font-size:clamp(36px,5vw,56px);max-width:20ch}
+.lead{font:400 clamp(19px,1.8vw,22px)/1.5 Newsreader,serif;max-width:62ch;margin:16px 0 0}
+.meta{color:var(--mute);font-size:14px;margin-top:12px}
+figure{margin:0}
+.shot{border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#000}
+.shot img{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,3vw,40px);margin-top:30px;align-items:start}
+.gaps{list-style:none;padding:0;margin:0;counter-reset:g;display:grid;gap:14px}
+.gaps li{counter-increment:g;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;border-top:1px solid var(--line);padding-top:12px}
+.gaps li::before{content:counter(g);font:500 26px/1 Newsreader,serif;color:var(--gold)}
+.gaps b{display:block}
+.gaps span{color:var(--mute);font-size:15px}
+section h2{font-size:clamp(28px,3vw,38px);margin-bottom:6px}
+section h2 small{display:block;font:500 14px/1.4 Archivo;color:var(--gold);letter-spacing:0;margin-bottom:6px}
+.sub{color:var(--mute);max-width:68ch;margin:0 0 20px}
+h3{font-size:22px;margin:26px 0 10px}
+p{max-width:70ch}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;font-size:13.5px;color:var(--mute);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n{white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--k)}
+.s-ok{--k:var(--ok)}.s-me{--k:var(--c2)}.s-de{--k:var(--c1)}
+.cls{display:grid;gap:28px}
+.cl h3{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.cl h3::before{content:"";width:14px;height:14px;border-radius:3px;background:var(--k)}
+.k1{--k:var(--c1)}.k2{--k:var(--c2)}.k3{--k:var(--c3)}.k4{--k:var(--c4)}
+.cl .scroll{border-left:3px solid var(--k)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:16px}
+.feat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.feat b{display:block;font:500 20px/1.2 Newsreader,serif;margin-bottom:6px}
+.feat p{margin:0;font-size:15px;color:var(--mute)}
+.feat small{display:block;margin-top:8px;font-size:13px;color:var(--gold)}
+.phase{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.phase b{font:500 22px/1.1 Newsreader,serif}
+.phase small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.note{border-left:3px solid var(--gold);padding:2px 0 2px 14px;color:var(--mute);max-width:72ch}
+code{font-size:.92em;background:var(--bg2);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media(max-width:860px){.hero,.pair{grid-template-columns:minmax(0,1fr)}.phase{grid-template-columns:minmax(0,1fr);gap:4px}table{font-size:14px}th,td{padding:8px}}
+</style>
+
+<header class="band top"><div class="in">
+  <h1>Lex Studium: auditoría independiente</h1>
+  <p class="lead">Lex Studium ya tiene algo que casi ninguna biblioteca jurídica tiene: una identidad propia y memorable. Para ser una referencia internacional le faltan cinco cosas, y ninguna exige empezar de cero.</p>
+  <p class="meta">Sitio auditado: cuentautmach-svg.github.io/lex-studium (versión publicada 3fe87e3), 14 de diciembre de 2026. Solo investigación y planificación: no se modificó <code>main</code> ni se publicó nada. Comunidad sigue desactivada.</p>
+  <div class="hero">
+    <ol class="gaps">
+      <li><div><b>Confianza jurídica visible</b><span>Metodología, aviso legal, «reportar un error», última reforma y tratados verificados.</span></div></li>
+      <li><div><b>Texto propio, legible y citable</b><span>Hoy «Leer» lleva al portal externo. Las referencias muestran el texto por artículos, con versiones y cita.</span></div></li>
+      <li><div><b>Acabado del primer plano</b><span>Placas vacías y títulos cortados en los lomos, y un mostrador que parte el mueble.</span></div></li>
+      <li><div><b>Calidad técnica de nivel AA</b><span>Bloqueo de 821 ms en móviles de gama media, foco perdido y contraste insuficiente en claro.</span></div></li>
+      <li><div><b>Herramientas de estudio</b><span>Cita, práctica, guías por materia y relaciones entre normas: lo que convierte una biblioteca en un lugar de estudio.</span></div></li>
+    </ol>
+    <figure><div class="shot"><img src="img/cartela-dark.jpg" alt="Prototipo de portada con el título y el buscador a la izquierda y la estantería completa a la derecha" width="2160" height="1350"></div><figcaption>Composición recomendada para la portada («Cartela»). Es un prototipo con estilos inyectados que no modifica el código.</figcaption></figure>
+  </div>
+</div></header>
+
+<section class="band"><div class="in">
+  <h2><small>Investigación</small>Lo que hacen mejor las referencias</h2>
+  <p class="sub">Retomo lo ya investigado en la fase anterior y añado Gallica, Europeana y las tres bases legislativas mejor resueltas de Europa. El análisis se basa en mi conocimiento de estas plataformas, no en una navegación en vivo: la red de este entorno no permite abrirlas. Sigo sin poder identificar «Lomo»; si me pasas el enlace, lo incluyo.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Referencia</th><th>Lo mejor que hace</th><th>Qué adoptar en Lex Studium</th></tr></thead>
+    <tbody>
+    <tr><td>legislation.gov.uk</td><td>Versión «a fecha», línea de tiempo de cambios y aviso cuando hay reformas aún no incorporadas al texto.</td><td>El modelo honesto para nuestras reformas: decir qué está incorporado y qué está pendiente, con fecha.</td></tr>
+    <tr><td>BOE (España)</td><td>Texto consolidado con análisis de referencias anteriores y posteriores (modifica, deroga, desarrolla) e identificador ELI.</td><td>Relaciones entre normas («reglamenta a», «reforma a») y un enlace estable por norma.</td></tr>
+    <tr><td>Légifrance y EUR-Lex</td><td>Navegación por artículo, versión vigente a una fecha y pestañas por documento.</td><td>Ficha con pestañas cuando exista el texto: texto, datos, relaciones y cita.</td></tr>
+    <tr><td>Gallica (BnF)</td><td>Visor con búsqueda en el texto, modo solo texto e identificadores permanentes para citar.</td><td>Modo lectura de texto plano y enlaces permanentes a cada ficha y artículo.</td></tr>
+    <tr><td>Europeana</td><td>Metadatos normalizados y una declaración clara de derechos en cada objeto; galerías curadas.</td><td>Cada ficha declara su procedencia y su estado; las colecciones se convierten en recorridos curados.</td></tr>
+    <tr><td>Apple Books y Kindle</td><td>«Continuar leyendo», subrayados y notas exportables.</td><td>Continuar leyendo en la sala; notas por artículo que se pueden exportar.</td></tr>
+    <tr><td>Open Library</td><td>Separa la obra de cada edición.</td><td>Separar la norma de cada texto fechado.</td></tr>
+    <tr><td>Google Arts &amp; Culture</td><td>Relatos editoriales y exploración por tiempo.</td><td>Una línea de tiempo constitucional, con datos verificados.</td></tr>
+    <tr><td>vLex y Google Scholar</td><td>Búsqueda densa y sobria, con «citado por».</td><td>Resultados que muestran el estado y las relaciones. Sin asistentes de IA.</td></tr>
+    <tr><td>Awwwards, Emil Kowalski, Impeccable, Taste Skill y React Bits</td><td>Un solo gesto grande, movimiento breve y con propósito, sin las señas de lo generado.</td><td>Mantener el mueble como único gesto; efectos con CSS y JS propios, sin nuevas dependencias.</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2><small>Diagnóstico</small>Dieciocho áreas evaluadas</h2>
+  <p class="sub">Partí de las mediciones de la auditoría anterior: el código publicado es el mismo y no las repetí. Añadí cinco revisiones nuevas: la vista previa al compartir, la página anterior que sigue pública, las carpetas publicadas, la lectura y la credibilidad jurídica.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Área</th><th>Estado</th><th>Evidencia</th></tr></thead>
+    <tbody>
+    <tr><td>Dirección artística</td><td class="n"><span class="st s-ok">Sólida</span></td><td>Concepto propio (sala de lectura nocturna), sin parecido a una plantilla.</td></tr>
+    <tr><td>Portadas</td><td class="n"><span class="st s-ok">Sólidas</span></td><td>17 familias gráficas, marcadas como «Representación no oficial».</td></tr>
+    <tr><td>Realismo de la estantería</td><td class="n"><span class="st s-me">Mejorable</span></td><td>La luz convence; los lomos con placas vacías y títulos cortados la delatan.</td></tr>
+    <tr><td>Composición y espacio</td><td class="n"><span class="st s-me">Mejorable</span></td><td>El mostrador parte el mueble; los tramos estrechos cortan libros.</td></tr>
+    <tr><td>Buscador</td><td class="n"><span class="st s-me">Mejorable</span></td><td>Centrado, compite con los libros y su texto de ejemplo se corta.</td></tr>
+    <tr><td>Tipografía y legibilidad</td><td class="n"><span class="st s-me">Mejorable</span></td><td>Buen par (Newsreader y Archivo), pero la signatura del lomo está a 8,5 px y los títulos a 11–12 px condensados.</td></tr>
+    <tr><td>Animaciones</td><td class="n"><span class="st s-ok">Sólidas</span></td><td>Extracción y paso a la ficha logrados; algunas entradas duran 0,8 s.</td></tr>
+    <tr><td>Navegación</td><td class="n"><span class="st s-me">Mejorable</span></td><td>Clara, pero no hay «Acerca de», ni metodología, ni contacto.</td></tr>
+    <tr><td>Lectura</td><td class="n"><span class="st s-de">Débil</span></td><td>«Leer» lleva al portal externo; no hay texto propio, artículos ni subrayados.</td></tr>
+    <tr><td>Escritorio</td><td class="n"><span class="st s-ok">Sólido</span></td><td>Sin desplazamiento horizontal ni errores.</td></tr>
+    <tr><td>Móvil</td><td class="n"><span class="st s-me">Mejorable</span></td><td>El mostrador ocupa la primera pantalla.</td></tr>
+    <tr><td>Accesibilidad</td><td class="n"><span class="st s-me">Mejorable</span></td><td>Todos los controles tienen nombre y se respeta el movimiento reducido, pero el foco se pierde y el contraste en claro es de 4,17:1.</td></tr>
+    <tr><td>Rendimiento</td><td class="n"><span class="st s-me">Mejorable</span></td><td>Contenido principal en 2,2 s, pero 1,1 s de bloqueo y 4.283 nodos.</td></tr>
+    <tr><td>Seguridad</td><td class="n"><span class="st s-me">Mejorable</span></td><td>Sin secretos expuestos; una copia importada puede inyectar código y no hay CSP.</td></tr>
+    <tr><td>Código</td><td class="n"><span class="st s-de">Débil</span></td><td>Un HTML de 120 KB, sin pruebas propias, con datos generados desde <code>anterior.html</code>.</td></tr>
+    <tr><td>Al compartir el enlace</td><td class="n"><span class="st s-de">Débil</span></td><td>La portada no tiene descripción, imagen de vista previa ni icono: en WhatsApp el enlace sale sin tarjeta.</td></tr>
+    <tr><td>Exposición pública</td><td class="n"><span class="st s-me">Mejorable</span></td><td><code>anterior.html</code> sigue abierta e indexable (dos plataformas en buscadores), y se publican <code>docs/</code> y <code>legacy/</code>.</td></tr>
+    <tr><td>Credibilidad jurídica</td><td class="n"><span class="st s-de">Débil</span></td><td>Estados honestos, pero sin «última reforma», sin metodología y con los 12 tratados pendientes.</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2><small>Mejoras clasificadas</small>Qué hacer, cuánto aporta y cuánto cuesta</h2>
+  <p class="sub">Impacto y dificultad: alto, medio o bajo. La prioridad indica el orden recomendado dentro de cada grupo.</p>
+  <div class="cls">
+    <div class="cl k1"><h3>Críticas</h3><div class="scroll"><table>
+      <thead><tr><th>Mejora</th><th>Impacto</th><th>Dificultad</th><th>Prioridad</th></tr></thead><tbody>
+      <tr><td>Página «Acerca de y metodología»: quién la mantiene, fuentes, criterios de verificación, aviso «no es asesoría legal; prevalece el texto oficial» y fecha de actualización.</td><td>Alto</td><td>Baja</td><td>1</td></tr>
+      <tr><td>«Reportar un error» en cada ficha: una propuesta pública en GitHub o un correo visible.</td><td>Alto</td><td>Baja</td><td>2</td></tr>
+      <tr><td>Bloquear la inyección de código al importar copias de datos.</td><td>Alto</td><td>Baja</td><td>3</td></tr>
+      <tr><td>Lomos: quitar las placas vacías y mostrar títulos completos (en los tratados, un título corto propio).</td><td>Alto</td><td>Baja</td><td>4</td></tr>
+      <tr><td>Verificar los 12 tratados y la cronología de la Constitución con fuentes oficiales, y añadir el campo «última reforma».</td><td>Alto</td><td>Alta</td><td>5</td></tr>
+    </tbody></table></div></div>
+    <div class="cl k2"><h3>Importantes</h3><div class="scroll"><table>
+      <thead><tr><th>Mejora</th><th>Impacto</th><th>Dificultad</th><th>Prioridad</th></tr></thead><tbody>
+      <tr><td>Vista previa al compartir: descripción, imagen y nombre del sitio en Open Graph, más un icono.</td><td>Alto</td><td>Baja</td><td>1</td></tr>
+      <tr><td>«Cómo citar» y «Copiar enlace» en cada ficha.</td><td>Alto</td><td>Baja</td><td>2</td></tr>
+      <tr><td>Accesibilidad: devolver y atrapar el foco, y subir el contraste en claro a 4,5:1.</td><td>Alto</td><td>Media</td><td>3</td></tr>
+      <tr><td>Portada «Cartela» en escritorio y portada compacta en móvil.</td><td>Alto</td><td>Media</td><td>4</td></tr>
+      <tr><td>Rendimiento: dibujar primero la estantería y diferir lo demás.</td><td>Alto</td><td>Media</td><td>5</td></tr>
+      <tr><td>Ocultar <code>anterior.html</code> a los buscadores y señalarla como versión anterior.</td><td>Medio</td><td>Baja</td><td>6</td></tr>
+      <tr><td>Una página estática por norma, generada con un script, para que Google indexe cada ficha.</td><td>Alto</td><td>Media</td><td>7</td></tr>
+    </tbody></table></div></div>
+    <div class="cl k3"><h3>Recomendables</h3><div class="scroll"><table>
+      <thead><tr><th>Mejora</th><th>Impacto</th><th>Dificultad</th><th>Prioridad</th></tr></thead><tbody>
+      <tr><td>Sala de práctica: rescatar el simulador en pausa y sus bancos de preguntas protegidos, con la nueva estética.</td><td>Alto</td><td>Media</td><td>1</td></tr>
+      <tr><td>Lector por artículos, con la Constitución como piloto: búsqueda por artículo, subrayados y notas por artículo.</td><td>Muy alto</td><td>Alta</td><td>2</td></tr>
+      <tr><td>Historial de reformas y comparación de versiones (depende de la verificación jurídica).</td><td>Alto</td><td>Alta</td><td>3</td></tr>
+      <tr><td>Retoques de acabado: colección de ejemplo vacía, menos píldoras, sin brillos radiales y sin la fila de cifras.</td><td>Medio</td><td>Baja</td><td>4</td></tr>
+      <tr><td>Fuentes alojadas en el sitio, imagen de fondo ligera y código separado en módulos.</td><td>Medio</td><td>Media</td><td>5</td></tr>
+      <tr><td>Aplicación instalable y modo sin conexión para la web, el catálogo y los textos propios.</td><td>Medio</td><td>Media</td><td>6</td></tr>
+      <tr><td>Publicar solo la carpeta del sitio, sin <code>docs/</code> ni <code>legacy/</code>.</td><td>Bajo</td><td>Baja</td><td>7</td></tr>
+    </tbody></table></div></div>
+    <div class="cl k4"><h3>Opcionales</h3><div class="scroll"><table>
+      <thead><tr><th>Mejora</th><th>Impacto</th><th>Dificultad</th><th>Prioridad</th></tr></thead><tbody>
+      <tr><td>Globo que se gira arrastrando, con una lista equivalente para teclado.</td><td>Medio</td><td>Media</td><td>1</td></tr>
+      <tr><td>Línea equinoccial de latón como motivo gráfico propio.</td><td>Bajo</td><td>Baja</td><td>2</td></tr>
+      <tr><td>Calculadora de plazos procesales. Riesgo jurídico alto: solo con revisión de un profesional.</td><td>Alto</td><td>Alta</td><td>3</td></tr>
+    </tbody></table></div></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2><small>Funciones académicas</small>Lo que un estudiante de Derecho usaría cada semana</h2>
+  <div class="feats">
+    <div class="feat"><b>Sala de práctica</b><p>Preguntas de opción múltiple y de verdadero o falso por materia, con corrección. El banco ya existe en la versión anterior.</p><small>Reutiliza contenido propio</small></div>
+    <div class="feat"><b>Cómo citar</b><p>La cita lista para copiar en cada ficha y, más adelante, en cada artículo.</p><small>Baja dificultad</small></div>
+    <div class="feat"><b>Lector por artículos</b><p>Leer, buscar, subrayar y anotar por artículo, y exportar los apuntes.</p><small>Piloto: Constitución</small></div>
+    <div class="feat"><b>Jerarquía normativa</b><p>El orden de aplicación del artículo 425 de la Constitución, explorable con las normas del catálogo. El texto debe cotejarse con la fuente oficial.</p><small>Pedagógica y visual</small></div>
+    <div class="feat"><b>Relaciones entre normas</b><p>Qué reglamenta, reforma o deroga a qué, como hace el BOE.</p><small>Requiere datos verificados</small></div>
+    <div class="feat"><b>Guías por materia y semestre</b><p>Recorridos curados («Procesal I: lo esencial») que enlazan las normas y la práctica.</p><small>Baja dificultad</small></div>
+    <div class="feat"><b>Jurisprudencia constitucional</b><p>Selección curada de sentencias, con número y fecha verificados y un enlace a la Corte Constitucional.</p><small>Empezar con pocas</small></div>
+    <div class="feat"><b>Comparador lado a lado</b><p>Un artículo de la Constitución junto a la disposición de un tratado sobre el mismo derecho.</p><small>Después del lector</small></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2><small>Prototipos</small>Antes y después, sobre la página real</h2>
+  <p class="sub">Estilos inyectados en el sitio publicado, sin modificar archivos. Los datos que aparecen son los del catálogo; nada se inventó.</p>
+  <div class="pair">
+    <figure><div class="shot"><img src="img/lomos-antes.jpg" alt="Lomos actuales con placas negras vacías y títulos cortados" width="860" height="980" loading="lazy"></div><figcaption>Lomos hoy: placas vacías y títulos con «…».</figcaption></figure>
+    <figure><div class="shot"><img src="img/lomos-despues.jpg" alt="Lomos corregidos sin placas vacías y con el título completo en dos líneas" width="860" height="980" loading="lazy"></div><figcaption>Corregidos: sin placas vacías y con el título completo. Solo cambia el CSS.</figcaption></figure>
+  </div>
+  <div class="pair" style="margin-top:24px">
+    <figure><div class="shot"><img src="img/ficha-cita.jpg" alt="Ficha del COIP con una sección nueva Cómo citar y un enlace para reportar un error" width="2160" height="1350" loading="lazy"></div><figcaption>Ficha con «Cómo citar» y «Reportar un error». El número y la fecha del Registro Oficial quedan marcados «por verificar».</figcaption></figure>
+    <figure><div class="shot" style="max-width:320px"><img src="img/movil-compacto.jpg" alt="Portada móvil compacta con el título, el buscador y la estantería visibles en la primera pantalla" width="390" height="844" loading="lazy"></div><figcaption>Móvil compacto: la estantería ya se ve en la primera pantalla. En los tratados, de lomo estrecho, el título en varias líneas aún se corta; necesitan un título corto propio.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2><small>Plan</small>Cinco fases, cada una en su rama y con tu aprobación</h2>
+  <div class="phase"><div><b>Fase 1</b><small>Confianza y acabado</small></div><div>Todas las críticas salvo la verificación, más las importantes de baja dificultad: metodología, reportar un error, seguridad de la importación, lomos, vista previa al compartir, cómo citar y <code>anterior.html</code> fuera de los buscadores.</div></div>
+  <div class="phase"><div><b>Fase 2</b><small>Rigor jurídico</small></div><div>Verificación de los tratados y de la cronología de la Constitución, campo «última reforma» y modelo de eventos normativos. Requiere abrir la red a las fuentes oficiales.</div></div>
+  <div class="phase"><div><b>Fase 3</b><small>Experiencia</small></div><div>Portada «Cartela» y móvil compacto, accesibilidad AA, rendimiento, páginas estáticas por norma y Sala de práctica.</div></div>
+  <div class="phase"><div><b>Fase 4</b><small>Lectura</small></div><div>Lector por artículos con la Constitución, cita por artículo, subrayados, notas y exportación.</div></div>
+  <div class="phase"><div><b>Fase 5</b><small>Profundidad</small></div><div>Relaciones entre normas, reformas y versiones, jurisprudencia constitucional curada, jerarquía normativa, aplicación instalable y globo interactivo.</div></div>
+  <p class="note" style="margin-top:18px">La verificación jurídica (fase 2) no puede hacerse desde este entorno mientras estén bloqueados el Registro Oficial, la Asamblea Nacional, la Corte Constitucional, la Cancillería, la Colección de Tratados de la ONU, la OEA, la OIT y la Conferencia de La Haya. Hasta entonces, todo lo pendiente sigue marcado como pendiente.</p>
+</div></section>
