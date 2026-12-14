@@ -199,7 +199,7 @@ const cvr=d=>`<div class="cvr" style="--k:${pal(d).c}">${coverSVG(d)}</div>`;
 
 /* ---------- spines ---------- */
 /* el título del lomo cabe en tantas líneas como permite su ancho; si no, se corta en una palabra completa con «…» */
-function fitSpine(t,w,h,box){let cap=0,len=0;for(const k of [1,1.2]){len=Math.max(6,Math.floor((h-(box?110:104))*k/4.6));const lines=Math.max(1,Math.floor((w-(box?16:8))*k/12));cap=len*lines;
+function fitSpine(t,w,h,box){let cap=0,len=0;for(const k of [1,1.2]){len=Math.max(6,Math.floor((h-(box?110:104))/(k>1?4.3:4.6)));const lines=Math.max(1,Math.floor((w-(box?16:8))/(k>1?10.5:12)));cap=len*lines;
   if(t.length<=cap&&t.split(' ').every(x=>x.length<=len))return[t,k>1]}
  const words=t.split(' ');let out='';for(const x of words){if((out+' '+x).trim().length>cap-1||x.length>len)break;out=(out+' '+x).trim()}
  return[(out||t.slice(0,len-1)).replace(/(?:[,;:]|\s+(?:y|de|del|la|las|el|los|e|para|por|con))+$/i,'')+'…',true]}
