@@ -10,7 +10,8 @@ La rama `diseno/atlas-rediseno-total` rehace la interfaz desde cero: papel de ti
 
 | Archivo | Qué contiene |
 | --- | --- |
-| `index.html` | Esqueleto, datos jurídicos (protegidos) y JS de navegación, perfil y tema |
+| `index.html` | Página principal: la biblioteca visual (sala, estantería 3D, fichas, sala internacional) |
+| `anterior.html` | Versión anterior de la app (antes `index.html`): esqueleto, datos jurídicos (protegidos) y JS de navegación, perfil y tema |
 | `css/lex.css` | Única hoja de estilos: tokens, componentes y movimiento. Sin compilación |
 | `library-view.js` | Lista de normas, ficha, sello de revisión y estantes |
 | `campus.js` | Navegación, Escape, botón Atrás y enlaces `#norma-N` |
@@ -47,3 +48,8 @@ npm run build:catalog   # regenera biblioteca/catalogo.json
 ```
 
 Los tratados de la sala internacional son una propuesta: su situación para Ecuador sigue pendiente de verificación con cada depositario. No se ha fusionado con `main`.
+
+
+## Página principal
+
+Desde esta versión la biblioteca visual es `index.html`. La app anterior se conserva en `anterior.html` y sigue siendo la fuente de los datos protegidos (`npm run build:catalog` regenera `biblioteca/catalogo.json` desde ella). `biblioteca.html` redirige a la página principal conservando el enlace a la ficha (`#ficha-…`). Respaldo de la versión oficial previa: rama `respaldo/version-oficial-anterior`.

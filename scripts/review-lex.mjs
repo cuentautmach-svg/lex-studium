@@ -32,6 +32,7 @@ const server = createServer(async (req, res) => {
 });
 await new Promise(done => server.listen(0, '127.0.0.1', done));
 const base = `http://127.0.0.1:${server.address().port}/`;
+const app = base + 'anterior.html';
 
 function browserPath() {
   if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH;
@@ -64,7 +65,7 @@ async function newPage({ width = 1440, height = 900, theme = 'light', reducedMot
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   page.lexErrors = errors;
-  await page.goto(base, { waitUntil: 'load' });
+  await page.goto(app, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   return page;
 }
@@ -117,11 +118,11 @@ try {
 
   /* ── Contenido y estructura ── */
   current = 'estructura';
-  const html = await readFile(resolve(root, 'index.html'), 'utf8');
+  const html = await readFile(resolve(root, 'anterior.html'), 'utf8');
   const css = await readFile(resolve(root, 'css/lex.css'), 'utf8');
   check('simulador desactivado (SIMULATOR_ENABLED = false)', /const SIMULATOR_ENABLED = false;/.test(html));
   check('una sola hoja de estilos cargada (css/lex.css)', (html.match(/rel="stylesheet"/g) || []).length === 1 && html.includes('href="css/lex.css"'));
-  check('sin bloques <style> en index.html', !/<style[\s>]/.test(html));
+  check('sin bloques <style> en anterior.html', !/<style[\s>]/.test(html));
   check('CSS sin degradados', !/gradient\(/i.test(css));
   check('sombras discretas (sin text-shadow)', !/text-shadow/i.test(css));
   check('CSS sin cursivas ni monoespaciadas', !/font-style:\s*italic/i.test(css) && !/monospace/i.test(css));
@@ -199,7 +200,7 @@ try {
   current = 'simulador';
   page = await newPage({ width: 1280 });
   check('sección del simulador oculta', await page.locator('#practicar').isHidden());
-  await page.goto(base + '?r=1#exam=abc'); await page.waitForTimeout(100);
+  await page.goto(app + '?r=1#exam=abc'); await page.waitForTimeout(100);
   check('#exam= no abre el simulador', !page.url().includes('#exam=') && await page.locator('#standaloneExam').count() === 0);
   await page.context().close();
 
@@ -220,7 +221,7 @@ try {
   check('Adelante reabre la ficha', await page.locator('#lawDetail').isVisible() && await page.locator('.lex-list').isHidden());
   await page.click('.lex-back');
   check('"Volver a la lista" funciona', await page.locator('.lex-list').isVisible());
-  await page.goto(base + '?r=2#norma-5'); await page.waitForTimeout(100);
+  await page.goto(app + '?r=2#norma-5'); await page.waitForTimeout(100);
   check('enlace directo #norma-5 abre su ficha', (await page.locator('#recordTitle').textContent()) === (await page.evaluate(() => laws[5][0])));
   await page.setViewportSize({ width: 1280, height: 900 }); await page.waitForTimeout(100);
   check('al ensanchar a 1280 la ficha pasa a columna', await page.locator('.lex-list').isVisible() && await page.locator('#lawDetail').isVisible());
@@ -274,7 +275,7 @@ try {
   perfPage.on('request', request => { if (!request.url().startsWith(base) && !request.url().startsWith('data:')) external.push(request.url()); });
   perfPage.on('response', async response => { if (response.url().startsWith(base)) { const body = await response.body().catch(() => Buffer.alloc(0)); bytes += body.length; requests.push(response.url()); } });
   await perfPage.addInitScript(() => { window.__cls = 0; new PerformanceObserver(list => { for (const e of list.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
-  await perfPage.goto(base, { waitUntil: 'networkidle' }); await perfPage.waitForTimeout(500);
+  await perfPage.goto(app, { waitUntil: 'networkidle' }); await perfPage.waitForTimeout(500);
   const cls = await perfPage.evaluate(() => window.__cls);
   check('CLS ≤ 0,05', cls <= 0.05, cls.toFixed(4));
   check('peso de carga < 300 KB', bytes < 300 * 1024, `${Math.round(bytes / 1024)} KB`);

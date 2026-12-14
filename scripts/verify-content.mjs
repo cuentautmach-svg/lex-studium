@@ -4,7 +4,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 const root = new URL('../', import.meta.url);
 const baseline = JSON.parse(await readFile(new URL('docs/legal-baseline.json', root), 'utf8'));
 const base = baseline.base;
-const current = await readFile(new URL('index.html', root), 'utf8');
+const current = await readFile(new URL('anterior.html', root), 'utf8');
 const digest = value => createHash('sha256').update(value).digest('hex');
 const section = (source, start, end) => {
   const first = source.indexOf(start); assert.ok(first >= 0, start);

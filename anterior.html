@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Lex Studium — El Derecho, más claro</title>
+<meta name="theme-color" content="#FFFFFF">
+<meta name="description" content="Tu espacio para estudiar Derecho ecuatoriano. Consulta fuentes oficiales, guarda tus normas y practica con tus propios apuntes.">
+<script>
+(()=>{let t=null;try{t=localStorage.getItem('lexAppearance')}catch{}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})();
+</script>
+<link rel="preload" href="materiales/identidad/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/lex.css">
+</head>
+<body>
+<a class="skip-link" href="#mainContent">Ir al contenido</a>
+
+<header class="lex-bar">
+  <div class="lex-bar-inner">
+    <button class="lex-brand" type="button" onclick="openLibrary('leyes')" aria-label="Lex Studium, ir a la Biblioteca"><svg class="lex-brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--accent)"/><path d="M9.5 7.5v13h9.5M13.5 11.5h5M13.5 15.5h5" fill="none" stroke="var(--on-accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lex-brand-name">Lex Studium</span></button>
+    <nav class="lex-nav" aria-label="Principal">
+      <button type="button" data-page="biblioteca" data-section="leyes" aria-current="page" onclick="openLibrary('leyes')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4Z"/><path d="M12 5v15"/></svg><span class="nav-long">Biblioteca</span><span class="nav-short">Biblioteca</span></button>
+      <button type="button" data-page="biblioteca" data-section="guardadas" onclick="openUpcoming('guardadas')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg><span class="nav-long">Mis lecturas</span><span class="nav-short">Lecturas</span></button>
+      <button type="button" data-page="biblioteca" data-section="archivos" onclick="openUpcoming('archivos')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 3h9v11H3Z"/></svg><span class="nav-long">Material compartido</span><span class="nav-short">Material</span></button>
+      <button type="button" data-page="comunidad" data-section="comunidad" onclick="goById('comunidad')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4Z"/></svg><span class="nav-long">Comunidad</span><span class="nav-short">Comunidad</span></button>
+      <button type="button" data-page="perfil" data-section="perfil" onclick="openUpcoming('perfil')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg><span class="nav-long">Mi espacio</span><span class="nav-short">Mi espacio</span></button>
+    </nav>
+    <button type="button" class="lex-theme" id="themeToggle" onclick="toggleTheme()" aria-pressed="false"><span id="themeIcon"></span><span id="themeText" class="sr-only">Modo oscuro</span></button>
+  </div>
+</header>
+
+<main class="lex-main" id="mainContent">
+  <section id="biblioteca" class="page active">
+    <header class="library-heading lex-heading"><h1 id="libraryHeading" tabindex="-1">Biblioteca jurídica</h1><p id="libraryIntro">Encuentra una norma. Abre su ficha. Consulta la fuente.</p></header>
+    <div class="lex-tools" id="catalogToolbar">
+      <div class="lex-search"><label for="lawSearch" class="sr-only">Buscar norma o tema</label><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="lawSearch" class="control" type="search" placeholder="Busca una norma, materia o tema" oninput="lexSearchChanged()" aria-controls="lawGrid" aria-describedby="libraryResultStatus" enterkeyhint="search" autocomplete="off"><kbd class="lex-kbd" aria-hidden="true">/</kbd></div>
+      <div class="lex-tools-row">
+      <div class="lex-quick" id="lexQuick" role="group" aria-label="Accesos rápidos"></div>
+      <div class="lex-filters">
+        <div class="lex-field"><label class="field-label" for="lawArea">Materia</label><select id="lawArea" class="control" onchange="lexFilterChanged()"></select></div>
+        <div class="lex-field"><label class="field-label" for="lawType">Tipo de fuente</label><select id="lawType" class="control" onchange="lexFilterChanged()"></select></div>
+        <div class="lex-field" hidden><label class="field-label" for="lawSaved">Colección</label><select id="lawSaved" class="control" onchange="lexFilterChanged()"><option value="all">Todas las normas</option><option value="saved">Mis lecturas guardadas</option></select></div>
+        <button class="lex-link" type="button" id="libraryReset" onclick="resetLibraryFilters()">Limpiar filtros</button>
+      </div>
+      </div>
+    </div>
+    <div id="lexShelfLaws">
+      <div class="lex-workspace" id="catalog">
+        <section class="lex-list" aria-labelledby="catalogIndexTitle">
+          <div class="lex-list-head"><div class="lex-list-title"><h2 id="catalogIndexTitle">Normas</h2><p class="lex-stats" id="lexStats"></p></div><p id="libraryResultStatus" class="library-result-status" role="status" aria-live="polite"></p></div>
+          <ul id="lawGrid" class="lex-rows"></ul>
+          <div class="lex-more"><button id="lawLoadMore" class="lex-button" type="button" onclick="loadMoreLaws()">Ver más normas</button></div>
+        </section>
+        <article id="lawDetail" class="lex-record" aria-labelledby="recordTitle"></article>
+      </div>
+    </div>
+    <section id="lexShelfFiles" class="lex-docs" aria-label="Material compartido" hidden>
+      <div class="lex-docs-tools">
+        <div class="lex-field"><label class="field-label" for="lexDocsSearch">Buscar archivo</label><input class="control" id="lexDocsSearch" type="search" placeholder="Por ejemplo: Derecho Civil, guía, examen" oninput="lexRenderDocuments()" autocomplete="off"></div>
+        <button class="lex-button" type="button" onclick="lexLoadDocuments(true)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5"/><path d="M19 10a7.5 7.5 0 0 0-13.4-3M5 14a7.5 7.5 0 0 0 13.4 3"/></svg>Actualizar</button>
+      </div>
+      <div id="lexDocsStatus" class="lex-docs-status" role="status">Abre esta sección para consultar los materiales.</div>
+      <div id="lexDocsGrid" class="lex-docs-grid" aria-live="polite"></div>
+      <div class="lex-docs-admin">
+        <div><strong>¿Administras Lex Studium?</strong><p>Sube documentos desde tu cuenta de GitHub. Aparecerán aquí para todo el público.</p></div>
+        <a class="lex-button" href="https://github.com/cuentautmach-svg/lex-studium/upload/main/materiales" target="_blank" rel="noopener noreferrer">Subir archivos en GitHub<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      </div>
+      <p class="lex-docs-footnote">Solo comparte archivos que tengas permiso de publicar. No subas información privada ni datos personales de estudiantes. Los documentos son públicos.</p>
+    </section>
+  </section>
+
+  <!-- PRACTICAR: simulador en pausa (SIMULATOR_ENABLED = false). Se conserva su marcado para reactivarlo. -->
+    <section id="practicar" class="page" hidden>
+      <div class="practice-v6">
+        <header class="practice-heading"><h2>Practica a tu ritmo.</h2><p>Empieza por tus apuntes. Lo demás, paso a paso.</p></header>
+        <div class="practice-flowbar">
+          <nav class="practice-flow-nav" aria-label="Pasos de la práctica"><button data-practice-jump="0"><span>1</span><span>Material</span></button><button data-practice-jump="1"><span>2</span><span>Materia</span></button><button data-practice-jump="2"><span>3</span><span>Práctica</span></button></nav>
+          <div class="practice-flow-meta sr-only"><p id="practiceStepLabel" role="status">Paso 1 de 3 · Tu material</p><progress id="practiceStepProgress" max="3" value="1" aria-label="Progreso de configuración"></progress></div>
+        </div>
+        <div id="practiceFlow" class="practice-paper">
+          <section class="practice-step" data-practice-step="0" data-step-title="Tu material">
+            <div class="step-body"><div class="step-title"><h3>¿Qué quieres repasar?</h3><p>Pega tus apuntes o artículos. La evaluación se basará en ese contenido.</p></div>
+              <label class="sr-only" for="studyText">Contenido de estudio</label><textarea id="studyText" class="control study-editor" placeholder="Pega aquí el contenido que quieres entender mejor…" oninput="savePracticeDraft()" aria-describedby="studyDraftHelp"></textarea>
+              <div class="study-foot"><span id="studyDraftHelp">Borrador guardado en este dispositivo.</span><button class="quiet-link" type="button" onclick="loadDemo()">Usar texto de ejemplo</button></div>
+            </div>
+          </section>
+          <section class="practice-step" data-practice-step="1" data-step-title="Materia y alcance" hidden>
+            <div class="step-body"><div class="step-title"><h3>Dale contexto a tu práctica.</h3><p>Elige la materia y, si lo necesitas, delimita el tema.</p></div>
+              <div class="practice-fields">
+                <div><label class="lbl" for="subject">Materia</label><select id="subject" class="control" onchange="updateSources();savePracticeDraft()"></select></div>
+                <div><label class="lbl" for="sourceType">Fuente o código</label><select id="sourceType" class="control" onchange="savePracticeDraft()"></select></div>
+                <div class="wide-field"><label class="lbl" for="range">Tema o artículos <span class="optional-label">(opcional)</span></label><input id="range" class="control" placeholder="Ej.: personas naturales, artículos 1 al 15" oninput="savePracticeDraft()"></div>
+              </div>
+            </div>
+          </section>
+          <section class="practice-step" data-practice-step="2" data-step-title="Tu práctica" hidden>
+            <div class="step-body"><div class="step-title"><h3>Elige cómo practicar.</h3><p>Puedes empezar con estos ajustes y cambiarlos cuando quieras.</p></div>
+              <div class="practice-fields four">
+                <div><label class="lbl" for="count">Preguntas</label><select id="count" class="control" onchange="savePracticeDraft()"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
+                <div><label class="lbl" for="type">Formato</label><select id="type" class="control" onchange="savePracticeDraft()"><option value="mixed">Mixta</option><option value="mcq">Opción múltiple</option><option value="tf">Verdadero / falso</option><option value="open">Preguntas abiertas</option></select></div>
+              </div>
+              <details class="practice-advanced" id="practiceAdvanced"><summary>Más opciones</summary><div class="practice-fields">
+                <div><label class="lbl" for="difficulty">Dificultad</label><select id="difficulty" class="control" onchange="savePracticeDraft()"><option>Fácil</option><option selected>Media</option><option>Difícil</option><option>Nivel examen</option></select></div>
+                <div><label class="lbl" for="order">Orden</label><select id="order" class="control" onchange="savePracticeDraft()"><option value="mix">Entremezcladas</option><option value="source">Según el contenido</option></select></div>
+                <div class="wide-field"><label class="lbl" for="instruction">Indicaciones adicionales</label><input id="instruction" class="control" placeholder="Ej.: prioriza conceptos y diferencias" oninput="savePracticeDraft()"></div>
+              </div></details>
+            </div>
+          </section>
+          <p id="practiceFlowError" role="alert"></p>
+          <div class="practice-flow-controls"><button id="practicePrevious" class="btn btn-outline" type="button" hidden>Volver</button><button id="practiceNext" class="btn btn-primary" type="button">Continuar</button></div>
+          <div class="practice-submit" hidden><div><strong>Tu práctica está lista.</strong><span>Se abrirá en otra pestaña. Si el navegador la bloquea, continuará aquí.</span><span id="draftStatus" class="sr-only">Borrador local</span><b id="practiceAvg" class="sr-only">0%</b></div><button class="btn btn-primary exam-button" onclick="openExam()">Generar evaluación</button></div>
+        </div>
+      </div>
+    </section>
+
+  <section id="comunidad" class="page">
+    <div class="lex-community">
+      <h1 class="lex-page-title">El Derecho también se aprende conversando.</h1>
+      <p>Un lugar para compartir preguntas, contrastar ideas y aprender con otros estudiantes. Estamos preparando ese próximo capítulo.</p>
+      <p class="lex-status">Muy pronto.</p>
+      <button class="lex-button primary" type="button" onclick="openLibrary('leyes')">Explorar la biblioteca</button>
+    </div>
+  </section>
+
+  <section id="pronto" class="page">
+    <div class="lex-community">
+      <h1 class="lex-page-title" id="prontoTitle">Muy pronto</h1>
+      <p id="prontoText"></p>
+      <p class="lex-status">Muy pronto.</p>
+      <button class="lex-button primary" type="button" onclick="openLibrary('leyes')">Ir a la biblioteca</button>
+    </div>
+  </section>
+
+  <section id="perfil" class="page">
+    <div id="profileCover" class="profile-cover">
+      <input id="coverInput" class="file-input" type="file" accept="image/*" onchange="handleCover(event)">
+      <label class="lex-button" for="coverInput">Cambiar portada</label>
+    </div>
+    <div class="profile-identity">
+      <div class="profile-avatar-wrap">
+        <div id="profileAvatar"></div>
+        <input id="avatarInput" class="file-input" type="file" accept="image/*" onchange="handleAvatar(event)">
+        <label class="lex-link" for="avatarInput">Cambiar foto</label>
+      </div>
+      <div class="profile-title">
+        <h1 id="profileDisplayName">Estudiante</h1>
+        <p id="profileDisplayMeta">Perfil jurídico</p>
+        <p id="profileBioText" class="profile-bio">Tus preferencias se guardan solo en este navegador.</p>
+        <div class="profile-stats">
+          <div class="profile-stat"><b id="profileTests">0</b><span>evaluaciones</span></div>
+          <div class="profile-stat"><b id="profileAvg">0%</b><span>promedio</span></div>
+          <div class="profile-stat"><b id="profileSavedCount">0</b><span>normas guardadas</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="profile-grid">
+      <section aria-labelledby="activityTitle">
+        <h2 id="activityTitle">Actividad de estudio</h2>
+        <p>Resultados y normas guardadas en este dispositivo.</p>
+        <div id="profileActivity" class="activity-list"></div>
+      </section>
+      <section aria-labelledby="profileFormTitle">
+        <h2 id="profileFormTitle">Información del perfil</h2>
+        <p>Opcional. Se guarda solo en este navegador, sin registro ni contraseña.</p>
+        <div class="form-grid">
+          <div><label class="lbl" for="profileName">Nombre visible</label><input id="profileName" class="control" autocomplete="name"></div>
+          <div><label class="lbl" for="institution">Universidad o institución</label><input id="institution" class="control"></div>
+          <div><label class="lbl" for="semester">Semestre o nivel</label><input id="semester" class="control"></div>
+          <div><label class="lbl" for="interest">Área de interés</label><input id="interest" class="control"></div>
+          <div class="full"><label class="lbl" for="bio">Biografía</label><textarea id="bio" class="control" placeholder="Temas que quieres estudiar o reforzar."></textarea></div>
+        </div>
+        <div class="profile-save"><button class="lex-button primary" type="button" onclick="saveProfile()">Guardar cambios</button><span id="profileSaveStatus" role="status"></span></div>
+      </section>
+    </div>
+  </section>
+</main>
+<footer class="lex-foot">Lex Studium · Un espacio para estudiar Derecho ecuatoriano. Tus datos se guardan solo en este dispositivo.</footer>
+
+<script src="library-view.js"></script>
+<script>
+const subjectData={
+  "Derecho Constitucional":["Constitución de la República","Jurisprudencia constitucional","Apuntes / doctrina"],
+  "Derecho Civil":["Código Civil","Jurisprudencia civil","Apuntes / doctrina"],
+  "Derecho Penal":["COIP","Jurisprudencia penal","Apuntes / doctrina"],
+  "Derecho Procesal":["COGEP","Procedimiento penal","Apuntes / doctrina"],
+  "Niñez y Adolescencia":["Código de la Niñez y Adolescencia","Jurisprudencia","Apuntes / doctrina"],
+  "Derecho Laboral":["Código del Trabajo","Jurisprudencia laboral","Apuntes / doctrina"],
+  "Derecho Administrativo":["COA","Normativa administrativa","Apuntes / doctrina"],
+  "Derechos Humanos":["Instrumentos internacionales","Constitución","Jurisprudencia"],
+  "Filosofía del Derecho":["Autores y teoría","Lecturas","Apuntes"]
+};
+
+const laws=[
+["Constitución de la República del Ecuador","Constitucional","Constitución","Norma constitucional y marco general del Estado y los derechos."],
+["Código Civil","Civil","Código","Personas, bienes, sucesiones, obligaciones, contratos y otras instituciones civiles."],
+["Código Orgánico Integral Penal (COIP)","Penal","Código","Normativa penal sustantiva y procesal integrada."],
+["Código Orgánico General de Procesos (COGEP)","Procesal","Código","Reglas generales de los procesos judiciales no penales."],
+["Código de la Niñez y Adolescencia","Niñez","Código","Protección integral, derechos y relaciones jurídicas de niñas, niños y adolescentes."],
+["Código del Trabajo","Laboral","Código","Relaciones individuales y colectivas de trabajo."],
+["Código Orgánico Administrativo (COA)","Administrativo","Código","Actividad administrativa, procedimientos y actuación de la administración pública."],
+["Código Orgánico de la Función Judicial","Judicial","Código","Principios, órganos y funcionamiento de la Función Judicial."],
+["Código Orgánico de Organización Territorial, Autonomía y Descentralización (COOTAD)","Administrativo","Código","Gobiernos autónomos descentralizados y organización territorial."],
+["Código Orgánico Monetario y Financiero","Financiero","Código","Marco monetario, financiero, de valores y seguros."],
+["Código Orgánico de Planificación y Finanzas Públicas","Público","Código","Planificación nacional y administración de finanzas públicas."],
+["Código Orgánico de la Economía Social de los Conocimientos","Tecnología","Código","Conocimiento, creatividad, innovación y propiedad intelectual."],
+["Código Orgánico del Ambiente","Ambiental","Código","Gestión ambiental y protección de la naturaleza."],
+["Código Orgánico de la Producción, Comercio e Inversiones","Mercantil","Código","Producción, comercio e inversiones."],
+["Código Tributario","Tributario","Código","Principios y procedimientos generales de la relación tributaria."],
+["Ley Orgánica de Garantías Jurisdiccionales y Control Constitucional","Constitucional","Ley orgánica","Garantías jurisdiccionales y procesos de control constitucional."],
+["Ley Orgánica de Participación Ciudadana","Constitucional","Ley orgánica","Mecanismos de participación y control social."],
+["Ley Orgánica Electoral y de Organizaciones Políticas","Electoral","Ley orgánica","Régimen electoral y organizaciones políticas."],
+["Ley Orgánica de Educación Superior","Educación","Ley orgánica","Sistema de educación superior, instituciones, derechos y obligaciones."],
+["Ley Orgánica de Educación Intercultural","Educación","Ley orgánica","Sistema nacional de educación y comunidad educativa."],
+["Ley Orgánica de Protección de Datos Personales","Tecnología","Ley orgánica","Tratamiento, derechos y obligaciones en materia de datos personales."],
+["Ley Orgánica de Transparencia y Acceso a la Información Pública","Público","Ley orgánica","Acceso a información pública y obligaciones de transparencia."],
+["Ley Orgánica de Defensa del Consumidor","Consumidor","Ley orgánica","Derechos y protección de consumidores y usuarios."],
+["Ley Orgánica del Sistema Nacional de Contratación Pública","Contratación","Ley orgánica","Contratación pública y procedimientos del sistema nacional."],
+["Ley de Compañías","Mercantil","Ley","Constitución, organización y régimen de compañías."],
+["Ley de Inquilinato","Civil","Ley","Relaciones vinculadas con arrendamientos urbanos."],
+["Ley de Propiedad Horizontal","Civil","Ley","Régimen de inmuebles sujetos a propiedad horizontal."],
+["Ley de Arbitraje y Mediación","Procesal","Ley","Mecanismos alternativos para solución de conflictos."],
+["Ley de Comercio Electrónico, Firmas Electrónicas y Mensajes de Datos","Tecnología","Ley","Marco legal para comercio y documentos electrónicos."],
+["Ley Orgánica Integral para Prevenir y Erradicar la Violencia contra las Mujeres","Derechos","Ley orgánica","Prevención, protección y respuesta frente a distintas formas de violencia."],
+["Ley Orgánica de las Personas con Discapacidad","Derechos","Ley orgánica","Derechos, acciones afirmativas y protección de personas con discapacidad."],
+["Ley Orgánica de Movilidad Humana","Derechos","Ley orgánica","Derechos y régimen jurídico relacionado con movilidad humana."],
+["Ley Orgánica de Servicio Público","Público","Ley orgánica","Régimen del servicio público y talento humano estatal."],
+["Ley Orgánica de Empresas Públicas","Público","Ley orgánica","Creación, organización y funcionamiento de empresas públicas."],
+["Ley de Seguridad Social","Laboral","Ley","Marco general del sistema de seguridad social."],
+["Ley de Régimen Tributario Interno","Tributario","Ley orgánica","Impuestos internos y reglas tributarias relacionadas."],
+["Ley Orgánica de Recursos Hídricos","Ambiental","Ley orgánica","Gestión y protección de recursos hídricos."],
+["Normativa forestal (Código Orgánico del Ambiente)","Ambiental","Normativa","Referencia temática para estudio ambiental y de recursos naturales."],
+["Reglamentos y normativa secundaria","General","Reglamento","Espacio preparado para incorporar normativa secundaria verificada."],
+["Jurisprudencia constitucional","Constitucional","Jurisprudencia","Colección futura de sentencias y criterios constitucionales."],
+["Jurisprudencia nacional","Judicial","Jurisprudencia","Colección futura de fallos relevantes por materia."]
+];
+const lawSources = [
+  {
+    "url": "https://www.asambleanacional.gob.ec/es/contenido/constitucion_de_la_republica_del_ecuador_reformada",
+    "pdf": "",
+    "edition": "",
+    "note": "Consulta de la Asamblea; contrasta reformas posteriores.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3410",
+    "pdf": "https://biblioteca.defensoria.gob.ec/bitstream/37000/3410/1/C%C3%B3digo%20Civil%20%28%C3%9Altima%20reforma%2014-03-2022%29.pdf",
+    "edition": "14/03/2022",
+    "note": "Edición de 2022; no incluye necesariamente reformas más recientes.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3817",
+    "pdf": "",
+    "edition": "02/10/2026",
+    "note": "Fecha consignada en la ficha de la Defensoría Pública.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/4069",
+    "pdf": "",
+    "edition": "19/10/2026",
+    "note": "Fecha consignada en los metadatos de la ficha.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3820",
+    "pdf": "",
+    "edition": "14/08/2026",
+    "note": "Fecha consignada en la ficha; confirma reformas posteriores.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3819",
+    "pdf": "",
+    "edition": "18/05/2026",
+    "note": "Fecha consignada en la ficha de la Defensoría Pública.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/4259",
+    "pdf": "",
+    "edition": "13/01/2026",
+    "note": "Fecha consignada en los metadatos de la ficha.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.funcionjudicial.gob.ec/normativa/",
+    "pdf": "https://www.funcionjudicial.gob.ec/resources/pdf/CODIGO_ORGANICO_DE_LA_FUNCI%C3%93N_JUDICIAL_-_COFJ.pdf",
+    "edition": "26/06/2025",
+    "note": "Fecha de reforma indicada por el documento del Consejo de la Judicatura.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/495",
+    "pdf": "https://biblioteca.defensoria.gob.ec/bitstream/37000/495/1/C%C3%B3digo%20org%C3%A1nico%20de%20organizaci%C3%B3n%20territorial%2C%20autonom%C3%ADa%20y%20descentralizaci%C3%B3n%20%28COOTAD%29.pdf",
+    "edition": "2015",
+    "note": "Versión de referencia histórica; revisar reformas actuales.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3399",
+    "pdf": "",
+    "edition": "11/02/2022",
+    "note": "Edición de 2022; puede haber reformas posteriores.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3401",
+    "pdf": "",
+    "edition": "29/11/2021",
+    "note": "Edición de 2021; puede haber reformas posteriores.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.asambleanacional.gob.ec/es/multimedios-legislativos/38877-codigo-organico-de-la-economia-social",
+    "pdf": "",
+    "edition": "09/12/2016",
+    "note": "Publicación original; revisar reformas posteriores.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://sustanciasyresiduos.ambiente.gob.ec/producto/codigo-organico-del-ambiente/",
+    "pdf": "https://www.gob.ec/sites/default/files/regulations/2022-02/CODIGO_ORGANICO_AMBIENTE.pdf",
+    "edition": "2022",
+    "note": "PDF de referencia. Revisar reformas ambientales de 2026.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://defensacomercial.produccion.gob.ec/wp-content/uploads/2021/01/1.-Codigo-de-la-Produccion-Comercio-e-Inversiones.pdf",
+    "pdf": "https://defensacomercial.produccion.gob.ec/wp-content/uploads/2021/01/1.-Codigo-de-la-Produccion-Comercio-e-Inversiones.pdf",
+    "edition": "2021",
+    "note": "Copia institucional de referencia; no garantiza texto consolidado.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.sri.gob.ec/normativa-tributaria-legislacion-nacional",
+    "pdf": "https://www.sri.gob.ec/o/sri-portlet-biblioteca-alfresco-internet/descargar/e748e1af-1685-4745-a9a0-e04673356ab5/C%C3%B3digo%20Tributario-%C3%BAltima%20modificaci%C3%B3n%2031%20de%20diciembre%20de%202019.pdf",
+    "edition": "31/12/2019",
+    "note": "PDF de 2019; consultar la normativa vigente en el portal SRI.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3823",
+    "pdf": "",
+    "edition": "09/05/2024",
+    "note": "Edición citada en la ficha; revisar reformas posteriores.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.asambleanacional.gob.ec/es/contenido/varias_leyes8",
+    "pdf": "https://www.asambleanacional.gob.ec/documentos/LEY-PARTICIPACION-.pdf",
+    "edition": "2011",
+    "note": "Edición original de referencia; consultar reformas, como la de junio de 2024.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.cne.gob.ec/codigo-de-la-democracia/",
+    "pdf": "https://www.cne.gob.ec/wp-content/uploads/2022/09/cod-de-la-democracia.pdf",
+    "edition": "2022",
+    "note": "PDF de referencia; revisar la reforma electoral de 2025.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.educacionsuperior.gob.ec/wp-content/uploads/downloads/2022/12/LEY-ORGANICA-DE-EDUCACION-SUPERIOR-REFORMA-06-04-2022-1.pdf",
+    "pdf": "https://www.educacionsuperior.gob.ec/wp-content/uploads/downloads/2022/12/LEY-ORGANICA-DE-EDUCACION-SUPERIOR-REFORMA-06-04-2022-1.pdf",
+    "edition": "06/04/2022",
+    "note": "Edición de referencia, revisar reformas más recientes.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.registroficial.gob.ec/quinto-suplemento-al-registro-oficial-no-689/",
+    "pdf": "",
+    "edition": "22/11/2024",
+    "note": "Codificación publicada en Registro Oficial (2024).",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.registroficial.gob.ec/quinto-suplemento-al-registro-oficial-no-459/",
+    "pdf": "",
+    "edition": "26/05/2021",
+    "note": "Publicación original; consultar reformas posteriores.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3726",
+    "pdf": "",
+    "edition": "07/07/2023",
+    "note": "Nueva LOTAIP publicada en 2023; no confundir con la ley de 2004.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.produccion.gob.ec/wp-content/uploads/2019/08/A2-LEY-ORGANICA-DE-DEFENSA-DEL-CONSUMIDOR.pdf",
+    "pdf": "https://www.produccion.gob.ec/wp-content/uploads/2019/08/A2-LEY-ORGANICA-DE-DEFENSA-DEL-CONSUMIDOR.pdf",
+    "edition": "13/10/2011",
+    "note": "Última reforma indicada en esta edición de referencia.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://portal.compraspublicas.gob.ec/sercop/normativa/losncp/ley-organica-del-sistema-nacional-de-contratacion-publica",
+    "pdf": "https://portal.compraspublicas.gob.ec/sercop/wp-content/uploads/2025/12/LOSNCP.pdf",
+    "edition": "07/10/2025",
+    "note": "SERCOP: documento de referencia. Hay reformas reglamentarias de 2026.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www1.supercias.gob.ec/portalscvs/Institucion/SectorSocietario.php?seccion=ley-de-compa%C3%B1ias",
+    "pdf": "",
+    "edition": "",
+    "note": "Repositorio oficial de la Superintendencia de Compañías.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.gob.ec/sites/default/files/regulations/2021-02/LEY%20DE%20INQUILINATO.pdf",
+    "pdf": "https://www.gob.ec/sites/default/files/regulations/2021-02/LEY%20DE%20INQUILINATO.pdf",
+    "edition": "30/12/2016",
+    "note": "Reforma indicada en el PDF del portal estatal.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.gob.ec/sites/default/files/regulations/2024-11/LEY_DE_PROPIEDAD_HORIZONTAL.pdf",
+    "pdf": "https://www.gob.ec/sites/default/files/regulations/2024-11/LEY_DE_PROPIEDAD_HORIZONTAL.pdf",
+    "edition": "2024",
+    "note": "Versión publicada en el portal estatal; verificar normativa aplicable.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://mediacion.funcionjudicial.gob.ec/documentos/",
+    "pdf": "https://www.funcionjudicial.gob.ec/resources/pdf/Ley%20de%20Arbitraje%20y%20Mediaci%C3%B3n%20final.pdf",
+    "edition": "22/05/2015",
+    "note": "Versión histórica de referencia del Consejo de la Judicatura.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3374",
+    "pdf": "https://www.telecomunicaciones.gob.ec/wp-content/uploads/2023/04/CompletosSinConcordanciaspdf31127_-_LEY_DE_COMERCIO_ELECTRONICO__FIRMAS_ELECTR-1.pdf",
+    "edition": "07/02/2023",
+    "note": "Reforma indicada por PDF del Ministerio de Telecomunicaciones.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.asambleanacional.gob.ec/es/publicacion/55899-ley-organica-integral-para-prevenir-y-erradicar-la",
+    "pdf": "https://www.asambleanacional.gob.ec/sites/default/files/private/asambleanacional/filesasambleanacionalnameuid-29/Leyes%202013-2017/361-errad-violencia-contra-mujeres-18-08-2017/ro-contra-violencia-mujer.pdf",
+    "edition": "05/02/2018",
+    "note": "Publicación original; consultar reformas posteriores.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.asambleanacional.gob.ec/es/contenido/ley-organica-de-las-personas-con-discapacidad",
+    "pdf": "https://www.asambleanacional.gob.ec/es/system/files/ro_12.pdf",
+    "edition": "03/07/2025",
+    "note": "Nueva ley de 2025; sustituye la ficha de la antigua Ley de Discapacidades.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.asambleanacional.gob.ec/es/multimedios-legislativos/38946-ley-organica-de-movilidad-humana",
+    "pdf": "",
+    "edition": "06/02/2017",
+    "note": "Publicación original. Hay reformas posteriores, entre ellas la de 2021.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/4070",
+    "pdf": "",
+    "edition": "09/04/2026",
+    "note": "Referencia de Registro Oficial 212 mostrada por la ficha.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.asambleanacional.gob.ec/es/system/files/ley_organica_de_empresas_publicas.pdf",
+    "pdf": "https://www.asambleanacional.gob.ec/es/system/files/ley_organica_de_empresas_publicas.pdf",
+    "edition": "16/10/2009",
+    "note": "Texto de promulgación; consultar reformas posteriores.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3398",
+    "pdf": "",
+    "edition": "05/04/2022",
+    "note": "Edición de 2022, no necesariamente consolidada a 2026.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.sri.gob.ec/normativa-tributaria-legislacion-nacional",
+    "pdf": "",
+    "edition": "",
+    "note": "Portal del SRI con normativa tributaria vigente; texto puede actualizarse.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.ambiente.gob.ec/wp-content/uploads/downloads/2018/05/Ley-Organica-Recursos-Hidricos-Usos-y-Aprovechamiento-del-Agua.pdf",
+    "pdf": "https://www.ambiente.gob.ec/wp-content/uploads/downloads/2018/05/Ley-Organica-Recursos-Hidricos-Usos-y-Aprovechamiento-del-Agua.pdf",
+    "edition": "2018",
+    "note": "PDF de referencia del Ministerio del Ambiente; consulta reformas.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://snmb.ambiente.gob.ec/snmb/?page_id=374",
+    "pdf": "",
+    "edition": "",
+    "note": "La antigua Ley Forestal fue derogada por el Código Orgánico del Ambiente.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.registroficial.gob.ec/",
+    "pdf": "",
+    "edition": "",
+    "note": "Portal general de normativa secundaria; no es una norma individual.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://buscador.corteconstitucional.gob.ec/",
+    "pdf": "",
+    "edition": "",
+    "note": "Buscador oficial de sentencias, sin un único PDF.",
+    "review": "08/11/2026"
+  },
+  {
+    "url": "https://www.cortenacional.gob.ec/resoluciones-con-fuerza-de-ley/",
+    "pdf": "",
+    "edition": "",
+    "note": "Portal oficial de resoluciones; sin un único PDF.",
+    "review": "08/11/2026"
+  }
+];
+
+
+const stopWords=new Set(("de la el los las un una unos unas y o u e en a ante bajo con contra desde durante entre hacia hasta mediante para por segun sin sobre tras que se su sus al del es son fue fueron ser como mas menos muy ya si no lo le les esto esta estas este estos esa ese esas esos cada puede pueden debe deben ha han hay donde cuando cual cuales quien quienes").split(/\s+/));
+
+function store(){try{return JSON.parse(localStorage.getItem("lexData")||'{"results":[],"profile":{},"posts":[],"users":[]}')}catch(e){return{results:[],profile:{},posts:[],users:[]}}}
+function save(d){localStorage.setItem("lexData",JSON.stringify(d))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+
+function titleCase(s){s=String(s||"");return s.charAt(0).toUpperCase()+s.slice(1)}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+
+function avatarHTML(name,img,cls="avatar-img"){
+  return img?`<img class="${cls}" src="${img}" alt="Foto de perfil">`:`<div class="${cls==="profile-avatar"?"profile-avatar-fallback":"avatar-fallback"}">${esc((name||"E").charAt(0).toUpperCase())}</div>`;
+}
+
+/* NAV */
+const SIMULATOR_ENABLED = false; // Cambiar a true y retirar el estilo de pausa al reactivarlo.
+function go(id){
+  if(history.state?.lexRecord)history.replaceState(null,'',location.pathname+location.search);
+  if (!SIMULATOR_ENABLED && id === "practicar") id = "biblioteca";
+  const changed=!document.getElementById(id).classList.contains("active");
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  setLibraryReading(false);
+  syncCampusNavigation(id);
+  if(changed&&id!=="biblioteca"){const heading=document.querySelector('#'+id+' h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}}
+  window.scrollTo({top:0,behavior:"auto"});
+}
+function goById(id){go(id)}
+function exploreLibrary(){
+  goById('biblioteca');lexSwitchShelf('leyes');
+  document.getElementById('catalog').scrollIntoView({block:'start',behavior:(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.input==='keyboard')?'auto':'smooth'});
+  document.getElementById('lawSearch').focus({preventScroll:true});
+}
+
+/* LIBRARY */
+
+/* SUBJECTS */
+function renderSubjects(){
+  const icons=["§","⚖","¶","⌘","◇","†","◈","∞","Φ"];
+  (document.getElementById("subjectGrid")||{}).innerHTML=Object.keys(subjectData).map((s,i)=>`
+    <div class="subject-card" onclick="selectSubject('${s.replace(/'/g,"\\'")}')">
+      <div class="subject-icon">${icons[i%icons.length]}</div>
+      <strong>${esc(s)}</strong><small>${esc(subjectData[s][0])}</small>
+    </div>`).join("");
+  const sel=document.getElementById("subject");
+  sel.innerHTML=Object.keys(subjectData).map(s=>`<option>${esc(s)}</option>`).join("");
+  updateSources();
+}
+function selectSubject(s){goById("practicar");document.getElementById("subject").value=s;updateSources()}
+function updateSources(){
+  const s=document.getElementById("subject").value;
+  document.getElementById("sourceType").innerHTML=(subjectData[s]||[]).map(x=>`<option>${esc(x)}</option>`).join("");
+}
+
+/* LIBRARY */
+
+function lawVisual(area,name){
+  const stroke="#475952", accent="#a98550", wine="#754b55", paper="#fffdf8";
+  const base=(inside)=>`<div class="law-visual"><svg viewBox="0 0 56 56" aria-hidden="true">${inside}</svg></div>`;
+  const book=`<rect x="12" y="10" width="31" height="36" rx="4" fill="${paper}" stroke="${stroke}" stroke-width="1.8"/><path d="M17 17h20M17 23h20M17 29h14" stroke="${accent}" stroke-width="2" stroke-linecap="round"/><path d="M17 36h18" stroke="${stroke}" stroke-width="1.7" stroke-linecap="round"/>`;
+  if(name.includes("Constitución")) return base(`<rect x="12" y="9" width="31" height="38" rx="4" fill="${paper}" stroke="${stroke}" stroke-width="1.8"/><path d="M16 15h23" stroke="#c8a84e" stroke-width="3"/><path d="M16 20h23" stroke="#5479a4" stroke-width="3"/><path d="M16 25h23" stroke="#a95555" stroke-width="3"/><path d="M18 33h18M18 39h14" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>`);
+  if(area==="Civil") return base(`${book}<path d="M38 13v27" stroke="${wine}" stroke-width="1.7"/><path d="M33 18h10" stroke="${wine}" stroke-width="1.7"/>`);
+  if(area==="Penal") return base(`<path d="M18 18l11 11M25 11l14 14" stroke="${wine}" stroke-width="5" stroke-linecap="round"/><path d="M28 28l-8 8M16 40h26" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/><rect x="13" y="40" width="32" height="5" rx="2.5" fill="${accent}" opacity=".55"/>`);
+  if(area==="Procesal"||area==="Judicial") return base(`<path d="M11 20h34L28 10 11 20Z" fill="#eee7d9" stroke="${stroke}" stroke-width="1.7"/><path d="M15 23v18M23 23v18M33 23v18M41 23v18M11 43h34" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>`);
+  if(area==="Laboral") return base(`<rect x="10" y="19" width="36" height="25" rx="4" fill="#f4eee3" stroke="${stroke}" stroke-width="1.8"/><path d="M20 19v-5h16v5M10 29h36M25 27h6v5h-6z" stroke="${accent}" stroke-width="2" fill="none"/>`);
+  if(area==="Ambiental") return base(`<path d="M41 12C25 13 14 23 15 40c15 2 27-9 26-28Z" fill="#e8efe9" stroke="${stroke}" stroke-width="1.8"/><path d="M18 38c8-8 13-13 21-21" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>`);
+  if(area==="Tecnología") return base(`<path d="M28 9l16 6v11c0 10-6 17-16 21-10-4-16-11-16-21V15l16-6Z" fill="#edf1ee" stroke="${stroke}" stroke-width="1.8"/><circle cx="28" cy="27" r="4" fill="none" stroke="${accent}" stroke-width="2"/><path d="M28 18v5M28 31v6M19 27h5M32 27h5" stroke="${accent}" stroke-width="1.8"/>`);
+  if(area==="Educación") return base(`<path d="M8 23l20-10 20 10-20 10L8 23Z" fill="#efe8db" stroke="${stroke}" stroke-width="1.8"/><path d="M16 29v9c7 5 17 5 24 0v-9M47 24v13" stroke="${accent}" stroke-width="1.8" fill="none"/>`);
+  if(area==="Electoral") return base(`<rect x="12" y="23" width="32" height="22" rx="3" fill="#f4efe5" stroke="${stroke}" stroke-width="1.8"/><path d="M17 23l5-11h21l-5 11" stroke="${accent}" stroke-width="1.8" fill="#fffdf8"/><path d="M24 17l4 4 7-8" stroke="${wine}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`);
+  if(area==="Tributario"||area==="Financiero") return base(`<rect x="13" y="10" width="30" height="36" rx="4" fill="#f5efe4" stroke="${stroke}" stroke-width="1.8"/><path d="M18 18h20M18 25h8M30 25h8M18 32h8M30 32h8M18 39h20" stroke="${accent}" stroke-width="1.8" stroke-linecap="round"/>`);
+  if(area==="Derechos") return base(`<path d="M28 45S11 35 11 22c0-7 9-11 17-3 8-8 17-4 17 3 0 13-17 23-17 23Z" fill="#f4e9ec" stroke="${wine}" stroke-width="1.8"/><path d="M21 27h14" stroke="${accent}" stroke-width="2" stroke-linecap="round"/>`);
+  return base(book);
+}
+
+function renderLibraryFilters(){
+  const areas=["Todas las áreas",...new Set(laws.map(x=>x[1]))];
+  const types=["Todos los tipos",...new Set(laws.map(x=>x[2]))];
+  document.getElementById("lawArea").innerHTML=areas.map(x=>`<option>${esc(x)}</option>`).join("");
+  document.getElementById("lawType").innerHTML=types.map(x=>`<option>${esc(x)}</option>`).join("");
+}
+
+function isLawSaved(name){
+  const d=store();return (d.savedLaws||[]).includes(name);
+}
+function toggleLawSaved(name){
+  const d=store();d.savedLaws=d.savedLaws||[];
+  const i=d.savedLaws.indexOf(name);
+  if(i>=0)d.savedLaws.splice(i,1);else d.savedLaws.push(name);
+  save(d);renderLibrary();refreshStats();
+}
+
+function toggleSavedByIndex(i){if(laws[i])toggleLawSaved(laws[i][0]);}
+
+function clean(t){return t.replace(/\s+/g," ").trim()}
+function sentences(t){return t.replace(/\n+/g," ").split(/(?<=[.!?;:])\s+/).map(clean).filter(x=>x.length>45&&x.length<420)}
+function keywords(t){
+  const words=(t.toLowerCase().match(/[a-záéíóúñü]{4,}/gi)||[]).filter(w=>!stopWords.has(w));
+  const m={};words.forEach(w=>m[w]=(m[w]||0)+1);
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,80)
+}
+function mkMCQ(sent,keys){
+  let target=keys.find(k=>new RegExp("\\b"+k+"\\b","i").test(sent))||((sent.match(/[A-Za-zÁÉÍÓÚáéíóúÑñ]{5,}/)||["concepto"])[0].toLowerCase());
+  let stem=sent.replace(new RegExp("\\b"+target+"\\b","i"),"__________");
+  let ds=shuffle(keys.filter(k=>k!==target&&!new RegExp("\\b"+k+"\\b","i").test(sent))).slice(0,3);
+  while(ds.length<3)ds.push(["principio","competencia","norma","institución"][ds.length]);
+  return{type:"Opción múltiple",q:`Completa correctamente: “${stem}”`,options:shuffle([target,...ds]),answer:target}
+}
+function mkTF(sent,keys){
+  if(Math.random()>.5)return{type:"Verdadero / falso",q:sent,options:["Verdadero","Falso"],answer:"Verdadero"};
+  const p=keys.find(k=>new RegExp("\\b"+k+"\\b","i").test(sent)),r=keys.find(k=>k!==p&&!new RegExp("\\b"+k+"\\b","i").test(sent))||"institución";
+  return{type:"Verdadero / falso",q:p?sent.replace(new RegExp("\\b"+p+"\\b","i"),r):"No es correcto afirmar que "+sent,options:["Verdadero","Falso"],answer:"Falso"}
+}
+function mkOpen(sent){return{type:"Pregunta abierta",q:"Explica con tus propias palabras la idea jurídica central del siguiente tema.",answer:sent}}
+
+function buildQuizData(){
+  const text=document.getElementById("studyText").value.trim();
+  if(text.length<120){alert("Añade más contenido de estudio para generar una evaluación útil.");return null}
+  const ss=sentences(text);if(ss.length<3){alert("El texto necesita más oraciones completas.");return null}
+  const keys=keywords(text),count=+document.getElementById("count").value,type=document.getElementById("type").value;
+  let pool=document.getElementById("order").value==="mix"?shuffle(ss):ss,questions=[];
+  for(let i=0;i<count;i++){
+    const sent=pool[i%pool.length],t=type==="mixed"?["mcq","tf","open"][i%3]:type;
+    questions.push(t==="mcq"?mkMCQ(sent,keys):t==="tf"?mkTF(sent,keys):mkOpen(sent))
+  }
+  if(document.getElementById("order").value==="mix")questions=shuffle(questions);
+  return{
+    title:document.getElementById("subject").value,
+    source:document.getElementById("sourceType").value,
+    range:document.getElementById("range").value||"Contenido seleccionado",
+    difficulty:document.getElementById("difficulty").value,
+    instruction:document.getElementById("instruction").value,
+    questions
+  };
+}
+function encodeExamPayload(obj){
+  const raw=encodeURIComponent(JSON.stringify(obj));
+  return btoa(raw);
+}
+function decodeExamPayload(raw){
+  return JSON.parse(decodeURIComponent(atob(raw)));
+}
+function openExam(){
+  if (!SIMULATOR_ENABLED) return;
+  const data=buildQuizData();if(!data)return;
+  savePracticeDraft();
+  const hash="#exam="+encodeURIComponent(encodeExamPayload(data));
+  const url=location.href.split("#")[0]+hash;
+  const win=window.open(url,"_blank");
+  if(!win){
+    location.hash=hash;
+    renderStandaloneExam(data);
+  }
+}
+function renderStandaloneExam(data){
+  if (!SIMULATOR_ENABLED) return;
+  document.getElementById("authScreen")?.classList.add("hidden");
+  document.getElementById("app")?.classList.add("hidden");
+  document.body.insertAdjacentHTML("beforeend",`
+    <div id="standaloneExam" class="exam-v6-shell">
+      <div class="exam-v6-top">
+        <div class="exam-brand">Lex Studium <span>Evaluación</span></div>
+        <button class="btn btn-soft" onclick="closeStandaloneExam()">Cerrar</button>
+      </div>
+      <header class="exam-v6-head">
+        <div><span>${esc(data.difficulty)} · ${esc(data.source)}</span><h1>${esc(data.title)}</h1><p>${esc(data.range)}${data.instruction?` · ${esc(data.instruction)}`:""}</p></div>
+        <div class="exam-v6-score" id="standaloneScore">0 / 0</div>
+      </header>
+      <div class="exam-v6-progress"><span id="standaloneProgress"></span></div>
+      <main id="standaloneQuestions"></main>
+      <div class="exam-v6-actions">
+        <button class="btn btn-primary" onclick="checkStandaloneExam()">Corregir evaluación</button>
+        <button class="btn btn-soft" onclick="toggleStandaloneAnswers()">Mostrar respuestas</button>
+        <button class="btn btn-soft" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+    </div>`);
+  window.__lexExam=data;window.__lexAnswers=false;window.__lexRecorded=false;
+  document.getElementById("standaloneQuestions").innerHTML=data.questions.map((q,i)=>`
+    <article class="exam-question" id="sq${i}">
+      <div class="exam-qmeta"><span>Pregunta ${i+1}</span><span>${esc(q.type)}</span></div>
+      <div class="exam-qtitle">${esc(q.q)}</div>
+      ${q.options?q.options.map(o=>`<label class="exam-option"><input type="radio" name="sqn${i}" value="${esc(o)}"><span>${esc(titleCase(o))}</span></label>`).join(""):`<textarea class="control exam-open" placeholder="Escribe tu respuesta..."></textarea>`}
+      <div class="exam-answer" id="sa${i}"><b>Guía de respuesta</b><br>${esc(q.answer)}</div>
+    </article>`).join("");
+}
+function checkStandaloneExam(){
+  const data=window.__lexExam;if(!data)return;
+  let total=0,correct=0,answered=0;
+  data.questions.forEach((q,i)=>{
+    const card=document.getElementById("sq"+i);card.classList.remove("right","wrong");
+    if(!q.options)return;total++;
+    const chosen=document.querySelector(`input[name="sqn${i}"]:checked`);
+    if(chosen){answered++;if(chosen.value.toLowerCase()===q.answer.toLowerCase()){correct++;card.classList.add("right")}else card.classList.add("wrong")}
+  });
+  document.getElementById("standaloneScore").textContent=`${correct} / ${total}`;
+  document.getElementById("standaloneProgress").style.width=(total?Math.round(answered/total*100):0)+"%";
+  if(total&&answered===total&&!window.__lexRecorded){
+    window.__lexRecorded=true;recordExternalResult(data.title,Math.round(correct/total*100),total,correct);
+  }
+}
+function toggleStandaloneAnswers(){
+  window.__lexAnswers=!window.__lexAnswers;
+  document.querySelectorAll(".exam-answer").forEach(x=>x.classList.toggle("show",window.__lexAnswers));
+}
+function closeStandaloneExam(){
+  if(location.hash.startsWith("#exam=")){location.href=location.href.split("#")[0];}
+  else{document.getElementById("standaloneExam")?.remove();document.getElementById("app")?.classList.remove("hidden")}
+}
+function recordExternalResult(subject,pct,total,correct){
+  const d=store();d.results=d.results||[];d.results.unshift({date:new Date().toLocaleDateString(),subject,pct,total,correct});d.results=d.results.slice(0,40);save(d);refreshStats();
+}
+
+function savePracticeDraft(){
+  const ids=["subject","sourceType","range","difficulty","count","order","type","instruction","studyText"];
+  const draft={};ids.forEach(id=>{const el=document.getElementById(id);if(el)draft[id]=el.value});
+  localStorage.setItem("lexPracticeDraft",JSON.stringify(draft));
+  const s=document.getElementById("draftStatus");if(s){s.textContent="Borrador guardado";clearTimeout(window.__draftTimer);window.__draftTimer=setTimeout(()=>s.textContent="Guardado automáticamente",1200)}
+}
+function restorePracticeDraft(){
+  try{
+    const d=JSON.parse(localStorage.getItem("lexPracticeDraft")||"null");if(!d)return;
+    if(d.subject&&document.getElementById("subject")){document.getElementById("subject").value=d.subject;updateSources()}
+    ["sourceType","range","difficulty","count","order","type","instruction","studyText"].forEach(id=>{const el=document.getElementById(id);if(el&&d[id]!=null)el.value=d[id]});
+  }catch(e){}
+}
+
+function loadDemo(){
+  document.getElementById("subject").value="Derecho Constitucional";updateSources();document.getElementById("range").value="Capítulos 1 al 3";
+  document.getElementById("studyText").value="La Constitución es la norma suprema del ordenamiento jurídico y organiza los elementos esenciales del Estado. La supremacía constitucional implica que las normas inferiores deben guardar conformidad con la Constitución. El principio de legalidad exige que las autoridades públicas actúen dentro de las competencias que les han sido atribuidas. Los derechos constitucionales limitan el ejercicio del poder público y orientan la actuación estatal. La separación de funciones busca impedir la concentración del poder y promover controles recíprocos. Las garantías constitucionales sirven para proteger derechos cuando han sido vulnerados o amenazados. El control de constitucionalidad permite examinar la compatibilidad de una norma con la Constitución. La interpretación constitucional debe considerar el texto, los principios y la finalidad de las disposiciones."
+  savePracticeDraft();
+}
+
+
+/* PROFILE */
+function resizeImage(file,maxW,maxH,q=.84){return new Promise((resolve,reject)=>{const img=new Image(),fr=new FileReader();fr.onload=e=>{img.onload=()=>{let w=img.width,h=img.height,r=Math.min(maxW/w,maxH/h,1);w=Math.round(w*r);h=Math.round(h*r);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);resolve(c.toDataURL("image/jpeg",q))};img.onerror=reject;img.src=e.target.result};fr.onerror=reject;fr.readAsDataURL(file)})}
+async function handleAvatar(e){const f=e.target.files?.[0];if(!f)return;const d=store();d.profile=d.profile||{};d.profile.avatar=await resizeImage(f,500,500,.88);save(d);refreshAll()}
+async function handleCover(e){const f=e.target.files?.[0];if(!f)return;const d=store();d.profile=d.profile||{};d.profile.cover=await resizeImage(f,1600,700,.84);save(d);refreshAll()}
+function saveProfile(){
+  const d=store();d.profile={...(d.profile||{}),name:document.getElementById("profileName").value.trim()||"Estudiante",institution:document.getElementById("institution").value.trim(),semester:document.getElementById("semester").value.trim(),interest:document.getElementById("interest").value.trim(),bio:document.getElementById("bio").value.trim()};save(d);refreshAll();
+  const status=document.getElementById("profileSaveStatus");status.textContent="";requestAnimationFrame(()=>{status.textContent="Perfil guardado en este dispositivo."});
+}
+function renderProfile(){
+  const p=store().profile||{},name=p.name||"Estudiante",meta=[p.institution,p.semester,p.interest].filter(Boolean).join(" · ")||"Perfil jurídico local";
+  document.getElementById("profileDisplayName").textContent=name;
+  document.getElementById("profileDisplayMeta").textContent=meta;
+  document.getElementById("profileBioText").textContent=p.bio||"Tus preferencias se guardan solo en este navegador.";
+  document.getElementById("profileAvatar").innerHTML=p.avatar?`<img class="profile-avatar" src="${p.avatar}" alt="Foto de perfil">`:avatarHTML(name,"","profile-avatar");
+  document.getElementById("profileCover").style.backgroundImage=p.cover?`url("${p.cover}")`:"";
+  document.getElementById("profileName").value=p.name||"";document.getElementById("institution").value=p.institution||"";document.getElementById("semester").value=p.semester||"";document.getElementById("interest").value=p.interest||"";document.getElementById("bio").value=p.bio||"";
+}
+function refreshStats(){
+  const d=store(),r=d.results||[],saved=d.savedLaws||[];
+  const avg=r.length?Math.round(r.reduce((a,b)=>a+(Number(b.pct)||0),0)/r.length):0;
+  const el=id=>document.getElementById(id);
+  el("practiceAvg").textContent=avg+"%";
+  el("profileTests").textContent=r.length;
+  el("profileAvg").textContent=avg+"%";
+  el("profileSavedCount").textContent=saved.length;
+  const results=r.slice(0,5).map(x=>`<div class="activity"><div><strong>${esc(x.subject)}</strong><span>Evaluación · ${esc(x.date)}</span></div><div class="score">${Number(x.pct)||0}%</div></div>`);
+  const favorites=saved.slice(0,5).map(name=>`<div class="activity"><div><strong>${esc(name)}</strong><span>Norma guardada</span></div><button class="lex-button" type="button" onclick="openSavedLawByIndex(${laws.findIndex(x=>x[0]===name)})">Ver</button></div>`);
+  el("profileActivity").innerHTML=results.concat(favorites).join("")||'<div class="empty">Todavía no tienes evaluaciones ni normas guardadas.</div>';
+}
+function openSavedLawByIndex(i){if(laws[i])openSavedLaw(laws[i][0]);}
+function openSavedLaw(name){
+  const index=laws.findIndex(x=>x[0]===name);
+  openLibrary("leyes");
+  if(index<0)return;
+  lexLibraryLimit=laws.length;
+  openLaw(index);
+}
+function refreshAll(){renderProfile();refreshStats();renderLibrary()}
+
+function applyTheme(theme){
+  document.documentElement.dataset.theme=theme;
+  const isDark=theme==="dark";
+  document.querySelector('meta[name="theme-color"]').setAttribute('content',isDark?'#12151B':'#FFFFFF');
+  document.getElementById("themeIcon").innerHTML=isDark?'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4 9 9 0 1 0 20 15Z"/></svg>';
+  document.getElementById('themeToggle').setAttribute('aria-pressed',String(isDark));
+  document.getElementById("themeText").textContent="Modo oscuro";
+  document.getElementById('themeToggle').setAttribute('aria-label','Modo oscuro');
+}
+function toggleTheme(){
+  const theme=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  try{localStorage.setItem("lexAppearance",theme)}catch(e){}
+  applyTheme(theme);
+}
+applyTheme(document.documentElement.dataset.theme==="dark"?"dark":"light");
+renderSubjects();renderLibraryFilters();refreshAll();restorePracticeDraft();
+if (!SIMULATOR_ENABLED && location.hash.startsWith("#exam=")) {
+  history.replaceState(null, "", location.pathname + location.search);
+} else if (SIMULATOR_ENABLED && location.hash.startsWith("#exam=")){
+  try{renderStandaloneExam(decodeExamPayload(decodeURIComponent(location.hash.slice(6))))}
+  catch(e){location.hash="";alert("La evaluación no se pudo abrir. Genera una nueva desde Simulador.")}
+}
+
+
+</script>
+<script src="shared-files.js"></script>
+<script src="simulator-flow.js"></script>
+<script src="learning-feedback.js"></script>
+<script src="campus.js"></script>
+</body>
+</html>
