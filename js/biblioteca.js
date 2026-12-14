@@ -1,0 +1,537 @@
+/* Lex Studium · biblioteca (extraído de index.html para permitir una CSP sin scripts en línea) */
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sysReduce=reduce;
+const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('lexv2.'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('lexv2.'+k,JSON.stringify(v))}catch(e){}}};
+/* ---------- validación de datos locales (copias importadas, migración, almacenamiento) ---------- */
+const ID_RE=/^(n\d{1,3}|t-[a-z0-9]{1,24})$/,IMG_RE=/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+const str=(v,max)=>typeof v==='string'?v.slice(0,max):'';
+const safeImg=v=>typeof v==='string'&&v.length<3e6&&IMG_RE.test(v)?v:'';
+const idList=(v,max)=>Array.isArray(v)?[...new Set(v.filter(x=>typeof x==='string'&&ID_RE.test(x)))].slice(0,max):[];
+const clean={
+ profile(v){const o=v&&typeof v==='object'&&!Array.isArray(v)?v:{},r={};[['name',80],['inst',120],['sem',40],['interest',120],['bio',600]].forEach(([k,m])=>{const t=str(o[k],m);if(t)r[k]=t});const a=safeImg(o.avatar),c=safeImg(o.cover);if(a)r.avatar=a;if(c)r.cover=c;return r},
+ ucols(v){if(!Array.isArray(v))return[];const seen=new Set();return v.filter(c=>c&&typeof c==='object'&&typeof c.id==='string'&&/^u\d{1,16}$/.test(c.id)&&typeof c.n==='string'&&c.n.trim()&&!seen.has(c.id)&&seen.add(c.id)).slice(0,60).map(c=>({id:c.id,n:c.n.trim().slice(0,80),ids:idList(c.ids,200)}))},
+ favs:v=>idList(v,500),recent:v=>idList(v,12),
+ view:v=>['grid','shelf','list'].includes(v)?v:undefined,
+ theme:v=>['light','dark'].includes(v)?v:undefined,
+ motion:v=>v==='reduce'||v===''?v:undefined,
+ migrated:v=>typeof v==='boolean'?v:undefined};
+const cleanEntry=(k,v)=>{if(Object.hasOwn(clean,k))return clean[k](v);const m=/^note\.(.+)$/.exec(k);if(m&&ID_RE.test(m[1])&&typeof v==='string')return v.slice(0,20000);return undefined};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+
+/* grain texture shared by spines and covers */
+{const c=document.createElement('canvas');c.width=c.height=110;const x=c.getContext('2d'),im=x.createImageData(110,110);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=34}x.putImageData(im,0,0);document.documentElement.style.setProperty('--noise',`url(${c.toDataURL()})`)}
+
+/* ---------- materias: cloth colour, cover art, call-number code ---------- */
+const AREA={
+ 'Constitucional':{c:'#1B2A6B',art:'estado',code:'CON'},
+ 'Civil':{c:'#1F5E4E',art:'red',code:'CIV'},
+ 'Penal':{c:'#6E1A24',art:'umbral',code:'PEN'},
+ 'Procesal':{c:'#34404F',art:'escala',code:'PRO'},
+ 'Judicial':{c:'#2A3445',art:'escala',code:'JUD'},
+ 'Niñez':{c:'#D0604E',art:'cometa',code:'NIÑ'},
+ 'Laboral':{c:'#C35F2A',art:'obra',code:'LAB'},
+ 'Administrativo':{c:'#4B3F78',art:'columnas',code:'ADM'},
+ 'Público':{c:'#35546E',art:'columnas',code:'PÚB'},
+ 'Contratación':{c:'#5D5240',art:'columnas',code:'CTR'},
+ 'Financiero':{c:'#24475E',art:'barras',code:'FIN'},
+ 'Tributario':{c:'#6B672A',art:'barras',code:'TRI'},
+ 'Mercantil':{c:'#1E6F7F',art:'puerto',code:'MER'},
+ 'Ambiental':{c:'#2E6A3B',art:'paisaje',code:'AMB'},
+ 'Tecnología':{c:'#23272F',art:'circuito',code:'TEC'},
+ 'Electoral':{c:'#5A2A55',art:'urna',code:'ELE'},
+ 'Educación':{c:'#383E8C',art:'abierto',code:'EDU'},
+ 'Consumidor':{c:'#B7881F',art:'mercado',code:'CNS'},
+ 'Derechos':{c:'#8E2150',art:'personas',code:'DER'},
+ 'General':{c:'#3A3D44',art:'archivo',code:'GEN'},
+ 'Internacional':{c:'#1F4E8C',art:'globo',code:'INT'}};
+const ORGC={ONU:'#1F5E9E',OEA:'#7A2E3B',OIT:'#A9532A',CAN:'#2E6B4F',HCCH:'#3B4060'};
+
+/* treaties: proposed additions, Ecuador's status still to be verified with each depositary */
+const TRE=[
+{k:'cadh',t:'Convención Americana sobre Derechos Humanos',ab:'CADH',org:'OEA',sub:'Derechos humanos',ad:'1969-11-22',pl:'San José de Costa Rica',kw:'pacto de san jose corte interamericana'},
+{k:'belem',t:'Convención Interamericana para Prevenir, Sancionar y Erradicar la Violencia contra la Mujer',ab:'Belém do Pará',org:'OEA',sub:'Derechos humanos',ad:'1994-06-09',pl:'Belém do Pará',kw:'violencia mujer'},
+{k:'pidcp',t:'Pacto Internacional de Derechos Civiles y Políticos',ab:'PIDCP',org:'ONU',sub:'Derechos humanos',ad:'1966-12-16',pl:'Nueva York',kw:'derechos civiles politicos'},
+{k:'pidesc',t:'Pacto Internacional de Derechos Económicos, Sociales y Culturales',ab:'PIDESC',org:'ONU',sub:'Derechos humanos',ad:'1966-12-16',pl:'Nueva York',kw:'derechos sociales'},
+{k:'cdn',t:'Convención sobre los Derechos del Niño',ab:'CDN',org:'ONU',sub:'Niñez',ad:'1989-11-20',pl:'Nueva York',kw:'ninos interes superior'},
+{k:'cedaw',t:'Convención sobre la eliminación de todas las formas de discriminación contra la mujer',ab:'CEDAW',org:'ONU',sub:'Derechos humanos',ad:'1979-12-18',pl:'Nueva York',kw:'discriminacion mujer'},
+{k:'cvdt',t:'Convención de Viena sobre el Derecho de los Tratados',ab:'CVDT',org:'ONU',sub:'Derecho de los tratados',ad:'1969-05-23',pl:'Viena',kw:'tratados reservas pacta sunt servanda'},
+{k:'c169',t:'Convenio sobre pueblos indígenas y tribales, 1989 (núm. 169)',ab:'C169',org:'OIT',sub:'Trabajo',ad:'1989-06-27',pl:'Ginebra',kw:'pueblos indigenas consulta previa'},
+{k:'c87',t:'Convenio sobre la libertad sindical y la protección del derecho de sindicación, 1948 (núm. 87)',ab:'C87',org:'OIT',sub:'Trabajo',ad:'1948-07-09',pl:'San Francisco',kw:'sindicatos'},
+{k:'cartagena',t:'Acuerdo de Integración Subregional Andino (Acuerdo de Cartagena)',ab:'Cartagena',org:'CAN',sub:'Integración',ad:'1969-05-26',pl:'Bogotá',kw:'comunidad andina integracion'},
+{k:'apost',t:'Convención por la que se suprime el requisito de legalización de los documentos públicos extranjeros',ab:'Apostilla',org:'HCCH',sub:'Derecho internacional privado',ad:'1961-10-05',pl:'La Haya',kw:'apostilla legalizacion'},
+{k:'sustr',t:'Convenio sobre los aspectos civiles de la sustracción internacional de menores',ab:'Sustracción',org:'HCCH',sub:'Derecho internacional privado',ad:'1980-10-25',pl:'La Haya',kw:'restitucion menores'}];
+/* títulos breves para el lomo (nombres de uso común; el título completo sigue en la ficha y en aria-label) */
+const TST={cadh:'Convención Americana',belem:'Belém do Pará',pidcp:'Civiles y Políticos',pidesc:'Económicos, Sociales y Culturales',cdn:'Derechos del Niño',cedaw:'Discriminación contra la mujer',cvdt:'Derecho de los Tratados',c169:'Pueblos indígenas y tribales',c87:'Libertad sindical',cartagena:'Acuerdo de Cartagena',apost:'Convenio de la Apostilla',sustr:'Sustracción de menores'};
+const ORGN={ONU:'Naciones Unidas',OEA:'Organización de los Estados Americanos',OIT:'Organización Internacional del Trabajo',CAN:'Comunidad Andina',HCCH:'Conferencia de La Haya de Derecho Internacional Privado'};
+const DEP={ONU:'Secretario General de las Naciones Unidas',OEA:'Secretaría General de la OEA',OIT:'Director General de la OIT',HCCH:'Ministerio de Asuntos Exteriores de los Países Bajos'};
+const SRC={ONU:['Colección de Tratados de las Naciones Unidas','https://treaties.un.org'],OEA:['Tratados multilaterales de la OEA','https://www.oas.org/es/sla/ddi/tratados_multilaterales_interamericanos.asp'],OIT:['NORMLEX (OIT)','https://normlex.ilo.org'],HCCH:['Tablas de estado de la HCCH','https://www.hcch.net'],CAN:['Comunidad Andina','https://www.comunidadandina.org']};
+
+/* Constitution timeline: reference data, flagged until checked against the Registro Oficial */
+const CRE=[
+ {k:'ap',l:'Aprobación',d:'2008-07-24',t:'Asamblea Constituyente, Montecristi',s:'ref'},
+ {k:'rf',l:'Referéndum aprobatorio',d:'2008-09-28',t:'El texto se aprueba en las urnas',s:'ref'},
+ {k:'pu',l:'Publicación',d:'2008-10-20',t:'Registro Oficial N.º 449',s:'ref'},
+ {k:'vi',l:'Entrada en vigor',d:'2008-10-20',t:'Desde su publicación en el Registro Oficial',s:'ref'},
+ {k:'re',l:'Enmiendas de la Asamblea Nacional',d:'2015-12-21',t:'Registro Oficial, Suplemento N.º 653',s:'ref'},
+ {k:'re',l:'Referéndum y consulta popular',d:'2018-02-04',t:'Enmiendas aprobadas en las urnas; su publicación está pendiente de verificación',s:'pend'},
+ {k:'cc',l:'Control constitucional',d:'2018-08-01',t:'Sentencia N.º 018-18-SIN-CC: inconstitucionalidad por la forma de las enmiendas de 2015',s:'ref'}];
+const KC={ap:'var(--ink)',rf:'#3d5bd8',pu:'var(--acc)',vi:'var(--ok)',re:'var(--ref)',cc:'#8a63e0'};
+
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fmt=s=>{const [y,m,d]=s.split('-').map(Number);return `${d} ${MES[m-1]} ${y}`};
+const host=u=>{try{return new URL(u).hostname.replace(/^www\d?\./,'')}catch(e){return ''}};
+
+/* ---------- colour + random helpers ---------- */
+const hash=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))%2147483647;return h||1};
+const rnd=seed=>{let s=seed;return()=>(s=s*16807%2147483647)/2147483647};
+const rgb=h=>{let x=h.slice(1);if(x.length===3)x=x.replace(/./g,c=>c+c);const n=parseInt(x,16);return[n>>16,n>>8&255,n&255]};
+const hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{const A=rgb(a),B=rgb(b);return hex(A.map((v,i)=>v+(B[i]-v)*t))};
+const lum=h=>{const [r,g,b]=rgb(h);return(r*299+g*587+b*114)/1000};
+
+/* ---------- data model ---------- */
+let ALL=[],byId={};
+function build(cat){
+ const nat=cat.normas.map(x=>{const m=x.title.match(/\(([A-ZÁÉÍÓÚÑ]{2,})\)\s*$/);const t=m?x.title.replace(/\s*\([^)]*\)\s*$/,''):x.title;
+  return{id:'n'+x.n,n:x.n,ft:x.title,t,ab:m?m[1]:'',area:x.area,ty:x.type,desc:x.description,url:x.url,pdf:x.pdf,edition:x.edition,note:x.note,review:x.review,kind:/Jurisprudencia|Reglamento/.test(x.type)?'caja':'libro'}});
+ const tr=TRE.map(x=>({id:'t-'+x.k,t:x.t,st:TST[x.k],ab:x.ab,area:'Internacional',ty:/^C\d/.test(x.ab)?'Convenio de la OIT':x.org==='HCCH'?'Convenio de La Haya':'Tratado multilateral',org:x.org,sub:x.sub,ad:x.ad,pl:x.pl,kw:x.kw,kind:'tratado',sit:'pend'}));
+ ALL=[...nat,...tr];byId=Object.fromEntries(ALL.map(d=>[d.id,d]));
+ /* posición dentro de su materia u organismo: da a cada libro una variante propia de tela y de ilustración */
+ const cnt={};ALL.forEach(d=>{const k=d.org?'o:'+d.org:d.area;d.ai=cnt[k]=(cnt[k]??-1)+1});
+}
+const pal=d=>{const c0=d.org?ORGC[d.org]:AREA[d.area].c,c=d.ai?mix(c0,d.ai%2?'#000':'#fff',d.ai%2?.12:.07):c0,light=lum(c)>140;return{c,dk:mix(c,'#000',.45),dk2:mix(c,'#000',.7),lt:mix(c,'#fff',.25),lt2:mix(c,'#fff',.5),fg:light?'#1b150d':'#f5eedd',gold:light?'#1b150d':'#e6c57a',foil:light?'#1b150d':'#e9cf8e'}};
+
+/* split a title into a small kicker and the main name, e.g. "Código del" / "Trabajo" */
+function split(d){if(d.org)return{k:d.ty,n:d.t};const m=d.t.match(/^(Constitución de la|Código Orgánico(?: de la| del| de)?|Código(?: de la| del| de)?|Ley Orgánica(?: de las| de la| del| de los| de| para)?|Ley(?: de)?)\s+(.*)$/);
+ if(m&&m[2])return{k:m[1],n:m[2].charAt(0).toUpperCase()+m[2].slice(1)};return{k:d.ty,n:d.t.charAt(0).toUpperCase()+d.t.slice(1)}}
+const wrap=(s,max)=>{const out=[];let l='';for(const w of s.split(' ')){if((l+' '+w).trim().length>max&&l){out.push(l);l=w}else l=(l+' '+w).trim()}if(l)out.push(l);return out};
+
+/* ---------- cover illustrations (each draws inside box b) ---------- */
+const ART={
+estado(b,R,p,id){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#g${id})"/>`;const sx=x+w*.64,sy=y+h*.3,sr=w*.13;
+ for(let i=6;i>0;i--)g+=`<circle cx="${sx}" cy="${sy}" r="${sr+i*7}" fill="none" stroke="${p.gold}" stroke-opacity="${(.05*i).toFixed(2)}"/>`;
+ g+=`<circle cx="${sx}" cy="${sy}" r="${sr}" fill="${p.gold}"/>`;
+ [[.52,p.lt,.2],[.62,p.c,.14],[.74,p.dk,.1]].forEach(([yy,col,amp],j)=>{let pts=`${x},${y+h} `;const n=5+j*2;for(let i=0;i<=n;i++){const px=x+i*w/n,py=y+h*yy-(i%2?R()*h*amp:R()*h*amp*.35)-(j===0&&i===2?h*.12:0);pts+=`${px.toFixed(1)},${py.toFixed(1)} `}g+=`<polygon points="${pts}${x+w},${y+h}" fill="${col}"/>`;if(j===0){}});
+ const cx=x+w/2,cy=y+h+4;for(let r=0;r<5;r++){const rr=w*.18+r*9,n=9+r*3;for(let i=0;i<=n;i++){const a=Math.PI+Math.PI*i/n;g+=`<circle cx="${(cx+Math.cos(a)*rr).toFixed(1)}" cy="${(cy+Math.sin(a)*rr*.62).toFixed(1)}" r="2.1" fill="${r===0?p.gold:p.fg}" opacity="${r===0?1:.75}"/>`}}return g},
+red(b,R,p){const{x,y,w,h}=b;let g=`<path d="M${x+w*.12} ${y+h*.42}L${x+w/2} ${y+h*.06}L${x+w*.88} ${y+h*.42}" fill="none" stroke="${p.gold}" stroke-width="2.4"/>`;
+ const L=[[.38,.32],[.62,.32],[.28,.56],[.5,.56],[.72,.56],[.18,.82],[.38,.82],[.62,.82],[.82,.82]],E=[[0,1],[0,3],[1,3],[3,2],[3,4],[2,5],[2,6],[4,7],[4,8]];
+ E.forEach(([a,c])=>g+=`<path d="M${x+w*L[a][0]} ${y+h*L[a][1]}L${x+w*L[c][0]} ${y+h*L[c][1]}" stroke="${p.fg}" stroke-opacity=".55" stroke-width="1.3"/>`);
+ L.forEach(([a,c],i)=>g+=`<circle cx="${x+w*a}" cy="${y+h*c}" r="${i<2?11:i<5?9:7}" fill="${i<2?p.gold:i%2?p.lt:p.fg}" ${i>=5?`fill-opacity=".9"`:''}/>`);
+ g+=`<circle cx="${x+w*.5}" cy="${y+h*.32}" r="26" fill="none" stroke="${p.fg}" stroke-opacity=".35"/>`;return g},
+umbral(b,R,p,id){const{x,y,w,h}=b;const ax=x+w*.5,aw=w*.46,top=y+h*.12,bot=y+h*.9;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.dk}"/>`;
+ g+=`<path d="M${ax-aw/2} ${bot}V${top+aw/2}A${aw/2} ${aw/2} 0 0 1 ${ax+aw/2} ${top+aw/2}V${bot}Z" fill="${p.dk2}"/>`;
+ g+=`<polygon points="${ax-aw*.36},${top+aw*.3} ${ax+aw*.1},${top+aw*.2} ${x+w*.98},${y+h} ${x+w*.12},${y+h}" fill="url(#g${id})"/>`;
+ for(let i=0;i<7;i++){const bx=ax-aw/2+aw*(i+1)/8;g+=`<path d="M${bx.toFixed(1)} ${top+(Math.abs(i-3)<2?0:8)}V${bot}" stroke="${p.fg}" stroke-opacity=".7" stroke-width="2.2"/>`}
+ g+=`<path d="M${ax-aw/2} ${top+aw/2}H${ax+aw/2}" stroke="${p.fg}" stroke-opacity=".5" stroke-width="1.5"/><circle cx="${ax}" cy="${y+h*.62}" r="${w*.09}" fill="none" stroke="${p.gold}" stroke-width="2.4"/><path d="M${ax} ${y+h*.62-w*.05}v${w*.1}M${ax-w*.05} ${y+h*.62}h${w*.1}" stroke="${p.gold}" stroke-width="2"/>`;return g},
+escala(b,R,p){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.dk}"/>`;const cx=x+w/2;
+ for(let i=0;i<9;i++){const t=i/9,ww=w*(.95-t*.6),yy=y+h*(.98-t*.5);g+=`<rect x="${(cx-ww/2).toFixed(1)}" y="${yy.toFixed(1)}" width="${ww.toFixed(1)}" height="${(h*.055).toFixed(1)}" fill="${mix(p.c,'#fff',.08+t*.35)}"/>`}
+ const ty=y+h*.2,tw=w*.36;g+=`<polygon points="${cx-tw/2-6},${ty+8} ${cx},${ty-14} ${cx+tw/2+6},${ty+8}" fill="${p.lt2}"/>`;for(let i=0;i<5;i++)g+=`<rect x="${(cx-tw/2+i*tw/4.2).toFixed(1)}" y="${ty+10}" width="5" height="${h*.22}" fill="${p.lt2}"/>`;
+ g+=`<rect x="${cx-7}" y="${ty+h*.1}" width="14" height="${h*.12}" fill="${p.gold}"/>`;return g},
+cometa(b,R,p){const{x,y,w,h}=b;let g=`<circle cx="${x+w*.8}" cy="${y+h*.16}" r="${w*.1}" fill="${p.lt2}" fill-opacity=".7"/>`;const kx=x+w*.6,ky=y+h*.28,k=w*.17;
+ g+=`<polygon points="${kx},${ky-k} ${kx+k*.75},${ky} ${kx},${ky+k*1.2} ${kx-k*.75},${ky}" fill="${p.fg}"/><path d="M${kx} ${ky-k}V${ky+k*1.2}M${kx-k*.75} ${ky}H${kx+k*.75}" stroke="${p.c}" stroke-width="1.4"/>`;
+ g+=`<path d="M${kx} ${ky+k*1.2}C${kx-20} ${ky+k*2},${kx+16} ${ky+k*2.6},${kx-12} ${y+h*.8}" fill="none" stroke="${p.fg}" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+ [[.3,.88,13,24],[.46,.92,8,15]].forEach(([fx,fy,hr,bh])=>{const X=x+w*fx,Y=y+h*fy;g+=`<circle cx="${X}" cy="${Y-bh-hr}" r="${hr}" fill="${p.gold}"/><path d="M${X-hr} ${Y}V${Y-bh+hr/2}A${hr} ${hr} 0 0 1 ${X+hr} ${Y-bh+hr/2}V${Y}Z" fill="${p.fg}"/>`});
+ g+=`<path d="M${x+w*.47} ${y+h*.8}L${kx-12} ${y+h*.8}" stroke="${p.fg}" stroke-width="1.2"/>`;for(let i=0;i<14;i++)g+=`<circle cx="${(x+R()*w).toFixed(1)}" cy="${(y+R()*h*.55).toFixed(1)}" r="${(1+R()*1.8).toFixed(1)}" fill="${p.fg}" opacity=".5"/>`;return g},
+obra(b,R,p){const{x,y,w,h}=b;let g='';const gx=x+w*.82,gy=y+h*.3,gr=w*.32;
+ for(let i=0;i<14;i++){const a=i/14*Math.PI*2;g+=`<rect x="${gx-5}" y="${gy-gr-9}" width="10" height="16" fill="${p.dk2}" transform="rotate(${(a*180/Math.PI).toFixed(1)} ${gx} ${gy})"/>`}
+ g+=`<circle cx="${gx}" cy="${gy}" r="${gr}" fill="${p.dk2}"/><circle cx="${gx}" cy="${gy}" r="${gr*.4}" fill="${p.c}"/>`;
+ g+=`<polygon points="${x},${y+h*.7} ${x+w},${y+h*.38} ${x+w},${y+h*.5} ${x},${y+h*.82}" fill="${p.fg}"/>`;
+ for(let i=0;i<6;i++){const X=x+w*(.1+i*.15),Y=y+h*.97;g+=`<circle cx="${X}" cy="${Y-38}" r="6" fill="${p.dk2}"/><path d="M${X-7} ${Y}V${Y-24}A7 7 0 0 1 ${X+7} ${Y-24}V${Y}Z" fill="${p.dk2}"/><path d="M${X+6} ${Y-26}L${X+14} ${Y-40}" stroke="${p.dk2}" stroke-width="3"/>`}return g},
+columnas(b,R,p){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.dk}"/>`;const top=y+h*.16;
+ g+=`<polygon points="${x+w*.06},${top+18} ${x+w/2},${top-14} ${x+w*.94},${top+18}" fill="${p.lt2}"/><rect x="${x+w*.06}" y="${top+20}" width="${w*.88}" height="8" fill="${p.lt}"/>`;
+ const n=6;for(let i=0;i<n;i++){const cx=x+w*.14+i*(w*.72/(n-1)),cw=w*.075;g+=`<rect x="${(cx-cw/2).toFixed(1)}" y="${top+30}" width="${cw.toFixed(1)}" height="${(h*.56).toFixed(1)}" fill="url(#col${b.id})"/>`}
+ for(let i=0;i<3;i++)g+=`<rect x="${x+w*(.04-i*.02)}" y="${top+30+h*.56+i*7}" width="${w*(.92+i*.04)}" height="7" fill="${mix(p.c,'#fff',.35-i*.08)}"/>`;return g},
+barras(b,R,p){const{x,y,w,h}=b;let g='';for(let i=0;i<9;i++)g+=`<path d="M${x} ${y+h*(.1+i*.1)}H${x+w}" stroke="${p.fg}" stroke-opacity=".18"/>`;
+ const n=5;for(let i=0;i<n;i++){const cx=x+w*(.16+i*.17),coins=3+Math.round(i*1.6+R()*2);for(let k=0;k<coins;k++){const cy=y+h*.94-k*9;g+=`<ellipse cx="${cx}" cy="${cy+3}" rx="${w*.07}" ry="4" fill="${p.dk}"/><ellipse cx="${cx}" cy="${cy}" rx="${w*.07}" ry="4" fill="${k===coins-1?p.gold:p.lt}"/>`}}
+ g+=`<path d="M${x+w*.1} ${y+h*.62}L${x+w*.4} ${y+h*.48}L${x+w*.58} ${y+h*.52}L${x+w*.88} ${y+h*.2}" fill="none" stroke="${p.gold}" stroke-width="2.4"/><path d="M${x+w*.88} ${y+h*.2}l-12 2M${x+w*.88} ${y+h*.2}l-3 11" stroke="${p.gold}" stroke-width="2.4"/>`;return g},
+puerto(b,R,p,id){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h*.6}" fill="url(#g${id})"/><rect x="${x}" y="${y+h*.6}" width="${w}" height="${h*.4}" fill="${p.dk}"/>`;
+ for(let i=0;i<6;i++)g+=`<path d="M${x} ${y+h*(.64+i*.06)}h${w}" stroke="${p.lt}" stroke-opacity="${.35-i*.05}"/>`;
+ const cols=[p.gold,p.lt2,p.fg,p.lt,p.dk2];for(let r=0;r<3;r++)for(let c=0;c<5-r;c++)g+=`<rect x="${x+w*.18+c*w*.13+r*w*.06}" y="${y+h*.52-r*h*.075}" width="${w*.12}" height="${h*.07}" fill="${cols[(r*2+c)%5]}" stroke="${p.dk2}" stroke-width=".8"/>`;
+ g+=`<path d="M${x+w*.1} ${y+h*.6}L${x+w*.9} ${y+h*.6}L${x+w*.8} ${y+h*.68}L${x+w*.16} ${y+h*.68}Z" fill="${p.dk2}"/><path d="M${x+w*.86} ${y+h*.6}V${y+h*.12}H${x+w*.5}M${x+w*.86} ${y+h*.2}L${x+w*.6} ${y+h*.12}" stroke="${p.fg}" stroke-width="2" fill="none"/>`;return g},
+paisaje(b,R,p,id){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#g${id})"/><circle cx="${x+w*.3}" cy="${y+h*.22}" r="${w*.09}" fill="${p.lt2}"/>`;
+ for(let j=0;j<4;j++){let d=`M${x} ${y+h}`;for(let i=0;i<=10;i++){const px=x+i*w/10,py=y+h*(.36+j*.12)+Math.sin(i*.9+j*1.7)*h*.05;d+=`L${px.toFixed(1)} ${py.toFixed(1)}`}g+=`<path d="${d}L${x+w} ${y+h}Z" fill="${mix(p.c,'#000',j*.14)}"/>`}
+ g+=`<path d="M${x+w*.36} ${y+h}C${x+w*.42} ${y+h*.8},${x+w*.7} ${y+h*.78},${x+w*.62} ${y+h*.58}" fill="none" stroke="${p.lt2}" stroke-width="5" stroke-opacity=".7" stroke-linecap="round"/>`;
+ const lx=x+w*.8,ly=y+h*.85;g+=`<path d="M${lx} ${ly}C${lx-30} ${ly-24},${lx-14} ${ly-62},${lx+10} ${ly-70}C${lx+18} ${ly-40},${lx+16} ${ly-14},${lx} ${ly}Z" fill="${p.gold}"/><path d="M${lx} ${ly}L${lx+6} ${ly-62}" stroke="${p.dk}" stroke-width="1.4"/>`;
+ for(let i=1;i<5;i++)g+=`<path d="M${lx+1+i*1.2} ${ly-i*13}l${i%2?-9:9} -7" stroke="${p.dk}" stroke-width="1"/>`;return g},
+circuito(b,R,p){const{x,y,w,h}=b;let g='';const cx=x+w/2,cy=y+h/2;for(let i=0;i<16;i++){const sx=cx+(R()-.5)*w*.2,sy=cy+(R()-.5)*h*.2,ex=x+R()*w,ey=y+R()*h,mx=R()<.5;g+=`<path d="M${sx.toFixed(1)} ${sy.toFixed(1)}${mx?`H${ex.toFixed(1)}V${ey.toFixed(1)}`:`V${ey.toFixed(1)}H${ex.toFixed(1)}`}" fill="none" stroke="#5fd0d8" stroke-opacity=".55" stroke-width="1.3"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3" fill="none" stroke="#5fd0d8" stroke-width="1.3"/>`}
+ g+=`<rect x="${cx-w*.16}" y="${cy-w*.16}" width="${w*.32}" height="${w*.32}" rx="5" fill="${p.lt}" stroke="#5fd0d8" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${w*.06}" fill="#5fd0d8"/>`;return g},
+urna(b,R,p){const{x,y,w,h}=b;let g='';const bx=x+w*.22,by=y+h*.5,bw=w*.56,bh=h*.42;
+ for(let i=0;i<4;i++){const px=x+w*(.28+i*.13),py=y+h*(.05+i*.07)+R()*10,a=(R()-.5)*30;g+=`<g transform="rotate(${a.toFixed(1)} ${px} ${py})"><rect x="${px-16}" y="${py-11}" width="32" height="22" fill="${p.fg}"/><path d="M${px-8} ${py}l5 5l11-11" fill="none" stroke="${p.c}" stroke-width="2.4"/></g>`}
+ g+=`<polygon points="${bx},${by} ${bx+bw},${by} ${bx+bw-8},${by+bh} ${bx+8},${by+bh}" fill="${p.dk2}"/><polygon points="${bx-6},${by-14} ${bx+bw+6},${by-14} ${bx+bw},${by} ${bx},${by}" fill="${p.lt}"/><rect x="${bx+bw*.3}" y="${by-9}" width="${bw*.4}" height="4" fill="${p.dk2}"/>`;return g},
+abierto(b,R,p){const{x,y,w,h}=b;let g='';const cx=x+w/2,by=y+h*.82;for(let i=0;i<24;i++){const a=-Math.PI*(i/23);g+=`<path d="M${cx} ${by}L${(cx+Math.cos(a)*w*.6).toFixed(1)} ${(by+Math.sin(a)*h*.75).toFixed(1)}" stroke="${p.gold}" stroke-opacity="${i%3?.18:.45}"/>`}
+ for(let s of [-1,1])for(let i=0;i<5;i++)g+=`<path d="M${cx} ${by}C${cx+s*w*.12} ${by-h*(.1+i*.02)},${cx+s*w*.3} ${by-h*(.08+i*.02)},${cx+s*w*(.44-i*.01)} ${by-h*(.02+i*.035)}L${cx+s*w*(.44-i*.01)} ${by+4}C${cx+s*w*.3} ${by-4},${cx+s*w*.12} ${by-2},${cx} ${by+6}Z" fill="${mix('#f5eedd',p.c,i*.12)}" stroke="${p.dk}" stroke-width=".6"/>`;return g},
+mercado(b,R,p){const{x,y,w,h}=b;let g='';const rx=x+w*.18,ry=y+h*.08,rw=w*.4,rh=h*.8;let zig='';for(let i=0;i<=8;i++)zig+=`L${rx+rw-i*rw/8} ${ry+rh+(i%2?6:0)}`;
+ g+=`<path d="M${rx} ${ry}H${rx+rw}V${ry+rh}${zig}Z" fill="#f5eedd"/>`;for(let i=0;i<7;i++)g+=`<path d="M${rx+8} ${ry+16+i*15}H${rx+rw-(i%3?14:30)}" stroke="${p.dk}" stroke-width="2" stroke-opacity=".7"/>`;
+ const bx=x+w*.52,by=y+h*.42;g+=`<path d="M${bx} ${by}H${bx+w*.36}L${bx+w*.32} ${y+h*.92}H${bx+w*.04}Z" fill="${p.dk2}"/><path d="M${bx+w*.1} ${by}V${by-14}A${w*.08} ${w*.08} 0 0 1 ${bx+w*.26} ${by-14}V${by}" fill="none" stroke="${p.dk2}" stroke-width="3"/>`;return g},
+personas(b,R,p){const{x,y,w,h}=b;const cx=x+w/2,cy=y+h/2,r=Math.min(w,h)*.33;let g=`<circle cx="${cx}" cy="${cy}" r="${r*.55}" fill="${p.gold}"/><circle cx="${cx}" cy="${cy}" r="${r*1.32}" fill="none" stroke="${p.fg}" stroke-opacity=".25"/>`;
+ const n=10;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,X=cx+Math.cos(a)*r,Y=cy+Math.sin(a)*r,deg=a*180/Math.PI+90;g+=`<g transform="rotate(${deg.toFixed(1)} ${X.toFixed(1)} ${Y.toFixed(1)})"><circle cx="${X.toFixed(1)}" cy="${(Y-15).toFixed(1)}" r="6" fill="${p.fg}"/><path d="M${(X-7).toFixed(1)} ${(Y+12).toFixed(1)}V${(Y-2).toFixed(1)}A7 7 0 0 1 ${(X+7).toFixed(1)} ${(Y-2).toFixed(1)}V${(Y+12).toFixed(1)}Z" fill="${p.fg}"/></g>`}
+ g+=`<circle cx="${cx}" cy="${cy}" r="${r*1.02}" fill="none" stroke="${p.fg}" stroke-width="2" stroke-dasharray="2 9"/>`;return g},
+archivo(b,R,p){const{x,y,w,h}=b;let g='';for(let i=0;i<6;i++){const yy=y+h*(.15+i*.13),off=(i%3)*w*.18;g+=`<rect x="${x+w*.08}" y="${yy}" width="${w*.84}" height="${h*.2}" rx="3" fill="${mix('#efe7d4',p.c,.08*i)}" stroke="${p.dk}" stroke-width=".7"/><rect x="${x+w*.1+off}" y="${yy-8}" width="${w*.26}" height="10" rx="2" fill="${mix('#efe7d4',p.c,.08*i)}" stroke="${p.dk}" stroke-width=".7"/>`;for(let k=0;k<2;k++)g+=`<path d="M${x+w*.14} ${yy+10+k*7}H${x+w*(.6+R()*.25)}" stroke="${p.dk}" stroke-opacity=".5"/>`}return g},
+globo(b,R,p){const{x,y,w,h}=b;const cx=x+w/2,cy=y+h*.5,r=Math.min(w,h)*.38;let g=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${p.dk}" stroke="${p.gold}" stroke-width="1.6"/>`;
+ for(let i=1;i<6;i++)g+=`<ellipse cx="${cx}" cy="${cy}" rx="${(r*Math.cos(i*Math.PI/12)).toFixed(1)}" ry="${r}" fill="none" stroke="${p.fg}" stroke-opacity=".3"/>`;
+ for(let i=-2;i<=2;i++){const yy=cy+i*r*.36,ww=Math.sqrt(Math.max(0,r*r-(i*r*.36)**2));g+=`<path d="M${(cx-ww).toFixed(1)} ${yy.toFixed(1)}H${(cx+ww).toFixed(1)}" stroke="${p.fg}" stroke-opacity=".3"/>`}
+ const pts=[[-.3,.25],[.35,-.3],[.2,.4],[-.15,-.45],[.5,.1]];pts.forEach(([a,c],i)=>{g+=`<path d="M${cx-r*.25} ${cy+r*.15}Q${cx+(a-.1)*r*.6} ${cy+(c-.6)*r} ${cx+a*r} ${cy+c*r}" fill="none" stroke="${p.gold}" stroke-width="1.4"/><circle cx="${cx+a*r}" cy="${cy+c*r}" r="3.2" fill="${p.gold}"/>`});
+ g+=`<circle cx="${cx-r*.25}" cy="${cy+r*.15}" r="5" fill="${p.fg}"/>`;return g}};
+const LAY={estado:'full',escala:'full',columnas:'full',puerto:'full',paisaje:'full',umbral:'band',obra:'band',red:'swiss',cometa:'swiss',barras:'swiss',circuito:'swiss',urna:'swiss',abierto:'swiss',mercado:'swiss',personas:'emblem',globo:'emblem',archivo:'swiss'};
+
+let uid=0;
+function coverSVG(d){
+ const p=pal(d),art=d.org?'globo':AREA[d.area].art,lay=LAY[art],R=rnd(hash(d.id)),id=uid++,sp=split(d);
+  const flip=d.ai%2===1&&!/urna|mercado/.test(art),A=bx=>{const g=ART[art](bx,R,p,id);return flip?`<g transform="matrix(-1 0 0 1 ${2*bx.x+bx.w} 0)">${g}</g>`:g};
+ const defs=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${art==='umbral'?p.gold:p.lt}" stop-opacity="${art==='umbral'?.55:1}"/><stop offset="1" stop-color="${art==='umbral'?p.gold:p.c}" stop-opacity="${art==='umbral'?0:1}"/></linearGradient><linearGradient id="col${id}" x1="0" x2="1"><stop offset="0" stop-color="${p.lt}"/><stop offset=".45" stop-color="${p.lt2}"/><stop offset="1" stop-color="${p.c}"/></linearGradient><linearGradient id="sh${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.dk2}" stop-opacity="0"/><stop offset=".45" stop-color="${p.dk2}" stop-opacity=".82"/><stop offset="1" stop-color="${p.dk2}" stop-opacity=".96"/></linearGradient></defs>`;
+ const nm=sp.n,len=nm.length,fs=len<=10?30:len<=18?24:len<=30?19:len<=48?15.5:13.5,lines=wrap(nm,Math.floor(168/(fs*.5))).slice(0,5);
+ const T=(lx,ly,anchor='start',col=p.fg)=>`<text x="${lx}" y="${ly}" fill="${col}" font-family="Archivo,sans-serif" font-size="9.5" opacity=".85" text-anchor="${anchor}">${esc(sp.k)}</text>`+lines.map((l,i)=>`<text x="${lx}" y="${ly+fs+4+i*(fs*1.08)}" fill="${col}" font-family="Newsreader,Georgia,serif" font-size="${fs}" text-anchor="${anchor}" letter-spacing="-.3">${esc(l)}</text>`).join('');
+ const textH=16+lines.length*fs*1.08;
+ const ab=d.ab?`<text x="${lay==='emblem'?100:184}" y="${lay==='emblem'?252:30}" fill="${p.gold}" font-family="Archivo,sans-serif" font-weight="800" font-size="${d.ab.length>8?10:12}" text-anchor="${lay==='emblem'?'middle':'end'}" style="font-stretch:70%">${esc(d.ab)}</text>`:'';
+ const mark=(col=p.fg)=>`<g fill="${col}" font-family="Archivo,sans-serif"><text x="16" y="30" font-size="8.5" font-weight="700">Lex Studium</text><text x="16" y="290" font-size="6.6" opacity=".75">Representación no oficial</text>${d.n?`<text x="184" y="290" font-size="6.6" opacity=".75" text-anchor="end">${AREA[d.area].code} ${String(d.n).padStart(2,'0')}</text>`:''}</g>`;
+ let body='';
+ if(lay==='full'){body=`<rect width="200" height="300" fill="${p.c}"/>${A({x:0,y:0,w:200,h:300,id})}<rect y="${290-textH-40}" width="200" height="${textH+50}" fill="url(#sh${id})"/>${T(16,300-textH-30)}${ab}${mark()}`}
+ else if(lay==='band'){body=`<rect width="200" height="300" fill="${p.c}"/>${A({x:46,y:40,w:154,h:260,id})}<rect width="46" height="300" fill="${p.dk2}"/><text transform="translate(31 280) rotate(-90)" fill="${p.gold}" font-family="Newsreader,Georgia,serif" font-size="${Math.min(22,240/Math.max(8,nm.length*.48))}">${esc(nm.length>40?nm.slice(0,38)+'…':nm)}</text><text transform="translate(16 280) rotate(-90)" fill="${p.fg}" font-family="Archivo,sans-serif" font-size="8.5" opacity=".8">${esc(sp.k)}</text><g font-family="Archivo,sans-serif" fill="${p.fg}"><text x="58" y="30" font-size="8.5" font-weight="700">Lex Studium</text><text x="58" y="292" font-size="6.6" opacity=".8">Representación no oficial</text>${d.n?`<text x="190" y="292" font-size="6.6" opacity=".8" text-anchor="end">${AREA[d.area].code} ${String(d.n).padStart(2,'0')}</text>`:''}</g>${d.ab?`<text x="190" y="30" fill="${p.gold}" font-family="Archivo,sans-serif" font-weight="800" font-size="13" text-anchor="end" style="font-stretch:70%">${esc(d.ab)}</text>`:''}`}
+ else if(lay==='emblem'){body=`<rect width="200" height="300" fill="${p.c}"/><rect x="9" y="9" width="182" height="282" fill="none" stroke="${p.gold}" stroke-width="1.2"/><rect x="13" y="13" width="174" height="274" fill="none" stroke="${p.gold}" stroke-width=".5"/>${A({x:20,y:34,w:160,h:150,id})}${lines.map((l,i)=>`<text x="100" y="${208+i*(Math.min(fs,17)*1.12)}" fill="${p.fg}" font-family="Newsreader,Georgia,serif" font-size="${Math.min(fs,17)}" text-anchor="middle">${esc(l)}</text>`).join('')}<g fill="${p.fg}" font-family="Archivo,sans-serif" text-anchor="middle"><text x="100" y="30" font-size="8.5" font-weight="700">Lex Studium${d.org?' · '+esc(d.org):''}</text><text x="100" y="280" font-size="6.6" opacity=".8">Representación no oficial</text></g>${ab}`}
+ else{const ah=300-58-textH-34;body=`<rect width="200" height="300" fill="${p.c}"/>${T(16,50)}${A({x:14,y:300-ah-30,w:172,h:ah,id})}${ab}${mark()}`}
+ return `<svg viewBox="0 0 200 300" role="img" aria-label="Portada ilustrada por Lex Studium, representación no oficial: ${esc(d.t)}">${defs}${body}</svg>`}
+const cvr=d=>`<div class="cvr" style="--k:${pal(d).c}">${coverSVG(d)}</div>`;
+
+/* ---------- spines ---------- */
+/* el título del lomo cabe en tantas líneas como permite su ancho; si no, se corta en una palabra completa con «…» */
+function fitSpine(t,w,h,box){const len=Math.max(6,Math.floor((h-(box?110:104))/5.0)),lines=Math.max(1,Math.floor((w-(box?16:8))/12.5)),cap=len*lines;
+ if(t.length<=cap)return t;const words=t.split(' ');let out='';for(const x of words){if((out+' '+x).trim().length>cap-1)break;out=(out+' '+x).trim()}
+ return (out||t.slice(0,cap-1)).replace(/(?:[,;:]|\s+(?:y|de|del|la|las|el|los|e|para|por|con))+$/i,'')+'…'}
+function spine(d,i){const p=pal(d),R=rnd(hash(d.id+'s')),box=d.kind==='caja';
+ const w=box?62:d.kind==='tratado'?Math.round(30+R()*12):Math.round((/Código|Constitución/.test(d.t)?46:34)+R()*14),h=box?150:Math.round((d.kind==='tratado'?162:164)+R()*30);
+ const st=R(),sp=split(d),label=d.ab||sp.n;
+ const sig=!box&&/^[A-ZÁÉÍÓÚÑ0-9]{2,7}$/.test(d.ab||'')?d.ab:'';
+ const deco=box?'<span class="win"></span>':st<.34&&sig?'<span class="lb"></span>':st<.6?`<span class="bl"></span>`:'';
+ return `<button class="sp${box?' box':''}${!box&&R()<.06?' lean':''}" data-id="${d.id}" data-spine style="--c:${p.c};--c2:${p.dk2};--f:${p.fg};--foil:${p.foil};--w:${w}px;--h:${h}px;--i:${i}" aria-label="${esc(d.t)}">${deco}${sig?`<span class="ab">${esc(sig)}</span>`:''}<span class="tt">${esc(fitSpine(d.st||(d.ab?sp.n:label),w,h,box))}</span><span class="cn">${d.n?AREA[d.area].code+'<br>'+String(d.n).padStart(2,'0'):esc(d.org)}</span></button>`}
+
+/* ---------- state ---------- */
+let favs=new Set(clean.favs(store.get('favs',[])));
+let recent=clean.recent(store.get('recent',[]));
+let ucols=clean.ucols(store.get('ucols',[]));
+/* Versiones anteriores mostraban una colección de ejemplo («Examen de Procesal», id u1) que el usuario no creó.
+   Se retira solo si sigue intacta; si el usuario la cambió (nombre o normas), se conserva como suya. */
+{const i=ucols.findIndex(c=>c.id==='u1'&&c.n==='Examen de Procesal'&&c.ids.join()==='n4,n8,n1');if(i>=0){ucols.splice(i,1);store.set('ucols',ucols)}}
+const S={view:clean.view(store.get('view','grid'))||'grid',area:'all',type:'all',sort:'n',q:'',fav:false,col:null,limit:24};
+const COL=[
+ {id:'base',n:'Fundamentales del estudiante',d:'Cinco textos para tener siempre a mano.',ids:['n1','n2','n3','n4','n6']},
+ {id:'organicos',n:'Los códigos orgánicos',d:'Las normas que ordenan el Estado, el proceso y la sanción.',ids:['n3','n4','n7','n8','n9','n10','n11','n12','n13','n14']},
+ {id:'garantias',n:'Derechos y garantías',d:'Constitución, leyes de protección e instrumentos internacionales.',ids:['n1','n16','n30','n31','n32','t-cadh','t-pidcp','t-cdn']},
+ {id:'empresa',n:'Empresa y contratación',d:'Producción, compañías, contratación pública y comercio electrónico.',ids:['n14','n25','n24','n29','n23','n10']},
+ {id:'dip',n:'Derecho internacional privado',d:'Convenios de La Haya, integración andina y derecho de los tratados.',ids:['t-apost','t-sustr','t-cartagena','t-cvdt']}];
+
+/* ---------- hall: the bookcase ---------- */
+let layoutMode='';
+/* Composición de la portada en escritorio: actual (por defecto), «cartela» o «atril». Solo para la vista previa comparativa: ?composicion=cartela */
+const COMP=(new URLSearchParams(location.search).get('composicion')||'').toLowerCase();
+if(COMP==='cartela'||COMP==='atril')document.documentElement.dataset.comp=COMP;
+function shelfRow(list,label,start){return `<div class="row"><div class="shelf" role="group" aria-label="Estante: ${esc(label)}" aria-describedby="shelfhint">${list.map((d,i)=>spine(d,start+i)).join('')}<span class="end" aria-hidden="true"></span></div><div class="glow"></div><div class="board"><span class="plate">${esc(label)}</span></div></div>`}
+function renderHall(){
+ const mode=innerWidth>=1100?'wide':innerWidth>=761?'mid':'phone';if(mode===layoutMode)return;layoutMode=mode;
+ const desk=$('.desk');if(COMP==='cartela'&&mode==='wide'){if(desk.parentElement!==$('#inicio'))$('#inicio').insertBefore(desk,$('#case'))}else if(desk.parentElement!==$('#case'))$('#case').insertBefore(desk,$('#bayR'));
+ const order=Object.keys(AREA);const nat=ALL.filter(d=>d.n).sort((a,b)=>order.indexOf(a.area)-order.indexOf(b.area)||a.n-b.n),tr=ALL.filter(d=>d.org);
+ const lab=g=>{const a=[...new Set(g.map(d=>d.area))];return a.length>1?a[0]+' — '+a[a.length-1]:a[0]};
+ if(mode==='wide'){const per=Math.ceil(nat.length/5),sh=[0,1,2,3,4].map(i=>nat.slice(i*per,(i+1)*per));
+  $('#bayL').innerHTML=sh.slice(0,3).map((g,i)=>shelfRow(g,lab(g),i*per)).join('');
+  $('#bayR').innerHTML=sh.slice(3).map((g,i)=>shelfRow(g,lab(g),(i+3)*per)).join('')+shelfRow(tr,'Sala internacional',41)}
+ else if(mode==='mid'){const per=Math.ceil(nat.length/2);$('#bayL').innerHTML=shelfRow(nat.slice(0,per),lab(nat.slice(0,per)),0)+shelfRow(nat.slice(per),lab(nat.slice(per)),per)+shelfRow(tr,'Sala internacional',41);$('#bayR').innerHTML=''}
+ else{$('#bayL').innerHTML=shelfRow(nat,'Normas nacionales',0)+shelfRow(tr,'Sala internacional',41);$('#bayR').innerHTML=''}
+ rove($('#inicio'))}
+/* Teclado en los estantes: una sola parada de tabulación por estante; flechas, Inicio y Fin recorren los libros */
+function rove(root){root.querySelectorAll('.shelf').forEach(sh=>sh.querySelectorAll('.sp').forEach((b,i)=>b.tabIndex=i?-1:0))}
+document.addEventListener('keydown',e=>{const s=e.target.closest&&e.target.closest('.shelf .sp');if(!s||e.altKey||e.ctrlKey||e.metaKey)return;
+ const sh=s.parentElement,list=[...sh.querySelectorAll('.sp')],i=list.indexOf(s);let t=null;
+ if(e.key==='ArrowRight')t=list[i+1];else if(e.key==='ArrowLeft')t=list[i-1];else if(e.key==='Home')t=list[0];else if(e.key==='End')t=list[list.length-1];
+ else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const all=[...(s.closest('#inicio,#results')||document).querySelectorAll('.shelf')],nx=all[all.indexOf(sh)+(e.key==='ArrowDown'?1:-1)];
+  if(nx){const x=s.getBoundingClientRect().left;t=[...nx.querySelectorAll('.sp')].reduce((a,b)=>Math.abs(b.getBoundingClientRect().left-x)<Math.abs(a.getBoundingClientRect().left-x)?b:a)}}
+ if(t){e.preventDefault();s.tabIndex=-1;t.tabIndex=0;t.focus({preventScroll:true});t.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduce?'auto':'smooth'})}});
+function renderDesk(){
+ $('#quick').innerHTML=[['n1','Constitución'],['n3','COIP'],['n4','COGEP'],['n6','Código del Trabajo']].map(([id,l])=>`<button class="qk" data-open="${id}">${l}</button>`).join('')+'<button class="qk" data-go="#tratados">Tratados</button>';
+ $('#count').innerHTML=`<span><b>41</b>normas nacionales</span><span><b>${TRE.length}</b>tratados en verificación</span><span><b>${Object.keys(AREA).length-1}</b>materias</span>`;
+ const last=recent.find(id=>byId[id]);$('#cont').innerHTML=last?`<button class="cont" data-open="${last}">${cvr(byId[last])}<span>Seguir leyendo<br><b>${esc(byId[last].t)}</b></span></button>`:''}
+
+/* hover tag */
+const tip=$('#tip');
+function showTip(el){const d=byId[el.dataset.id];if(!d)return;const r=el.getBoundingClientRect();tip.innerHTML=`<b>${esc(d.t)}</b>${esc(d.org?ORGN[d.org]:d.area+' · '+d.ty)}`;tip.style.left=Math.min(innerWidth-140,Math.max(140,r.left+r.width/2))+'px';tip.style.top=(r.top-4)+'px';tip.classList.add('on')}
+document.addEventListener('pointerover',e=>{const s=e.target.closest('.hall .sp');if(s&&fine)showTip(s);else if(!e.target.closest('.tip'))tip.classList.remove('on')});
+document.addEventListener('focusin',e=>{const s=e.target.closest('.hall .sp');if(s)showTip(s);else tip.classList.remove('on')});
+addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});
+
+/* ---------- stage: pull the book out of the shelf ---------- */
+const stage=$('#stage');let cur=null,curSpine=null,busy=false;
+const dims=()=>{const H=Math.round(Math.min(innerWidth<=760?innerHeight*.42:innerHeight*.62,470)),W=Math.round(H*2/3);return{W,H}};
+function bookEl(d,spEl,W,H,T){const p=pal(d),sp=spEl?spEl.cloneNode(true):null;
+ const el=document.createElement('div');el.className='bk';el.style.cssText=`--W:${W}px;--H:${H}px;--T:${T}px;--c:${p.c}`;
+ el.innerHTML=`<div class="f front">${cvr(d)}<div class="inner"><small>Lex Studium · ${esc(d.org?ORGN[d.org]:d.area)}</small><span>${esc(d.t)}</span><small>${esc(d.ty)}</small></div></div><div class="f back"></div><div class="f spine"></div><div class="f pr"></div><div class="f pt"></div><div class="f pb"></div>`;
+ const face=el.querySelector('.spine');if(sp){sp.classList.remove('out','lean');sp.removeAttribute('data-spine');sp.tabIndex=-1;const sw=parseFloat(spEl.style.getPropertyValue('--w')),sh=parseFloat(spEl.style.getPropertyValue('--h'));sp.style.transform=`scale(${T/sw},${H/sh})`;face.appendChild(sp)}else face.style.background=p.c;return el}
+function info(d){const sp=split(d);return `<small>${esc(d.org?ORGN[d.org]:d.area)} · ${esc(d.ty)}</small><h2>${esc(d.t)}</h2>${d.desc?`<p>${esc(d.desc)}</p>`:''}<dl class="meta">${d.edition?`<dt>Edición</dt><dd>${esc(d.edition)}</dd>`:''}${d.url?`<dt>Fuente</dt><dd>${esc(host(d.url))}</dd>`:''}${d.ad?`<dt>Adopción</dt><dd>${fmt(d.ad)}, ${esc(d.pl)}</dd><dt>Ecuador</dt><dd>Situación pendiente de verificación</dd>`:''}</dl><div class="row2"><button class="btn light" id="sopen">Abrir la ficha <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="btn ghost" id="sback">Devolver al estante</button></div><div class="nav2"><button class="round" id="sprev" aria-label="Libro anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><button class="round" id="snext" aria-label="Libro siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></div>`}
+let fly=null;
+function present(spEl){if(busy)return;busy=true;tip.classList.remove('on');const d=byId[spEl.dataset.id];cur=d;curSpine=spEl;
+ const {W,H}=dims();const sr=spEl.getBoundingClientRect();const s=sr.height/H;const T=Math.max(22,Math.min(80,sr.width/s));
+ stage.hidden=false;syncInert();$('#slot').style.cssText=`--W:${W}px;--H:${H}px`;$('#sinfo').innerHTML=info(d);document.body.style.overflow='hidden';
+ const tr=$('#slot').getBoundingClientRect();fly=document.createElement('div');fly.className='fly';fly.style.cssText=`left:${tr.left}px;top:${tr.top}px;width:${W}px;height:${H}px`;
+ const bk=bookEl(d,spEl,W,H,T);fly.appendChild(bk);document.body.appendChild(fly);spEl.classList.add('out');
+ requestAnimationFrame(()=>stage.classList.add('on'));
+ const dx=sr.left+sr.width/2-(tr.left+W/2),dy=sr.top+sr.height/2-(tr.top+H/2);
+ if(reduce){bk.style.transform='rotateY(-22deg) rotateX(3deg)';busy=false;$('#sopen').focus();return}
+ fly.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})`},{transform:`translate(${dx}px,${dy-34}px) scale(${s*1.04})`,offset:.22},{transform:'translate(0,0) scale(1)'}],{duration:820,easing:'cubic-bezier(.23,1,.32,1)',fill:'both'});
+ bk.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(90deg)',offset:.2},{transform:'rotateY(-22deg) rotateX(3deg)'}],{duration:820,easing:'cubic-bezier(.23,1,.32,1)',fill:'both'}).finished.then(()=>{busy=false;$('#sopen')&&$('#sopen').focus()})}
+function unstage(back=true){if(!fly)return Promise.resolve();busy=true;stage.classList.remove('on');tip.classList.remove('on');
+ const done=()=>{fly&&fly.remove();fly=null;curSpine&&curSpine.classList.remove('out');stage.hidden=true;document.body.style.overflow='';busy=false;syncInert();refocus(curSpine)};
+ if(!back||reduce||!curSpine){done();return Promise.resolve()}
+ const sr=curSpine.getBoundingClientRect(),fr=fly.getBoundingClientRect(),W=fr.width,H=fr.height,s=sr.height/H;const dx=sr.left+sr.width/2-(fr.left+W/2),dy=sr.top+sr.height/2-(fr.top+H/2);
+ const bk=fly.querySelector('.bk');
+ fly.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx}px,${dy-34}px) scale(${s*1.04})`,offset:.78},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:620,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'});
+ return bk.animate([{transform:'rotateY(-22deg) rotateX(3deg)'},{transform:'rotateY(90deg)',offset:.75},{transform:'rotateY(90deg)'}],{duration:620,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'}).finished.then(done)}
+function step(dir){if(busy||!curSpine)return;const all=$$('.hall .sp');const i=all.indexOf(curSpine);const nx=all[(i+dir+all.length)%all.length];
+ const old=fly;busy=true;const W=old.offsetWidth;curSpine.classList.remove('out');
+ const go=()=>{old.remove();fly=null;busy=false;nx.scrollIntoView({block:'nearest',inline:'nearest'});present(nx)};
+ if(reduce){go();return}old.animate([{transform:'translateX(0)',opacity:1},{transform:`translateX(${-dir*W*.6}px)`,opacity:0}],{duration:220,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).finished.then(go)}
+function openFromStage(){if(busy||!fly)return;const d=cur;busy=true;const front=fly.querySelector('.front'),T=parseFloat(fly.querySelector('.bk').style.getPropertyValue('--T'));
+ const fin=()=>{fly&&fly.remove();fly=null;curSpine&&curSpine.classList.remove('out');stage.hidden=true;stage.classList.remove('on');busy=false;openFicha.ret=curSpine;openFicha(d.id,null)};
+ if(reduce){fin();return}stage.classList.remove('on');
+ front.animate([{transform:`translateZ(${T/2}px) rotateY(0)`},{transform:`translateZ(${T/2}px) rotateY(-150deg)`}],{duration:520,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
+ fly.animate([{opacity:1,transform:'scale(1)'},{opacity:1,offset:.6},{opacity:0,transform:'scale(1.06)'}],{duration:560,easing:'ease-in',fill:'forwards'}).finished.then(fin)}
+stage.addEventListener('click',e=>{if(e.target.closest('#sopen'))openFromStage();else if(e.target.closest('#sback')||e.target.closest('#sclose')||e.target===$('#scrim'))unstage();else if(e.target.closest('#sprev'))step(-1);else if(e.target.closest('#snext'))step(1)});
+{let sx=0,sy=0;stage.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});stage.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1);else if(dy>90&&Math.abs(dy)>Math.abs(dx))unstage()})}
+
+/* ---------- search ---------- */
+const hay=d=>norm(`${d.t} ${d.ab} ${d.area} ${d.ty} ${d.desc||''} ${d.kw||''} ${d.org||''} ${d.sub||''}`);
+let si=0;
+function suggest(){const q=norm($('#q').value.trim()),box=$('#sugg');if(!q){box.hidden=true;return}
+ const r=ALL.filter(d=>hay(d).includes(q)).slice(0,6);si=0;
+ box.innerHTML=(r.length?r.map((d,i)=>`<button type="button" class="sg${i?'':' on'}" id="sg${i}" tabindex="-1" data-open="${d.id}" role="option" aria-selected="${!i}">${cvr(d)}<div><b>${esc(d.t)}</b><span>${esc(d.org?ORGN[d.org]:d.area+' · '+d.ty)}</span></div></button>`).join(''):'<div class="sg">Sin coincidencias en el catálogo.</div>')+`<button type="button" class="sg" data-all><div><b>Ver en el catálogo</b><span>Filtrar por «${esc($('#q').value.trim())}»</span></div></button>`;box.hidden=false;$('#q').setAttribute('aria-activedescendant',r.length?'sg0':'')}
+$('#q').addEventListener('input',suggest);
+$('#q').addEventListener('keydown',e=>{const it=$$('#sugg .sg[data-open]');if(!it.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();si=(si+(e.key==='ArrowDown'?1:-1)+it.length)%it.length;it.forEach((x,i)=>{x.classList.toggle('on',i===si);x.setAttribute('aria-selected',i===si)});$('#q').setAttribute('aria-activedescendant','sg'+si)}});
+new MutationObserver(()=>{const h=$('#sugg').hidden;$('#q').setAttribute('aria-expanded',!h);if(h)$('#q').removeAttribute('aria-activedescendant')}).observe($('#sugg'),{attributes:true,attributeFilter:['hidden']});
+$('#sform').addEventListener('submit',e=>{e.preventDefault();const on=$('#sugg .sg.on[data-open]');if(on)openFicha(on.dataset.open,null)});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&$('#ficha').hidden&&stage.hidden){e.preventDefault();$('#q').focus()}
+ if(e.key==='Escape'){if(!stage.hidden)unstage();else if(!$('#ficha').hidden)closeFicha();else if(openRoom())closeRoom();$('#sugg').hidden=true}
+ if(!stage.hidden&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))step(e.key==='ArrowRight'?1:-1)});
+
+/* ---------- collections + drawers ---------- */
+function renderCols(){$('#cols').innerHTML=COL.map(c=>{const k=pal(byId[c.ids[0]]).c;return `<button class="colx" data-col="${c.id}" style="--k:${k}"><div class="fan">${c.ids.slice(0,3).map(id=>cvr(byId[id])).join('')}</div><div><h3>${esc(c.n)}</h3><p>${esc(c.d)}</p></div><span class="n">${c.ids.length} documentos</span></button>`}).join('')}
+function renderCab(){const areas=Object.keys(AREA);$('#cab').innerHTML=areas.map(a=>{const n=ALL.filter(d=>d.area===a).length;return `<button class="dr" data-area="${a}" style="--k:${AREA[a].c}" aria-pressed="${S.area===a}"><span class="card-l">${esc(a==='Internacional'?'Sala internacional':a)}</span><small>${n} ${n===1?'documento':'documentos'} · ${AREA[a].code}</small><span class="handle" aria-hidden="true"></span></button>`}).join('')}
+
+/* ---------- catalogue ---------- */
+function filtered(){const q=norm(S.q.trim());const cs=S.col?new Set((COL.find(c=>c.id===S.col)||ucols.find(c=>c.id===S.col)||{ids:[]}).ids):null;
+ const r=ALL.filter(d=>(S.area==='all'||d.area===S.area)&&(S.type==='all'||d.ty===S.type)&&(!q||hay(d).includes(q))&&(!S.fav||favs.has(d.id))&&(!cs||cs.has(d.id)));
+ const order=Object.keys(AREA);r.sort(S.sort==='t'?(a,b)=>a.t.localeCompare(b.t,'es'):S.sort==='a'?(a,b)=>order.indexOf(a.area)-order.indexOf(b.area)||(a.n||99)-(b.n||99):(a,b)=>(a.n||99)-(b.n||99)||a.t.localeCompare(b.t,'es'));return r}
+const card=d=>`<button class="card" data-open="${d.id}"><div class="cov"><div class="c3">${cvr(d)}</div></div><b>${esc(d.t)}</b><span>${esc(d.org?d.org+' · '+fmt(d.ad):d.area+' · '+d.ty)}</span></button>`;
+function renderCatalog(){const r=filtered(),nat=r.filter(d=>d.n).length;
+ $('#ccount').textContent=`${r.length} de ${ALL.length}: ${nat} de 41 normas nacionales y ${r.length-nat} de ${TRE.length} tratados en verificación.`;
+ $$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===S.view));
+ $$('#mchips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.area===S.area));
+ $$('#cab .dr').forEach(b=>b.setAttribute('aria-pressed',b.dataset.area===S.area));
+ $('#onlyfav').setAttribute('aria-pressed',S.fav);
+ const col=S.col&&(COL.find(c=>c.id===S.col)||ucols.find(c=>c.id===S.col));$('#active').hidden=!col;if(col)$('#active').innerHTML=`Colección: <b>${esc(col.n)}</b> <button class="chip" data-clearcol>Quitar</button>`;
+ const out=$('#results');if(!r.length){out.innerHTML=`<div class="empty">${S.fav?'Aún no tienes favoritos. Abre una ficha y pulsa «Guardar».':'Nada coincide con este filtro.'}</div>`;return}
+ const vis=S.view==='shelf'?r:r.slice(0,S.limit),more=r.length>vis.length?`<div class="more"><button class="btn ghost" data-more>Ver ${Math.min(24,r.length-vis.length)} más de ${r.length-vis.length}</button></div>`:'';
+ if(S.view==='grid')out.innerHTML=`<div class="grid">${vis.map(card).join('')}</div>${more}`;
+ else if(S.view==='list')out.innerHTML=`<div class="list">${vis.map(d=>`<button class="lr" data-open="${d.id}">${cvr(d)}<div><b>${esc(d.t)}</b><small>${esc(d.ab||'')}${d.ab&&(d.edition||d.org)?' · ':''}${esc(d.org||(d.edition?'Edición '+d.edition:''))}</small></div><span class="mm" style="--k:${pal(d).c}"><i></i><span>${esc(d.org?'Internacional':d.area)}</span></span><small class="ty">${esc(d.ty)}</small></button>`).join('')}</div>${more}`;
+ else{queueMicrotask(()=>rove($('#results')));const per=innerWidth>=1100?12:innerWidth>=761?9:6;let rows='';for(let i=0;i<r.length;i+=per){const g=r.slice(i,i+per);rows+=shelfRow(g,[...new Set(g.map(d=>d.org?'Internacional':d.area))].slice(0,3).join(' · '),i)}out.innerHTML=`<div class="room">${rows}</div>`}}
+function renderFilters(){$('#mchips').innerHTML=`<button class="chip" data-area="all" aria-pressed="true">Todas</button>`+Object.keys(AREA).map(a=>`<button class="chip" data-area="${a}" style="--k:${AREA[a].c}" aria-pressed="false"><i></i>${esc(a)}</button>`).join('');
+ $('#ctype').innerHTML='<option value="all">Todos</option>'+[...new Set(ALL.map(d=>d.ty))].map(t=>`<option>${esc(t)}</option>`).join('')}
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;S.view=b.dataset.view;store.set('view',S.view);swap(renderCatalog)});
+$('#cq').addEventListener('input',e=>{S.q=e.target.value;S.limit=24;renderCatalog()});
+$('#ctype').addEventListener('change',e=>{S.type=e.target.value;S.limit=24;renderCatalog()});
+$('#sort').addEventListener('change',e=>{S.sort=e.target.value;renderCatalog()});
+$('#onlyfav').addEventListener('click',()=>{S.fav=!S.fav;renderCatalog()});
+const swap=fn=>{if(document.startViewTransition&&!reduce)document.startViewTransition(fn);else fn()};
+
+/* ---------- international room ---------- */
+const ACTS=[['Firma','#8d90a0','Autentica el texto y expresa la intención de obligarse más adelante. Por sí sola no obliga.'],['Ratificación','#4f8cff','Consentimiento definitivo de un Estado que firmó antes. En Ecuador exige control constitucional y, según el caso, aprobación de la Asamblea.'],['Adhesión','#4fc3d8','Consentimiento de un Estado que no firmó. Tiene el mismo efecto que la ratificación.'],['Aceptación o aprobación','#9b7bff','Otras formas de consentimiento previstas por algunos instrumentos.'],['Depósito','#e6c57a','Entrega del instrumento al depositario. Suele fijar desde cuándo cuenta el plazo de vigor.'],['Entrada en vigor','#56c98a','Fecha en que el tratado obliga a Ecuador, según sus cláusulas finales.'],['Reservas y declaraciones','#ff9f6b','Excluyen o precisan efectos de ciertas disposiciones para Ecuador.'],['Denuncia','#ff6b6b','Retiro del Estado del tratado, con los efectos que el propio tratado prevé.']];
+let T={org:'all',sub:'all',sit:'all'};
+function renderTreatyUI(){$('#actsdef').innerHTML=ACTS.map(([n,c,t])=>`<div class="act" style="--k:${c}"><b><i></i>${n}</b><p>${t}</p></div>`).join('');
+ const orgs=['all',...new Set(TRE.map(t=>t.org))];$('#orgs').innerHTML=orgs.map(o=>`<button class="chip" data-org="${o}" aria-pressed="${o===T.org}" style="--k:${ORGC[o]||'#888'}">${o==='all'?'Todos los organismos':`<i></i>${esc(o)}`}</button>`).join('');
+ $('#tmat').innerHTML='<option value="all">Todas</option>'+[...new Set(TRE.map(t=>t.sub))].map(s=>`<option>${esc(s)}</option>`).join('');
+ const n=ALL.filter(d=>d.org).length;$('#tsit').innerHTML=`<option value="all">Todas</option><option value="pend">Pendiente de verificación (${n})</option><option value="rat" disabled>Ratificado o adherido (0 verificados)</option><option value="firm" disabled>Firmado sin ratificar (0 verificados)</option><option value="den" disabled>Denunciado (0 verificados)</option>`}
+function renderTreaties(){$$('#orgs .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.org===T.org));
+ const r=ALL.filter(d=>d.org&&(T.org==='all'||d.org===T.org)&&(T.sub==='all'||d.sub===T.sub)&&(T.sit==='all'||d.sit===T.sit));
+ $('#tgrid').innerHTML=r.map(d=>`<button class="card" data-open="${d.id}"><div class="cov"><div class="c3">${cvr(d)}</div></div><b>${esc(d.t)}</b><span>${esc(d.org)} · ${esc(d.sub)} · adoptado el ${fmt(d.ad)}</span><span class="dots"><span>Firma</span><span>Ratif./adhesión</span><span>Vigor</span></span><span>Ecuador: por verificar</span></button>`).join('')||'<div class="empty">Ningún tratado coincide.</div>'}
+$('#orgs').addEventListener('click',e=>{const b=e.target.closest('[data-org]');if(!b)return;T.org=b.dataset.org;swap(renderTreaties)});
+$('#tmat').addEventListener('change',e=>{T.sub=e.target.value;renderTreaties()});
+$('#tsit').addEventListener('change',e=>{T.sit=e.target.value;renderTreaties()});
+/* globe: orthographic projection with arcs from Quito to each organism's seat */
+function drawGlobe(){const box=$('#globe');const W=box.clientWidth,H=box.clientHeight;if(!W)return;const R0=Math.min(W*.42,H*.46),cx=W/2,cy=H/2,lat0=18*Math.PI/180,lon0=-38*Math.PI/180;
+ const P=(la,lo)=>{const f=la*Math.PI/180,l=lo*Math.PI/180,c=Math.sin(lat0)*Math.sin(f)+Math.cos(lat0)*Math.cos(f)*Math.cos(l-lon0);return{x:cx+R0*Math.cos(f)*Math.sin(l-lon0),y:cy-R0*(Math.cos(lat0)*Math.sin(f)-Math.sin(lat0)*Math.cos(f)*Math.cos(l-lon0)),v:c>0}};
+ let g=`<defs><radialGradient id="gl" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#1c2b55"/><stop offset="1" stop-color="#070b18"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${R0+26}" fill="#4f8cff" opacity=".06"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="url(#gl)" stroke="#2a3a6a"/>`;
+ const line=pts=>{let d='',pen=false;pts.forEach(p=>{if(p.v){d+=(pen?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1);pen=true}else pen=false});return d};
+ for(let lo=-180;lo<180;lo+=15){const pts=[];for(let la=-90;la<=90;la+=4)pts.push(P(la,lo));g+=`<path d="${line(pts)}" fill="none" stroke="#2a3a6a" stroke-width=".8"/>`}
+ for(let la=-75;la<=75;la+=15){const pts=[];for(let lo=-180;lo<=180;lo+=4)pts.push(P(la,lo));g+=`<path d="${line(pts)}" fill="none" stroke="${la===0?'#3d528f':'#2a3a6a'}" stroke-width="${la===0?1.2:.8}"/>`}
+ const Q=[-0.18,-78.47],SEATS=[['ONU','Nueva York',40.75,-73.97],['OEA','Washington',38.9,-77.04],['OIT','Ginebra',46.2,6.14],['HCCH','La Haya',52.08,4.3],['CAN','Lima',-12.05,-77.04]];
+ const slerp=(a,b,t)=>{const r=Math.PI/180,v=([la,lo])=>[Math.cos(la*r)*Math.cos(lo*r),Math.cos(la*r)*Math.sin(lo*r),Math.sin(la*r)];const A=v(a),B=v(b),om=Math.acos(Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])),s=Math.sin(om)||1;const k1=Math.sin((1-t)*om)/s,k2=Math.sin(t*om)/s;const X=k1*A[0]+k2*B[0],Y=k1*A[1]+k2*B[1],Z=k1*A[2]+k2*B[2];return[Math.asin(Z)/r,Math.atan2(Y,X)/r]};
+ SEATS.forEach(([o,city,la,lo],i)=>{const pts=[];for(let t=0;t<=1.001;t+=.04){const[a,b]=slerp(Q,[la,lo],t);const p=P(a,b);const lift=Math.sin(t*Math.PI)*R0*.1;const dx=p.x-cx,dy=p.y-cy,dd=Math.hypot(dx,dy)||1;pts.push({x:p.x+dx/dd*lift,y:p.y+dy/dd*lift,v:p.v})}
+  const d=line(pts);let len=0;for(let k=1;k<pts.length;k++)len+=Math.hypot(pts[k].x-pts[k-1].x,pts[k].y-pts[k-1].y);
+  const e=P(la,lo),c=ORGC[o];g+=`<path class="arc" d="${d}" stroke="${c==='#3B4060'?'#9aa3d6':mix(c,'#fff',.25)}" style="--len:${len.toFixed(0)};--d:${i*.15}s"/><circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="4.5" fill="${mix(c,'#fff',.3)}" stroke="#080c18" stroke-width="2"/>`;
+  const right=e.x>cx-20,lx=e.x+(right?10:-10),ly=e.y+(o==='OEA'?14:o==='HCCH'?-8:o==='OIT'?10:4);g+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${right?'start':'end'}">${o} · ${city}</text>`});
+ const q=P(Q[0],Q[1]);g+=`<circle cx="${q.x}" cy="${q.y}" r="7" fill="#e6c57a" stroke="#080c18" stroke-width="2"/><text x="${q.x-12}" y="${q.y+4}" text-anchor="end">Quito</text>`;
+ box.innerHTML=`<svg class="globe" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`}
+const gro=new ResizeObserver(()=>drawGlobe());
+
+/* ---------- my readings ---------- */
+function renderReads(){const rec=recent.filter(id=>byId[id]);const show=rec.length?rec:['n1','n3','n4'];
+ $('#rtitle').textContent=rec.length?'Consultados recientemente':'Para empezar';$('#recent').innerHTML=show.map(id=>card(byId[id])).join('');
+ $('#favs').innerHTML=favs.size?[...favs].filter(id=>byId[id]).map(id=>card(byId[id])).join(''):'<div class="empty" style="flex:1">Guarda una norma desde su ficha y aparecerá aquí.</div>';
+ $('#ucols').innerHTML=ucols.length?ucols.map(c=>`<div class="uc"><div class="ms">${c.ids.filter(id=>byId[id]).slice(0,4).map(id=>cvr(byId[id])).join('')}</div><b>${esc(c.n)} <small style="color:var(--mute);font-weight:400">· ${c.ids.length}</small></b><button data-col="${c.id}">Ver</button><button data-delcol="${c.id}" aria-label="Eliminar ${esc(c.n)}">Eliminar</button></div>`).join(''):'<p style="color:var(--mute);font-size:14px">Todavía no tienes colecciones.</p>';renderDesk()}
+$('#newc').addEventListener('submit',e=>{e.preventDefault();const n=$('#newcn').value.trim().slice(0,80);if(!n)return;ucols.push({id:'u'+Date.now(),n,ids:[]});store.set('ucols',ucols);$('#newcn').value='';renderReads();toast(`Colección «${n}» creada`)});
+
+/* ---------- ficha ---------- */
+const bd=(s,txt)=>`<span class="bd ${s}">${txt||(s==='ref'?'Referencia, por cotejar':s==='ok'?'Revisado':'Pendiente de verificación')}</span>`;
+const PV='Pendiente de verificación';
+function rows(d){if(d.org)return[['Nombre',d.t,'ref'],['Organismo',ORGN[d.org],'ref'],['Materia',d.sub,''],['Tipo',d.ty,''],['Adopción',`${fmt(d.ad)}, ${d.pl}`,'ref'],['Depositario',DEP[d.org]||PV,DEP[d.org]?'ref':'pend'],['Firma de Ecuador',PV,'pend'],['Ratificación o adhesión',PV,'pend'],['Depósito del instrumento',PV,'pend'],['Entrada en vigor para Ecuador',PV,'pend'],['Reservas y declaraciones',PV,'pend'],['Publicación en el Registro Oficial',PV,'pend']];
+ const base=[['Nombre registrado',d.t,''],['Nombre abreviado',d.ab||'Sin sigla registrada',''],['Materia',d.area,''],['Tipo',d.ty,''],['Número en el catálogo',`${AREA[d.area].code} ${String(d.n).padStart(2,'0')}`,'']];
+ if(d.n===1)return[...base,['Aprobación','24 jul 2008, Asamblea Constituyente','ref'],['Publicación','20 oct 2008, Registro Oficial N.º 449','ref'],['Entrada en vigor','20 oct 2008','ref'],['Última reforma verificada',PV,'pend'],['Estado','Vigente','ref'],['Enlace a la fuente',host(d.url),'ok'],['Revisión del enlace',d.review||PV,d.review?'ok':'pend']];
+ return[...base,['Edición o reforma indicada por la fuente',d.edition||'La fuente no la indica',d.edition?'ref':'pend'],['Aprobación y publicación',PV,'pend'],['Entrada en vigor',PV,'pend'],['Registro Oficial',PV,'pend'],['Estado',PV,'pend'],['Enlace a la fuente',host(d.url)||PV,d.url?'ok':'pend'],['Revisión del enlace',d.review||PV,d.review?'ok':'pend']]}
+function timeline(){const y0=2008,y1=2027,pos=s=>{const[y,m,dd]=s.split('-').map(Number);return((y+(m-1)/12+dd/365-y0)/(y1-y0)*100).toFixed(2)};
+ return `<section id="s-crono"><h2>Cronología</h2><p style="color:var(--mute);margin:-6px 0 10px;font-size:15px">Aprobación, publicación, vigencia y reforma son fechas distintas: cada una tiene su color.</p><div class="scale" aria-hidden="true">${[2008,2012,2016,2020,2024].map(y=>`<span class="y" style="left:${pos(y+'-01-01')}%">${y}</span>`).join('')}${CRE.map(e=>`<span class="dt" style="left:${pos(e.d)}%;--k:${KC[e.k]}"></span>`).join('')}</div><div class="ladder">${CRE.map(e=>`<div class="ev" style="--k:${KC[e.k]}"><time datetime="${e.d}">${fmt(e.d)}</time><span class="k"></span><div><em>${esc(e.l)}</em><b>${esc(e.t)}</b>${bd(e.s)}</div></div>`).join('')}<div class="ev" style="--k:var(--pend)"><time>después de 2018</time><span class="k"></span><div><em>Reformas posteriores</em><b>Por documentar con el Registro Oficial</b>${bd('pend')}</div></div></div></section>`}
+function facts(d){if(d.org)return[['Organismo',d.org,ORGN[d.org]],['Adopción',fmt(d.ad),d.pl],['Situación para Ecuador','Por verificar','Ante el depositario'],['Depositario',d.org==='CAN'?'Por verificar':d.org,DEP[d.org]?'Ver ficha técnica':'']];
+ if(d.n===1)return[['Estado','Vigente','Referencia por cotejar'],['Publicación','20 oct 2008','Registro Oficial N.º 449'],['Última reforma','Por verificar','Ver cronología'],['Enlace revisado',d.review,host(d.url)]];
+ return[['Edición indicada',d.edition||'No indicada','Según la fuente'],['Tipo',d.ty,d.area],['Texto completo',d.pdf?'PDF disponible':'En la fuente',host(d.pdf||d.url)],['Enlace revisado',d.review||'—','Catálogo Lex Studium']]}
+function renderFicha(id){const d=byId[id],p=pal(d),sp=split(d);
+ const rel=d.n===1?['n16','n17','t-cadh','t-pidcp','n4']:ALL.filter(x=>x.id!==d.id&&(x.area===d.area||(d.org&&x.org===d.org))).slice(0,6).map(x=>x.id);
+ const srcs=d.org?[[SRC[d.org][0],SRC[d.org][1],'Fuente del depositario. El estado de Ecuador debe consultarse ahí.'],['Cancillería del Ecuador','https://www.cancilleria.gob.ec','Política exterior y tratados suscritos por Ecuador.']]:[[d.n===39||d.n>=40?'Portal oficial':'Ficha de la fuente',d.url,d.note]];
+ const note=store.get('note.'+id,'');
+ $('#ficha').innerHTML=`<div class="fbar"><button class="btn ghost" id="fback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Biblioteca</button><span class="crumb">${esc(d.org?'Sala internacional · '+d.org:d.area+' · '+d.ty)}</span></div>
+ <div class="fhead" style="--k:${p.c}"><div class="fh"><div class="cov3" id="fcover">${cvr(d)}</div><div class="hd"><div class="kick">${esc(sp.k)}${d.n?' · '+AREA[d.area].code+' '+String(d.n).padStart(2,'0'):''}</div><h1>${esc(d.t)}</h1>
+ <div class="tags"><span class="tag" style="--k:${p.c}"><i></i>${esc(d.org?d.sub:d.area)}</span><span class="tag">${esc(d.ty)}</span>${d.ab?`<span class="tag">${esc(d.ab)}</span>`:''}${d.n===1?'<span class="tag" style="--k:var(--ok)"><i></i>Vigente</span>':''}</div></div>
+ ${d.desc?`<p class="desc">${esc(d.desc)}</p>`:'<span></span>'}
+ <div class="fa"><button class="btn ghost fav" id="favb" aria-pressed="${favs.has(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>${favs.has(id)?'Guardado':'Guardar'}</span></button>${d.url?`<a class="btn" href="${esc(d.pdf||d.url)}" target="_blank" rel="noopener">${d.pdf?'Abrir PDF':'Leer'}</a>`:`<a class="btn" href="#s-fuentes">Fuentes</a>`}<a class="btn ghost" href="#s-notas">Notas</a><select id="addcol" aria-label="Añadir a una colección"><option value="">Añadir a una colección…</option>${ucols.map(c=>`<option value="${c.id}">${esc(c.n)}${c.ids.includes(id)?' ✓':''}</option>`).join('')}</select></div></div></div>
+ <div class="facts">${facts(d).map(([a,b,c])=>`<div class="fact"><small>${esc(a)}</small><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join('')}</div>
+ <div class="fbody"><nav class="toc" aria-label="Índice de la ficha">${d.n===1?'<a href="#s-crono">Cronología</a>':''}<a href="#s-datos">Ficha técnica</a><a href="#s-fuentes">Fuente y texto completo</a><a href="#s-notas">Mis notas</a><a href="#s-rel">Relacionados</a></nav><article class="fm">
+ <div class="legend"><span>Estado de cada dato:</span>${bd('ok','Revisado: enlace comprobado por Lex Studium')}${bd('ref')}${bd('pend')}</div>
+ ${d.n===1?timeline():''}
+ <section id="s-datos"><h2>Ficha técnica</h2><dl class="dl">${rows(d).map(([k,v,s])=>`<dt>${esc(k)}</dt><dd><span>${esc(v)}</span>${s?bd(s):''}</dd>`).join('')}</dl></section>
+ <section id="s-fuentes"><h2>Fuente y texto completo</h2><div class="srcs">${srcs.map(([n,u,t])=>`<div class="src"><h3>${esc(n)}</h3><span class="host">${esc(host(u))}</span><p>${esc(t||'')}</p><a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Abrir la fuente ↗</a></div>`).join('')}${d.pdf?`<div class="src"><h3>Documento PDF</h3><span class="host">${esc(host(d.pdf))}</span><p>Archivo enlazado por el catálogo. Algunos portales no permiten mostrarlo dentro de otra página.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${esc(d.pdf)}" target="_blank" rel="noopener">Abrir PDF ↗</a><button class="btn ghost" id="viewpdf">Mostrar aquí</button></div></div>`:''}</div><div id="viewer"></div></section>
+ <section id="s-notas"><h2>Mis notas</h2><textarea class="notes" id="notes" placeholder="Artículos clave, dudas o conexiones con otras normas">${esc(note)}</textarea><div class="saved" id="saved">${note?'Guardado en este navegador':''}</div></section>
+ <section id="s-rel"><h2>Relacionados</h2><div class="rel">${rel.map(x=>card(byId[x])).join('')}</div></section></article></div>`;
+ $('#fback').onclick=closeFicha;
+ $('#favb').onclick=e=>{const b=e.currentTarget,on=!favs.has(id);on?favs.add(id):favs.delete(id);store.set('favs',[...favs]);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Guardado':'Guardar';b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');toast(on?'Guardado en favoritos':'Quitado de favoritos');renderReads();renderCatalog()};
+ $('#addcol').onchange=e=>{const c=ucols.find(x=>x.id===e.target.value);if(!c)return;if(!c.ids.includes(id))c.ids.push(id);store.set('ucols',ucols);toast(`Añadido a «${c.n}»`);renderReads();e.target.value=''};
+ const vp=$('#viewpdf');if(vp)vp.onclick=()=>{$('#viewer').innerHTML=`<div class="viewer"><iframe src="${esc(d.pdf)}" title="PDF: ${esc(d.t)}" loading="lazy"></iframe><p>Si el visor queda en blanco, el portal no permite mostrar su archivo aquí: usa «Abrir PDF». Zoom, búsqueda y páginas son los del visor de tu navegador.</p></div>`;vp.remove()};
+ let nt;$('#notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{store.set('note.'+id,e.target.value);$('#saved').textContent='Guardado en este navegador'},400)};
+ $$('#ficha .toc a,#ficha .fa a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$('#ficha '+a.getAttribute('href'));t&&t.scrollIntoView({behavior:reduce?'auto':'smooth'})})}
+function openFicha(id,src,push=true){if(!byId[id])return;if($('#ficha').hidden)fichaReturn=openFicha.ret||document.activeElement;openFicha.ret=null;$('#sugg').hidden=true;recent=[id,...recent.filter(x=>x!==id)].slice(0,12);store.set('recent',recent);
+ if(push)history.pushState({f:id},'','#ficha-'+id);
+ const go=()=>{renderFicha(id);$('#ficha').hidden=false;$('#ficha').scrollTop=0;document.body.style.overflow='hidden';syncInert();const h=$('#ficha h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
+ const sv=src&&src.querySelector('svg');
+ if(document.startViewTransition&&!reduce&&sv){sv.style.viewTransitionName='book';const vt=document.startViewTransition(()=>{sv.style.viewTransitionName='';go();const f=$('#fcover svg');if(f)f.style.viewTransitionName='book'});vt.finished.finally(()=>{const f=$('#fcover svg');if(f)f.style.viewTransitionName=''})}
+ else{go();$('#ficha').classList.remove('enter');void $('#ficha').offsetWidth;$('#ficha').classList.add('enter')}}
+function hideFicha(){$('#ficha').hidden=true;document.body.style.overflow=openRoom()?'hidden':'';renderReads();renderNotes();syncInert();
+ if(!refocus(fichaReturn)){const r=openRoom(),h=r&&r.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
+/* ---------- capas: lo que queda debajo de un diálogo abierto se vuelve inerte (ni foco ni lector de pantalla) ---------- */
+let fichaReturn=null,roomReturn=null;
+function syncInert(){const top=!stage.hidden?stage:!$('#ficha').hidden?$('#ficha'):openRoom()||null;
+ [$('header.top'),$('main'),$('footer.foot'),$('nav.tabs'),$('#ficha'),...$$('.room')].forEach(el=>{if(el)el.inert=!!top&&el!==top})}
+function refocus(el){if(el&&el.isConnected&&!el.closest('[hidden]')&&!el.closest('[inert]')){el.focus({preventScroll:true});return true}return false}
+function closeFicha(){if(history.state&&history.state.f)history.back();else{history.replaceState(null,'','#catalogo');hideFicha();route()}}
+/* Comunidad en pausa: para reactivarla, poner true, quitar «hidden» de los enlaces [data-community] y usar 5 columnas en .tabs (móvil). */
+const COMMUNITY_ENABLED=false;
+const ROOMS={'mi-espacio':'#r-espacio','lecturas':'#r-espacio',...(COMMUNITY_ENABLED?{'comunidad':'#r-comunidad'}:{})};
+const openRoom=()=>$$('.room').find(r=>!r.hidden);
+function showRoom(sel){const was=openRoom(),ae=document.activeElement;$$('.room').forEach(r=>{if('#'+r.id===sel){if(r.hidden){r.hidden=false;r.scrollTop=0;r.classList.remove('enter');void r.offsetWidth;r.classList.add('enter');if(sel==='#r-espacio')renderSpace();else loadDocs()}}else r.hidden=true});document.body.style.overflow=sel||!$('#ficha').hidden?'hidden':'';syncInert();
+ const now=openRoom();if(now&&now!==was){if(!was)roomReturn=ae;const h=now.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+ else if(!now&&was&&$('#ficha').hidden){if(!refocus(roomReturn))$('#mebtn').focus({preventScroll:true})}}
+function route(){const h=location.hash.slice(1);if(h.startsWith('ficha-')&&byId[h.slice(6)]){openFicha(h.slice(6),null,false);return}
+ if(!$('#ficha').hidden)hideFicha();showRoom(ROOMS[h]||'')}
+let navd=false;addEventListener('hashchange',()=>{navd=true});
+function closeRoom(){if(navd&&history.length>1)history.back();else{history.replaceState(null,'',location.pathname+location.search);route()}}
+addEventListener('popstate',route);addEventListener('hashchange',route);
+
+/* ---------- clicks ---------- */
+document.addEventListener('click',e=>{if(e.target.closest('#stage'))return;
+ if(e.target.closest('[data-skip]')){e.preventDefault();$('#q').focus();return}
+ if(e.target.closest('[data-rclose]')){closeRoom();return}
+ const jm=e.target.closest('[data-jump]');if(jm){e.preventDefault();const t=document.querySelector(jm.getAttribute('href'));t&&t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});return}
+ const g=e.target.closest('[data-go]');if(g){document.querySelector(g.dataset.go).scrollIntoView();return}
+ if(e.target.closest('[data-all]')){S.q=$('#q').value;$('#cq').value=S.q;$('#sugg').hidden=true;renderCatalog();$('#catalogo').scrollIntoView();return}
+ if(e.target.closest('[data-more]')){S.limit+=24;renderCatalog();return}
+ const cl=e.target.closest('[data-col]');if(cl){S.col=cl.dataset.col;S.area='all';renderCatalog();$('#catalogo').scrollIntoView();return}
+ if(e.target.closest('[data-clearcol]')){S.col=null;renderCatalog();return}
+ const dc=e.target.closest('[data-delcol]');if(dc){if(dc.dataset.sure){ucols=ucols.filter(x=>x.id!==dc.dataset.delcol);store.set('ucols',ucols);renderReads();toast('Colección eliminada')}else{dc.dataset.sure=1;dc.textContent='¿Seguro?';dc.style.color='var(--acc)'}return}
+ const ar=e.target.closest('[data-area]');if(ar){S.area=S.area===ar.dataset.area&&ar.classList.contains('dr')?'all':ar.dataset.area;S.col=null;S.limit=24;renderCatalog();if(ar.classList.contains('dr'))$('#catalogo').scrollIntoView();return}
+ const sp=e.target.closest('[data-spine]');if(sp){present(sp);return}
+ const o=e.target.closest('[data-open]');if(o)openFicha(o.dataset.open,o.classList.contains('card')?o.querySelector('.c3'):null)});
+document.addEventListener('click',e=>{if(!e.target.closest('#sform'))$('#sugg').hidden=true},true);
+document.addEventListener('pointermove',e=>{if(!fine||reduce)return;const c=e.target.closest('.card .c3');$$('.c3.tilt').forEach(x=>{if(x!==c){x.classList.remove('tilt');x.style.removeProperty('--rx');x.style.removeProperty('--ry')}});if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.classList.add('tilt');c.style.setProperty('--ry',(x*16).toFixed(1)+'deg');c.style.setProperty('--rx',(-y*12).toFixed(1)+'deg')});
+
+/* ---------- theme ---------- */
+const root=document.documentElement;const th=clean.theme(store.get('theme',null));if(th)root.dataset.theme=th;
+$('#theme').addEventListener('click',e=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;const set=()=>{root.dataset.theme=dark?'light':'dark';store.set('theme',root.dataset.theme);syncPrefs()};
+ if(document.startViewTransition&&!reduce){root.style.setProperty('--x',e.clientX+'px');root.style.setProperty('--y',e.clientY+'px');root.classList.add('tvt');document.startViewTransition(set).finished.finally(()=>root.classList.remove('tvt'))}else set()});
+
+
+/* ---------- cuenta local: perfil, notas, preferencias, copia ---------- */
+const AV_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+let prof=clean.profile(store.get('profile',{}));
+const initials=n=>n.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+function renderAvatar(){const n=(prof.name||'').trim();$$('[data-av]').forEach(a=>{a.innerHTML=safeImg(prof.avatar)?`<img src="${esc(safeImg(prof.avatar))}" alt="">`:n?esc(initials(n)):AV_ICON});$('#mebtn').setAttribute('aria-label',n?`Mi espacio de ${n}`:'Mi espacio')}
+function renderProfile(){const n=(prof.name||'').trim();$('#pname').textContent=n||'Tu espacio de estudio';
+ $('#pmeta').textContent=[prof.inst,prof.sem,prof.interest].filter(Boolean).join(' · ')||'Completa tu perfil para personalizar este espacio.';
+ $('#pbio').textContent=prof.bio||'';$('#pbio').hidden=!prof.bio;
+ $('#phead').style.setProperty('--cv',safeImg(prof.cover)?`url("${safeImg(prof.cover)}")`:'');
+ const f=$('#pform');['name','inst','sem','interest','bio'].forEach(k=>f.elements[k].value=prof[k]||'');renderAvatar()}
+function saveProf(next,msg){next=clean.profile(next);try{localStorage.setItem('lexv2.profile',JSON.stringify(next));prof=next;renderProfile();toast(msg);return true}catch(e){toast('No hay espacio suficiente en este navegador para esa imagen');return false}}
+$('#pform').addEventListener('submit',e=>{e.preventDefault();const f=e.target,n={...prof};['name','inst','sem','interest','bio'].forEach(k=>n[k]=f.elements[k].value.trim());if(saveProf(n,'Perfil guardado'))$('#pstat').textContent='Guardado en este navegador.'});
+function shrink(file,mw,mh,q){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const r=Math.min(mw/img.width,mh/img.height,1),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};img.onerror=()=>{URL.revokeObjectURL(u);ko()};img.src=u})}
+$('#avin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{saveProf({...prof,avatar:await shrink(f,400,400,.86)},'Foto actualizada')}catch(_){toast('No se pudo leer esa imagen')}});
+$('#cvin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{saveProf({...prof,cover:await shrink(f,1600,640,.8)},'Portada actualizada')}catch(_){toast('No se pudo leer esa imagen')}});
+$('#noimg').onclick=()=>{const n={...prof};delete n.avatar;delete n.cover;saveProf(n,'Imágenes quitadas')};
+function renderNotes(){const items=ALL.map(d=>[d,store.get('note.'+d.id,'')]).filter(([,t])=>t&&t.trim());
+ $('#mynotes').innerHTML=items.length?items.map(([d,t])=>`<div class="nt">${cvr(d)}<div><b>${esc(d.t)}</b><p>${esc(t.trim().slice(0,220))}</p></div><button class="btn ghost" data-open="${d.id}">Abrir ficha</button></div>`).join(''):'<div class="empty">Escribe una nota en la ficha de cualquier norma y aparecerá aquí.</div>'}
+function syncPrefs(){const t=root.dataset.theme||'';$$('#pth button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));const m=store.get('motion','');$$('#pmo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m))}
+function applyMotion(){const m=store.get('motion','')==='reduce'?'reduce':'';if(m)root.dataset.motion=m;else delete root.dataset.motion;reduce=sysReduce||m==='reduce'}
+$('#pth').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){root.dataset.theme=b.dataset.v;store.set('theme',b.dataset.v)}else{delete root.dataset.theme;try{localStorage.removeItem('lexv2.theme')}catch(_){}}syncPrefs()};
+$('#pmo').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('motion',b.dataset.v);applyMotion();syncPrefs()};
+const myKeys=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith('lexv2.'))}catch(e){return[]}};
+$('#dexp').onclick=()=>{const o={app:'Lex Studium',version:1,fecha:new Date().toISOString(),datos:Object.fromEntries(myKeys().map(k=>[k.slice(6),localStorage.getItem(k)]))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='lex-studium-mis-datos.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Copia descargada')};
+$('#dimp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>8e6){toast('El archivo es demasiado grande para ser una copia de Lex Studium');return}
+ try{const o=JSON.parse(await f.text());if(!o||o.app!=='Lex Studium'||!o.datos||typeof o.datos!=='object'||Array.isArray(o.datos))throw 0;
+  /* Solo se aceptan claves conocidas y valores con la forma esperada; todo lo demás se descarta sin ejecutarse ni guardarse. */
+  const ok=[];let skip=0;for(const [k,raw] of Object.entries(o.datos)){let v;try{v=typeof raw==='string'?JSON.parse(raw):undefined}catch(_){v=undefined}const c=v===undefined?undefined:cleanEntry(k,v);if(c===undefined){skip++;continue}ok.push(['lexv2.'+k,JSON.stringify(c)])}
+  if(!ok.length)throw 0;ok.forEach(([k,v])=>localStorage.setItem(k,v));
+  toast(`Copia importada: ${ok.length} ${ok.length===1?'dato':'datos'}${skip?`, ${skip} descartados por no ser válidos`:''}`);setTimeout(()=>location.reload(),1400)}
+ catch(_){toast('Ese archivo no es una copia válida de Lex Studium')}});
+const sure=(b,fn)=>{if(b.dataset.sure){fn();delete b.dataset.sure;b.textContent=b.dataset.t}else{b.dataset.t=b.textContent;b.dataset.sure=1;b.textContent='¿Seguro?';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=b.dataset.t}},4000)}};
+$('#dhist').onclick=e=>sure(e.currentTarget,()=>{recent=[];store.set('recent',[]);renderReads();toast('Historial borrado')});
+$('#dall').onclick=e=>sure(e.currentTarget,()=>{myKeys().forEach(k=>localStorage.removeItem(k));store.set('migrated',true);toast('Datos borrados');setTimeout(()=>location.reload(),700)});
+function renderSpace(){renderProfile();renderReads();renderNotes();syncPrefs()}
+/* Migración única desde la versión anterior (lexData, mismo sitio) */
+function migrate(){if(store.get('migrated',false))return;let old=null;try{old=JSON.parse(localStorage.getItem('lexData')||'null')}catch(e){}
+ if(old&&typeof old==='object'){const p=old.profile||{};if(!store.get('profile',null)&&Object.keys(p).length){prof={name:p.name&&p.name!=='Estudiante'?p.name:'',inst:p.institution||'',sem:p.semester||'',interest:p.interest||'',bio:p.bio||'',avatar:p.avatar||'',cover:p.cover||''};prof=clean.profile(prof);try{localStorage.setItem('lexv2.profile',JSON.stringify(prof))}catch(e){}}
+  const before=favs.size;(old.savedLaws||[]).forEach(t=>{const d=ALL.find(x=>x.ft===t);if(d)favs.add(d.id)});if(favs.size!==before)store.set('favs',[...favs])}
+ store.set('migrated',true)}
+
+/* ---------- comunidad: material publicado en materiales/ ---------- */
+const MREPO='cuentautmach-svg/lex-studium',MTYPES=/\.(pdf|docx?|pptx?|xlsx?|odt|ods|odp|txt|md|epub|zip|png|jpe?g|webp)$/i;
+const EXTC={PDF:'#a3302a',DOC:'#2b4f9e',DOCX:'#2b4f9e',ODT:'#2b4f9e',PPT:'#b45a1d',PPTX:'#b45a1d',ODP:'#b45a1d',XLS:'#2f7a4a',XLSX:'#2f7a4a',ODS:'#2f7a4a'};
+let docs=null,docsBusy=false;
+$('#propose').href=`https://github.com/${MREPO}/issues/new?`+new URLSearchParams({title:'Propuesta de material: ',body:'**Título del material:**\n\n**Materia:**\n\n**Autor o autora:**\n\n**Enlace al archivo:**\n\n- [ ] El material es mío o tengo permiso para compartirlo.\n- [ ] No contiene datos personales de terceros.'});
+const fsize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB';
+const niceName=p=>p.split('/').pop().replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
+function renderDocs(){if(!docs)return;const q=norm($('#dq').value.trim());const r=docs.filter(x=>!q||norm(x.path).includes(q));
+ $('#dst').textContent=docs.length?`${r.length} de ${docs.length} ${docs.length===1?'archivo':'archivos'}`:'';
+ $('#docs').innerHTML=r.length?r.map(x=>{const ext=x.path.split('.').pop().toUpperCase(),dir=x.path.split('/').slice(1,-1).join(' · '),u=x.path.split('/').map(encodeURIComponent).join('/');
+  return `<div class="doc" style="--k:${EXTC[ext]||'#6b6e7c'}"><span class="ext">${esc(ext)}</span><b>${esc(niceName(x.path))}</b><small>${esc([dir,fsize(x.size||0)].filter(Boolean).join(' · '))}</small><div class="acts"><a class="btn ghost" href="${u}" target="_blank" rel="noopener">Abrir</a><a class="btn ghost" href="${u}" download>Descargar</a></div></div>`}).join('')
+  :`<div class="empty" style="grid-column:1/-1">${docs.length?'No hay material con esa búsqueda.':'Todavía no hay material publicado. Cuando la administración publique el primero, aparecerá aquí.'}</div>`}
+async function loadDocs(force){if(docsBusy||(docs&&!force))return renderDocs();docsBusy=true;
+ try{const c=sessionStorage.getItem('lexv2.docs');if(c&&!force){docs=JSON.parse(c);renderDocs();return}}catch(e){}
+ $('#dst').textContent='Consultando el material publicado…';$('#docs').innerHTML='';
+ try{const r=await fetch(`https://api.github.com/repos/${MREPO}/git/trees/main?recursive=1`,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw new Error('GitHub respondió '+r.status);const j=await r.json();
+  docs=(j.tree||[]).filter(x=>x.type==='blob'&&x.path.startsWith('materiales/')&&MTYPES.test(x.path)&&!/^(_|README\.)/i.test(x.path.split('/').pop())).map(x=>({path:x.path,size:x.size})).sort((a,b)=>a.path.localeCompare(b.path,'es'));
+  try{sessionStorage.setItem('lexv2.docs',JSON.stringify(docs))}catch(e){}renderDocs()}
+ catch(err){docs=null;$('#dst').textContent='';$('#docs').innerHTML=`<div class="empty" style="grid-column:1/-1">No se pudo consultar el material ahora (${esc(err.message)}). <button class="btn ghost" id="dretry" style="margin-top:12px">Reintentar</button><br><small>También puedes verlo en <a href="https://github.com/${MREPO}/tree/main/materiales" target="_blank" rel="noopener">la carpeta de GitHub</a>.</small></div>`;$('#dretry').onclick=()=>loadDocs(true)}
+ finally{docsBusy=false}}
+$('#dq').addEventListener('input',renderDocs);
+applyMotion();
+
+/* ---------- boot ---------- */
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf')renderCatalog()},150)});
+fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(async cat=>{build(cat);migrate();renderHall();renderDesk();renderAvatar();
+ const pause=()=>window.scheduler&&scheduler.yield?scheduler.yield():new Promise(r=>setTimeout(r,0));
+ await pause();renderCols();renderCab();renderFilters();await pause();renderCatalog();await pause();renderTreatyUI();renderTreaties();renderReads();gro.observe($('#globe'));route()}).catch(err=>{$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Abre la página desde un servidor local.</p>`});
+}
