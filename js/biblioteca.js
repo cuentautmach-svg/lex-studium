@@ -240,9 +240,9 @@ const COL=[
 
 /* ---------- hall: the bookcase ---------- */
 let layoutMode='';
-/* Composición de la portada en escritorio: actual (por defecto), «cartela» o «atril». Solo para la vista previa comparativa: ?composicion=cartela */
-const COMP=(new URLSearchParams(location.search).get('composicion')||'').toLowerCase();
-if(COMP==='cartela'||COMP==='atril')document.documentElement.dataset.comp=COMP;
+/* Composición de la portada en escritorio: «cartela» (oficial desde la fase 1). Las composiciones anteriores se conservan como respaldo: ?composicion=actual o ?composicion=atril */
+const COMP=(q=>q==='actual'||q==='atril'?q:'cartela')((new URLSearchParams(location.search).get('composicion')||'').toLowerCase());
+if(COMP==='actual')delete document.documentElement.dataset.comp;else document.documentElement.dataset.comp=COMP;
 function shelfRow(list,label,start){return `<div class="row"><div class="shelf" role="group" aria-label="Estante: ${esc(label)}" aria-describedby="shelfhint">${list.map((d,i)=>spine(d,start+i)).join('')}<span class="end" aria-hidden="true"></span></div><div class="glow"></div><div class="board"><span class="plate">${esc(label)}</span></div></div>`}
 function renderHall(){
  const mode=innerWidth>=1100?'wide':innerWidth>=761?'mid':'phone';if(mode===layoutMode)return;layoutMode=mode;
