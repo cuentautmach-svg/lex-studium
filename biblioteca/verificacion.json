@@ -1,0 +1,2185 @@
+{
+ "version": 1,
+ "verificado": "2026-12-14",
+ "niveles": {
+  "ok": "Revisado: el número y la fecha constan en la edición oficial del Registro Oficial cuyo sumario nombra la norma, en un facsímil oficial o en el depositario del tratado.",
+  "ref": "Referencia por cotejar: dato tomado de una compilación o documento alojado en un portal oficial, o edición que existe pero cuyo sumario no nombra la norma.",
+  "pend": "Pendiente: no se pudo verificar."
+ },
+ "alcance_vigilancia": "Sumarios de 8.128 ediciones (Registro Oficial, suplementos y ediciones constitucionales) indexadas con fecha de actualización desde 2021-01-01. Las reformas publicadas entre la fecha de corte de un texto y 2020 no están cubiertas, ni las que llegan por leyes de «varios cuerpos legales» cuyo sumario no nombra la norma.",
+ "advertencia": "Ningún portal oficial ecuatoriano publica textos consolidados con valor oficial. Las compilaciones de la Defensoría Pública son de una editorial privada y sirven como referencia.",
+ "normas": [
+  {
+   "id": "n1",
+   "titulo": "Constitución de la República del Ecuador",
+   "patrones": [
+    "CONSTITUCION DE LA REPUBLICA",
+    "ENMIENDA CONSTITUCIONAL",
+    "ENMIENDA A LA CONSTITUCION",
+    "REFORMA PARCIAL A LA CONSTITUCION"
+   ],
+   "publicacion": {
+    "registro": "RO 449",
+    "fecha": "2008-10-20",
+    "estado": "ref",
+    "fuente": "https://www.registroficial.gob.ec/registro-oficial-no-449-15/",
+    "nota": "La edición existe en el portal del Registro Oficial, pero su página no muestra sumario: número y fecha coinciden, el contenido no está cotejado."
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "Los anexos de las preguntas del referéndum y consulta popular de 2018 constan en el Suplemento 181 (15-02-2018), cuyo sumario los nombra; las enmiendas y reformas posteriores no están cotejadas."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2021-01-26",
+     "edicion": "Tercer Suplemento al Registro Oficial No. 377",
+     "url": "https://www.registroficial.gob.ec/tercer-suplemento-al-registro-oficial-no-377/",
+     "tipo": "enmienda",
+     "sumario": "FUNCION LEGISLATIVA ENMIENDA: ASAMBLEA NACIONAL: ENMIENDA A LA CONSTITUCION DE LA REPUBLICA DEL ECUADOR RESOLUCIONES: ASAMBLEA NACIONAL: II-2019-2021-014"
+    },
+    {
+     "fecha": "2024-05-30",
+     "edicion": "Tercer Suplemento al Registro Oficial No. 568",
+     "url": "https://www.registroficial.gob.ec/tercer-suplemento-al-registro-oficial-no-568/",
+     "tipo": "enmienda",
+     "sumario": "FUNCION LEGISLATIVA RESOLUCION: ASAMBLEA NACIONAL: ENMIENDA A LA CONSTITUCION DE LA REPUBLICA DEL ECUADOR FUNCION EJECUTIVA ACUERDOS: MINISTERIO DEL DEPORT"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.asambleanacional.gob.ec/es/contenido/constitucion_de_la_republica_del_ecuador_reformada",
+    "corte": "2011-05-07",
+    "tipo": "página de la Asamblea Nacional",
+    "nota": "El PDF enlazado solo incorpora las reformas de 7 de mayo de 2011: está desactualizado.",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [
+    {
+     "tipo": "anexos consulta 2018",
+     "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-181-7/"
+    }
+   ],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2011-05-07"
+  },
+  {
+   "id": "n2",
+   "titulo": "Código Civil",
+   "patrones": [
+    "CODIGO CIVIL"
+   ],
+   "publicacion": {
+    "registro": "S 46 (codificación)",
+    "fecha": "2005-06-24",
+    "estado": "ref",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-46-9/",
+    "nota": "La edición existe en el portal del Registro Oficial, pero su página no muestra sumario: número y fecha coinciden, el contenido no está cotejado."
+   },
+   "ultima_reforma_conocida": {
+    "registro": "EC 15",
+    "fecha": "2022-03-14",
+    "estado": "ref",
+    "segun": "Defensoría Pública, ítem 3410",
+    "fuente": "https://www.registroficial.gob.ec/edicion-constitucional-no-15/",
+    "nota": "La Edición Constitucional 15 contiene la sentencia 56-09-IN/22 (acepta parcialmente acciones de inconstitucionalidad); su relación con el Código Civil no está cotejada en el texto."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3410",
+    "corte": "2022-03-14",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2022-03-14"
+  },
+  {
+   "id": "n3",
+   "titulo": "Código Orgánico Integral Penal (COIP)",
+   "patrones": [
+    "CODIGO ORGANICO INTEGRAL PENAL",
+    "COIP"
+   ],
+   "publicacion": {
+    "registro": "S 180",
+    "fecha": "2014-02-10",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-180-8/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": "7S 382",
+    "fecha": "2026-10-02",
+    "estado": "ref",
+    "segun": "Defensoría Pública, ítem 3817",
+    "fuente": "https://www.registroficial.gob.ec/septimo-suplemento-no-382/",
+    "nota": "El sumario nombra una ley orgánica reformatoria sobre el reclutamiento de niñas, niños y adolescentes; no nombra el COIP de forma expresa."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3817",
+    "corte": "2026-10-02",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2026-10-02",
+   "sentencias_detectadas": [
+    {
+     "fecha": "2021-06-29",
+     "edicion": "Edicion Constitucional No. 194",
+     "url": "https://www.registroficial.gob.ec/edicion-constitucional-no-194-3/",
+     "tipo": "sentencia de inconstitucionalidad",
+     "sumario": "EL CASO N 34-19-IN Y ACUMULADOS DECLARESE LA INCONSTITUCIONALIDAD POR EL FONDO DEL ARTICULO 150 NUMERAL 2 DEL CODIGO ORGANICO INTEGRAL PENAL"
+    },
+    {
+     "fecha": "2022-01-25",
+     "edicion": "Edicion Constitucional No. 267",
+     "url": "https://www.registroficial.gob.ec/edicion-constitucional-no-267-3/",
+     "tipo": "sentencia de inconstitucionalidad",
+     "sumario": "-20-IN 21 EN EL CASO NO. 53-20-IN DECLARESE LA INCONSTITUCIONALIDAD POR EL FONDO ARTICULO 47, NUMERAL 20, DEL CODIGO ORGANICO INTEGRAL PENAL 3240-17-EP 21 EN EL CASO NO. 3240-17-EP DESESTIMESE LA ACCION EXTRA"
+    }
+   ]
+  },
+  {
+   "id": "n4",
+   "titulo": "Código Orgánico General de Procesos (COGEP)",
+   "patrones": [
+    "CODIGO ORGANICO GENERAL DE PROCESOS",
+    "COGEP"
+   ],
+   "publicacion": {
+    "registro": "S 506",
+    "fecha": "2015-05-22",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-506-7/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": "9S 392",
+    "fecha": "2026-10-19",
+    "estado": "ref",
+    "segun": "Defensoría Pública, ítem 4069",
+    "fuente": "https://www.registroficial.gob.ec/noveno-suplemento-no-392/",
+    "nota": "El sumario nombra la «Ley Orgánica Reformatoria al Código Tributario»; que reforme el COGEP (p. ej., por disposiciones reformatorias) no está cotejado."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/4069",
+    "corte": "2026-10-19",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2026-10-19",
+   "sentencias_detectadas": [
+    {
+     "fecha": "2022-07-15",
+     "edicion": "Edición Constitucional No. 53",
+     "url": "https://www.registroficial.gob.ec/edicion-constitucional-no-53/",
+     "tipo": "sentencia de inconstitucionalidad",
+     "sumario": "NTE LA DEMANDA EN LA CAUSA NO. 39-17-IN, Y POR LO TANTO DECLARESE LA INCONSTITUCIONALIDAD DEL ARTICULO 27 DEL COGEP 3212-17-EP 22 EN EL CASO NO. 3212-17-EP DESESTIMESE LA ACCION EXTRA"
+    }
+   ]
+  },
+  {
+   "id": "n5",
+   "titulo": "Código de la Niñez y Adolescencia",
+   "patrones": [
+    "CODIGO DE LA NINEZ Y ADOLESCENCIA",
+    "CODIGO DE LA NINEZ Y LA ADOLESCENCIA"
+   ],
+   "publicacion": {
+    "registro": "RO 737",
+    "fecha": "2003-01-03",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/registro-oficial-no-737-7/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": "8S 347",
+    "fecha": "2026-08-14",
+    "estado": "ref",
+    "segun": "Defensoría Pública, ítem 3820",
+    "fuente": "https://www.registroficial.gob.ec/octavo-suplemento-no-347/",
+    "nota": "El sumario nombra una ley reformatoria de varios cuerpos legales sobre adopción; el texto no está cotejado."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3820",
+    "corte": "2026-08-14",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2026-08-14"
+  },
+  {
+   "id": "n6",
+   "titulo": "Código del Trabajo",
+   "patrones": [
+    "CODIGO DEL TRABAJO",
+    "CODIGO DE TRABAJO"
+   ],
+   "publicacion": {
+    "registro": "S 167 (codificación)",
+    "fecha": "2005-12-16",
+    "estado": "ref",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-167-15/",
+    "nota": "La edición existe en el portal del Registro Oficial, pero su página no muestra sumario: número y fecha coinciden, el contenido no está cotejado."
+   },
+   "ultima_reforma_conocida": {
+    "registro": "S 286",
+    "fecha": "2026-05-18",
+    "estado": "pend",
+    "segun": "Defensoría Pública, ítem 3819",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-no-286/",
+    "nota": "Ni el Registro Oficial 286 ni sus suplementos (S, 2S, 3S) de esa fecha muestran en el sumario una reforma al Código del Trabajo."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3819",
+    "corte": "2026-05-18",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": ""
+   },
+   "discrepancias": [
+    "La última reforma que indica la compilación (S 286, 18-05-2026) no aparece en los sumarios del Registro Oficial de esa fecha."
+   ],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2026-05-18",
+   "sentencias_detectadas": [
+    {
+     "fecha": "2026-04-09",
+     "edicion": "Edición Constitucional No. 212",
+     "url": "https://www.registroficial.gob.ec/edicion-constitucional-no-212-4/",
+     "tipo": "sentencia de inconstitucionalidad",
+     "sumario": "6 EN EL CASO NO. 99-22-IN SE DECLARA LA INCONSTITUCIONALIDAD ADITIVA DEL SEGUNDO INCISO DEL ARTICULO 46.1 DEL CODIGO DEL TRABAJO 1-23-IA 26 EN EL CASO NO. 1-23-IA SE ACEPTA LA DEMANDA DE ACCION PU"
+    }
+   ]
+  },
+  {
+   "id": "n7",
+   "titulo": "Código Orgánico Administrativo (COA)",
+   "patrones": [
+    "CODIGO ORGANICO ADMINISTRATIVO"
+   ],
+   "publicacion": {
+    "registro": "2S 31",
+    "fecha": "2017-07-07",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-31-3/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": "EC 149",
+    "fecha": "2026-01-13",
+    "estado": "ref",
+    "segun": "Defensoría Pública, ítem 4259",
+    "fuente": "https://www.registroficial.gob.ec/edicion-constitucional-no-149-4/",
+    "nota": "Edición Constitucional (sentencias de la Corte Constitucional); el efecto sobre el COA no está cotejado."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/4259",
+    "corte": "2026-01-13",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2026-01-13"
+  },
+  {
+   "id": "n8",
+   "titulo": "Código Orgánico de la Función Judicial",
+   "patrones": [
+    "CODIGO ORGANICO DE LA FUNCION JUDICIAL"
+   ],
+   "publicacion": {
+    "registro": "S 544",
+    "fecha": "2009-03-09",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-544-7/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": "7S 382",
+    "fecha": "2026-10-02",
+    "estado": "ref",
+    "segun": "Defensoría Pública, ítem 3363",
+    "fuente": "https://www.registroficial.gob.ec/septimo-suplemento-no-382/",
+    "nota": "Compilación más reciente encontrada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.funcionjudicial.gob.ec/normativa/",
+    "corte": "2025-06-26",
+    "tipo": "PDF del Consejo de la Judicatura (texto con reformas)",
+    "nota": "Existe una compilación posterior en la Defensoría Pública (ítem 3363, corte 02-10-2026)."
+   },
+   "discrepancias": [
+    "Tres fuentes oficiales dan cortes distintos: Consejo de la Judicatura 3S 68 (26-06-2025); Defensoría ítem 3818 EC 189 (26-03-2026); Defensoría ítem 3363 7S 382 (02-10-2026)."
+   ],
+   "fuentes": [
+    {
+     "tipo": "compilación más reciente",
+     "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3363"
+    }
+   ],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2026-10-02"
+  },
+  {
+   "id": "n9",
+   "titulo": "Código Orgánico de Organización Territorial, Autonomía y Descentralización (COOTAD)",
+   "patrones": [
+    "CODIGO ORGANICO DE ORGANIZACION TERRITORIAL",
+    "COOTAD"
+   ],
+   "publicacion": {
+    "registro": "S 303",
+    "fecha": "2010-10-19",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-303-8/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "El documento enlazado es una edición de 2015; no se encontró en portal oficial una compilación posterior."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2021-12-21",
+     "edicion": "Segundo Suplemento al Registro Oficial No. 602",
+     "url": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-602-6/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY ORGANICA REFORMATORIA DEL CODIGO ORGANICO DEL AMBIENTE Y DEL CODIGO ORGANICO DE ORGANIZACION TERRITORIAL, AUTONOMIA Y DESCENTRALIZACION"
+    },
+    {
+     "fecha": "2023-01-04",
+     "edicion": "Suplemento al Registro Oficial No. 222",
+     "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-222/",
+     "tipo": "ley reformatoria",
+     "sumario": "CION LEGISLATIVA LEYES ASAMBLEA NACIONAL: LEY ORGANICA DE LAS JUVENTUDES LEY ORGANICA REFORMATORIA AL CODIGO ORGANICO DE ORGANIZACION TERRITORIAL, AUTONOMIA Y DESCENTRALIZACION LEY ORGANICA PARA LA DEFENSA Y DESAR"
+    },
+    {
+     "fecha": "2023-05-12",
+     "edicion": "Suplemento al Registro Oficial No. 309",
+     "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-309/",
+     "tipo": "ley reformatoria",
+     "sumario": "TIVA LEYES ASAMBLEA NACIONAL: LEY ORGANICA DEL DERECHO AL CUIDADO HUMANO LEY ORGANICA REFORMATORIA AL CODIGO ORGANICO DE ORGANIZACION TERRITORIAL, AUTONOMIA Y DESCENTRALIZACION"
+    },
+    {
+     "fecha": "2026-02-23",
+     "edicion": "Sexto Suplemento No. 229",
+     "url": "https://www.registroficial.gob.ec/sexto-suplemento-no-229/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY ORGANICA REFORMATORIA AL CODIGO ORGANICO DE ORGANIZACION TERRITORIAL, AUTONOMIA Y DESCENTRALIZACION PARA LA SOSTENIBILIDAD Y EFICIENCIA DE"
+    },
+    {
+     "fecha": "2026-12-09",
+     "edicion": "Tercer Suplemento No. 425",
+     "url": "https://www.registroficial.gob.ec/tercer-suplemento-no-425/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY ORGANICA REFORMATORIA AL CODIGO ORGANICO DE ORGANIZACION TERRITORIAL, AUTONOMIA Y DESCENTRALIZACION"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/495",
+    "corte": "2015",
+    "tipo": "edición no oficial (FielWeb) alojada en un portal oficial",
+    "nota": "Desactualizada.",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2015-12-31"
+  },
+  {
+   "id": "n10",
+   "titulo": "Código Orgánico Monetario y Financiero",
+   "patrones": [
+    "CODIGO ORGANICO MONETARIO Y FINANCIERO"
+   ],
+   "publicacion": {
+    "registro": "2S 332",
+    "fecha": "2014-09-12",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-332-3/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": "S 1",
+    "fecha": "2022-02-11",
+    "estado": "ref",
+    "segun": "Defensoría Pública, ítem 3399",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-1/",
+    "nota": "La edición existe en el portal del Registro Oficial con esa fecha; su sumario no nombra esta norma, así que la reforma no está cotejada."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2025-10-13",
+     "edicion": "Sexto Suplemento No. 142",
+     "url": "https://www.registroficial.gob.ec/sexto-suplemento-no-142/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY ORGANICA REFORMATORIA DEL CODIGO ORGANICO MONETARIO Y FINANCIERO"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3399",
+    "corte": "2022-02-11",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": "",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2022-02-11"
+  },
+  {
+   "id": "n11",
+   "titulo": "Código Orgánico de Planificación y Finanzas Públicas",
+   "patrones": [
+    "CODIGO ORGANICO DE PLANIFICACION Y FINANZAS PUBLICAS"
+   ],
+   "publicacion": {
+    "registro": "2S 306",
+    "fecha": "2010-10-22",
+    "estado": "pend",
+    "fuente": "",
+    "nota": "No se encontró esa edición en el índice público del Registro Oficial (wp-sitemap). Solo constan el Registro Oficial 306 y su Suplemento."
+   },
+   "ultima_reforma_conocida": {
+    "registro": "3S 587",
+    "fecha": "2021-11-29",
+    "estado": "ref",
+    "segun": "Defensoría Pública, ítem 3401",
+    "fuente": "https://www.registroficial.gob.ec/tercer-suplemento-al-registro-oficial-no-587-3/",
+    "nota": "La edición existe en el portal del Registro Oficial con esa fecha; su sumario no nombra esta norma, así que la reforma no está cotejada."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2022-11-23",
+     "edicion": "Segundo Suplemento al Registro Oficial No. 195",
+     "url": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-195/",
+     "tipo": "ley reformatoria",
+     "sumario": "FUNCION LEGISLATIVA LEY ASAMBLEA NACIONAL: LEY ORGANICA REFORMATORIA AL CODIGO ORGANICO DE PLANIFICACION Y FINANZAS PUBLICAS PARA GARANTIZAR PRESUPUESTOS INCREMENTALES EN SALUD Y EDUCACION FUN"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3401",
+    "corte": "2021-11-29",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": "",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2021-11-29"
+  },
+  {
+   "id": "n12",
+   "titulo": "Código Orgánico de la Economía Social de los Conocimientos, Creatividad e Innovación",
+   "patrones": [
+    "CODIGO ORGANICO DE LA ECONOMIA SOCIAL DE LOS CONOCIMIENTOS"
+   ],
+   "publicacion": {
+    "registro": "S 899",
+    "fecha": "2016-12-09",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-899/",
+    "nota": "La Asamblea Nacional aloja el facsímil de esta edición."
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No se encontró compilación oficial con reformas."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2022-01-21",
+     "edicion": "Suplemento al Registro Oficial No. 623",
+     "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-623-4/",
+     "tipo": "ley reformatoria",
+     "sumario": "FUNCION LEGISLATIVA LEY: ASAMBLEA NACIONAL: LEY ORGANICA REFORMATORIA AL CODIGO ORGANICO DE LA ECONOMIA SOCIAL DE LOS CONOCIMIENTOS, CREATIVIDAD E INNOVACION, QUE REGULA EL FINANCIAMIENTO Y FACILIDADES"
+    },
+    {
+     "fecha": "2025-06-19",
+     "edicion": "Tercer Suplemento No. 63",
+     "url": "https://www.registroficial.gob.ec/tercer-suplemento-no-63/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY ORGANICA REFORMATORIA AL CODIGO ORGANICO DE LA ECONOMIA SOCIAL DE LOS CONOCIMIENTOS, CREATIVIDAD E INNOVACION, PARA REGULAR LAS FACILIDADES DE PAGO D"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.asambleanacional.gob.ec/sites/default/files/private/asambleanacional/filesasambleanacionalnameuid-29/Leyes%202013-2017/133-conocimiento/ro-cod-econ-conoc-899-sup-09-12-2016.pdf",
+    "corte": "2016-12-09",
+    "tipo": "facsímil del Registro Oficial (texto original, sin reformas)",
+    "nota": "",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2016-12-09"
+  },
+  {
+   "id": "n13",
+   "titulo": "Código Orgánico del Ambiente",
+   "patrones": [
+    "CODIGO ORGANICO DEL AMBIENTE"
+   ],
+   "publicacion": {
+    "registro": "S 983",
+    "fecha": "2017-04-12",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-983/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2021-12-21",
+     "edicion": "Segundo Suplemento al Registro Oficial No. 602",
+     "url": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-602-6/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY ORGANICA REFORMATORIA DEL CODIGO ORGANICO DEL AMBIENTE Y DEL CODIGO ORGANICO DE ORGANIZACION TERRITORIAL, AUTONOMIA Y DESC"
+    },
+    {
+     "fecha": "2026-09-02",
+     "edicion": "Quinto Suplemento No. 360",
+     "url": "https://www.registroficial.gob.ec/quinto-suplemento-no-360/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY ORGANICA REFORMATORIA DEL CODIGO ORGANICO DEL AMBIENTE"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.gob.ec/sites/default/files/regulations/2022-02/CODIGO_ORGANICO_AMBIENTE.pdf",
+    "corte": "",
+    "tipo": "enlace del catálogo (Ministerio del Ambiente)",
+    "nota": "Corte no indicado en el documento.",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": null
+  },
+  {
+   "id": "n14",
+   "titulo": "Código Orgánico de la Producción, Comercio e Inversiones",
+   "patrones": [
+    "CODIGO ORGANICO DE LA PRODUCCION"
+   ],
+   "publicacion": {
+    "registro": "S 351",
+    "fecha": "2010-12-29",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-351-12/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2026-07-29",
+     "edicion": "Quinto Suplemento No. 336",
+     "url": "https://www.registroficial.gob.ec/quinto-suplemento-no-336/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY ORGANICA REFORMATORIA AL CODIGO ORGANICO DE LA PRODUCCION, COMERCIO E INVERSIONES, EN MATERIA ADUANERA"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://defensacomercial.produccion.gob.ec/wp-content/uploads/2021/01/1.-Codigo-de-la-Produccion-Comercio-e-Inversiones.pdf",
+    "corte": "2021",
+    "tipo": "PDF del Ministerio de Producción (2021)",
+    "nota": "",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2021-12-31"
+  },
+  {
+   "id": "n15",
+   "titulo": "Código Tributario",
+   "patrones": [
+    "CODIGO TRIBUTARIO"
+   ],
+   "publicacion": {
+    "registro": "S 38 (codificación)",
+    "fecha": "2005-06-14",
+    "estado": "ref",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-38-12/",
+    "nota": "La edición existe en el portal del Registro Oficial, pero su página no muestra sumario: número y fecha coinciden, el contenido no está cotejado."
+   },
+   "ultima_reforma_conocida": {
+    "registro": "9S 392",
+    "fecha": "2026-10-19",
+    "estado": "ok",
+    "segun": "sumario del Registro Oficial",
+    "fuente": "https://www.registroficial.gob.ec/noveno-suplemento-no-392/",
+    "nota": "El sumario nombra la «Ley Orgánica Reformatoria al Código Tributario». Es posterior al texto del SRI enlazado."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.sri.gob.ec/normativa-tributaria-legislacion-nacional",
+    "corte": "2019-12-31",
+    "tipo": "PDF del SRI (fecha de modificación del archivo)",
+    "nota": "Desactualizado frente a la reforma de 19-10-2026."
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2026-10-19"
+  },
+  {
+   "id": "n16",
+   "titulo": "Ley Orgánica de Garantías Jurisdiccionales y Control Constitucional",
+   "patrones": [
+    "LEY ORGANICA DE GARANTIAS JURISDICCIONALES"
+   ],
+   "publicacion": {
+    "registro": "2S 52",
+    "fecha": "2009-10-22",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-52-3/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": "S 554",
+    "fecha": "2024-05-09",
+    "estado": "pend",
+    "segun": "Defensoría Pública, ítem 3823",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-554/",
+    "nota": "Las ediciones 554 de esa fecha existen, pero sus sumarios no muestran una reforma a esta ley."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3823",
+    "corte": "2024-05-09",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": ""
+   },
+   "discrepancias": [
+    "Los metadatos de la Defensoría dicen Segundo Suplemento; el encabezado del PDF dice Suplemento."
+   ],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2024-05-09"
+  },
+  {
+   "id": "n17",
+   "titulo": "Ley Orgánica de Participación Ciudadana",
+   "patrones": [
+    "LEY ORGANICA DE PARTICIPACION CIUDADANA"
+   ],
+   "publicacion": {
+    "registro": "S 175",
+    "fecha": "2010-04-20",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-175-6/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2024-06-21",
+     "edicion": "Cuarto Suplemento al Registro Oficial No. 584",
+     "url": "https://www.registroficial.gob.ec/cuarto-suplemento-al-registro-oficial-no-584/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY ORGANICA REFORMATORIA DE LA LEY ORGANICA DE PARTICIPACION CIUDADANA"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.asambleanacional.gob.ec/es/contenido/varias_leyes8",
+    "corte": "2011",
+    "tipo": "página de la Asamblea Nacional",
+    "nota": "",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2011-12-31"
+  },
+  {
+   "id": "n18",
+   "titulo": "Ley Orgánica Electoral y de Organizaciones Políticas (Código de la Democracia)",
+   "patrones": [
+    "CODIGO DE LA DEMOCRACIA",
+    "LEY ORGANICA ELECTORAL"
+   ],
+   "publicacion": {
+    "registro": "S 578",
+    "fecha": "2009-04-27",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-578-5/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": "S 134",
+    "fecha": "2020-02-03",
+    "estado": "ok",
+    "segun": "sumario del Registro Oficial",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-134-4/",
+    "nota": "Reforma confirmada; puede haber reformas posteriores."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2025-07-24",
+     "edicion": "Segundo Suplemento No. 88",
+     "url": "https://www.registroficial.gob.ec/segundo-suplemento-no-88/",
+     "tipo": "ley reformatoria",
+     "sumario": "ASAMBLEA NACIONAL LEY ORGANICA REFORMATORIA DE LA LEY ORGANICA ELECTORAL Y DE ORGANIZACIONES POLITICAS DE LA REPUBLICA DEL ECUADOR, CODI"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.cne.gob.ec/codigo-de-la-democracia/",
+    "corte": "2022",
+    "tipo": "página del CNE",
+    "nota": "",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2022-12-31"
+  },
+  {
+   "id": "n19",
+   "titulo": "Ley Orgánica de Educación Superior",
+   "patrones": [
+    "LEY ORGANICA DE EDUCACION SUPERIOR"
+   ],
+   "publicacion": {
+    "registro": "S 298",
+    "fecha": "2010-10-12",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-298-8/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.educacionsuperior.gob.ec/wp-content/uploads/downloads/2022/12/LEY-ORGANICA-DE-EDUCACION-SUPERIOR-REFORMA-06-04-2022-1.pdf",
+    "corte": "2022-04-06",
+    "tipo": "PDF de la Secretaría de Educación Superior",
+    "nota": "El enlace redirige a educacion.gob.ec, que no fue accesible desde el entorno de verificación."
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2022-04-06"
+  },
+  {
+   "id": "n20",
+   "titulo": "Ley Orgánica de Educación Intercultural",
+   "patrones": [
+    "LEY ORGANICA DE EDUCACION INTERCULTURAL"
+   ],
+   "publicacion": {
+    "registro": "5S 689 (codificación)",
+    "fecha": "2024-11-22",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/quinto-suplemento-al-registro-oficial-no-689/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.registroficial.gob.ec/quinto-suplemento-al-registro-oficial-no-689/",
+    "corte": "2024-11-22",
+    "tipo": "página del Registro Oficial",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2024-11-22"
+  },
+  {
+   "id": "n21",
+   "titulo": "Ley Orgánica de Protección de Datos Personales",
+   "patrones": [
+    "LEY ORGANICA DE PROTECCION DE DATOS PERSONALES"
+   ],
+   "publicacion": {
+    "registro": "5S 459",
+    "fecha": "2021-05-26",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/quinto-suplemento-al-registro-oficial-no-459/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.registroficial.gob.ec/quinto-suplemento-al-registro-oficial-no-459/",
+    "corte": "2021-05-26",
+    "tipo": "página del Registro Oficial (texto original)",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2021-05-26"
+  },
+  {
+   "id": "n22",
+   "titulo": "Ley Orgánica de Transparencia y Acceso a la Información Pública",
+   "patrones": [
+    "LEY ORGANICA DE TRANSPARENCIA Y ACCESO A LA INFORMACION"
+   ],
+   "publicacion": {
+    "registro": "2S 245",
+    "fecha": "2023-02-07",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-245/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": "EC 367",
+    "fecha": "2024-05-29",
+    "estado": "ref",
+    "segun": "Defensoría Pública, ítem 3726",
+    "fuente": "https://www.registroficial.gob.ec/edicion-constitucional-no-367/",
+    "nota": "La edición existe en el portal del Registro Oficial con esa fecha; su sumario no nombra esta norma, así que la reforma no está cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3726",
+    "corte": "2024-05-29",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": ""
+   },
+   "discrepancias": [
+    "Los metadatos de la Defensoría dan como publicación «No. 31, 7-jul-2023», que el catálogo tomó como fecha de edición; el sumario del Registro Oficial confirma la publicación en el Segundo Suplemento 245 de 7-feb-2023."
+   ],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2024-05-29"
+  },
+  {
+   "id": "n23",
+   "titulo": "Ley Orgánica de Defensa del Consumidor",
+   "patrones": [
+    "LEY ORGANICA DE DEFENSA DEL CONSUMIDOR"
+   ],
+   "publicacion": {
+    "registro": "S 116",
+    "fecha": "2000-07-10",
+    "estado": "pend",
+    "fuente": "",
+    "nota": "No se encontró esa edición en el índice público del Registro Oficial (wp-sitemap)."
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "El PDF del Ministerio de Producción indica «Última modificación: 13-oct-2011»."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.produccion.gob.ec/wp-content/uploads/2019/08/A2-LEY-ORGANICA-DE-DEFENSA-DEL-CONSUMIDOR.pdf",
+    "corte": "2011-10-13",
+    "tipo": "PDF del Ministerio de Producción",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2011-10-13"
+  },
+  {
+   "id": "n24",
+   "titulo": "Ley Orgánica del Sistema Nacional de Contratación Pública",
+   "patrones": [
+    "SISTEMA NACIONAL DE CONTRATACION PUBLICA"
+   ],
+   "publicacion": {
+    "registro": "S 395",
+    "fecha": "2008-08-04",
+    "estado": "ref",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-395-12/",
+    "nota": "La edición existe en el portal del Registro Oficial, pero su página no muestra sumario: número y fecha coinciden, el contenido no está cotejado."
+   },
+   "ultima_reforma_conocida": {
+    "registro": "4S 140",
+    "fecha": "2025-10-07",
+    "estado": "ok",
+    "segun": "sumario del Registro Oficial",
+    "fuente": "https://www.registroficial.gob.ec/cuarto-suplemento-al-registro-oficial-no-140/",
+    "nota": "El sumario nombra la Ley Orgánica Reformatoria a la LOSNCP; coincide con la compilación de la Defensoría (ítem 3824)."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2025-10-08",
+     "edicion": "Séptimo Suplemento No. 141",
+     "url": "https://www.registroficial.gob.ec/septimo-suplemento-no-141/",
+     "tipo": "fe de erratas",
+     "sumario": "FE DE ERRATAS: ASAMBLEA NACIONAL: A LA PUBLICACION DE LA LEY ORGANICA REFORMATORIA A LA LEY ORGANICA DEL SISTEMA NACIONAL DE CONTRATACION PUBLICA, EFECTUADA EN EL CUARTO SUPLEMENTO DEL REGISTRO OFICIAL NO. 140 DE 7"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3824",
+    "corte": "2025-10-07",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": "Alternativa al portal del SERCOP, que no respondió.",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [
+    {
+     "tipo": "compilación alternativa",
+     "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3824"
+    }
+   ],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2025-10-07"
+  },
+  {
+   "id": "n25",
+   "titulo": "Ley de Compañías",
+   "patrones": [
+    "LEY DE COMPANIAS"
+   ],
+   "publicacion": {
+    "registro": "RO 312 (codificación)",
+    "fecha": "1999-11-05",
+    "estado": "pend",
+    "fuente": "",
+    "nota": "No se encontró esa edición en el índice público del Registro Oficial (wp-sitemap)."
+   },
+   "ultima_reforma_conocida": {
+    "registro": "6S 223",
+    "fecha": "2026-02-11",
+    "estado": "ref",
+    "segun": "Superintendencia de Compañías (lista de reformas)",
+    "fuente": "https://www.registroficial.gob.ec/sexto-suplemento-no-223/",
+    "nota": "La edición existe y su sumario nombra la Ley Orgánica del Deporte, la Educación Física y la Recreación; las disposiciones que reforman la Ley de Compañías no están cotejadas."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www1.supercias.gob.ec/portalscvs/Institucion/SectorSocietario.html",
+    "corte": "",
+    "tipo": "portal de la Superintendencia de Compañías",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2026-02-11"
+  },
+  {
+   "id": "n26",
+   "titulo": "Ley de Inquilinato",
+   "patrones": [
+    "LEY DE INQUILINATO"
+   ],
+   "publicacion": {
+    "registro": "RO 196 (codificación)",
+    "fecha": "2000-11-01",
+    "estado": "pend",
+    "fuente": "",
+    "nota": "No se encontró esa edición en el índice público del Registro Oficial (wp-sitemap)."
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "El PDF de gob.ec indica «Última modificación: 30-dic-2016; Estado: Reformado»."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.gob.ec/sites/default/files/regulations/2021-02/LEY%20DE%20INQUILINATO.pdf",
+    "corte": "2016-12-30",
+    "tipo": "PDF publicado en gob.ec",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2016-12-30"
+  },
+  {
+   "id": "n27",
+   "titulo": "Ley de Propiedad Horizontal",
+   "patrones": [
+    "LEY DE PROPIEDAD HORIZONTAL"
+   ],
+   "publicacion": {
+    "registro": "RO 119 (codificación)",
+    "fecha": "2005-10-06",
+    "estado": "ref",
+    "fuente": "https://www.registroficial.gob.ec/registro-oficial-no-119-18/",
+    "nota": "La edición existe en el portal del Registro Oficial, pero su página no muestra sumario: número y fecha coinciden, el contenido no está cotejado."
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "El PDF de gob.ec indica «Última modificación: 27-sep-2011»."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.gob.ec/sites/default/files/regulations/2024-11/LEY_DE_PROPIEDAD_HORIZONTAL.pdf",
+    "corte": "2011-09-27",
+    "tipo": "PDF publicado en gob.ec",
+    "nota": "El «2024» del catálogo es la carpeta de carga del archivo, no la fecha del texto."
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2011-09-27"
+  },
+  {
+   "id": "n28",
+   "titulo": "Ley de Arbitraje y Mediación",
+   "patrones": [
+    "LEY DE ARBITRAJE Y MEDIACION"
+   ],
+   "publicacion": {
+    "registro": "RO 417 (codificación)",
+    "fecha": "2006-12-14",
+    "estado": "ref",
+    "fuente": "https://www.registroficial.gob.ec/registro-oficial-no-417-18/",
+    "nota": "La edición existe en el portal del Registro Oficial, pero su página no muestra sumario: número y fecha coinciden, el contenido no está cotejado."
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "El PDF del Centro de Mediación indica «Última modificación: 22-may-2015»."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://mediacion.funcionjudicial.gob.ec/documentos/",
+    "corte": "2015-05-22",
+    "tipo": "PDF del Centro de Mediación de la Función Judicial",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2015-05-22"
+  },
+  {
+   "id": "n29",
+   "titulo": "Ley de Comercio Electrónico, Firmas Electrónicas y Mensajes de Datos",
+   "patrones": [
+    "LEY DE COMERCIO ELECTRONICO"
+   ],
+   "publicacion": {
+    "registro": "S 557",
+    "fecha": "2002-04-17",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-557-5/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": "3S 245",
+    "fecha": "2023-02-07",
+    "estado": "ref",
+    "segun": "PDF del Ministerio de Telecomunicaciones",
+    "fuente": "https://www.registroficial.gob.ec/tercer-suplemento-al-registro-oficial-no-245/",
+    "nota": "La edición existe (Ley Orgánica para la Transformación Digital y Audiovisual); la reforma a esta ley no está cotejada en el texto."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3374",
+    "corte": "2021-08-27",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": "El catálogo indica 07/02/2023, pero el PDF de la Defensoría tiene corte 27-08-2021 (5S 525)."
+   },
+   "discrepancias": [
+    "La compilación de la Defensoría (corte 27-08-2021) es anterior a la reforma que indica el Ministerio de Telecomunicaciones (07-02-2023)."
+   ],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2023-02-07"
+  },
+  {
+   "id": "n30",
+   "titulo": "Ley Orgánica Integral para Prevenir y Erradicar la Violencia contra las Mujeres",
+   "patrones": [
+    "VIOLENCIA CONTRA LAS MUJERES"
+   ],
+   "publicacion": {
+    "registro": "S 175",
+    "fecha": "2018-02-05",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-175-5/",
+    "nota": "La Asamblea Nacional aloja el facsímil."
+   },
+   "ultima_reforma_conocida": {
+    "registro": "3S 588",
+    "fecha": "2024-06-27",
+    "estado": "ref",
+    "segun": "Defensoría Pública, ítem 3366",
+    "fuente": "https://www.registroficial.gob.ec/tercer-suplemento-al-registro-oficial-no-588/",
+    "nota": "La edición existe en el portal del Registro Oficial con esa fecha; su sumario no nombra esta norma, así que la reforma no está cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3366",
+    "corte": "2024-06-27",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2024-06-27"
+  },
+  {
+   "id": "n31",
+   "titulo": "Ley Orgánica de las Personas con Discapacidad",
+   "patrones": [
+    "PERSONAS CON DISCAPACIDAD"
+   ],
+   "publicacion": {
+    "registro": "4S 73",
+    "fecha": "2025-07-03",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/cuarto-suplemento-no-73/",
+    "nota": "La Asamblea Nacional aloja el facsímil."
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.asambleanacional.gob.ec/es/system/files/ro_12.pdf",
+    "corte": "2025-07-03",
+    "tipo": "facsímil en la página de la Asamblea Nacional",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2025-07-03"
+  },
+  {
+   "id": "n32",
+   "titulo": "Ley Orgánica de Movilidad Humana",
+   "patrones": [
+    "LEY ORGANICA DE MOVILIDAD HUMANA"
+   ],
+   "publicacion": {
+    "registro": "S 938",
+    "fecha": "2017-02-06",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-938/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": "3S 386",
+    "fecha": "2021-02-06",
+    "estado": "ok",
+    "segun": "sumario del Registro Oficial",
+    "fuente": "https://www.registroficial.gob.ec/tercer-suplemento-al-registro-oficial-no-386-3/",
+    "nota": "El sumario nombra la Ley Orgánica Reformatoria de la Ley Orgánica de Movilidad Humana. Puede haber reformas posteriores."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2023-02-09",
+     "edicion": "Suplemento al Registro Oficial No. 247",
+     "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-247/",
+     "tipo": "ley reformatoria",
+     "sumario": "SUMARIO: FUNCION LEGISLATIVA LEY: ASAMBLEA NACIONAL: LEY ORGANICA REFORMATORIA A LA LEYORGANICA DE MOVILIDAD HUMANA FUNCION EJECUTIVA RESOLUCION: SECRETARIA GENERAL DE COMUNICACIO"
+    },
+    {
+     "fecha": "2023-03-14",
+     "edicion": "Cuarto Suplemento al Registro Oficial No. 268",
+     "url": "https://www.registroficial.gob.ec/cuarto-suplemento-al-registro-oficial-no-268/",
+     "tipo": "ley reformatoria",
+     "sumario": "SUMARIO: FUNCION LEGISLATIVA LEY: ASAMBLEA NACIONAL: LEY ORGANICA REFORMATORIA A LA LEYORGANICA DE MOVILIDAD HUMANA RESOLUCIONES: ASAMBLEA NACIONAL: RL-2021-2023-139 DETERMINESE Q"
+    },
+    {
+     "fecha": "2024-06-19",
+     "edicion": "Tercer Suplemento al Registro Oficial No. 582",
+     "url": "https://www.registroficial.gob.ec/tercer-suplemento-al-registro-oficial-no-582/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY ORGANICA REFORMATORIA A LA LEY ORGANICA DE MOVILIDAD HUMANA"
+    },
+    {
+     "fecha": "2025-10-24",
+     "edicion": "Séptimo Suplemento No. 151",
+     "url": "https://www.registroficial.gob.ec/septimo-suplemento-no-151/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY ORGANICA REFORMATORIA A LA LEY ORGANICA DE MOVILIDAD HUMANA"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.asambleanacional.gob.ec/es/multimedios-legislativos/38946-ley-organica-de-movilidad-humana",
+    "corte": "2017-02-06",
+    "tipo": "página de la Asamblea Nacional (texto original)",
+    "nota": "",
+    "desactualizado": true
+   },
+   "discrepancias": [
+    "El portal del Registro Oficial fecha el 3S 386 el 6-feb-2021; la Defensoría Pública indica 5-feb-2021."
+   ],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2021-02-06"
+  },
+  {
+   "id": "n33",
+   "titulo": "Ley Orgánica del Servicio Público (LOSEP)",
+   "patrones": [
+    "LEY ORGANICA DEL SERVICIO PUBLICO",
+    "LEY ORGANICA DE SERVICIO PUBLICO",
+    "LOSEP"
+   ],
+   "publicacion": {
+    "registro": "2S 294",
+    "fecha": "2010-10-06",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-294-3/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": "EC 212",
+    "fecha": "2026-04-09",
+    "estado": "ref",
+    "segun": "Defensoría Pública, ítem 4070",
+    "fuente": "https://www.registroficial.gob.ec/edicion-constitucional-no-212-4/",
+    "nota": "La edición existe en el portal del Registro Oficial con esa fecha; su sumario no nombra esta norma, así que la reforma no está cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/4070",
+    "corte": "2026-04-09",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2026-04-09",
+   "sentencias_detectadas": [
+    {
+     "fecha": "2022-04-05",
+     "edicion": "Edición Constitucional No. 26",
+     "url": "https://www.registroficial.gob.ec/edicion-constitucional-no-26/",
+     "tipo": "sentencia de inconstitucionalidad",
+     "sumario": "-21-IN 22 EN EL CASO NO. 102-21-IN DECLARESE LAINCONSTITUCIONALIDAD POR OMISION RELATIVA DEL ARTICULO 3 DE LA LOSEP POR SER CONTRARIO A LA AUTONOMIA Y A LA INDEPENDENCIA DE LA CORTE REC"
+    }
+   ]
+  },
+  {
+   "id": "n34",
+   "titulo": "Ley Orgánica de Empresas Públicas",
+   "patrones": [
+    "LEY ORGANICA DE EMPRESAS PUBLICAS"
+   ],
+   "publicacion": {
+    "registro": "S 48",
+    "fecha": "2009-10-16",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-48-9/",
+    "nota": "La Asamblea Nacional aloja el facsímil."
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.asambleanacional.gob.ec/es/system/files/ley_organica_de_empresas_publicas.pdf",
+    "corte": "2009-10-16",
+    "tipo": "facsímil en la página de la Asamblea Nacional (texto original)",
+    "nota": ""
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2009-10-16"
+  },
+  {
+   "id": "n35",
+   "titulo": "Ley de Seguridad Social",
+   "patrones": [
+    "LEY DE SEGURIDAD SOCIAL"
+   ],
+   "publicacion": {
+    "registro": "S 465",
+    "fecha": "2001-11-30",
+    "estado": "pend",
+    "fuente": "",
+    "nota": "No se encontró esa edición en el índice público del Registro Oficial (wp-sitemap)."
+   },
+   "ultima_reforma_conocida": {
+    "registro": "2S 36",
+    "fecha": "2022-04-05",
+    "estado": "ok",
+    "segun": "sumario del Registro Oficial",
+    "fuente": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-36/",
+    "nota": "El sumario nombra la Ley Reformatoria a la Ley de Seguridad Social; coincide con la Defensoría (ítem 3398)."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2022-11-01",
+     "edicion": "Suplemento al Registro Oficial No. 181",
+     "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-181/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY REFORMATORIA DE LA LEY DE SEGURIDAD SOCIAL REFERENTE A LA CONFORMACION DEL CONSEJO DIRECTIVO DEL INSTITUTO ECU"
+    },
+    {
+     "fecha": "2024-07-22",
+     "edicion": "Suplemento al Registro Oficial No. 605",
+     "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-605/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY REFORMATORIA A LA LEY DE SEGURIDAD SOCIAL Y A LA LEY DEL BANCO DEL INSTITUTO ECUATORIANO DE SEGURIDAD SOC"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3398",
+    "corte": "2022-04-05",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": "",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2022-04-05"
+  },
+  {
+   "id": "n36",
+   "titulo": "Ley de Régimen Tributario Interno",
+   "patrones": [
+    "LEY DE REGIMEN TRIBUTARIO INTERNO"
+   ],
+   "publicacion": {
+    "registro": "S 463 (codificación)",
+    "fecha": "2004-11-17",
+    "estado": "ref",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-463-8/",
+    "nota": "La edición existe en el portal del Registro Oficial, pero su sumario no nombra la codificación."
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2021-07-03",
+     "edicion": "Suplemento al Registro Oficial No. 486",
+     "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-486-7/",
+     "tipo": "ley reformatoria",
+     "sumario": "FUNCION LEGISLATIVA LEY: ASAMBLEA NACIONAL: LEY REFORMATORIA A LA LEY DE REGIMEN TRIBUTARIO INTERNO FUNCION EJECUTIVA RESOLUCION: SERVICIO DE RENTAS INTERNAS: NA"
+    },
+    {
+     "fecha": "2026-04-01",
+     "edicion": "Tercer Suplemento No. 256",
+     "url": "https://www.registroficial.gob.ec/tercer-suplemento-no-256/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY REFORMATORIA A LA LEY DE REGIMEN TRIBUTARIO INTERNO PARA INCENTIVAR LA CONSTRUCCION DE VIVIENDAS DE INTERES SOCIAL Y"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.sri.gob.ec/normativa-tributaria-legislacion-nacional",
+    "corte": "",
+    "tipo": "página del SRI",
+    "nota": "",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": null
+  },
+  {
+   "id": "n37",
+   "titulo": "Ley Orgánica de Recursos Hídricos, Usos y Aprovechamiento del Agua",
+   "patrones": [
+    "LEY ORGANICA DE RECURSOS HIDRICOS"
+   ],
+   "publicacion": {
+    "registro": "2S 305",
+    "fecha": "2014-08-06",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-305-3/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2022-05-06",
+     "edicion": "Edición Constitucional No. 34",
+     "url": "https://www.registroficial.gob.ec/edicion-constitucional-no-34/",
+     "tipo": "sentencia de inconstitucionalidad",
+     "sumario": "LIDAD NO. 38-21-IN 45-15-IN 22 EN EL CASO NO. 45-15-IN DECLARESE LA INCONSTITUCIONALIDAD POR LA FORMA DE LA LEY ORGANICA DE RECURSOS HIDRICOS, USOS Y APROVECHAMIENTO DEL AGUA Y SU REGLAMENTO 117-21-IS 22 EN EL"
+    }
+   ],
+   "vigencia": {
+    "estado": "pend",
+    "texto": "La Edición Constitucional 34 (06-05-2022) publica la sentencia 45-15-IN/22, que según su sumario declara la inconstitucionalidad por la forma de esta ley y su reglamento. Los efectos de la sentencia (por ejemplo, si fueron diferidos) no están cotejados: verificar en el texto de la sentencia."
+   },
+   "texto_disponible": {
+    "url": "https://www.ambiente.gob.ec/wp-content/uploads/downloads/2018/05/Ley-Organica-Recursos-Hidricos-Usos-y-Aprovechamiento-del-Agua.pdf",
+    "corte": "2018",
+    "tipo": "PDF del Ministerio del Ambiente",
+    "nota": "El enlace falla por un error de certificado del servidor.",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2018-12-31",
+   "sentencias_detectadas": [
+    {
+     "fecha": "2022-05-06",
+     "edicion": "Edición Constitucional No. 34",
+     "url": "https://www.registroficial.gob.ec/edicion-constitucional-no-34/",
+     "tipo": "sentencia de inconstitucionalidad",
+     "sumario": "LIDAD NO. 38-21-IN 45-15-IN 22 EN EL CASO NO. 45-15-IN DECLARESE LA INCONSTITUCIONALIDAD POR LA FORMA DE LA LEY ORGANICA DE RECURSOS HIDRICOS, USOS Y APROVECHAMIENTO DEL AGUA Y SU REGLAMENTO 117-21-IS 22 EN EL"
+    }
+   ]
+  },
+  {
+   "id": "n38",
+   "titulo": "Normativa forestal (Código Orgánico del Ambiente)",
+   "tipo": "portal",
+   "patrones": [],
+   "nota": "Portal o colección, no una norma individual: no aplica publicación ni reforma.",
+   "verificado": "2026-12-14"
+  },
+  {
+   "id": "n39",
+   "titulo": "Reglamentos y normativa secundaria",
+   "tipo": "portal",
+   "patrones": [],
+   "nota": "Portal o colección, no una norma individual: no aplica publicación ni reforma.",
+   "verificado": "2026-12-14"
+  },
+  {
+   "id": "n40",
+   "titulo": "Jurisprudencia constitucional",
+   "tipo": "portal",
+   "patrones": [],
+   "nota": "Portal o colección, no una norma individual: no aplica publicación ni reforma.",
+   "verificado": "2026-12-14"
+  },
+  {
+   "id": "n41",
+   "titulo": "Jurisprudencia nacional",
+   "tipo": "portal",
+   "patrones": [],
+   "nota": "Portal o colección, no una norma individual: no aplica publicación ni reforma.",
+   "verificado": "2026-12-14"
+  }
+ ],
+ "tratados": [
+  {
+   "id": "t-pidcp",
+   "abreviatura": "PIDCP",
+   "depositario": "ONU",
+   "firma": {
+    "fecha": "1968-04-04",
+    "estado": "ok"
+   },
+   "consentimiento": {
+    "tipo": "ratificación",
+    "fecha": "1969-03-06",
+    "estado": "ok"
+   },
+   "entrada_en_vigor_general": "1976-03-23",
+   "entrada_en_vigor_ecuador": {
+    "fecha": null,
+    "estado": "pend",
+    "nota": "Ecuador ratificó antes de la entrada en vigor general; la fecha para Ecuador no figura como dato aparte en la fuente."
+   },
+   "registro_oficial": null,
+   "fuentes": [
+    {
+     "tipo": "depositario",
+     "url": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IV-4&chapter=4&clang=_en"
+    }
+   ],
+   "nota": "Ecuador reconoció la competencia del Comité de Derechos Humanos (art. 41) el 6-ago-1984, según el depositario.",
+   "estado": "ok",
+   "verificado": "2026-12-14"
+  },
+  {
+   "id": "t-pidesc",
+   "abreviatura": "PIDESC",
+   "depositario": "ONU",
+   "firma": {
+    "fecha": "1967-09-29",
+    "estado": "ok"
+   },
+   "consentimiento": {
+    "tipo": "ratificación",
+    "fecha": "1969-03-06",
+    "estado": "ok"
+   },
+   "entrada_en_vigor_general": "1976-01-03",
+   "entrada_en_vigor_ecuador": {
+    "fecha": null,
+    "estado": "pend",
+    "nota": "Ecuador ratificó antes de la entrada en vigor general."
+   },
+   "registro_oficial": null,
+   "fuentes": [
+    {
+     "tipo": "depositario",
+     "url": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IV-3&chapter=4&clang=_en"
+    }
+   ],
+   "nota": "",
+   "estado": "ok",
+   "verificado": "2026-12-14"
+  },
+  {
+   "id": "t-cdn",
+   "abreviatura": "CDN",
+   "depositario": "ONU",
+   "firma": {
+    "fecha": "1990-01-26",
+    "estado": "ok"
+   },
+   "consentimiento": {
+    "tipo": "ratificación",
+    "fecha": "1990-03-23",
+    "estado": "ok"
+   },
+   "entrada_en_vigor_general": "1990-09-02",
+   "entrada_en_vigor_ecuador": {
+    "fecha": null,
+    "estado": "pend",
+    "nota": "Ecuador ratificó antes de la entrada en vigor general."
+   },
+   "registro_oficial": null,
+   "fuentes": [
+    {
+     "tipo": "depositario",
+     "url": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IV-11&chapter=4&clang=_en"
+    }
+   ],
+   "nota": "",
+   "estado": "ok",
+   "verificado": "2026-12-14"
+  },
+  {
+   "id": "t-cedaw",
+   "abreviatura": "CEDAW",
+   "depositario": "ONU",
+   "firma": {
+    "fecha": "1980-07-17",
+    "estado": "ok"
+   },
+   "consentimiento": {
+    "tipo": "ratificación",
+    "fecha": "1981-11-09",
+    "estado": "ok"
+   },
+   "entrada_en_vigor_general": "1981-09-03",
+   "entrada_en_vigor_ecuador": {
+    "fecha": null,
+    "estado": "pend",
+    "nota": ""
+   },
+   "registro_oficial": {
+    "registro": "S 153",
+    "fecha": "2005-11-25",
+    "estado": "ref",
+    "nota": "Texto publicado en el Registro Oficial según la Defensoría Pública (ítem 457); edición no localizada en el portal del Registro Oficial."
+   },
+   "fuentes": [
+    {
+     "tipo": "depositario",
+     "url": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IV-8&chapter=4&clang=_en"
+    },
+    {
+     "tipo": "texto",
+     "url": "https://biblioteca.defensoria.gob.ec/handle/37000/457"
+    }
+   ],
+   "nota": "",
+   "estado": "ok",
+   "verificado": "2026-12-14"
+  },
+  {
+   "id": "t-cvdt",
+   "abreviatura": "CVDT",
+   "depositario": "ONU",
+   "firma": {
+    "fecha": "1969-05-23",
+    "estado": "ok"
+   },
+   "consentimiento": {
+    "tipo": "ratificación",
+    "fecha": "2005-02-11",
+    "estado": "ok"
+   },
+   "entrada_en_vigor_general": "1980-01-27",
+   "entrada_en_vigor_ecuador": {
+    "fecha": null,
+    "estado": "pend",
+    "nota": ""
+   },
+   "registro_oficial": null,
+   "fuentes": [
+    {
+     "tipo": "depositario",
+     "url": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXIII-1&chapter=23&clang=_en"
+    }
+   ],
+   "nota": "",
+   "estado": "ok",
+   "verificado": "2026-12-14"
+  },
+  {
+   "id": "t-apost",
+   "abreviatura": "Apostilla",
+   "depositario": "HCCH",
+   "firma": null,
+   "consentimiento": {
+    "tipo": "adhesión",
+    "fecha": "2004-07-02",
+    "estado": "ok"
+   },
+   "entrada_en_vigor_general": null,
+   "entrada_en_vigor_ecuador": {
+    "fecha": "2005-04-02",
+    "estado": "ok",
+    "nota": "Según la tabla de estado de la HCCH."
+   },
+   "registro_oficial": null,
+   "fuentes": [
+    {
+     "tipo": "depositario",
+     "url": "https://www.hcch.net/es/instruments/conventions/status-table/?cid=41"
+    }
+   ],
+   "nota": "",
+   "estado": "ok",
+   "verificado": "2026-12-14"
+  },
+  {
+   "id": "t-sustr",
+   "abreviatura": "Sustracción",
+   "depositario": "HCCH",
+   "firma": null,
+   "consentimiento": {
+    "tipo": "adhesión",
+    "fecha": "1992-01-22",
+    "estado": "ok"
+   },
+   "entrada_en_vigor_general": null,
+   "entrada_en_vigor_ecuador": {
+    "fecha": "1992-04-01",
+    "estado": "ok",
+    "nota": "Según la tabla de estado de la HCCH."
+   },
+   "registro_oficial": null,
+   "fuentes": [
+    {
+     "tipo": "depositario",
+     "url": "https://www.hcch.net/es/instruments/conventions/status-table/?cid=24"
+    }
+   ],
+   "nota": "",
+   "estado": "ok",
+   "verificado": "2026-12-14"
+  },
+  {
+   "id": "t-cadh",
+   "abreviatura": "CADH",
+   "depositario": "OEA",
+   "firma": null,
+   "consentimiento": {
+    "tipo": "ratificación",
+    "fecha": null,
+    "estado": "pend",
+    "nota": "Ratificada por Decreto Supremo 1883, publicado en el RO 452 de 27-oct-1977, según la compilación de la Defensoría Pública (ítem 456). La fecha de depósito no pudo verificarse: el portal de la OEA rechaza clientes automáticos."
+   },
+   "entrada_en_vigor_general": null,
+   "entrada_en_vigor_ecuador": {
+    "fecha": null,
+    "estado": "pend",
+    "nota": ""
+   },
+   "registro_oficial": {
+    "registro": "RO 452",
+    "fecha": "1977-10-27",
+    "estado": "ref",
+    "nota": "Según la compilación de la Defensoría Pública; no cotejado en el Registro Oficial."
+   },
+   "fuentes": [
+    {
+     "tipo": "texto",
+     "url": "https://biblioteca.defensoria.gob.ec/handle/37000/456"
+    }
+   ],
+   "nota": "",
+   "estado": "ref",
+   "verificado": "2026-12-14"
+  },
+  {
+   "id": "t-belem",
+   "abreviatura": "Belém do Pará",
+   "depositario": "OEA",
+   "firma": null,
+   "consentimiento": {
+    "tipo": "ratificación",
+    "fecha": null,
+    "estado": "pend",
+    "nota": "Aprobada por resolución legislativa de 16-may-1995 y ratificada por Decreto Ejecutivo 2772 (RO 717, 15-jun-1995), según la Defensoría Pública (ítem 455). Depósito no verificado (portal de la OEA bloqueado)."
+   },
+   "entrada_en_vigor_general": null,
+   "entrada_en_vigor_ecuador": {
+    "fecha": null,
+    "estado": "pend",
+    "nota": ""
+   },
+   "registro_oficial": {
+    "registro": "RO 717",
+    "fecha": "1995-06-15",
+    "estado": "ref",
+    "nota": "Según la Defensoría Pública; texto también en RO S 153 de 25-nov-2005 (edición no localizada en el portal)."
+   },
+   "fuentes": [
+    {
+     "tipo": "texto",
+     "url": "https://biblioteca.defensoria.gob.ec/handle/37000/455"
+    }
+   ],
+   "nota": "",
+   "estado": "ref",
+   "verificado": "2026-12-14"
+  },
+  {
+   "id": "t-c169",
+   "abreviatura": "C169",
+   "depositario": "OIT",
+   "firma": null,
+   "consentimiento": {
+    "tipo": "ratificación",
+    "fecha": null,
+    "estado": "pend",
+    "nota": "NORMLEX rechaza clientes automáticos; verificar a mano."
+   },
+   "entrada_en_vigor_general": null,
+   "entrada_en_vigor_ecuador": {
+    "fecha": null,
+    "estado": "pend",
+    "nota": ""
+   },
+   "registro_oficial": null,
+   "fuentes": [
+    {
+     "tipo": "depositario",
+     "url": "https://normlex.ilo.org"
+    }
+   ],
+   "nota": "",
+   "estado": "pend",
+   "verificado": "2026-12-14"
+  },
+  {
+   "id": "t-c87",
+   "abreviatura": "C87",
+   "depositario": "OIT",
+   "firma": null,
+   "consentimiento": {
+    "tipo": "ratificación",
+    "fecha": null,
+    "estado": "pend",
+    "nota": "NORMLEX rechaza clientes automáticos; verificar a mano."
+   },
+   "entrada_en_vigor_general": null,
+   "entrada_en_vigor_ecuador": {
+    "fecha": null,
+    "estado": "pend",
+    "nota": ""
+   },
+   "registro_oficial": null,
+   "fuentes": [
+    {
+     "tipo": "depositario",
+     "url": "https://normlex.ilo.org"
+    }
+   ],
+   "nota": "",
+   "estado": "pend",
+   "verificado": "2026-12-14"
+  },
+  {
+   "id": "t-cartagena",
+   "abreviatura": "Cartagena",
+   "depositario": "CAN",
+   "firma": null,
+   "consentimiento": {
+    "tipo": "ratificación",
+    "fecha": null,
+    "estado": "pend",
+    "nota": "El texto codificado de la Comunidad Andina nombra al Gobierno del Ecuador entre los suscriptores; la fecha de ratificación no figura en él."
+   },
+   "entrada_en_vigor_general": null,
+   "entrada_en_vigor_ecuador": {
+    "fecha": null,
+    "estado": "pend",
+    "nota": ""
+   },
+   "registro_oficial": null,
+   "fuentes": [
+    {
+     "tipo": "texto codificado",
+     "url": "https://www.comunidadandina.org"
+    }
+   ],
+   "nota": "",
+   "estado": "ref",
+   "verificado": "2026-12-14"
+  }
+ ],
+ "faltantes": [
+  {
+   "nombre": "Código de Comercio",
+   "registro": "S 497",
+   "fecha": "2019-05-29",
+   "estado": "ok",
+   "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-497-6/",
+   "nota": ""
+  },
+  {
+   "nombre": "COESCOP",
+   "registro": "2S 19",
+   "fecha": "2017-06-21",
+   "estado": "pend",
+   "fuente": "",
+   "nota": "No se encontró esa edición en el índice público del Registro Oficial (wp-sitemap)."
+  },
+  {
+   "nombre": "Ley Orgánica de la Función Legislativa",
+   "registro": "S 642",
+   "fecha": "2009-07-27",
+   "estado": "ok",
+   "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-642-3/",
+   "nota": ""
+  },
+  {
+   "nombre": "Ley Orgánica de Salud",
+   "registro": "S 423",
+   "fecha": "2006-12-22",
+   "estado": "pend",
+   "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-423-15/",
+   "nota": "La edición existe en el portal del Registro Oficial, pero su página no muestra sumario: número y fecha coinciden, el contenido no está cotejado."
+  },
+  {
+   "nombre": "Ley Orgánica de Comunicación",
+   "registro": "3S 22",
+   "fecha": "2013-06-25",
+   "estado": "ok",
+   "fuente": "https://www.registroficial.gob.ec/tercer-suplemento-al-registro-oficial-no-22/",
+   "nota": ""
+  },
+  {
+   "nombre": "LOOTUGS",
+   "registro": "S 790",
+   "fecha": "2016-07-05",
+   "estado": "ok",
+   "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-790/",
+   "nota": ""
+  },
+  {
+   "nombre": "Ley Orgánica de Gestión de la Identidad y Datos Civiles",
+   "registro": "2S 684",
+   "fecha": "2016-02-04",
+   "estado": "ok",
+   "fuente": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-684-3/",
+   "nota": ""
+  },
+  {
+   "nombre": "Ley Orgánica de Economía Popular y Solidaria",
+   "registro": "RO 444",
+   "fecha": "2011-05-10",
+   "estado": "pend",
+   "fuente": "https://www.registroficial.gob.ec/registro-oficial-no-444-14/",
+   "nota": "La edición existe en el portal del Registro Oficial, pero su página no muestra sumario: número y fecha coinciden, el contenido no está cotejado."
+  },
+  {
+   "nombre": "Ley Orgánica de Regulación y Control del Poder de Mercado",
+   "registro": "S 555",
+   "fecha": "2011-10-13",
+   "estado": "pend",
+   "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-555-9/",
+   "nota": "La edición existe en el portal del Registro Oficial, pero su página no muestra sumario: número y fecha coinciden, el contenido no está cotejado."
+  },
+  {
+   "nombre": "Ley Orgánica de Tierras Rurales y Territorios Ancestrales",
+   "registro": "S 711",
+   "fecha": "2016-03-14",
+   "estado": "ok",
+   "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-711-3/",
+   "nota": ""
+  },
+  {
+   "nombre": "Ley Orgánica de la Contraloría General del Estado",
+   "registro": "S 595",
+   "fecha": "2002-06-12",
+   "estado": "ok",
+   "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-595-11/",
+   "nota": ""
+  },
+  {
+   "nombre": "Ley de Seguridad Pública y del Estado",
+   "registro": "S 35",
+   "fecha": "2009-09-28",
+   "estado": "ok",
+   "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-35-11/",
+   "nota": ""
+  },
+  {
+   "nombre": "Ley Orgánica de Emprendimiento e Innovación",
+   "registro": "S 151",
+   "fecha": "2020-02-28",
+   "estado": "ok",
+   "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-151/",
+   "nota": ""
+  }
+ ]
+}
