@@ -384,6 +384,76 @@ body{padding-bottom:72px}
 .toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- plataforma: cuenta, salas, comunidad ---------- */
+.me{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;text-decoration:none;color:var(--ink);flex:none;background:var(--panel)}
+.me:hover{border-color:var(--gold)}
+.av{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;font:600 15px/1 Newsreader,serif;color:#1d160c;background:radial-gradient(circle at 32% 28%,#f1dca8,#c99a3a 62%,#8d6213)}
+.av img{width:100%;height:100%;object-fit:cover}
+.av svg{width:55%;height:55%;color:#1d160c}
+.room{position:fixed;inset:0;z-index:55;background:var(--bg);overflow:auto;overscroll-behavior:contain}
+.room.enter{animation:fin .4s cubic-bezier(.23,1,.32,1)}
+.phead{position:relative;isolation:isolate;padding:clamp(56px,9vw,112px) max(5vw,16px) 34px;overflow:hidden;color:#f4ecd9}
+.phead::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--cv,url(assets/photography/library.jpg)) center/cover}
+.phead::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,9,13,.35),rgba(8,9,13,.86) 78%),radial-gradient(50% 80% at 20% 10%,var(--lamp),transparent 70%)}
+.phead .pin{max-width:1180px;margin:0 auto;display:flex;align-items:end;gap:clamp(18px,3vw,32px);flex-wrap:wrap}
+.phead .big{width:clamp(88px,10vw,124px);height:clamp(88px,10vw,124px);border-radius:50%;padding:4px;background:linear-gradient(140deg,#f1dca8,#8d6213);box-shadow:0 18px 40px -14px rgba(0,0,0,.7);flex:none}
+.phead .big .av{font-size:clamp(32px,4vw,46px)}
+.phead .who{flex:1;min-width:min(100%,280px)}
+.phead small{font-size:14px;color:#d8ccb4;letter-spacing:.02em}
+.phead h1{font-size:clamp(34px,4.6vw,58px);margin:6px 0 8px;color:#fbf6ea}
+.phead .meta{margin:0;color:#e6dcc6}
+.phead .bio{margin:12px 0 0;font:400 18px/1.45 Newsreader,serif;max-width:58ch;color:#efe6d2}
+.phead .btn.ghost{color:#f4ecd9;border-color:rgba(244,236,217,.35)}
+.rhead{position:relative;isolation:isolate;padding:clamp(44px,7vw,84px) max(5vw,16px) 30px;overflow:hidden}
+.rhead::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(55% 90% at 16% 10%,color-mix(in srgb,var(--gold) 26%,transparent),transparent 70%)}
+.rhead .pin{max-width:1180px;margin:0 auto}
+.rhead h1{font-size:clamp(36px,4.8vw,60px);margin:6px 0 12px}
+.rhead p{font:400 20px/1.45 Newsreader,serif;max-width:56ch;margin:0;color:var(--ink)}
+.fm h3{font-size:22px;margin:0 0 12px}
+.fm .lead{margin:-6px 0 18px;color:var(--mute);max-width:62ch}
+.notes-l{display:grid;gap:2px}
+.nt{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.nt .cvr{width:42px}
+.nt b{display:block;font-weight:600}
+.nt p{margin:2px 0 0;color:var(--mute);font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;max-width:760px}
+.pf label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.pf .full{grid-column:1/-1}
+.pf input,.pf textarea{font:16px/1.4 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-height:46px}
+.pf textarea{min-height:96px;resize:vertical}
+.pf input:focus,.pf textarea:focus,.notes:focus{outline:2px solid color-mix(in srgb,var(--gold) 70%,transparent);outline-offset:1px}
+.pf .row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pf .hint{font-size:13px;color:var(--mute)}
+.fileb{position:relative;overflow:hidden}
+.fileb input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.prefs{display:grid;gap:22px;max-width:760px}
+.pref{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.pref b{display:block;font-weight:600}
+.pref span{font-size:14px;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;background:var(--panel)}
+.seg button{border:0;background:none;border-radius:99px;padding:8px 14px;font-size:14px;color:var(--mute);min-height:38px;transition:background .2s,color .2s}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.danger{color:var(--acc)!important;border-color:color-mix(in srgb,var(--acc) 45%,var(--line))!important}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.doc{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:20px 18px 16px;display:grid;gap:10px}
+.doc::before{content:"";position:absolute;left:-1px;top:-11px;width:42%;height:12px;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:8px 14px 0 0}
+.doc .ext{justify-self:start;font:700 12px/1 Archivo;font-stretch:75%;letter-spacing:.12em;padding:5px 8px;border-radius:4px;color:#fff;background:var(--k,#6b6e7c)}
+.doc b{font:500 20px/1.2 Newsreader,serif}
+.doc small{color:var(--mute);font-size:13px}
+.doc .acts{display:flex;gap:8px;margin-top:4px}
+.doc .acts .btn{min-height:38px;padding:8px 14px;font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:st;margin:0 0 20px;padding:0}
+.steps li{list-style:none;counter-increment:st;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+.steps li::before{content:counter(st);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;margin-bottom:10px;font:600 16px Newsreader,serif;color:#1d160c;background:radial-gradient(circle at 32% 28%,#f1dca8,#c99a3a 62%,#8d6213)}
+.steps b{display:block;margin-bottom:4px}
+.steps p{margin:0;font-size:14px;color:var(--mute)}
+.notice{border-left:3px solid var(--gold);padding:4px 0 4px 16px;color:var(--mute);max-width:66ch}
+.docsbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+.docsbar .st{font-size:14px;color:var(--mute)}
+:root[data-motion=reduce] *,:root[data-motion=reduce] *::before,:root[data-motion=reduce] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@media(max-width:1099px){.steps{grid-template-columns:minmax(0,1fr)}.room .toc{display:flex;position:static;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:-6px}.room .toc a{flex:none;white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:7px 13px}}
+@media(max-width:760px){.pf{grid-template-columns:minmax(0,1fr)}.phead{padding-top:40px}.phead .pin{flex-direction:column;align-items:flex-start;gap:14px}.phead .big{width:84px;height:84px}.phead .big .av{font-size:30px}.phead .who{min-width:0;width:100%}.phead .bio{font-size:17px}.nt{grid-template-columns:36px minmax(0,1fr)}.nt .btn{grid-column:2;justify-self:start}.tabs{grid-template-columns:repeat(5,1fr)}.tabs .av{width:22px;height:22px;font-size:11px}.tabs .me-t{display:grid;justify-items:center}}
 </style>
 </head>
 <body>
@@ -393,9 +463,10 @@ body{padding-bottom:72px}
     Lex Studium
   </a>
   <nav class="nav" aria-label="Secciones">
-    <a href="#colecciones">Colecciones</a><a href="#materias">Materias</a><a href="#catalogo">Catálogo</a><a href="#tratados">Sala internacional</a><a href="#lecturas">Mis lecturas</a>
+    <a href="#colecciones">Colecciones</a><a href="#materias">Materias</a><a href="#catalogo">Catálogo</a><a href="#tratados">Sala internacional</a><a href="#comunidad">Comunidad</a>
   </nav>
   <button class="tbtn" id="theme" aria-label="Cambiar entre tema claro y oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg></button>
+  <a class="me" href="#mi-espacio" id="mebtn" aria-label="Mi espacio"><span class="av" data-av></span></a>
 </header>
 
 <main>
@@ -477,25 +548,6 @@ body{padding-bottom:72px}
   </div>
 </section>
 
-<section class="band" id="lecturas">
-  <div class="in">
-    <div class="sec-h"><div><h2>Mis lecturas</h2><p>Se guardan solo en este navegador.</p></div></div>
-    <div class="reads">
-      <div>
-        <h3 style="font-size:22px;margin-bottom:12px" id="rtitle">Consultados recientemente</h3>
-        <div class="strip" id="recent"></div>
-        <h3 style="font-size:22px;margin:26px 0 12px">Favoritos</h3>
-        <div class="strip" id="favs"></div>
-      </div>
-      <div class="box">
-        <h3>Mis colecciones</h3>
-        <p>Agrupa normas para un examen, una materia o un caso.</p>
-        <div id="ucols"></div>
-        <form class="newc" id="newc"><input id="newcn" placeholder="Nombre de la colección" aria-label="Nombre de la nueva colección" maxlength="40"><button class="btn">Crear</button></form>
-      </div>
-    </div>
-  </div>
-</section>
 </main>
 
 <footer class="band foot">
@@ -510,7 +562,8 @@ body{padding-bottom:72px}
   <a href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4v16M9 6v14M14 4v16M18 7l3 13"/></svg>Sala</a>
   <a href="#catalogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="9"/><rect x="3" y="15" width="7" height="6"/><rect x="14" y="15" width="7" height="6"/></svg>Catálogo</a>
   <a href="#tratados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Tratados</a>
-  <a href="#lecturas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Lecturas</a>
+  <a href="#comunidad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11v8H8l-4 3zM15 9h5v8l-3-2h-6v-2"/></svg>Comunidad</a>
+  <a href="#mi-espacio" class="me-t"><span class="av" data-av style="width:24px;height:24px;font-size:11px"></span>Mi espacio</a>
 </nav>
 
 <div class="tip" id="tip" aria-hidden="true"></div>
@@ -521,6 +574,87 @@ body{padding-bottom:72px}
   <div class="info" id="sinfo"></div>
 </div>
 <section class="ficha" id="ficha" hidden aria-label="Ficha documental"></section>
+<section class="room" id="r-espacio" hidden aria-labelledby="pname">
+  <div class="fbar"><button class="btn ghost" data-rclose><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Biblioteca</button><span class="crumb">Mi espacio · todo se guarda solo en este navegador</span></div>
+  <header class="phead" id="phead">
+    <div class="pin">
+      <div class="big"><span class="av" data-av></span></div>
+      <div class="who"><small>Mi espacio</small><h1 id="pname">Tu espacio de estudio</h1><p class="meta" id="pmeta"></p><p class="bio" id="pbio"></p></div>
+      <a class="btn ghost" href="#e-perfil" data-jump>Editar perfil</a>
+    </div>
+  </header>
+  <div class="fbody">
+    <nav class="toc" aria-label="Secciones de Mi espacio"><a href="#e-lecturas" data-jump>Lecturas</a><a href="#e-col" data-jump>Colecciones</a><a href="#e-notas" data-jump>Notas</a><a href="#e-perfil" data-jump>Perfil</a><a href="#e-pref" data-jump>Preferencias</a></nav>
+    <article class="fm">
+      <section id="e-lecturas"><h2>Lecturas</h2>
+        <h3 id="rtitle">Consultados recientemente</h3>
+        <div class="strip" id="recent"></div>
+        <h3 style="margin-top:22px">Favoritos</h3>
+        <div class="strip" id="favs"></div>
+      </section>
+      <section id="e-col"><h2>Mis colecciones</h2>
+        <div class="box">
+          <p>Agrupa normas para un examen, una materia o un caso. Añádelas desde la ficha de cada norma.</p>
+          <div id="ucols"></div>
+          <form class="newc" id="newc"><input id="newcn" placeholder="Nombre de la colección" aria-label="Nombre de la nueva colección" maxlength="40"><button class="btn">Crear</button></form>
+        </div>
+      </section>
+      <section id="e-notas"><h2>Notas jurídicas</h2>
+        <p class="lead">Las notas que escribes en la ficha de cada norma, reunidas en un solo lugar.</p>
+        <div class="notes-l" id="mynotes"></div>
+      </section>
+      <section id="e-perfil"><h2>Perfil</h2>
+        <form class="pf" id="pform" autocomplete="off">
+          <label>Nombre<input name="name" maxlength="60" placeholder="Cómo quieres que te llamemos"></label>
+          <label>Institución<input name="inst" maxlength="80" placeholder="Universidad o centro de estudios"></label>
+          <label>Semestre o nivel<input name="sem" maxlength="30" placeholder="Por ejemplo, 5.º semestre"></label>
+          <label>Área de interés<input name="interest" maxlength="60" placeholder="Por ejemplo, Derecho Constitucional"></label>
+          <label class="full">Sobre mí<textarea name="bio" maxlength="280" placeholder="Una línea sobre lo que estudias o te interesa"></textarea></label>
+          <div class="full row2">
+            <span class="btn ghost fileb">Cambiar foto<input type="file" accept="image/*" id="avin" aria-label="Elegir foto de perfil"></span>
+            <span class="btn ghost fileb">Cambiar portada<input type="file" accept="image/*" id="cvin" aria-label="Elegir imagen de portada"></span>
+            <button type="button" class="btn ghost" id="noimg">Quitar imágenes</button>
+          </div>
+          <div class="full row2"><button class="btn">Guardar perfil</button><span class="hint" id="pstat">Tu perfil no se envía a ningún servidor: queda en este navegador.</span></div>
+        </form>
+      </section>
+      <section id="e-pref"><h2>Preferencias</h2>
+        <div class="prefs">
+          <div class="pref"><div><b>Apariencia</b><span>Claro, oscuro o según tu dispositivo.</span></div><div class="seg" id="pth"><button data-v="">Sistema</button><button data-v="light">Claro</button><button data-v="dark">Oscuro</button></div></div>
+          <div class="pref"><div><b>Movimiento</b><span>Reduce las animaciones de libros, fichas y transiciones.</span></div><div class="seg" id="pmo"><button data-v="">Según el sistema</button><button data-v="reduce">Reducido</button></div></div>
+          <div class="pref"><div><b>Copia de mis datos</b><span>Perfil, favoritos, colecciones, notas e historial. Útil para cambiar de navegador.</span></div><div class="row2" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="dexp">Exportar</button><span class="btn ghost fileb">Importar<input type="file" accept="application/json,.json" id="dimp" aria-label="Importar copia de datos"></span></div></div>
+          <div class="pref"><div><b>Borrar datos</b><span>No se puede deshacer.</span></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="dhist">Borrar historial</button><button class="btn ghost danger" id="dall">Borrar todo</button></div></div>
+        </div>
+      </section>
+    </article>
+  </div>
+</section>
+
+<section class="room" id="r-comunidad" hidden aria-labelledby="ctitle">
+  <div class="fbar"><button class="btn ghost" data-rclose><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Biblioteca</button><span class="crumb">Comunidad · material compartido</span></div>
+  <header class="rhead"><div class="pin"><small class="kick">Comunidad</small><h1 id="ctitle">Lo que estudiamos, compartido.</h1><p>Apuntes, guías y recursos que la comunidad de Lex Studium propone y que se publican después de revisarlos.</p></div></header>
+  <div class="fbody">
+    <nav class="toc" aria-label="Secciones de Comunidad"><a href="#c-mat" data-jump>Material compartido</a><a href="#c-aporte" data-jump>Aportar un recurso</a><a href="#c-mas" data-jump>Lo que viene</a></nav>
+    <article class="fm">
+      <section id="c-mat"><h2>Material compartido</h2>
+        <div class="docsbar"><label class="fld"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="dq" type="search" placeholder="Buscar material" aria-label="Buscar en el material compartido"></label><span class="st" id="dst" role="status"></span></div>
+        <div class="docs" id="docs"></div>
+      </section>
+      <section id="c-aporte"><h2>Aportar un recurso</h2>
+        <ol class="steps">
+          <li><b>Prepara el archivo</b><p>PDF, Word, presentación u hoja de cálculo. Debe ser tuyo o contar con permiso para compartirlo, y no incluir datos personales de terceros.</p></li>
+          <li><b>Propónlo</b><p>Abre una propuesta en GitHub con el título, la materia y el enlace al archivo. Necesitas una cuenta de GitHub y la propuesta es pública.</p></li>
+          <li><b>Revisión</b><p>La administración revisa el material y, si procede, lo publica aquí. Puede tardar unos días.</p></li>
+        </ol>
+        <a class="btn" id="propose" target="_blank" rel="noopener noreferrer">Proponer un material</a>
+      </section>
+      <section id="c-mas"><h2>Lo que viene</h2>
+        <p class="notice">Foros, comentarios y perfiles públicos necesitan cuentas de usuario, un servidor y moderación. Todavía no existen en Lex Studium, y no mostramos actividad simulada. Tu perfil y tus notas siguen siendo privados y solo viven en tu navegador.</p>
+      </section>
+    </article>
+  </div>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -528,7 +662,8 @@ body{padding-bottom:72px}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sysReduce=reduce;
 const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('lexv2.'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('lexv2.'+k,JSON.stringify(v))}catch(e){}}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
@@ -606,7 +741,7 @@ const lum=h=>{const [r,g,b]=rgb(h);return(r*299+g*587+b*114)/1000};
 let ALL=[],byId={};
 function build(cat){
  const nat=cat.normas.map(x=>{const m=x.title.match(/\(([A-ZÁÉÍÓÚÑ]{2,})\)\s*$/);const t=m?x.title.replace(/\s*\([^)]*\)\s*$/,''):x.title;
-  return{id:'n'+x.n,n:x.n,t,ab:m?m[1]:'',area:x.area,ty:x.type,desc:x.description,url:x.url,pdf:x.pdf,edition:x.edition,note:x.note,review:x.review,kind:/Jurisprudencia|Reglamento/.test(x.type)?'caja':'libro'}});
+  return{id:'n'+x.n,n:x.n,ft:x.title,t,ab:m?m[1]:'',area:x.area,ty:x.type,desc:x.description,url:x.url,pdf:x.pdf,edition:x.edition,note:x.note,review:x.review,kind:/Jurisprudencia|Reglamento/.test(x.type)?'caja':'libro'}});
  const tr=TRE.map(x=>({id:'t-'+x.k,t:x.t,ab:x.ab,area:'Internacional',ty:/^C\d/.test(x.ab)?'Convenio de la OIT':x.org==='HCCH'?'Convenio de La Haya':'Tratado multilateral',org:x.org,sub:x.sub,ad:x.ad,pl:x.pl,kw:x.kw,kind:'tratado',sit:'pend'}));
  ALL=[...nat,...tr];byId=Object.fromEntries(ALL.map(d=>[d.id,d]));
 }
@@ -793,7 +928,7 @@ $('#q').addEventListener('input',suggest);
 $('#q').addEventListener('keydown',e=>{const it=$$('#sugg .sg[data-open]');if(!it.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();si=(si+(e.key==='ArrowDown'?1:-1)+it.length)%it.length;it.forEach((x,i)=>x.classList.toggle('on',i===si))}});
 $('#sform').addEventListener('submit',e=>{e.preventDefault();const on=$('#sugg .sg.on[data-open]');if(on)openFicha(on.dataset.open,null)});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&$('#ficha').hidden&&stage.hidden){e.preventDefault();$('#q').focus()}
- if(e.key==='Escape'){if(!stage.hidden)unstage();else if(!$('#ficha').hidden)closeFicha();$('#sugg').hidden=true}
+ if(e.key==='Escape'){if(!stage.hidden)unstage();else if(!$('#ficha').hidden)closeFicha();else if(openRoom())closeRoom();$('#sugg').hidden=true}
  if(!stage.hidden&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))step(e.key==='ArrowRight'?1:-1)});
 
 /* ---------- collections + drawers ---------- */
@@ -904,13 +1039,21 @@ function openFicha(id,src,push=true){if(!byId[id])return;$('#sugg').hidden=true;
  const sv=src&&src.querySelector('svg');
  if(document.startViewTransition&&!reduce&&sv){sv.style.viewTransitionName='book';const vt=document.startViewTransition(()=>{sv.style.viewTransitionName='';go();const f=$('#fcover svg');if(f)f.style.viewTransitionName='book'});vt.finished.finally(()=>{const f=$('#fcover svg');if(f)f.style.viewTransitionName=''})}
  else{go();$('#ficha').classList.remove('enter');void $('#ficha').offsetWidth;$('#ficha').classList.add('enter')}}
-function hideFicha(){$('#ficha').hidden=true;document.body.style.overflow='';renderReads()}
-function closeFicha(){if(history.state&&history.state.f)history.back();else{history.replaceState(null,'','#catalogo');hideFicha()}}
-function route(){const h=location.hash.slice(1);if(h.startsWith('ficha-')&&byId[h.slice(6)])openFicha(h.slice(6),null,false);else if(!$('#ficha').hidden)hideFicha()}
+function hideFicha(){$('#ficha').hidden=true;document.body.style.overflow=openRoom()?'hidden':'';renderReads();renderNotes()}
+function closeFicha(){if(history.state&&history.state.f)history.back();else{history.replaceState(null,'','#catalogo');hideFicha();route()}}
+const ROOMS={'mi-espacio':'#r-espacio','lecturas':'#r-espacio','comunidad':'#r-comunidad'};
+const openRoom=()=>$$('.room').find(r=>!r.hidden);
+function showRoom(sel){$$('.room').forEach(r=>{if('#'+r.id===sel){if(r.hidden){r.hidden=false;r.scrollTop=0;r.classList.remove('enter');void r.offsetWidth;r.classList.add('enter');if(sel==='#r-espacio')renderSpace();else loadDocs()}}else r.hidden=true});document.body.style.overflow=sel||!$('#ficha').hidden?'hidden':''}
+function route(){const h=location.hash.slice(1);if(h.startsWith('ficha-')&&byId[h.slice(6)]){openFicha(h.slice(6),null,false);return}
+ if(!$('#ficha').hidden)hideFicha();showRoom(ROOMS[h]||'')}
+let navd=false;addEventListener('hashchange',()=>{navd=true});
+function closeRoom(){if(navd&&history.length>1)history.back();else{history.replaceState(null,'',location.pathname+location.search);route()}}
 addEventListener('popstate',route);addEventListener('hashchange',route);
 
 /* ---------- clicks ---------- */
 document.addEventListener('click',e=>{if(e.target.closest('#stage'))return;
+ if(e.target.closest('[data-rclose]')){closeRoom();return}
+ const jm=e.target.closest('[data-jump]');if(jm){e.preventDefault();const t=document.querySelector(jm.getAttribute('href'));t&&t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});return}
  const g=e.target.closest('[data-go]');if(g){document.querySelector(g.dataset.go).scrollIntoView();return}
  if(e.target.closest('[data-all]')){S.q=$('#q').value;$('#cq').value=S.q;$('#sugg').hidden=true;renderCatalog();$('#catalogo').scrollIntoView();return}
  if(e.target.closest('[data-more]')){S.limit+=24;renderCatalog();return}
@@ -925,12 +1068,71 @@ document.addEventListener('pointermove',e=>{if(!fine||reduce)return;const c=e.ta
 
 /* ---------- theme ---------- */
 const root=document.documentElement;const th=store.get('theme',null);if(th)root.dataset.theme=th;
-$('#theme').addEventListener('click',e=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;const set=()=>{root.dataset.theme=dark?'light':'dark';store.set('theme',root.dataset.theme)};
+$('#theme').addEventListener('click',e=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;const set=()=>{root.dataset.theme=dark?'light':'dark';store.set('theme',root.dataset.theme);syncPrefs()};
  if(document.startViewTransition&&!reduce){root.style.setProperty('--x',e.clientX+'px');root.style.setProperty('--y',e.clientY+'px');root.classList.add('tvt');document.startViewTransition(set).finished.finally(()=>root.classList.remove('tvt'))}else set()});
+
+
+/* ---------- cuenta local: perfil, notas, preferencias, copia ---------- */
+const AV_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+let prof=store.get('profile',{});
+const initials=n=>n.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+function renderAvatar(){const n=(prof.name||'').trim();$$('[data-av]').forEach(a=>{a.innerHTML=prof.avatar?`<img src="${prof.avatar}" alt="">`:n?esc(initials(n)):AV_ICON});$('#mebtn').setAttribute('aria-label',n?`Mi espacio de ${n}`:'Mi espacio')}
+function renderProfile(){const n=(prof.name||'').trim();$('#pname').textContent=n||'Tu espacio de estudio';
+ $('#pmeta').textContent=[prof.inst,prof.sem,prof.interest].filter(Boolean).join(' · ')||'Completa tu perfil para personalizar este espacio.';
+ $('#pbio').textContent=prof.bio||'';$('#pbio').hidden=!prof.bio;
+ $('#phead').style.setProperty('--cv',prof.cover?`url("${prof.cover}")`:'');
+ const f=$('#pform');['name','inst','sem','interest','bio'].forEach(k=>f.elements[k].value=prof[k]||'');renderAvatar()}
+function saveProf(next,msg){try{localStorage.setItem('lexv2.profile',JSON.stringify(next));prof=next;renderProfile();toast(msg);return true}catch(e){toast('No hay espacio suficiente en este navegador para esa imagen');return false}}
+$('#pform').addEventListener('submit',e=>{e.preventDefault();const f=e.target,n={...prof};['name','inst','sem','interest','bio'].forEach(k=>n[k]=f.elements[k].value.trim());if(saveProf(n,'Perfil guardado'))$('#pstat').textContent='Guardado en este navegador.'});
+function shrink(file,mw,mh,q){return new Promise((ok,ko)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const r=Math.min(mw/img.width,mh/img.height,1),c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',q))};img.onerror=()=>{URL.revokeObjectURL(u);ko()};img.src=u})}
+$('#avin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{saveProf({...prof,avatar:await shrink(f,400,400,.86)},'Foto actualizada')}catch(_){toast('No se pudo leer esa imagen')}});
+$('#cvin').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{saveProf({...prof,cover:await shrink(f,1600,640,.8)},'Portada actualizada')}catch(_){toast('No se pudo leer esa imagen')}});
+$('#noimg').onclick=()=>{const n={...prof};delete n.avatar;delete n.cover;saveProf(n,'Imágenes quitadas')};
+function renderNotes(){const items=ALL.map(d=>[d,store.get('note.'+d.id,'')]).filter(([,t])=>t&&t.trim());
+ $('#mynotes').innerHTML=items.length?items.map(([d,t])=>`<div class="nt">${cvr(d)}<div><b>${esc(d.t)}</b><p>${esc(t.trim().slice(0,220))}</p></div><button class="btn ghost" data-open="${d.id}">Abrir ficha</button></div>`).join(''):'<div class="empty">Escribe una nota en la ficha de cualquier norma y aparecerá aquí.</div>'}
+function syncPrefs(){const t=root.dataset.theme||'';$$('#pth button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));const m=store.get('motion','');$$('#pmo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m))}
+function applyMotion(){const m=store.get('motion','');if(m)root.dataset.motion=m;else delete root.dataset.motion;reduce=sysReduce||m==='reduce'}
+$('#pth').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){root.dataset.theme=b.dataset.v;store.set('theme',b.dataset.v)}else{delete root.dataset.theme;try{localStorage.removeItem('lexv2.theme')}catch(_){}}syncPrefs()};
+$('#pmo').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('motion',b.dataset.v);applyMotion();syncPrefs()};
+const myKeys=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith('lexv2.'))}catch(e){return[]}};
+$('#dexp').onclick=()=>{const o={app:'Lex Studium',version:1,fecha:new Date().toISOString(),datos:Object.fromEntries(myKeys().map(k=>[k.slice(6),localStorage.getItem(k)]))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='lex-studium-mis-datos.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Copia descargada')};
+$('#dimp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='Lex Studium'||!o.datos)throw 0;Object.entries(o.datos).forEach(([k,v])=>{if(/^[\w.-]+$/.test(k)&&typeof v==='string')localStorage.setItem('lexv2.'+k,v)});toast('Copia importada');setTimeout(()=>location.reload(),700)}catch(_){toast('Ese archivo no es una copia de Lex Studium')}});
+const sure=(b,fn)=>{if(b.dataset.sure){fn();delete b.dataset.sure;b.textContent=b.dataset.t}else{b.dataset.t=b.textContent;b.dataset.sure=1;b.textContent='¿Seguro?';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=b.dataset.t}},4000)}};
+$('#dhist').onclick=e=>sure(e.currentTarget,()=>{recent=[];store.set('recent',[]);renderReads();toast('Historial borrado')});
+$('#dall').onclick=e=>sure(e.currentTarget,()=>{myKeys().forEach(k=>localStorage.removeItem(k));store.set('migrated',true);toast('Datos borrados');setTimeout(()=>location.reload(),700)});
+function renderSpace(){renderProfile();renderReads();renderNotes();syncPrefs()}
+/* Migración única desde la versión anterior (lexData, mismo sitio) */
+function migrate(){if(store.get('migrated',false))return;let old=null;try{old=JSON.parse(localStorage.getItem('lexData')||'null')}catch(e){}
+ if(old&&typeof old==='object'){const p=old.profile||{};if(!store.get('profile',null)&&Object.keys(p).length){prof={name:p.name&&p.name!=='Estudiante'?p.name:'',inst:p.institution||'',sem:p.semester||'',interest:p.interest||'',bio:p.bio||'',avatar:p.avatar||'',cover:p.cover||''};try{localStorage.setItem('lexv2.profile',JSON.stringify(prof))}catch(e){}}
+  const before=favs.size;(old.savedLaws||[]).forEach(t=>{const d=ALL.find(x=>x.ft===t);if(d)favs.add(d.id)});if(favs.size!==before)store.set('favs',[...favs])}
+ store.set('migrated',true)}
+
+/* ---------- comunidad: material publicado en materiales/ ---------- */
+const MREPO='cuentautmach-svg/lex-studium',MTYPES=/\.(pdf|docx?|pptx?|xlsx?|odt|ods|odp|txt|md|epub|zip|png|jpe?g|webp)$/i;
+const EXTC={PDF:'#a3302a',DOC:'#2b4f9e',DOCX:'#2b4f9e',ODT:'#2b4f9e',PPT:'#b45a1d',PPTX:'#b45a1d',ODP:'#b45a1d',XLS:'#2f7a4a',XLSX:'#2f7a4a',ODS:'#2f7a4a'};
+let docs=null,docsBusy=false;
+$('#propose').href=`https://github.com/${MREPO}/issues/new?`+new URLSearchParams({title:'Propuesta de material: ',body:'**Título del material:**\n\n**Materia:**\n\n**Autor o autora:**\n\n**Enlace al archivo:**\n\n- [ ] El material es mío o tengo permiso para compartirlo.\n- [ ] No contiene datos personales de terceros.'});
+const fsize=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(1)+' MB';
+const niceName=p=>p.split('/').pop().replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
+function renderDocs(){if(!docs)return;const q=norm($('#dq').value.trim());const r=docs.filter(x=>!q||norm(x.path).includes(q));
+ $('#dst').textContent=docs.length?`${r.length} de ${docs.length} ${docs.length===1?'archivo':'archivos'}`:'';
+ $('#docs').innerHTML=r.length?r.map(x=>{const ext=x.path.split('.').pop().toUpperCase(),dir=x.path.split('/').slice(1,-1).join(' · '),u=x.path.split('/').map(encodeURIComponent).join('/');
+  return `<div class="doc" style="--k:${EXTC[ext]||'#6b6e7c'}"><span class="ext">${esc(ext)}</span><b>${esc(niceName(x.path))}</b><small>${esc([dir,fsize(x.size||0)].filter(Boolean).join(' · '))}</small><div class="acts"><a class="btn ghost" href="${u}" target="_blank" rel="noopener">Abrir</a><a class="btn ghost" href="${u}" download>Descargar</a></div></div>`}).join('')
+  :`<div class="empty" style="grid-column:1/-1">${docs.length?'No hay material con esa búsqueda.':'Todavía no hay material publicado. Cuando la administración publique el primero, aparecerá aquí.'}</div>`}
+async function loadDocs(force){if(docsBusy||(docs&&!force))return renderDocs();docsBusy=true;
+ try{const c=sessionStorage.getItem('lexv2.docs');if(c&&!force){docs=JSON.parse(c);renderDocs();return}}catch(e){}
+ $('#dst').textContent='Consultando el material publicado…';$('#docs').innerHTML='';
+ try{const r=await fetch(`https://api.github.com/repos/${MREPO}/git/trees/main?recursive=1`,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw new Error('GitHub respondió '+r.status);const j=await r.json();
+  docs=(j.tree||[]).filter(x=>x.type==='blob'&&x.path.startsWith('materiales/')&&MTYPES.test(x.path)&&!/^(_|README\.)/i.test(x.path.split('/').pop())).map(x=>({path:x.path,size:x.size})).sort((a,b)=>a.path.localeCompare(b.path,'es'));
+  try{sessionStorage.setItem('lexv2.docs',JSON.stringify(docs))}catch(e){}renderDocs()}
+ catch(err){docs=null;$('#dst').textContent='';$('#docs').innerHTML=`<div class="empty" style="grid-column:1/-1">No se pudo consultar el material ahora (${esc(err.message)}). <button class="btn ghost" id="dretry" style="margin-top:12px">Reintentar</button><br><small>También puedes verlo en <a href="https://github.com/${MREPO}/tree/main/materiales" target="_blank" rel="noopener">la carpeta de GitHub</a>.</small></div>`;$('#dretry').onclick=()=>loadDocs(true)}
+ finally{docsBusy=false}}
+$('#dq').addEventListener('input',renderDocs);
+applyMotion();
 
 /* ---------- boot ---------- */
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf')renderCatalog()},150)});
-fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(cat=>{build(cat);renderHall();renderDesk();renderCols();renderCab();renderFilters();renderCatalog();renderTreatyUI();renderTreaties();renderReads();gro.observe($('#globe'));route()}).catch(err=>{$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Abre la página desde un servidor local.</p>`});
+fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(cat=>{build(cat);renderHall();renderDesk();renderCols();renderCab();renderFilters();renderCatalog();renderTreatyUI();renderTreaties();migrate();renderAvatar();renderReads();gro.observe($('#globe'));route()}).catch(err=>{$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Abre la página desde un servidor local.</p>`});
 }
 </script>
 </body>
