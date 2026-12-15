@@ -6,6 +6,7 @@
 <title>Lex Studium · Biblioteca jurídica del Ecuador</title>
 <meta name="description" content="Biblioteca jurídica digital para estudiantes de Derecho del Ecuador: la Constitución, códigos, leyes y tratados, cada uno con su ficha, sus fechas y su fuente.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<link rel="modulepreload" href="js/biblioteca.js"><link rel="modulepreload" href="js/nucleo/util.js"><link rel="modulepreload" href="js/nucleo/datos.js"><link rel="modulepreload" href="js/nucleo/etiquetas.js">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://cuentautmach-svg.github.io/lex-studium/">
 <meta property="og:type" content="website">
@@ -742,6 +743,6 @@ body{padding-bottom:72px}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/biblioteca.js"></script>
+<script type="module" src="js/biblioteca.js"></script>
 </body>
 </html>
