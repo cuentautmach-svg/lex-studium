@@ -1,7 +1,8 @@
 /* Lex Studium · núcleo de datos personales: un solo lugar para leer, guardar y validar lo que cada estudiante guarda en
    este navegador (localStorage, prefijo lexv2.). La biblioteca, el lector y las herramientas futuras usan estas mismas reglas,
    así una copia exportada desde una página siempre se puede importar en otra sin perder notas, favoritos ni colecciones. */
-export const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('lexv2.'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('lexv2.'+k,JSON.stringify(v))}catch(e){}}};
+import {store} from './util.js';
+export {store};
 /* ---------- validación de datos locales (copias importadas, migración, almacenamiento) ---------- */
 const PID=/^((art|dt|rt|dg|dr|dd|df)-\d{1,4}|d[dfgrt])$/;
 const ID_RE=/^(n\d{1,3}|t-[a-z0-9]{1,24})$/,IMG_RE=/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
@@ -26,7 +27,6 @@ const clean={
  lectorpref(v){if(!v||typeof v!=='object'||Array.isArray(v))return undefined;const r={};
   if([15,16,17,18,19,20,22,24,26].includes(v.fs))r.fs=v.fs;if(['1.45','1.62','1.8'].includes(v.lh))r.lh=v.lh;if(['serif','sans'].includes(v.fam))r.fam=v.fam;
   if(['estrecho','normal','amplio'].includes(v.ancho))r.ancho=v.ancho;if(['auto','papel','sepia','noche'].includes(v.tema))r.tema=v.tema;if(typeof v.cita==='boolean')r.cita=v.cita;return r}};
-/* normas con texto propio en el lector (lector.html?n=…) */
 /* partes de una norma en el lector: art-66, dt-5, rt-3, dg-1, dr-2, dd-1, df-1 o una disposición única (dd, df) */
 function porNorma(v,f){if(!v||typeof v!=='object'||Array.isArray(v))return undefined;const r={};Object.entries(v).slice(0,300).forEach(([k,x])=>{if(/^n\d{1,3}$/.test(k)){const c=f(x);if(c!==undefined)r[k]=c}});return r}
 const cleanEntry=(k,v)=>{if(Object.hasOwn(clean,k))return clean[k](v);const m=/^note\.(.+)$/.exec(k);if(m&&ID_RE.test(m[1])&&typeof v==='string')return v.slice(0,200000);return undefined};

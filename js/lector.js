@@ -4,8 +4,7 @@
    Lo personal se guarda solo en este navegador (localStorage, prefijo lexv2.): lectura {norma: parte}, lecturapag {norma: página},
    lectorpref, marcadores {norma: [parte]}, subrayados {norma: [tramo]}, notasart {norma: {parte: {t,f}}} y favs [norma].
    Mi espacio (index.html) muestra, exporta e importa las mismas claves. */
-import {$,$$,esc,norm,obj,hoy,fechaES,toast,enReposo} from './nucleo/util.js';
-import {store} from './nucleo/datos.js';
+import {$,$$,esc,norm,obj,hoy,fechaES,toast,enReposo,store} from './nucleo/util.js';
 import {cuerpo,lab,corto,enCita} from './nucleo/etiquetas.js';
 const root=document.documentElement;
 if(store.get('motion','')==='reduce')root.dataset.motion='reduce';

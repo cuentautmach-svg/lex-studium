@@ -50,6 +50,24 @@ npm run build:catalog   # regenera biblioteca/catalogo.json
 Los tratados de la sala internacional son una propuesta: su situación para Ecuador sigue pendiente de verificación con cada depositario. No se ha fusionado con `main`.
 
 
+## Arquitectura de la página principal y del lector
+
+Módulos ES servidos tal cual, sin compilación ni dependencias:
+
+| Archivo | Responsabilidad |
+| --- | --- |
+| `js/nucleo/util.js` | Utilidades sin dependencias (`$`, `esc`, `norm`, `toast`, `enReposo`, almacenamiento `store`) |
+| `js/nucleo/datos.js` | Validación de lo que guarda cada estudiante (`lexv2.*`) para migrar, importar y exportar; lista de textos del lector |
+| `js/nucleo/etiquetas.js` | Cómo se nombra cada parte de una norma en el lector, las citas y Mi espacio |
+| `js/biblioteca.js` | Página principal. Las secciones bajo el pliegue se construyen al acercarse, en reposo o cuando una acción las necesita |
+| `js/lector.js` | Lector de texto: pintado por bloques, índice, búsqueda, subrayados, notas, marcadores |
+| `js/lector/original.js` | Vista «Original» con PDF.js; se carga solo al abrirla |
+| `js/vendor/pdfjs/` | PDF.js 4.10.38 sin modificar |
+
+- **Añadir una norma al lector:** su texto en `biblioteca/textos/<id>.json` (scripts en `scripts/lector/`), el PDF oficial en `biblioteca/originales/<id>.pdf` y una entrada en `biblioteca/textos/indice.json`. No hace falta tocar el código.
+- **Añadir una herramienta** (simulador, jurisprudencia, anotaciones): importa de `js/nucleo/` lo que necesite y guarda sus datos con `store` bajo el prefijo `lexv2.`. Para que Mi espacio los exporte e importe, se añade su validador en `clean` (`datos.js`); una clave sin validador no se importa.
+- **Rendimiento:** solo se anima `transform` y `opacity`; el lector y la portada no construyen de golpe lo que no se ve; PDF.js pinta una página a la vez y cede el turno entre tramos.
+
 ## Página principal
 
 Desde esta versión la biblioteca visual es `index.html`. La app anterior se conserva en `anterior.html` y sigue siendo la fuente de los datos protegidos (`npm run build:catalog` regenera `biblioteca/catalogo.json` desde ella). `biblioteca.html` redirige a la página principal conservando el enlace a la ficha (`#ficha-…`). Respaldo de la versión oficial previa: rama `respaldo/version-oficial-anterior`.
