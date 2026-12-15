@@ -1,0 +1,5 @@
+PDF.js (pdfjs-dist 4.10.38, Mozilla, licencia Apache 2.0)
+https://github.com/mozilla/pdf.js · https://www.npmjs.com/package/pdfjs-dist/v/4.10.38
+Integridad del paquete npm: sha512-/Y3fcFrXEAsMjJXeL9J8+ZG9U01LbuWaYypvDW2ycW1jL269L3js3DVBjDJ0Up9Np1uqDXsDrRihHANhZOlwdQ==
+Archivos copiados sin cambios: build/pdf.min.mjs y build/pdf.worker.min.mjs (renombrados a .js para que GitHub Pages los sirva como JavaScript), standard_fonts/ y LICENSE.
+Se carga solo al abrir la vista «Original» del lector.

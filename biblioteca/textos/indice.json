@@ -1,0 +1,35 @@
+{
+ "nota": "Normas con texto en el lector. «tipo»: edicion = texto publicado por la autoridad que la expidió; facsimil = facsímil de la edición del Registro Oficial. «corte» repite lo que declara la fuente.",
+ "textos": [
+  {
+   "id": "n1",
+   "titulo": "Constitución de la República del Ecuador",
+   "tipo": "edicion",
+   "publicacion": "Registro Oficial n.º 449, 20 de octubre de 2008",
+   "corte": "Incluye las reformas aprobadas en el referéndum y consulta popular de 7 de mayo de 2011",
+   "original": "biblioteca/originales/n1.pdf",
+   "articulos": 444,
+   "otras_partes": 62
+  },
+  {
+   "id": "n3",
+   "titulo": "Código Orgánico Integral Penal (COIP)",
+   "tipo": "facsimil",
+   "publicacion": "Suplemento del Registro Oficial n.º 180, 10 de febrero de 2014",
+   "corte": "Texto original publicado; no incluye reformas posteriores",
+   "original": "biblioteca/originales/n3.pdf",
+   "articulos": 730,
+   "otras_partes": 68
+  },
+  {
+   "id": "n4",
+   "titulo": "Código Orgánico General de Procesos (COGEP)",
+   "tipo": "facsimil",
+   "publicacion": "Suplemento del Registro Oficial n.º 506, 22 de mayo de 2015",
+   "corte": "Texto original publicado; no incluye reformas posteriores",
+   "original": "biblioteca/originales/n4.pdf",
+   "articulos": 439,
+   "otras_partes": 40
+  }
+ ]
+}

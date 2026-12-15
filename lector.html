@@ -4,170 +4,441 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lector · Lex Studium</title>
-<meta name="description" content="Lector de normas de Lex Studium: índice, artículos con enlace propio, búsqueda por número o por palabras y cita de cada artículo.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta name="description" content="Lector de normas de Lex Studium: texto por artículos con índice, búsqueda, subrayado, notas y marcadores, y el documento original en PDF.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icons/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#0a0b0f" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#eceef2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121318" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf9f4" media="(prefers-color-scheme: light)">
 <script src="js/pagina.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eceef2,#0a0b0f);--bg2:light-dark(#ffffff,#111319);--ink:light-dark(#14161c,#ece8df);--mute:light-dark(#585d6a,#a0a4b2);--line:light-dark(#d3d6dd,#242731);--panel:light-dark(#f7f8fa,#14171e);--acc:light-dark(#b8341a,#ff6b4a);--gold:light-dark(#7d560f,#e6c57a);--ok:light-dark(#17693b,#56c98a);--ref:light-dark(#8a5000,#f1b450);--pend:light-dark(#5e616e,#8d90a0);--paper:light-dark(#fbf9f4,#121318);--mark:light-dark(#ffe08a,#6b5313);--fs:19px}
+/* Superficie de lectura: «papel» claro u oscuro según el tema de la biblioteca; el lector puede fijar papel, sepia o noche */
+:root{color-scheme:light dark;--bg:light-dark(#fbf9f4,#121318);--bg2:light-dark(#ffffff,#1a1c23);--ink:light-dark(#1b1a17,#e6e1d6);--mute:light-dark(#5b5a55,#a4a199);--line:light-dark(#e2ddd1,#2a2c34);--panel:light-dark(#f3efe5,#181a20);--acc:light-dark(#a8321a,#ff7a5c);--gold:light-dark(#7a560f,#e2c27a);--ref:light-dark(#8a5000,#f1b450);--q:light-dark(#ffe08a,#6b5313);--bar:light-dark(rgba(251,249,244,.96),rgba(18,19,24,.96));--fs:19px;--lh:1.62;--ancho:70ch;--sh:0 18px 50px -18px rgba(0,0,0,.45)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
+:root[data-lectura=papel]{color-scheme:light;--bg:#fbf9f4;--bg2:#fff;--ink:#1b1a17;--mute:#5b5a55;--line:#e2ddd1;--panel:#f3efe5;--acc:#a8321a;--gold:#7a560f;--ref:#8a5000;--q:#ffe08a;--bar:rgba(251,249,244,.96)}
+:root[data-lectura=sepia]{color-scheme:light;--bg:#f4ecd8;--bg2:#fbf5e6;--ink:#3a2e1d;--mute:#5f5038;--line:#ddd0b3;--panel:#ece2c9;--acc:#9a3412;--gold:#6f4e0e;--ref:#7c4a03;--q:#f6d77a;--bar:rgba(244,236,216,.96)}
+:root[data-lectura=noche]{color-scheme:dark;--bg:#101114;--bg2:#17191e;--ink:#d8d2c4;--mute:#9c988e;--line:#272930;--panel:#16181d;--acc:#f08a6c;--gold:#d8b870;--ref:#e0a44a;--q:#5e4a14;--bar:rgba(16,17,20,.96)}
+:root[data-ancho=estrecho]{--ancho:60ch}:root[data-ancho=amplio]{--ancho:84ch}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:136px}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Archivo,system-ui,sans-serif;overflow-x:clip}
+html{--ht:61px;--hb:61px;scroll-padding-top:calc(var(--ht) + var(--hb) + 10px);-webkit-text-size-adjust:100%}
+:root.foco{scroll-padding-top:28px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit;text-underline-offset:3px}
-h1,h2,h3,h4,h5{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.01em;line-height:1.15;margin:0}
-button,input{font:inherit;color:inherit}
+h1,h2,h3,h4,h5,h6{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.01em;line-height:1.15;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .skip{position:absolute;left:12px;top:10px;z-index:100;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:600}
 .skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:31}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 19px Newsreader,serif}
-.logo svg{width:28px;height:28px}
-.back{margin-left:auto;font-size:15px;color:var(--mute);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* barra superior y herramientas: fondo casi opaco, sin desenfoque (el desplazamiento no recalcula filtros) */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:calc(8px + env(safe-area-inset-top,0px)) max(4vw,14px) 8px;background:var(--bar);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 18px Newsreader,serif;flex:none}
+.logo svg{width:26px;height:26px}
+.doc{font:500 15px/1.2 Archivo,sans-serif;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s}
+.top.con-doc .doc{opacity:1}
+.back{margin-left:auto;font-size:15px;color:var(--mute);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;flex:none}
 .back:hover{color:var(--ink)}
-.head{padding:clamp(30px,5vw,60px) max(5vw,16px) 20px;background:radial-gradient(60% 90% at 20% 0,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%)}
+.head{padding:clamp(26px,4.5vw,54px) max(5vw,16px) 18px}
 .in{max-width:1180px;margin:0 auto}
-.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0 0 10px}
-.head h1{font-size:clamp(32px,4.6vw,54px);max-width:22ch}
-.src{margin:14px 0 0;color:var(--mute);font-size:15.5px;max-width:75ch}
+.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eyebrow .chip{letter-spacing:.02em;text-transform:none;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12.5px}
+.tt{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.head h1{font-size:clamp(30px,4.4vw,52px);max-width:22ch;flex:1 1 auto}
+.src{margin:14px 0 0;color:var(--mute);font-size:15.5px;max-width:78ch}
 .src a{color:var(--ink)}
-.aviso{margin:16px 0 0;max-width:75ch;border:1px solid color-mix(in srgb,var(--ref) 45%,transparent);background:color-mix(in srgb,var(--ref) 9%,transparent);border-radius:12px;padding:12px 16px;font-size:15.5px}
+.aviso{margin:14px 0 0;max-width:78ch;border:1px solid color-mix(in srgb,var(--ref) 50%,transparent);background:color-mix(in srgb,var(--ref) 10%,transparent);border-radius:12px;padding:12px 16px;font-size:15.5px}
 .aviso b{color:var(--ref)}
-.bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 65px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
-.bar .in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.sf{display:flex;flex:1 1 320px;gap:8px}
-.sf input{flex:1;min-height:44px;border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:8px 18px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:99px;padding:9px 16px;font-weight:600;font-size:15px;background:var(--ink);color:var(--bg);text-decoration:none;min-height:44px;cursor:pointer}
+.estado{margin:10px 0 0;max-width:78ch;font-size:14.5px;color:var(--mute)}
+.estado a{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:99px;padding:9px 16px;font-weight:600;font-size:15px;background:var(--ink);color:var(--bg);text-decoration:none;min-height:44px;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.ghost:hover{border-color:var(--gold)}
-.fs{display:flex;gap:4px}
-.fs .btn{min-width:44px;padding:9px 12px}
-#ib,#fsc{display:none}
-.art:focus,.h:focus,#texto:focus{outline:none}
-.res{max-width:1180px;margin:0 auto}
+.btn[aria-pressed=true]{background:color-mix(in srgb,var(--gold) 20%,transparent);border-color:var(--gold)}
+.ib{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid transparent;background:transparent;cursor:pointer;color:var(--ink);flex:none}
+.ib:hover{background:var(--panel);border-color:var(--line)}
+.ib[aria-pressed=true],.ib[aria-expanded=true]{background:color-mix(in srgb,var(--gold) 18%,transparent);border-color:color-mix(in srgb,var(--gold) 50%,transparent)}
+.cont{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 14px;margin-top:14px;font-size:15.5px;max-width:78ch}
+.bar{position:sticky;top:var(--ht);z-index:25;background:var(--bar);border-bottom:1px solid var(--line);padding:8px max(4vw,14px)}
+.bar .in{display:flex;gap:8px;align-items:center}
+.sf{display:flex;flex:1 1 300px;gap:6px;position:relative}
+.sf input{flex:1;min-height:44px;border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:8px 16px 8px 40px}
+.sf>svg{position:absolute;left:14px;top:12px;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px;flex:none}
+.seg button{border:0;background:transparent;border-radius:99px;padding:6px 14px;font-weight:600;font-size:14.5px;min-height:36px;cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grp{display:flex;gap:2px;flex:none}
+/* resultados de búsqueda */
+.res{max-width:1180px;margin:0 auto;padding:6px max(5vw,16px) 0}
 .res:empty{display:none}
-.res{padding:6px max(5vw,16px) 0}
-.rbox{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 16px;margin-top:12px}
-.rbox h2{font:600 16px Archivo,sans-serif;margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
-.rbox ol{list-style:none;margin:0;padding:0;max-height:min(46vh,420px);overflow:auto}
-.rbox li a{display:block;padding:8px 6px;border-top:1px solid var(--line);text-decoration:none;font-size:15px}
-.rbox li a:hover{background:var(--bg2)}
+.rbox{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 16px;margin-top:10px}
+.rbox h2{font:600 15.5px Archivo,sans-serif;margin:0 0 6px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.rbox h2 span{flex:1 1 220px}
+.rbox ol{list-style:none;margin:0;padding:0;max-height:min(46vh,420px);overflow:auto;overscroll-behavior:contain}
+.rbox li a,.rbox li button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 6px;border-top:1px solid var(--line);text-decoration:none;font-size:15px;cursor:pointer}
+.rbox li a:hover,.rbox li button:hover{background:var(--bg2)}
+.rbox li a[aria-current=true]{background:color-mix(in srgb,var(--gold) 14%,transparent)}
 .rbox li b{font-weight:600;margin-right:6px}
 .rbox li span{color:var(--mute)}
-mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
-.cont{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:15.5px}
-.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,60px);padding:18px max(5vw,16px) 80px;max-width:calc(1180px + 10vw);margin:0 auto}
-.toc{position:sticky;top:150px;align-self:start;max-height:calc(100vh - 170px);overflow:auto;font-size:14px;padding-right:6px;scrollbar-width:thin}
+mark{background:var(--q);color:inherit;border-radius:3px;padding:0 1px}
+/* estructura */
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:clamp(24px,4vw,64px);padding:20px max(5vw,16px) 120px;max-width:calc(1180px + 10vw);margin:0 auto}
+.toc{position:sticky;top:calc(var(--ht) + var(--hb) + 12px);align-self:start;max-height:calc(100vh - var(--ht) - var(--hb) - 24px);overflow:auto;font-size:14px;padding:2px 6px 20px 2px;scrollbar-width:thin;overscroll-behavior:contain}
 .toc h2{font:600 13px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:4px 0 8px}
+.toc .tf{width:100%;min-height:40px;border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:6px 12px;margin-bottom:8px;font-size:14px}
 .toc ul{list-style:none;margin:0;padding:0}
-.toc ul ul{padding-left:12px;border-left:1px solid var(--line);margin-left:6px}
-.toc a{display:block;text-decoration:none;color:var(--mute);padding:4px 8px;border-radius:6px;line-height:1.35}
+.toc ul ul{padding-left:12px;border-left:1px solid var(--line);margin-left:11px;display:none}
+.toc li.ab>ul,.toc.filtrado ul ul{display:block}
+.toc .it{display:flex;align-items:flex-start;gap:2px}
+.toc .tg{flex:none;width:22px;height:30px;display:grid;place-items:center;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:6px;padding:0}
+.toc .tg svg{width:14px;height:14px;transition:transform .2s}
+.toc li.ab>.it .tg svg{transform:rotate(90deg)}
+.toc .tg.v{visibility:hidden}
+.toc a{display:block;flex:1;text-decoration:none;color:var(--mute);padding:5px 8px;border-radius:6px;line-height:1.35}
 .toc a:hover{color:var(--ink);background:var(--panel)}
 .toc a[aria-current=true]{color:var(--ink);background:color-mix(in srgb,var(--gold) 16%,transparent)}
 .toc a small{display:block;font-size:12.5px}
-.toc .l1>a{color:var(--ink);font-weight:600;margin-top:6px}
-#texto{font:400 var(--fs)/1.62 Newsreader,Georgia,serif;max-width:72ch}
-#texto .h{scroll-margin-top:140px}
-#texto .h1{font-size:1.45em;margin:42px 0 6px;padding-top:22px;border-top:2px solid var(--ink);text-align:center}
-#texto .h1 small,#texto .h2 small,#texto .h3 small,#texto .h4 small{display:block;font:600 12.5px Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
-#texto .h2{font-size:1.22em;margin:34px 0 4px;text-align:center}
-#texto .h3{font-size:1.08em;margin:26px 0 2px;text-align:center;font-style:italic}
-#texto .h4{font-size:1em;margin:20px 0 2px;text-align:center}
+.toc .l1>.it>a{color:var(--ink);font-weight:600}
+.toc li[hidden]{display:none}
+.may{font-variant-caps:all-small-caps;letter-spacing:.03em}
+.toc .x{display:none;justify-content:space-between;align-items:center;margin-bottom:6px}
+/* texto */
+#texto{font:400 var(--fs)/var(--lh) Newsreader,Georgia,serif;max-width:var(--ancho);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+:root[data-fam=sans] #texto{font-family:Archivo,system-ui,sans-serif;font-size:calc(var(--fs) * .93)}
+
+#texto .h1{font-size:1.4em;margin:44px 0 8px;padding-top:22px;border-top:2px solid var(--ink);text-align:center}
+#texto small.r{display:block;font:600 12.5px Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+#texto .h2{font-size:1.24em;margin:36px 0 6px;text-align:center}
+#texto .h3{font-size:1.1em;margin:28px 0 4px;text-align:center}
+#texto .h4{font-size:1.02em;margin:22px 0 2px;text-align:center;font-style:italic}
+#texto .h5{font-size:1em;margin:20px 0 2px;text-align:center;font-style:italic}
 #texto>.h:first-child{margin-top:0}
-.art{padding:14px 0 10px;border-top:1px solid var(--line);position:relative}
-.art:target,.art.on{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 13%,transparent),transparent 70%);margin-left:-14px;padding-left:14px;border-radius:4px}
-.art p{margin:0 0 .55em}
+.art{padding:14px 0 10px;border-top:1px solid var(--line);position:relative;content-visibility:auto;contain-intrinsic-size:auto 240px;transition:opacity .3s}
+.art:focus,.h:focus,#texto:focus{outline:none}
+.art.on,.art:target{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 12%,transparent),transparent 70%);margin-left:-14px;padding-left:14px;border-radius:4px}
+.art.bm::before{content:"";position:absolute;left:-22px;top:14px;width:10px;height:22px;background:var(--acc);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.art p{margin:0 0 .6em}
 .art .li{padding-left:1.6em;text-indent:-1.6em}
-.an{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 4px!important}
-.an a{font:700 15px Archivo,sans-serif;text-decoration:none;color:var(--acc);letter-spacing:.01em}
-.an a:hover{text-decoration:underline}
-.tools{margin-left:auto;display:flex;gap:4px}
-.tools button{border:1px solid transparent;background:transparent;border-radius:99px;padding:4px 10px;font:500 13px Archivo,sans-serif;color:var(--mute);cursor:pointer;min-height:34px}
-.tools button:hover,.tools button:focus-visible{border-color:var(--line);color:var(--ink);background:var(--panel)}
+.an{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-family:Archivo,sans-serif}
+.an .num{font:700 15px Archivo,sans-serif;text-decoration:none;color:var(--acc);letter-spacing:.01em;white-space:nowrap}
+.an .num:hover{text-decoration:underline}
+.an .epi{font:italic 500 calc(var(--fs) * .95)/1.3 Newsreader,serif;color:var(--ink);flex:1}
+.an .acts{margin-left:auto;display:flex;gap:2px;flex:none}
+.an .acts button{width:36px;height:36px;display:grid;place-items:center;border:1px solid transparent;background:transparent;border-radius:10px;cursor:pointer;color:var(--mute)}
+.an .acts button:hover,.an .acts button:focus-visible{border-color:var(--line);color:var(--ink);background:var(--panel)}
+.an .acts button[aria-pressed=true]{color:var(--acc)}
+.an .acts button[aria-pressed=true] svg{fill:currentColor}
+.an .acts svg{width:18px;height:18px}
 .nota{font:400 14px/1.5 Archivo,sans-serif;color:var(--mute);border-left:2px solid var(--ref);padding-left:10px;margin:6px 0 4px!important}
+.anots{margin:10px 0 4px;display:grid;gap:8px;font:400 15px/1.5 Archivo,sans-serif}
+.anot{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 12px}
+.anot q{display:block;font:italic 400 15px/1.45 Newsreader,serif;color:var(--mute);border-left:3px solid var(--hc,var(--gold));padding-left:8px;margin-bottom:6px;quotes:none}
+.anot p{margin:0;white-space:pre-wrap}
+.anot .ed{border:0;background:none;color:var(--acc);font-weight:600;font-size:14px;cursor:pointer;padding:6px 0 0;min-height:32px}
+/* subrayados */
+mark.hl{color:inherit;border-radius:2px;padding:0;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.c-am{--hc:#e2b100;background:rgba(255,206,0,.36)}
+.c-ve{--hc:#2f9e5b;background:rgba(66,190,110,.3)}
+.c-az{--hc:#3478d4;background:rgba(80,150,255,.28)}
+.c-ro{--hc:#d0457f;background:rgba(255,100,160,.28)}
+mark.hl.nn{text-decoration:underline dotted var(--hc);text-decoration-thickness:2px;text-underline-offset:4px}
+mark.hl mark{background:var(--q)}
 .anexo{margin-top:46px;padding-top:20px;border-top:2px solid var(--ink);font:400 15.5px/1.55 Archivo,sans-serif}
 .anexo h2{font-size:24px;margin-bottom:8px}
 .anexo p{color:var(--mute);max-width:70ch}
-.anexo ol{padding-left:22px}
 .msg{padding:30px 0;font-size:17px}
-.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;transition:.2s;pointer-events:none;z-index:60;max-width:calc(100vw - 32px)}
+/* barra de selección y menú de acciones */
+.flot{position:fixed;left:0;top:0;z-index:70;display:flex;gap:4px;align-items:center;background:var(--ink);color:var(--bg);border-radius:14px;padding:5px;box-shadow:var(--sh);opacity:0;visibility:hidden;transform:translate3d(var(--x,0),var(--y,0),0) scale(.96);transition:opacity .14s,transform .14s,visibility 0s .14s}
+.flot.on{opacity:1;visibility:visible;transform:translate3d(var(--x,0),var(--y,0),0);transition:opacity .14s,transform .14s}
+.flot button{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:inherit;border-radius:10px;padding:0 10px;min-height:38px;min-width:38px;justify-content:center;font-weight:600;font-size:14px;cursor:pointer}
+.flot button:hover,.flot button:focus-visible{background:color-mix(in srgb,var(--bg) 16%,transparent)}
+.flot .sw{width:38px;padding:0}
+.flot .sw i{width:20px;height:20px;border-radius:50%;background:var(--hc);display:block;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--bg) 35%,transparent)}
+.flot .sw[aria-pressed=true] i{box-shadow:0 0 0 2px var(--bg)}
+.flot .sep{width:1px;height:24px;background:color-mix(in srgb,var(--bg) 25%,transparent);margin:0 2px}
+.menu{position:fixed;left:0;top:0;z-index:70;min-width:240px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--sh);transform:translate3d(var(--x,0),var(--y,0),0)}
+.menu[hidden]{display:none}
+.menu button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;border-radius:9px;padding:10px 12px;font-size:15px;cursor:pointer;text-align:left;min-height:44px}
+.menu button:hover,.menu button:focus-visible{background:var(--panel)}
+.menu small{margin-left:auto;color:var(--mute)}
+/* paneles laterales (marcas y ajustes) */
+.panel{position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(420px,100vw);background:var(--bg2);border-left:1px solid var(--line);box-shadow:var(--sh);display:flex;flex-direction:column;transform:translate3d(104%,0,0);visibility:hidden;transition:transform .32s cubic-bezier(.32,.72,0,1),visibility 0s .32s}
+.panel.on{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.32,.72,0,1)}
+.panel header{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px 18px;border-bottom:1px solid var(--line)}
+.panel header h2{font-size:22px;flex:1}
+.panel .pb{overflow:auto;padding:14px 18px calc(24px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain;flex:1}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lista li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:4px;background:var(--bg)}
+.lista a{font-weight:600;text-decoration:none}
+.lista a:hover{text-decoration:underline}
+.lista q{font:italic 15px/1.45 Newsreader,serif;color:var(--mute);border-left:3px solid var(--hc,var(--line));padding-left:8px;quotes:none}
+.lista p{margin:0;font-size:14.5px;white-space:pre-wrap}
+.lista .fila{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.lista .x{border:0;background:none;color:var(--mute);font-size:13.5px;cursor:pointer;min-height:32px;padding:0 4px}
+.lista .x:hover{color:var(--acc)}
+.vacio{color:var(--mute);font-size:15px}
+.ajuste{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ajuste>b{font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.ajuste .seg{width:max-content;max-width:100%;flex-wrap:wrap}
+.tam{display:flex;align-items:center;gap:10px}
+.tam output{min-width:4ch;text-align:center;font-weight:600}
+.temas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.temas button{border:1px solid var(--line);border-radius:12px;padding:10px 4px;cursor:pointer;font-size:13.5px;font-weight:600;display:grid;gap:6px;justify-items:center;min-height:44px}
+.temas button i{width:28px;height:20px;border-radius:6px;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.temas button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc)}
+.atajos{font-size:14px;color:var(--mute);margin:0;padding-left:18px}
+.atajos kbd{font:600 12.5px Archivo,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--ink)}
+.velo{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.28);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.velo.on{opacity:1;visibility:visible;transition:opacity .25s}
+/* nota */
+dialog.nd{border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--ink);padding:0;width:min(560px,calc(100vw - 24px));box-shadow:var(--sh)}
+dialog.nd::backdrop{background:rgba(0,0,0,.4)}
+.nd form{display:grid;gap:12px;padding:18px}
+.nd h2{font-size:22px}
+.nd q{font:italic 15.5px/1.45 Newsreader,serif;color:var(--mute);border-left:3px solid var(--hc,var(--gold));padding-left:10px;quotes:none;max-height:120px;overflow:auto}
+.nd textarea{min-height:150px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px;resize:vertical;font:16px/1.5 Archivo,sans-serif}
+.nd .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.nd .row .izq{margin-right:auto}
+/* progreso */
+.prog{position:fixed;left:0;right:0;bottom:0;z-index:24;background:var(--bar);border-top:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:4px max(3vw,10px) calc(4px + env(safe-area-inset-bottom,0px));font-size:14px;transition:transform .25s}
+.prog .loc{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.prog .loc b{color:var(--ink);font-weight:600}
+.prog .ln{position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--acc);transform-origin:0 50%;transform:scaleX(var(--p,0))}
+/* documento original (PDF) */
+.pdfv[hidden]{display:none}
+.pbar{position:sticky;top:calc(var(--ht) + var(--hb) + 6px);z-index:20;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:4px 6px;margin:0 auto 14px;width:max-content;max-width:100%}
+.pbar label{display:flex;align-items:center;gap:6px;font-size:14.5px}
+.pbar input{width:4.2em;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);text-align:center}
+.pbar .zv{min-width:4.2em;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.pbar .sep{width:1px;height:24px;background:var(--line)}
+.pbar a.ib{text-decoration:none}
+.pscroll{overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
+.pages{display:flex;flex-direction:column;align-items:center;gap:16px;width:max-content;min-width:100%}
+:root.v-orig .wrap{grid-template-columns:minmax(0,1fr)}
+:root.v-orig .toc,:root.v-orig #ib{display:none}
+.pg{position:relative;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18),0 10px 30px -14px rgba(0,0,0,.35);border-radius:2px;overflow:hidden;contain:strict}
+.pg canvas{position:absolute;inset:0;width:100%;height:100%}
+.pg .n{position:absolute;right:8px;bottom:6px;font:600 12px Archivo;color:#666;background:rgba(255,255,255,.85);border-radius:6px;padding:1px 6px}
+:root[data-lectura=noche] .pg canvas{filter:invert(.9) hue-rotate(180deg)}
+.pmsg{max-width:60ch;margin:30px auto;text-align:center;color:var(--mute)}
+.textLayer{position:absolute;text-align:initial;inset:0;overflow:clip;opacity:1;line-height:1;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;caret-color:CanvasText;z-index:0}
+.textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
+.textLayer > :not(.markedContent),.textLayer .markedContent span:not(.markedContent){z-index:1}
+.textLayer span.markedContent{top:0;height:0}
+.textLayer ::selection{background:rgba(0,90,255,.25)}
+.textLayer br::selection{background:transparent}
+.textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:0;cursor:default;user-select:none}
+.textLayer.selecting .endOfContent{top:0}
+.textLayer span.hit{background:rgba(255,200,0,.45);border-radius:2px}
+/* modo concentración */
+:root.foco .top,:root.foco .head,:root.foco .bar,:root.foco .toc,:root.foco footer,:root.foco .res{display:none}
+:root.foco .wrap{grid-template-columns:minmax(0,1fr);padding-top:clamp(30px,8vh,90px)}
+:root.foco #texto{margin:0 auto}
+:root.foco .art:not(.actual){opacity:.45}
+:root.foco .prog{transform:translateY(calc(100% - 3px))}
+:root.foco .prog:hover,:root.foco .prog:focus-within{transform:none}
+.salir{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;z-index:40;display:none;gap:4px;background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:4px;transition:opacity .4s}
+:root.foco .salir{display:flex}
+:root.foco.quieto .salir{opacity:.08}
+.salir:hover,.salir:focus-within{opacity:1!important}
+/* llegada desde la biblioteca: el lector aparece sobre el mismo papel en el que terminó la apertura del libro */
+html.llega::after{content:"";position:fixed;inset:0;z-index:200;background:var(--bg);pointer-events:none;animation:velo-fuera .45s ease-out 2.5s forwards}
+html.llega.listo::after{animation:velo-fuera2 .45s ease-out .05s forwards}
+html.llega.listo .head .in,html.llega.listo .wrap{animation:sube .6s cubic-bezier(.23,1,.32,1) backwards}
+@keyframes velo-fuera{to{opacity:0;visibility:hidden}}
+@keyframes velo-fuera2{to{opacity:0;visibility:hidden}}
+@keyframes sube{from{opacity:0;transform:translate3d(0,14px,0)}}
+.toast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;transition:opacity .2s,transform .2s;pointer-events:none;z-index:90;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) calc(24px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:14px}
-@media(max-width:900px){
- html{scroll-padding-top:128px}
+footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) calc(70px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:14px}
+@media(hover:hover) and (pointer:fine){.an .acts{opacity:.55;transition:opacity .15s}.art:hover .an .acts,.an .acts:focus-within{opacity:1}}
+@media(max-width:1000px){
  .wrap{grid-template-columns:minmax(0,1fr);padding-top:8px}
- #ib{display:inline-flex}
- .toc{display:none;position:fixed;inset:auto 0 0 0;top:auto;max-height:72vh;z-index:50;background:var(--bg2);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -20px 60px rgba(0,0,0,.35)}
- .toc.open{display:block}
- .toc .x{display:flex}
- .toc .dk{display:none}
- .bar{top:calc(env(safe-area-inset-top,0px) + 65px)}
+ .toc{display:block;position:fixed;inset:auto 0 0 0;top:auto;max-height:78vh;z-index:60;background:var(--bg2);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:var(--sh);transform:translate3d(0,104%,0);visibility:hidden;transition:transform .32s cubic-bezier(.32,.72,0,1),visibility 0s .32s}
+ .toc.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.32,.72,0,1)}
+ .toc .x{display:flex}.toc .dk{display:none}
+ .art.bm::before{left:-12px}
 }
-.toc .x{display:none;justify-content:space-between;align-items:center;margin-bottom:6px}
-@media(max-width:640px){
- :root{--fs:18px}
- .back{font-size:14px}
- .tools button{padding:4px 8px}
- .art:target,.art.on{margin-left:-8px;padding-left:8px}
- .bar .in{flex-wrap:nowrap;gap:8px}.sf{flex:1 1 auto}.sf .btn,.fs{display:none}#fsc{display:inline-flex;min-width:44px;padding:9px 12px}#ib{padding:9px 14px}
- .sf input{padding:8px 14px}
+@media(min-width:1001px){#ib{display:none}}
+@media(max-width:720px){
+ .top{gap:10px}.logo span{display:none}
+ .bar .in{flex-wrap:wrap;row-gap:6px}
+ .sf{flex:1 1 100%;order:-1}
+ .seg button{padding:6px 11px}
+ .an .acts button{width:34px;height:34px}
+ .head h1{font-size:30px}
 }
-@media print{.top,.bar,.toc,.tools,.res,footer,.cont{display:none!important}.wrap{display:block}#texto{max-width:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0s!important}}
+:root[data-motion=reduce] *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+@media print{.top,.bar,.toc,.an .acts,.res,footer,.cont,.prog,.salir,.flot,.menu,.panel,.pdfv{display:none!important}.wrap{display:block}#texto{max-width:none}.art{content-visibility:visible}}
 </style>
 </head>
 <body>
-<header class="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ind" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></symbol>
+  <symbol id="i-bus" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+  <symbol id="i-aa" viewBox="0 0 24 24"><path d="M3 19 8.5 5l5.5 14M5.2 14h6.6M15 19l3-8 3 8M16 16.5h4"/></symbol>
+  <symbol id="i-marca" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4-6 4z"/></symbol>
+  <symbol id="i-marcas" viewBox="0 0 24 24"><path d="M7 3.5h10v15l-5-3.4-5 3.4z"/><path d="M4 7v13.5l3-2"/></symbol>
+  <symbol id="i-nota" viewBox="0 0 24 24"><path d="M5 4.5h14v10l-5 5H5z"/><path d="M14 19.5v-5h5M8 9h8M8 12.5h5"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol>
+  <symbol id="i-cita" viewBox="0 0 24 24"><path d="M5 17.5c2.6-1 4-3.2 4-6.5V6.5H5V11h3M13 17.5c2.6-1 4-3.2 4-6.5V6.5h-4V11h3"/></symbol>
+  <symbol id="i-copia" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+  <symbol id="i-enlace" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3.5h8l4.5 4.5v12.5H6z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h6"/></symbol>
+  <symbol id="i-foco" viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-pant" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+  <symbol id="i-ant" viewBox="0 0 24 24"><path d="M15 5.5 8.5 12l6.5 6.5"/></symbol>
+  <symbol id="i-sig" viewBox="0 0 24 24"><path d="M9 5.5 15.5 12 9 18.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-fav" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></symbol>
+  <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-mas2" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-ancho" viewBox="0 0 24 24"><path d="M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3"/></symbol>
+  <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-texto" viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h14M5 18h9"/></symbol>
+  <symbol id="i-borrar" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7"/></symbol>
+</svg>
+<header class="top" id="top">
   <a class="skip" href="#texto">Ir al texto</a>
   <a class="logo" href="./" aria-label="Lex Studium, volver a la biblioteca">
     <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="6" height="21" rx="1.2" fill="#c99a3a"/><rect x="10" y="3" width="5" height="24" rx="1.2" fill="#1B2A6B"/><rect x="16.5" y="7" width="5" height="20" rx="1.2" fill="#8E2150" transform="rotate(-9 19 27)"/><rect x="2" y="27" width="28" height="2.6" fill="currentColor"/></svg>
-    Lex Studium
+    <span>Lex Studium</span>
   </a>
-  <a class="back" id="volver" href="./">← Ficha de la norma</a>
+  <span class="doc" id="doc" aria-hidden="true"></span>
+  <a class="back" id="volver" href="./">Ficha de la norma</a>
 </header>
 
 <section class="head" aria-labelledby="tit"><div class="in">
-  <p class="eyebrow">Lector</p>
-  <h1 id="tit">Cargando el texto…</h1>
+  <p class="eyebrow"><span>Lector</span><span class="chip" id="chip" hidden></span></p>
+  <div class="tt">
+    <h1 id="tit">Cargando el texto…</h1>
+    <button class="btn ghost" type="button" id="fav" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-fav"/></svg><span>Guardar en favoritos</span></button>
+  </div>
   <p class="src" id="src"></p>
   <p class="aviso" id="aviso" hidden></p>
+  <p class="estado" id="estado" hidden></p>
   <noscript><p class="aviso">El lector necesita JavaScript para mostrar el texto. Puedes abrir el documento original desde la ficha de la norma.</p></noscript>
 </div></section>
 
 <section class="bar" aria-label="Herramientas de lectura"><div class="in">
+  <button class="ib" id="ib" type="button" aria-controls="toc" aria-expanded="false" aria-label="Índice"><svg class="i" aria-hidden="true"><use href="#i-ind"/></svg></button>
   <form class="sf" id="sf" role="search">
-    <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Número de artículo o palabras (ej.: 66, «transitoria 5», debido proceso)" aria-label="Buscar en el texto por número de artículo o por palabras">
-    <button class="btn">Buscar</button>
+    <svg class="i" aria-hidden="true"><use href="#i-bus"/></svg>
+    <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Artículo o palabras: 66, transitoria 5, debido proceso" aria-label="Buscar en este documento por número de artículo o por palabras">
   </form>
-  <button class="btn ghost" id="ib" type="button" aria-controls="toc" aria-expanded="false">Índice</button>
-  <button class="btn ghost" id="fsc" type="button" aria-label="Cambiar el tamaño del texto">Aa</button>
-  <div class="fs" role="group" aria-label="Tamaño del texto">
-    <button class="btn ghost" type="button" data-fs="-1" aria-label="Reducir el tamaño del texto">A−</button>
-    <button class="btn ghost" type="button" data-fs="1" aria-label="Aumentar el tamaño del texto">A+</button>
+  <div class="seg" role="group" aria-label="Vista">
+    <button type="button" data-vista="texto" aria-pressed="true">Texto</button>
+    <button type="button" data-vista="original" aria-pressed="false" id="vorig">Original</button>
+  </div>
+  <div class="grp">
+    <button class="ib" type="button" id="bAa" aria-controls="ajustes" aria-expanded="false" aria-label="Ajustes de lectura"><svg class="i" aria-hidden="true"><use href="#i-aa"/></svg></button>
+    <button class="ib" type="button" id="bMarcas" aria-controls="marcas" aria-expanded="false" aria-label="Marcadores, subrayados y notas"><svg class="i" aria-hidden="true"><use href="#i-marcas"/></svg></button>
+    <button class="ib" type="button" id="bFoco" aria-pressed="false" aria-label="Modo concentración"><svg class="i" aria-hidden="true"><use href="#i-foco"/></svg></button>
+    <button class="ib" type="button" id="bPant" aria-pressed="false" aria-label="Pantalla completa" hidden><svg class="i" aria-hidden="true"><use href="#i-pant"/></svg></button>
   </div>
 </div></section>
 <section class="res" id="res" aria-live="polite" aria-label="Resultados de la búsqueda"></section>
 
-<div class="wrap">
+<div class="wrap" id="wrap">
   <nav class="toc" id="toc" aria-label="Índice de la norma">
-    <div class="x"><h2>Índice</h2><button class="btn ghost" type="button" id="tx">Cerrar</button></div>
+    <div class="x"><h2>Índice</h2><button class="ib" type="button" id="tx" aria-label="Cerrar el índice"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <h2 class="dk">Índice</h2>
+    <input class="tf" id="tf" type="search" autocomplete="off" placeholder="Filtrar el índice" aria-label="Filtrar el índice">
     <ul id="tocl"></ul>
   </nav>
-  <main id="texto" tabindex="-1"><p class="msg">Cargando…</p></main>
+  <div class="lect">
+    <main id="texto" tabindex="-1"><p class="msg">Cargando…</p></main>
+    <section class="pdfv" id="pdfv" hidden aria-label="Documento original">
+      <div class="pbar" role="toolbar" aria-label="Navegación del documento original">
+        <button class="ib" type="button" id="pPrev" aria-label="Página anterior"><svg class="i" aria-hidden="true"><use href="#i-ant"/></svg></button>
+        <label>Página <input id="pgi" inputmode="numeric" autocomplete="off" aria-label="Número de página"> <span>de <span id="pgn">…</span></span></label>
+        <button class="ib" type="button" id="pNext" aria-label="Página siguiente"><svg class="i" aria-hidden="true"><use href="#i-sig"/></svg></button>
+        <span class="sep" aria-hidden="true"></span>
+        <button class="ib" type="button" id="zMenos" aria-label="Alejar"><svg class="i" aria-hidden="true"><use href="#i-menos"/></svg></button>
+        <span class="zv" id="zv" aria-live="polite">100 %</span>
+        <button class="ib" type="button" id="zMas" aria-label="Acercar"><svg class="i" aria-hidden="true"><use href="#i-mas2"/></svg></button>
+        <button class="ib" type="button" id="zAj" aria-label="Ajustar al ancho"><svg class="i" aria-hidden="true"><use href="#i-ancho"/></svg></button>
+        <span class="sep" aria-hidden="true"></span>
+        <button class="ib" type="button" id="aTexto" aria-label="Leer esta página como texto"><svg class="i" aria-hidden="true"><use href="#i-texto"/></svg></button>
+        <a class="ib" id="pDesc" href="#" download aria-label="Descargar el PDF original"><svg class="i" aria-hidden="true"><use href="#i-bajar"/></svg></a>
+      </div>
+      <div class="pscroll" id="pscroll"><div class="pages" id="pages"><p class="pmsg">Cargando el documento original…</p></div></div>
+    </section>
+  </div>
 </div>
+
+<nav class="prog" id="prog" aria-label="Progreso de lectura">
+  <span class="ln" aria-hidden="true"></span>
+  <button class="ib" type="button" id="gPrev" aria-label="Parte anterior"><svg class="i" aria-hidden="true"><use href="#i-ant"/></svg></button>
+  <span class="loc" id="loc" aria-live="off"></span>
+  <button class="ib" type="button" id="gNext" aria-label="Parte siguiente"><svg class="i" aria-hidden="true"><use href="#i-sig"/></svg></button>
+</nav>
+<div class="salir" role="group" aria-label="Modo concentración">
+  <button class="ib" type="button" data-fs="-1" aria-label="Reducir el texto"><svg class="i" aria-hidden="true"><use href="#i-menos"/></svg></button>
+  <button class="ib" type="button" data-fs="1" aria-label="Aumentar el texto"><svg class="i" aria-hidden="true"><use href="#i-mas2"/></svg></button>
+  <button class="ib" type="button" id="fSalir" aria-label="Salir del modo concentración"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+</div>
+
+<div class="velo" id="velo"></div>
+<aside class="panel" id="ajustes" aria-labelledby="ajt" tabindex="-1">
+  <header><h2 id="ajt">Lectura</h2><button class="ib" type="button" data-cerrar aria-label="Cerrar los ajustes"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <div class="pb">
+    <div class="ajuste"><b>Tamaño del texto</b><div class="tam"><button class="ib" type="button" data-fs="-1" aria-label="Reducir el texto"><svg class="i" aria-hidden="true"><use href="#i-menos"/></svg></button><output id="fsv">19 px</output><button class="ib" type="button" data-fs="1" aria-label="Aumentar el texto"><svg class="i" aria-hidden="true"><use href="#i-mas2"/></svg></button></div></div>
+    <div class="ajuste"><b>Tipografía</b><div class="seg" data-pref="fam"><button type="button" data-v="serif">Serif</button><button type="button" data-v="sans">Sin serifa</button></div></div>
+    <div class="ajuste"><b>Interlineado</b><div class="seg" data-pref="lh"><button type="button" data-v="1.45">Compacto</button><button type="button" data-v="1.62">Normal</button><button type="button" data-v="1.8">Amplio</button></div></div>
+    <div class="ajuste"><b>Ancho de la columna</b><div class="seg" data-pref="ancho"><button type="button" data-v="estrecho">Estrecho</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="amplio">Amplio</button></div></div>
+    <div class="ajuste"><b>Tema de lectura</b><div class="temas" data-pref="tema">
+      <button type="button" data-v="auto"><i style="background:linear-gradient(135deg,#fbf9f4 50%,#121318 50%)"></i>Automático</button>
+      <button type="button" data-v="papel"><i style="background:#fbf9f4"></i>Papel</button>
+      <button type="button" data-v="sepia"><i style="background:#f4ecd8"></i>Sepia</button>
+      <button type="button" data-v="noche"><i style="background:#101114"></i>Noche</button>
+    </div></div>
+    <div class="ajuste"><label class="chk"><input type="checkbox" id="pcita"> <span>Al copiar texto, añadir la cita de la norma y el enlace al artículo</span></label></div>
+    <div class="ajuste" style="border:0"><b>Atajos de teclado</b>
+      <ul class="atajos"><li><kbd>/</kbd> buscar · <kbd>i</kbd> índice</li><li><kbd>[</kbd> <kbd>]</kbd> parte o página anterior y siguiente</li><li><kbd>m</kbd> marcador en la parte actual · <kbd>c</kbd> concentración</li><li><kbd>Esc</kbd> cerrar o salir</li></ul></div>
+  </div>
+</aside>
+<aside class="panel" id="marcas" aria-labelledby="mrt" tabindex="-1">
+  <header><h2 id="mrt">Mis marcas</h2><button class="ib" type="button" data-cerrar aria-label="Cerrar mis marcas"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <div class="pb">
+    <div class="seg tabs" role="group" aria-label="Tipo de marca"><button type="button" data-tab="bm" aria-pressed="true">Marcadores</button><button type="button" data-tab="sb" aria-pressed="false">Subrayados y notas</button></div>
+    <div id="mlist"></div>
+    <p class="vacio" style="margin-top:16px">Todo se guarda solo en este navegador y aparece también en <a href="./#espacio">Mi espacio</a>. Puedes llevarlo a otro navegador con la copia de datos de Mi espacio.</p>
+  </div>
+</aside>
+
+<div class="flot" id="selbar" role="toolbar" aria-label="Texto seleccionado">
+  <button class="sw c-am" type="button" data-c="am" aria-label="Subrayar en amarillo"><i></i></button>
+  <button class="sw c-ve" type="button" data-c="ve" aria-label="Subrayar en verde"><i></i></button>
+  <button class="sw c-az" type="button" data-c="az" aria-label="Subrayar en azul"><i></i></button>
+  <button class="sw c-ro" type="button" data-c="ro" aria-label="Subrayar en rosa"><i></i></button>
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" data-sa="nota"><svg class="i" aria-hidden="true"><use href="#i-nota"/></svg>Nota</button>
+  <button type="button" data-sa="copiar"><svg class="i" aria-hidden="true"><use href="#i-copia"/></svg>Copiar</button>
+  <button type="button" data-sa="quitar" hidden><svg class="i" aria-hidden="true"><use href="#i-borrar"/></svg>Quitar</button>
+</div>
+<div class="menu" id="menu" role="menu" hidden></div>
+<dialog class="nd" id="nd" aria-labelledby="ndt">
+  <form method="dialog" id="ndf">
+    <h2 id="ndt">Nota</h2>
+    <q id="ndq" hidden></q>
+    <label class="vh" for="ndx">Texto de la nota</label>
+    <textarea id="ndx" maxlength="20000" placeholder="Escribe tu nota: interpretación, relación con otras normas, dudas para clase…"></textarea>
+    <div class="row"><button class="btn ghost izq" type="button" id="ndb">Eliminar</button><button class="btn ghost" value="cancel" formnovalidate>Cancelar</button><button class="btn" value="ok" id="ndok">Guardar</button></div>
+  </form>
+</dialog>
 
 <footer><div class="in">Lex Studium · <a href="./">Biblioteca</a> · <a href="metodologia.html">Metodología y aviso legal</a> · <a href="https://github.com/cuentautmach-svg/lex-studium/issues/new?template=error-en-ficha.yml" target="_blank" rel="noopener">Reportar un error</a></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

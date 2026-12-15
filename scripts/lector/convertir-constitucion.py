@@ -2,6 +2,7 @@
 
 Uso (fuera de línea; requiere pdftotext de Poppler en la computadora que convierte; el sitio no lo usa):
   python3 scripts/lector/convertir-constitucion.py constitucion.pdf biblioteca/textos/n1.json
+  python3 scripts/lector/paginar.py constitucion.pdf biblioteca/textos/n1.json   (páginas del PDF)
 
 Fuente: https://www.asambleanacional.gob.ec/sites/default/files/constituciondelarepublicadelecuador-incluyereformas-consultapopular7demayo.pdf
 (texto con las reformas de la consulta popular de 7 de mayo de 2011; no incluye enmiendas posteriores).
@@ -139,6 +140,7 @@ out = {
                'documento': 'https://www.asambleanacional.gob.ec/sites/default/files/constituciondelarepublicadelecuador-incluyereformas-consultapopular7demayo.pdf',
                'publicacion': 'Registro Oficial n.º 449, 20 de octubre de 2008',
                'corte': 'Incluye las reformas aprobadas en el referéndum y consulta popular de 7 de mayo de 2011',
+               'tipo': 'edicion', 'original': 'biblioteca/originales/n1.pdf',
                'aviso': 'Este texto no incorpora las enmiendas publicadas en 2021 (Tercer Suplemento del Registro Oficial n.º 377) y 2024 (Tercer Suplemento n.º 568). Para citar, contrasta con el Registro Oficial.'},
     'partes': partes, 'notas_pie': pie, 'notas_anexo': anexo}
 json.dump(out, open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
