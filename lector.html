@@ -6,6 +6,7 @@
 <title>Lector · Lex Studium</title>
 <meta name="description" content="Lector de normas de Lex Studium: texto por artículos con índice, búsqueda, subrayado, notas y marcadores, y el documento original en PDF.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<link rel="modulepreload" href="js/lector.js"><link rel="modulepreload" href="js/nucleo/util.js"><link rel="modulepreload" href="js/nucleo/datos.js"><link rel="modulepreload" href="js/nucleo/etiquetas.js">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -472,6 +473,6 @@ footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) calc(70px + e
 
 <footer><div class="in">Lex Studium · <a href="./">Biblioteca</a> · <a href="metodologia.html">Metodología y aviso legal</a> · <a href="https://github.com/cuentautmach-svg/lex-studium/issues/new?template=error-en-ficha.yml" target="_blank" rel="noopener">Reportar un error</a></div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/lector.js"></script>
+<script type="module" src="js/lector.js"></script>
 </body>
 </html>

@@ -642,13 +642,17 @@ const SECC={colecciones:renderCols,materias:renderCab,catalogo:()=>{renderFilter
  tratados:()=>{renderTreatyUI();renderTreaties();gro.observe($('#globe'));gvis.observe($('#globe'))}};
 const hechas=new Set(),ORDEN=Object.keys(SECC);
 function asegurar(id){const i=ORDEN.indexOf(id);if(i<0)return;for(const k of ORDEN.slice(0,i+1))if(!hechas.has(k)){hechas.add(k);secIO.unobserve($('#'+k));SECC[k]()}}
-const secIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)asegurar(e.target.id)}),{rootMargin:'900px 0px'});
+const pausa=()=>window.scheduler&&scheduler.yield?scheduler.yield():new Promise(r=>setTimeout(r,0));
+/* al acercarse, una sección por tarea: el navegador puede pintar y responder entre una y otra */
+let meta=-1,enCurso=false;
+async function hasta(i){meta=Math.max(meta,i);if(enCurso)return;enCurso=true;
+ for(let k;(k=ORDEN.findIndex(x=>!hechas.has(x)))>-1&&k<=meta;){asegurar(ORDEN[k]);await pausa()}enCurso=false}
+const secIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)hasta(ORDEN.indexOf(e.target.id))}),{rootMargin:'900px 0px'});
 const catalogo=()=>hechas.has('catalogo')?renderCatalog():asegurar('catalogo');
 function diferir(){ORDEN.forEach(k=>secIO.observe($('#'+k)));const sig=()=>{const k=ORDEN.find(x=>!hechas.has(x));if(k){asegurar(k);enReposo(sig,1500)}};enReposo(sig,1500)}
 /* un enlace interno a una sección diferida la construye antes de que el navegador desplace la página */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a&&SECC[a.getAttribute('href').slice(1)])asegurar(a.getAttribute('href').slice(1))},true);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf'&&hechas.has('catalogo'))renderCatalog()},150)});
 Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos()]).then(async([cat,ver,tx])=>{TEXTOS=tx;build(cat,ver);migrate();renderHall();renderDesk();renderAvatar();
- const pause=()=>window.scheduler&&scheduler.yield?scheduler.yield():new Promise(r=>setTimeout(r,0));
  const h=location.hash.slice(1);if(SECC[h]){asegurar(h);$('#'+h).scrollIntoView()}
- await pause();diferir();route()}).catch(err=>{$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Abre la página desde un servidor local.</p>`});
+ await pausa();diferir();route()}).catch(err=>{$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Abre la página desde un servidor local.</p>`});
