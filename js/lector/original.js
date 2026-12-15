@@ -22,11 +22,13 @@ function cargar(){if(!carga)carga=(async()=>{
   try{pdf=await pdfjs.getDocument({url:ORIG,isEvalSupported:false,enableXfa:false,standardFontDataUrl:VENDOR+'standard_fonts/'}).promise}
   catch(e){fallo('No se pudo abrir el documento original.');carga=null;throw e}
   $('#pgn').textContent=pdf.numPages;$('#pgi').setAttribute('aria-label',`Número de página, de 1 a ${pdf.numPages}`);
-  base=(await pdf.getPage(1)).getViewport({scale:1});maquetar()})();return carga}
+  base=(await pdf.getPage(1)).getViewport({scale:1})})();return carga}
 /* n: página pedida (enlace o «continuar»); si no hay, la última leída */
 async function abrir(n){const ini=n||(pdf?pagAct:(ctx.mio('lecturapag')[id]||1));
  try{await cargar()}catch(e){return}
- irPagina(ini)}
+ /* si mientras cargaba el PDF se volvió al texto, no se toca nada: ni la dirección, ni el rótulo, ni el desplazamiento */
+ if(!enVista())return;
+ if(!maquetado())maquetar();irPagina(ini)}
 
 /* ---------- velocidad de desplazamiento: con la página lanzada no se pinta ---------- */
 let tMov=0,yMov=scrollY,vel=0;
@@ -36,8 +38,10 @@ const deprisa=()=>performance.now()-tMov<120&&vel>1.2;
 
 /* ---------- páginas: cajas del tamaño correcto; solo se pintan las cercanas a la vista y se liberan las lejanas ---------- */
 const anchoUtil=()=>Math.min($('#pscroll').clientWidth,1000);
-function maquetar(){
- const w=Math.round(anchoUtil()*zoom),h=Math.round(base.height*w/base.width);
+/* con el visor oculto el ancho es 0: maquetar entonces dejaría todas las páginas en 0×0, todas «a la vista», y se pintaría el documento entero */
+const maquetado=()=>pgs.length>0&&Math.abs(anchoUtil()*zoom-parseFloat(pgs[0].style.width))<=4;
+function maquetar(){const ancho=anchoUtil();if(!ancho)return;
+ const w=Math.round(ancho*zoom),h=Math.round(base.height*w/base.width);
  const zp=Math.round(zoom*100)+' %';$('#zv').textContent=zp;$('#zv').setAttribute('aria-label',`Zoom ${zp}. Ajustar al ancho`);
  if(!pgs.length){let s='';for(let i=1;i<=pdf.numPages;i++)s+=`<div class="pg" id="pagina-${i}" data-p="${i}" role="img" aria-label="Página ${i} de ${pdf.numPages}"><span class="n" aria-hidden="true">${i}</span></div>`;$('#pages').innerHTML=s;pgs=$$('#pages .pg')}
  /* al cambiar el zoom, la imagen anterior se estira mientras se pinta la nueva: nunca queda una página en blanco */
@@ -54,10 +58,11 @@ function maquetar(){
 /* ---------- cola de pintado ---------- */
 let ocupado=false,espera=0;
 function encolar(n){if(pintadas.has(n))return;cola.add(n);bombear()}
-function bombear(){if(ocupado||espera||!cola.size)return;
+function bombear(){if(ocupado||espera||!cola.size||!enVista())return;
  if(deprisa()){espera=setTimeout(()=>{espera=0;bombear()},120);return}
  let n=0,d=1e9;cola.forEach(k=>{const x=Math.abs(k-pagAct);if(x<d){d=x;n=k}});cola.delete(n);
  ocupado=true;pintar(n).finally(()=>{ocupado=false;bombear()})}
+const soltar=cv=>{if(cv){cv.width=cv.height=0;cv.remove()}};
 /* entre tramo y tramo de PDF.js se cede el turno; si la página va lanzada, se espera a que frene */
 const ceder=seguir=>{const paso=()=>deprisa()?setTimeout(paso,100):seguir();setTimeout(paso,0)};
 
@@ -68,7 +73,7 @@ async function pintar(n){if(pintadas.has(n))return;const el=pgs[n-1],tarea={canc
   const cel=movil.matches,tope=cel?6e6:16e6;let dpr=Math.min(cel?3:2,devicePixelRatio||1);const mp=vp1.width*vp1.height*(css*dpr)**2;if(mp>tope)dpr*=Math.sqrt(tope/mp);
   const vp=page.getViewport({scale:css*dpr}),cv=document.createElement('canvas');cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);
   const rt=page.render({canvasContext:cv.getContext('2d',{alpha:false}),viewport:vp});rt.onContinue=ceder;tarea.cancel=()=>rt.cancel();
-  await rt.promise;if(pintadas.get(n)!==tarea)return;el.querySelector('canvas')?.remove();el.prepend(cv);tarea.cancel=null;
+  await rt.promise;if(pintadas.get(n)!==tarea){soltar(cv);return}soltar(el.querySelector('canvas'));el.prepend(cv);tarea.cancel=null;
   enReposo(()=>capaTexto(n,page,css,tarea),1500);
  }catch(e){if(pintadas.get(n)===tarea)pintadas.delete(n)}}
 async function capaTexto(n,page,css,tarea){if(pintadas.get(n)!==tarea)return;const el=pgs[n-1];
@@ -76,24 +81,24 @@ async function capaTexto(n,page,css,tarea){if(pintadas.get(n)!==tarea)return;con
   const capa=new pdfjs.TextLayer({textContentSource:page.streamTextContent(),container:tl,viewport:page.getViewport({scale:css})});tarea.cancel=()=>capa.cancel();
   await capa.render();if(pintadas.get(n)!==tarea)return;el.querySelector('.textLayer')?.remove();el.append(tl);tarea.cancel=null;if(busq)resaltar(n)}
  catch(e){}}
-function despintar(n){cola.delete(n);const t=pintadas.get(n);if(t){try{t.cancel?.()}catch(_){}pintadas.delete(n)}const el=pgs[n-1];el.querySelector('canvas')?.remove();el.querySelector('.textLayer')?.remove()}
+function despintar(n){cola.delete(n);const t=pintadas.get(n);if(t){try{t.cancel?.()}catch(_){}pintadas.delete(n)}const el=pgs[n-1];soltar(el.querySelector('canvas'));el.querySelector('.textLayer')?.remove()}
 
 /* ---------- navegación y zoom ---------- */
-function irPagina(n,suave){if(!pdf){cargar().then(()=>irPagina(n,suave),()=>{});return}
+function irPagina(n,suave){if(!pdf){abrir(n);return}if(!pgs.length)return;
  n=Math.max(1,Math.min(pdf.numPages,n|0||1));pagAct=n;$('#pgi').value=n;loc(n);
  ctx.salto();pgs[n-1].scrollIntoView({block:'start',behavior:suave&&!ctx.reduce()?'smooth':'instant'});
  history.replaceState(null,'',`?n=${id}&vista=original#pagina-${n}`)}
 $('#pPrev').addEventListener('click',()=>irPagina(pagAct-1));$('#pNext').addEventListener('click',()=>irPagina(pagAct+1));
 $('#pgi').addEventListener('change',e=>irPagina(+e.target.value));
 /* zoom con un punto fijo: lo que está bajo los dedos (o en el centro de la pantalla) se queda en su sitio */
-function setZoom(z,fx=innerWidth/2,fy=innerHeight*.4,forzar){if(!pdf)return;z=Math.max(ZS[0],Math.min(ZS[ZS.length-1],Math.round(z*100)/100));if(z===zoom&&!forzar)return;
+function setZoom(z,fx=innerWidth/2,fy=innerHeight*.4,forzar){if(!pdf||!pgs.length)return;z=Math.max(ZS[0],Math.min(ZS[ZS.length-1],Math.round(z*100)/100));if(z===zoom&&!forzar)return;
  const el=document.elementFromPoint(fx,fy)?.closest('.pg')||pgs[pagAct-1],r=el.getBoundingClientRect(),rx=(fx-r.left)/r.width,ry=(fy-r.top)/r.height;
  zoom=z;ctx.salto();maquetar();
  const r2=el.getBoundingClientRect(),sc=$('#pscroll');scrollBy(0,r2.top+ry*r2.height-fy);sc.scrollLeft+=r2.left+rx*r2.width-fx}
 $('#zMas').addEventListener('click',()=>setZoom(ZS.find(z=>z>zoom+.001)||zoom));
 $('#zMenos').addEventListener('click',()=>setZoom([...ZS].reverse().find(z=>z<zoom-.001)||zoom));
 $('#zAj').addEventListener('click',()=>setZoom(1));$('#zv').addEventListener('click',()=>setZoom(1));
-let rz;addEventListener('resize',()=>{if(!pdf||!enVista())return;clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(anchoUtil()*zoom-parseFloat(pgs[0].style.width))>4)setZoom(zoom,undefined,undefined,true)},250)});
+let rz;addEventListener('resize',()=>{if(!pdf||!enVista()||!pgs.length)return;clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(anchoUtil()*zoom-parseFloat(pgs[0].style.width))>4)setZoom(zoom,undefined,undefined,true)},250)});
 
 /* ---------- búsqueda: el texto de cada página se extrae una vez y se listan las páginas con coincidencias ---------- */
 async function buscar(raw){try{await cargar()}catch(e){return}

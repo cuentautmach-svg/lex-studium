@@ -126,7 +126,11 @@ function indexar(){const cur=[];PARTES.forEach((p,i)=>{BLK[p.id]=Math.floor(i/BL
   if(p.tipo==='h'){cur[p.nivel]=p.id;cur.length=p.nivel+1;HS[p.id]=cur.filter(Boolean)}else HEAD[p.id]=cur.filter(Boolean)});
  nBloques=Math.ceil(PARTES.length/BLQ)}
 const hHTML=p=>{const n=Math.min(p.nivel+1,6);return `<h${n} class="h h${p.nivel}" id="${p.id}" tabindex="-1">${p.nombre?`<small class="r">${esc(p.rotulo)}</small>${nombreH(p)}`:esc(p.rotulo)}</h${n}>`};
-function bloque(b,A){let h='';for(const p of PARTES.slice(b*BLQ,(b+1)*BLQ))h+=p.tipo==='h'?hHTML(p):`<article class="art${A.bm.has(p.id)?' bm':''}" id="${p.id}" tabindex="-1" aria-labelledby="l-${p.id}">${artHTML(p,null,A)}</article>`;return h}
+/* cada bloque es un contenedor con content-visibility:auto: fuera de la vista, el navegador no calcula ni el estilo ni la maquetación
+   de sus partes. Volver a mostrar el texto (desde «Original», al cambiar la letra) cuesta así unos pocos bloques y no el documento entero.
+   La altura estimada de un bloque aún no pintado suma la de sus partes (artículo: 240 px y su relleno; título: unos 70 px). */
+function bloque(b,A){let h='',alto=0;for(const p of PARTES.slice(b*BLQ,(b+1)*BLQ)){if(p.tipo==='h'){h+=hHTML(p);alto+=70}else{h+=`<article class="art${A.bm.has(p.id)?' bm':''}" id="${p.id}" tabindex="-1" aria-labelledby="l-${p.id}">${artHTML(p,null,A)}</article>`;alto+=265}}
+ return `<div class="blq" style="contain-intrinsic-size:auto ${alto}px">${h}</div>`}
 function anexo(){const an=Object.entries(D.notas_anexo||{});
  return an.length?`<section class="anexo" aria-labelledby="anx"><h2 id="anx">Evolución normativa</h2><p>Notas que el documento original incluye al final sobre las reformas incorporadas.</p><ol>${an.map(([k,v])=>`<li value="${esc(k)}">${esc(v)}</li>`).join('')}</ol></section>`:''}
 function pintarHasta(b){if(b<hechos||hechos>=nBloques)return;const A=anot();let h='';
@@ -405,10 +409,13 @@ function marcarActual(pid){if(pid===actual||!BY[pid])return;document.getElementB
 /* el artículo actual es el primero visible bajo las barras fijas (entre ellas y la mitad de la pantalla). Se busca por bisección
    sobre las posiciones de los artículos (unas diez lecturas) una vez por fotograma de desplazamiento: vigilar cada artículo con un
    IntersectionObserver obliga al navegador a calcular cientos de intersecciones en cada fotograma y no escalaría a miles. */
-let pendA=false;const artsDOM=document.getElementsByClassName('art');
-function detectar(){pendA=false;const a=artsDOM,n=a.length;if(vista!=='texto'||!n)return;
- let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi)>>1;if(a[m].getBoundingClientRect().bottom>ALTO)hi=m;else lo=m+1}
- const r=a[lo].getBoundingClientRect();if(r.bottom>ALTO&&r.top<innerHeight/2)marcarActual(a[lo].id)}
+let pendA=false;const blqs=document.getElementsByClassName('blq');
+function detectar(){pendA=false;const B=blqs,nb=B.length;if(vista!=='texto'||!nb)return;
+ /* primero el bloque que cruza la línea de las barras (los bloques lejanos no se maquetan) y luego el artículo dentro de él */
+ let lo=0,hi=nb-1;while(lo<hi){const m=(lo+hi)>>1;if(B[m].getBoundingClientRect().bottom>ALTO)hi=m;else lo=m+1}
+ for(let k=lo;k<nb;k++){const a=B[k].getElementsByClassName('art'),n=a.length;if(!n)continue;
+  let i=0,j=n-1;while(i<j){const m=(i+j)>>1;if(a[m].getBoundingClientRect().bottom>ALTO)j=m;else i=m+1}
+  const r=a[i].getBoundingClientRect();if(r.bottom<=ALTO)continue;if(r.top<innerHeight/2)marcarActual(a[i].id);return}}
 /* y una vez más cuando se detiene: los artículos que acaban de entrar en la vista se pintan y cambian de altura */
 let tA;const observar=()=>{if(!pendA){pendA=true;requestAnimationFrame(detectar)}clearTimeout(tA);tA=setTimeout(detectar,150)};
 addEventListener('scroll',observar,{passive:true});
@@ -442,7 +449,7 @@ function setVista(v,inicial,pag){if((v===vista&&!inicial)||(v==='original'&&!ORI
  if(v==='original'){const pd=inicial&&/^#pagina-(\d+)$/.exec(location.hash),n=pag||(pd?+pd[1]:0);
   history.replaceState(null,'',`?n=${id}&vista=original${n?'#pagina-'+n:''}`);original().then(o=>o.abrir(n),()=>{})}
  else{history.replaceState(null,'',`?n=${id}${actual?'#'+actual:''}`);const el=actual&&document.getElementById(actual);
-  if(el){el.scrollIntoView({block:'start',behavior:'instant'});const p=BY[actual];$('#loc').innerHTML=`<b>${esc(lab(p))}</b>`;actual=null;marcarActual(p.id)}else scrollTo(0,yTexto)}
+  if(el){el.scrollIntoView({block:'start',behavior:'instant'});const p=BY[actual];$('#loc').innerHTML=`<b>${esc(lab(p))}</b>`;actual=null;marcarActual(p.id)}else{$('#loc').textContent='';scrollTo(0,yTexto);observar()}}
 }
 function irPagina(n,suave){if(vista!=='original'){setVista('original',false,n);return}original().then(o=>o.irPagina(n,suave),()=>{})}
 /* «Leer como texto»: lleva a la última parte que empieza en esta página o antes */

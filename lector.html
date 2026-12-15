@@ -121,7 +121,10 @@ mark{background:var(--q);color:inherit;border-radius:3px;padding:0 1px}
 #texto .h3{font-size:1.1em;margin:28px 0 4px;text-align:center}
 #texto .h4{font-size:1.02em;margin:22px 0 2px;text-align:center;font-style:italic}
 #texto .h5{font-size:1em;margin:20px 0 2px;text-align:center;font-style:italic}
-#texto>.h:first-child{margin-top:0}
+#texto>.blq:first-child>.h:first-child{margin-top:0}
+/* bloques de 40 partes (js/lector.js): fuera de la vista no se calculan ni su estilo ni su maquetación. Su contenido se recorta en el borde
+   del bloque: el margen interior, compensado por fuera, deja sitio al resaltado del artículo (.art.on sobresale 14 px a la izquierda) */
+.blq{content-visibility:auto;margin-inline:-14px;padding-inline:14px}
 .art{padding:14px 0 10px;border-top:1px solid var(--line);position:relative;content-visibility:auto;contain-intrinsic-size:auto 240px;transition:opacity .3s}
 .art:focus,.h:focus,#texto:focus{outline:none}
 .art.on,.art:target{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 12%,transparent),transparent 70%);margin-left:-14px;padding-left:14px;border-radius:4px}
@@ -306,7 +309,7 @@ footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) calc(70px + e
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0s!important}}
 :root[data-motion=reduce] *{transition-duration:.01ms!important;animation-duration:.01ms!important}
-@media print{.top,.bar,.toc,.an .acts,.res,footer,.cont,.prog,.salir,.flot,.menu,.panel,.pdfv{display:none!important}.wrap{display:block}#texto{max-width:none}.art{content-visibility:visible}}
+@media print{.top,.bar,.toc,.an .acts,.res,footer,.cont,.prog,.salir,.flot,.menu,.panel,.pdfv{display:none!important}.wrap{display:block}#texto{max-width:none}.blq,.art{content-visibility:visible}}
 </style>
 </head>
 <body>

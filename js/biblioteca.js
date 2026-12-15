@@ -267,7 +267,7 @@ function renderDesk(){
 const tip=$('#tip');
 function showTip(el){const d=byId[el.dataset.id];if(!d)return;const r=el.getBoundingClientRect();tip.innerHTML=`<b>${esc(d.t)}</b>${esc(d.org?ORGN[d.org]:d.area+' · '+d.ty)}`;tip.style.transform=`translate3d(${Math.round(Math.min(innerWidth-140,Math.max(140,r.left+r.width/2)))}px,${Math.round(r.top-4)}px,0)`;tip.classList.add('on')}
 document.addEventListener('pointerover',e=>{const s=e.target.closest('.hall .sp');if(s&&fine)showTip(s);else if(!e.target.closest('.tip'))tip.classList.remove('on')});
-document.addEventListener('focusin',e=>{const s=e.target.closest('.hall .sp');if(s)showTip(s);else tip.classList.remove('on')});
+document.addEventListener('focusin',e=>{const s=e.target.closest('.hall .sp');if(s&&(fine||s.matches(':focus-visible')))showTip(s);else tip.classList.remove('on')});
 addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});
 
 /* ---------- stage: pull the book out of the shelf ---------- */
@@ -278,7 +278,9 @@ function bookEl(d,spEl,W,H,T){const p=pal(d),sp=spEl?spEl.cloneNode(true):null;
  el.innerHTML=`<div class="f front">${cvr(d)}<div class="inner"><small>Lex Studium · ${esc(d.org?ORGN[d.org]:d.area)}</small><span>${esc(d.t)}</span><small>${esc(d.ty)}</small></div></div><div class="f back"></div><div class="f spine"></div><div class="f pr"></div><div class="f pt"></div><div class="f pb"></div>`;
  const face=el.querySelector('.spine');if(sp){sp.classList.remove('out','lean');sp.removeAttribute('data-spine');sp.tabIndex=-1;const sw=parseFloat(spEl.style.getPropertyValue('--w')),sh=parseFloat(spEl.style.getPropertyValue('--h'));sp.style.transform=`scale(${T/sw},${H/sh})`;face.appendChild(sp)}else face.style.background=p.c;return el}
 function info(d){const sp=split(d);return `<small>${esc(d.org?ORGN[d.org]:d.area)} · ${esc(d.ty)}</small><h2>${esc(d.t)}</h2>${d.desc?`<p>${esc(d.desc)}</p>`:''}<dl class="meta">${d.edition?`<dt>Edición</dt><dd>${esc(d.edition)}</dd>`:''}${d.url?`<dt>Fuente</dt><dd>${esc(host(d.url))}</dd>`:''}${d.ad?`<dt>Adopción</dt><dd>${fmt(d.ad)}, ${esc(d.pl)}</dd><dt>Ecuador</dt><dd>Situación pendiente de verificación</dd>`:''}</dl><div class="row2">${TEXTOS.includes(d.id)?`<a class="btn light" id="sread" href="lector.html?n=${d.id}">Leer la norma</a>`:''}<button class="btn${TEXTOS.includes(d.id)?' ghost':' light'}" id="sopen">Abrir la ficha <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="btn ghost" id="sback">Devolver al estante</button></div><div class="nav2"><button class="round" id="sprev" aria-label="Libro anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><button class="round" id="snext" aria-label="Libro siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></div>`}
-let fly=null,phase='',queued=0;
+let fly=null,phase='',queued=0,curZona='#inicio',cerrarTras=false;
+/* el estante puede volver a pintarse con el libro fuera (cambio de ancho de la ventana): su lomo se busca de nuevo por el identificador */
+const lomo=sp=>!sp||sp.isConnected?sp:document.querySelector(`${curZona} .sp[data-id="${CSS.escape(sp.dataset.id)}"]`);
 /* El libro se anima con la Web Animations API sobre transform y opacity, que corren en el compositor. Fases: in (sale del estante),
    shown, swap (cambia de libro), out (vuelve), open (se abre la ficha). Cualquier fase de movimiento puede interrumpirse: se toma la
    transformación visible en ese instante y la animación siguiente parte de ahí, sin saltos. */
@@ -286,7 +288,7 @@ const EASE_OUT='cubic-bezier(.23,1,.32,1)',EASE_IO='cubic-bezier(.4,0,.2,1)';
 const nowT=el=>{const t=getComputedStyle(el).transform;return t==='none'?'':t};
 const halt=(...els)=>els.forEach(el=>el&&el.getAnimations().forEach(a=>a.cancel()));
 const geo=f=>({left:parseFloat(f.style.left),top:parseFloat(f.style.top),width:parseFloat(f.style.width),height:parseFloat(f.style.height)});
-function present(spEl){if(phase)return;phase='in';busy=true;tip.classList.remove('on');const d=byId[spEl.dataset.id];cur=d;curSpine=spEl;
+function present(spEl){if(phase)return;phase='in';busy=true;cerrarTras=false;tip.classList.remove('on');const d=byId[spEl.dataset.id];cur=d;curSpine=spEl;curZona=spEl.closest('#results')?'#results':'#inicio';
  const {W,H}=dims();const sr=spEl.getBoundingClientRect();const s=sr.height/H;const T=Math.max(22,Math.min(80,sr.width/s));
  stage.hidden=false;$('#slot').style.cssText=`--W:${W}px;--H:${H}px`;$('#sinfo').innerHTML=info(d);
  const tr=$('#slot').getBoundingClientRect();const f=document.createElement('div');f.className='fly';f.style.cssText=`left:${tr.left}px;top:${tr.top}px;width:${W}px;height:${H}px`;
@@ -298,8 +300,9 @@ function present(spEl){if(phase)return;phase='in';busy=true;tip.classList.remove
  bk.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(90deg)',offset:.2},{transform:'rotateY(-22deg) rotateX(3deg)'}],{duration:820,easing:EASE_OUT,fill:'both'}).finished.then(()=>{if(fly===f&&phase==='in')settle()},()=>{})}
 /* El libro ya está en pantalla: ahora sí se vuelve inerte lo de abajo (recalcular el estilo de toda la página al empezar la animación la detenía) */
 function settle(){phase='shown';busy=false;stage.classList.add('foco');syncInert();const b=$('#sopen');if(b&&!stage.hidden)b.focus({preventScroll:true});if(queued){const q=queued;queued=0;step(q)}}
-function unstage(back=true){if(!fly||phase==='out'||phase==='open'||phase==='swap')return Promise.resolve();
- const f=fly,bk=f.querySelector('.bk'),sp=curSpine,from=phase;phase='out';busy=true;queued=0;stage.classList.remove('on','foco');tip.classList.remove('on');
+function unstage(back=true){if(phase==='swap'){cerrarTras=true;return Promise.resolve()}
+ if(!fly||phase==='out'||phase==='open')return Promise.resolve();
+ const f=fly,bk=f.querySelector('.bk'),sp=curSpine=lomo(curSpine),from=phase;phase='out';busy=true;queued=0;stage.classList.remove('on','foco');tip.classList.remove('on');
  const done=()=>{f.remove();if(fly===f)fly=null;sp&&sp.classList.remove('out');stage.hidden=true;busy=false;phase='';syncInert();refocus(sp)};
  if(!back||reduce||!sp){halt(f,bk);done();return Promise.resolve()}
  const fa=f.getAnimations()[0],p=from==='in'&&fa?Math.min(1,(fa.currentTime||0)/820):1;
@@ -307,17 +310,19 @@ function unstage(back=true){if(!fly||phase==='out'||phase==='open'||phase==='swa
  const sr=sp.getBoundingClientRect(),fr=geo(f),W=fr.width,H=fr.height,s=sr.height/H;const dx=sr.left+sr.width/2-(fr.left+W/2),dy=sr.top+sr.height/2-(fr.top+H/2);
  const dur=Math.round(620*Math.max(.45,p));
  f.animate([{transform:m0||'translate(0,0) scale(1)'},{transform:`translate(${dx}px,${dy-34}px) scale(${s*1.04})`,offset:.78},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:dur,easing:EASE_IO,fill:'both'});
- return bk.animate([{transform:b0||'rotateY(-22deg) rotateX(3deg)'},{transform:'rotateY(90deg)',offset:.75},{transform:'rotateY(90deg)'}],{duration:dur,easing:EASE_IO,fill:'both'}).finished.then(done,()=>{})}
+ return bk.animate([{transform:b0||'rotateY(-22deg) rotateX(3deg)'},{transform:'rotateY(90deg)',offset:.75},{transform:'rotateY(90deg)'}],{duration:dur,easing:EASE_IO,fill:'both'}).finished.then(done,()=>{if(fly===f&&phase==='out')done()})}
 /* Cambiar de libro: el actual sale desde donde esté (aunque siga llegando) y entra el siguiente. Si se pulsa varias veces seguidas,
    se acumulan los pasos y se presenta directamente el libro final. */
-function step(dir){if(!curSpine||!fly||phase==='out'||phase==='open')return;
+function step(dir){curSpine=lomo(curSpine);if(!curSpine||!fly||phase==='out'||phase==='open')return;
  if(phase==='swap'){queued+=dir;return}
  const f=fly,bk=f.querySelector('.bk');phase='swap';busy=true;queued=0;stage.classList.remove('foco');
  const m0=nowT(f),b0=nowT(bk);halt(f,bk);if(b0)bk.style.transform=b0;
- const all=$$('.hall .sp'),i=all.indexOf(curSpine),W=geo(f).width;curSpine.classList.remove('out');
- const go=()=>{f.remove();if(fly===f)fly=null;busy=false;phase='';const k=dir+queued;queued=0;const nx=all[((i+k)%all.length+all.length)%all.length];nx.scrollIntoView({block:'nearest',inline:'nearest'});present(nx)};
+ const all=[...$(curZona).querySelectorAll('.sp')],i=all.indexOf(curSpine),W=geo(f).width;curSpine.classList.remove('out');
+ const go=()=>{f.remove();if(fly===f)fly=null;busy=false;phase='';
+  if(cerrarTras){cerrarTras=false;queued=0;stage.classList.remove('on','foco');stage.hidden=true;syncInert();refocus(curSpine);return}
+  const k=dir+queued;queued=0;const nx=all[((i+k)%all.length+all.length)%all.length];nx.scrollIntoView({block:'nearest',inline:'nearest'});present(nx)};
  if(reduce){go();return}
- f.animate([{transform:m0||'none',opacity:1},{transform:`${m0} translateX(${-dir*W*.6}px)`,opacity:0}],{duration:220,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).finished.then(go,()=>{})}
+ f.animate([{transform:m0||'none',opacity:1},{transform:`${m0} translateX(${-dir*W*.6}px)`,opacity:0}],{duration:220,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).finished.then(go,()=>{if(fly===f&&phase==='swap')go()})}
 function openFromStage(){if(!fly||!(phase==='in'||phase==='shown'))return;const d=cur,f=fly,bk=f.querySelector('.bk');phase='open';busy=true;queued=0;
  const front=f.querySelector('.front'),T=parseFloat(bk.style.getPropertyValue('--T'));
  const fin=()=>{f.remove();if(fly===f)fly=null;curSpine&&curSpine.classList.remove('out');stage.hidden=true;stage.classList.remove('on','foco');busy=false;phase='';openFicha.ret=curSpine;openFicha(d.id,null)};
@@ -325,7 +330,7 @@ function openFromStage(){if(!fly||!(phase==='in'||phase==='shown'))return;const 
  const m0=nowT(f),b0=nowT(bk);halt(f,bk);if(b0)bk.style.transform=b0;
  stage.classList.remove('on','foco');
  front.animate([{transform:`translateZ(${T/2}px) rotateY(0)`},{transform:`translateZ(${T/2}px) rotateY(-150deg)`}],{duration:520,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'});
- f.animate([{opacity:1,transform:m0||'none'},{opacity:1,offset:.6},{opacity:0,transform:`${m0} scale(1.06)`}],{duration:560,easing:'ease-in',fill:'forwards'}).finished.then(fin,()=>{});
+ f.animate([{opacity:1,transform:m0||'none'},{opacity:1,offset:.6},{opacity:0,transform:`${m0} scale(1.06)`}],{duration:560,easing:'ease-in',fill:'forwards'}).finished.then(fin,()=>{if(fly===f&&phase==='open')fin()});
  /* La ficha se construye mientras el libro se abre: esa animación corre en el compositor, así que el trabajo del hilo principal no la frena */
  requestAnimationFrame(()=>preFicha(d.id))}
 /* Con el libro en el escenario, la rueda y el gesto táctil no desplazan la página de fondo (sin tocar overflow del body, que obligaba a recalcular el layout) */
@@ -367,7 +372,8 @@ function renderCatalog(){const r=filtered(),nat=r.filter(d=>d.n).length;
  const vis=S.view==='shelf'?r:r.slice(0,S.limit),more=r.length>vis.length?`<div class="more"><button class="btn ghost" data-more>Ver ${Math.min(24,r.length-vis.length)} más de ${r.length-vis.length}</button></div>`:'';
  if(S.view==='grid')out.innerHTML=`<div class="grid">${vis.map(card).join('')}</div>${more}`;
  else if(S.view==='list')out.innerHTML=`<div class="list">${vis.map(d=>`<button class="lr" data-open="${d.id}">${cvr(d)}<div><b>${esc(d.t)}</b><small>${esc(d.ab||'')}${d.ab&&(d.edition||d.org)?' · ':''}${esc(d.org||(d.edition?'Edición '+d.edition:''))}</small></div><span class="mm" style="--k:${pal(d).c}"><i></i><span>${esc(d.org?'Internacional':d.area)}</span></span><small class="ty">${esc(d.ty)}</small></button>`).join('')}</div>${more}`;
- else{queueMicrotask(()=>rove($('#results')));const per=innerWidth>=1100?12:innerWidth>=761?9:6;let rows='';for(let i=0;i<r.length;i+=per){const g=r.slice(i,i+per);rows+=shelfRow(g,[...new Set(g.map(d=>d.org?'Internacional':d.area))].slice(0,3).join(' · '),i)}out.innerHTML=`<div class="room">${rows}</div>`}}
+ else{queueMicrotask(()=>rove($('#results')));const per=ultPer=porFila();let rows='';for(let i=0;i<r.length;i+=per){const g=r.slice(i,i+per);rows+=shelfRow(g,[...new Set(g.map(d=>d.org?'Internacional':d.area))].slice(0,3).join(' · '),i)}out.innerHTML=`<div class="estanteria">${rows}</div>`}}
+const porFila=()=>innerWidth>=1100?12:innerWidth>=761?9:6;let ultPer=0;
 function renderFilters(){$('#mchips').innerHTML=`<button class="chip" data-area="all" aria-pressed="true">Todas</button>`+Object.keys(AREA).map(a=>`<button class="chip" data-area="${a}" style="--k:${AREA[a].c}" aria-pressed="false"><i></i>${esc(a)}</button>`).join('');
  $('#ctype').innerHTML='<option value="all">Todos</option>'+[...new Set(ALL.map(d=>d.ty))].map(t=>`<option>${esc(t)}</option>`).join('')}
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;S.view=b.dataset.view;store.set('view',S.view);swap(catalogo)});
@@ -515,14 +521,15 @@ let fichaReturn=null,roomReturn=null;
 let inertT=0;function syncInertSoon(ms){clearTimeout(inertT);if(reduce){syncInert();return}inertT=setTimeout(syncInert,ms)}
 const later=fn=>requestAnimationFrame(()=>setTimeout(fn,0));
 function syncInert(){clearTimeout(inertT);const top=!stage.hidden?stage:!$('#ficha').hidden?$('#ficha'):openRoom()||null;
- [$('header.top'),$('main'),$('footer.foot'),$('nav.tabs'),$('#ficha'),...$$('.room')].forEach(el=>{if(el)el.inert=!!top&&el!==top})}
+ [$('header.top'),$('main'),$('footer.foot'),$('nav.tabs'),$('#ficha'),...salas()].forEach(el=>{if(el)el.inert=!!top&&el!==top})}
 function refocus(el){if(el&&el.isConnected&&!el.closest('[hidden]')&&!el.closest('[inert]')){el.focus({preventScroll:true});return true}return false}
 function closeFicha(){if(history.state&&history.state.f)history.back();else{history.replaceState(null,'','#catalogo');hideFicha();route()}}
 /* Comunidad en pausa: para reactivarla, poner true, quitar «hidden» de los enlaces [data-community] y usar 5 columnas en .tabs (móvil). */
 const COMMUNITY_ENABLED=false;
 const ROOMS={'mi-espacio':'#r-espacio','lecturas':'#r-espacio',...(COMMUNITY_ENABLED?{'comunidad':'#r-comunidad'}:{})};
-const openRoom=()=>$$('.room').find(r=>!r.hidden);
-function showRoom(sel){const was=openRoom(),ae=document.activeElement;$$('.room').forEach(r=>{if('#'+r.id===sel){if(r.hidden){r.hidden=false;r.scrollTop=0;r.classList.remove('enter');void r.offsetWidth;r.classList.add('enter');if(sel==='#r-espacio')renderSpace();else loadDocs()}}else r.hidden=true});document.body.style.overflow=sel||!$('#ficha').hidden?'hidden':'';
+/* salas superpuestas: solo las secciones .room hijas directas de <body>; ningún otro elemento con esa clase cuenta como sala abierta */
+const salas=()=>$$('body>.room'),openRoom=()=>salas().find(r=>!r.hidden);
+function showRoom(sel){const was=openRoom(),ae=document.activeElement;salas().forEach(r=>{if('#'+r.id===sel){if(r.hidden){r.hidden=false;r.scrollTop=0;r.classList.remove('enter');void r.offsetWidth;r.classList.add('enter');if(sel==='#r-espacio')renderSpace();else loadDocs()}}else r.hidden=true});document.body.style.overflow=sel||!$('#ficha').hidden?'hidden':'';
  const now=openRoom();if(now&&now!==was){now.inert=false;if(was)syncInert();else{roomReturn=ae;syncInertSoon(420)}const h=now.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
  else if(!now&&was)later(()=>{syncInert();if($('#ficha').hidden&&stage.hidden&&!openRoom()&&!refocus(roomReturn))$('#mebtn').focus({preventScroll:true})})}
 function route(){const h=location.hash.slice(1);if(h.startsWith('ficha-')&&byId[h.slice(6)]){openFicha(h.slice(6),null,false);return}
@@ -652,7 +659,7 @@ const catalogo=()=>hechas.has('catalogo')?renderCatalog():asegurar('catalogo');
 function diferir(){ORDEN.forEach(k=>secIO.observe($('#'+k)));const sig=()=>{const k=ORDEN.find(x=>!hechas.has(x));if(k){asegurar(k);enReposo(sig,1500)}};enReposo(sig,1500)}
 /* un enlace interno a una sección diferida la construye antes de que el navegador desplace la página */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a&&SECC[a.getAttribute('href').slice(1)])asegurar(a.getAttribute('href').slice(1))},true);
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf'&&hechas.has('catalogo'))renderCatalog()},150)});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf'&&hechas.has('catalogo')&&porFila()!==ultPer)renderCatalog()},150)});
 Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos()]).then(async([cat,ver,tx])=>{TEXTOS=tx;build(cat,ver);migrate();renderHall();renderDesk();renderAvatar();
  const h=location.hash.slice(1);if(SECC[h]){asegurar(h);$('#'+h).scrollIntoView()}
  await pausa();diferir();route()}).catch(err=>{$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Abre la página desde un servidor local.</p>`});

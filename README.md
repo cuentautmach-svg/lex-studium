@@ -27,6 +27,7 @@ Requiere Node y Playwright solo para las pruebas; la página es estática.
 npm ci
 npm run test:content   # protege normas, fuentes, fechas y notas (7 comprobaciones)
 npm run test:lex       # suite completa; levanta su propio servidor
+npm run test:bloqueos  # estante y lector (Original ↔ Texto) en celular y escritorio
 ```
 
 `test:lex` usa `CHROMIUM_PATH` si está definido; si no, busca Edge, Chrome o `/usr/bin/chromium`. `CHROMIUM_ARGS` añade argumentos al navegador. Si no hay navegador: `npx playwright install chromium`. Guarda el informe en `docs/lex/informe.json` y las capturas en `docs/lex/capturas/`.
