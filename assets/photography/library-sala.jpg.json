@@ -1,0 +1,11 @@
+{
+  "file": "assets/photography/library-sala.jpg",
+  "kind": "derived image",
+  "derived_from": "assets/photography/library.jpg",
+  "author": "Ilya Semenov (@si1og)",
+  "license_name": "Unsplash License",
+  "license_url": "https://unsplash.com/license",
+  "width": 1200,
+  "height": 800,
+  "note": "Fondo de la sala de la biblioteca: la misma fotografía con el desenfoque y la desaturación aplicados de antemano (antes se calculaban en el navegador con filter: blur(7px) saturate(.35) en cada fotograma). Generada con scripts de Pillow; no altera el contenido de la imagen."
+}

@@ -34,6 +34,7 @@ El tema sigue al sistema la primera vez y después se recuerda (`lexAppearance`)
 - Al pulsar, `scale(.97)` en 140 ms. Curva `cubic-bezier(.23, 1, .32, 1)`. Todas las duraciones están por debajo de 300 ms.
 - La ficha y las primeras 8 filas entran con un desplazamiento breve. No se anima con teclado ni al escribir en la búsqueda.
 - `prefers-reduced-motion: reduce` lo apaga todo.
+- Rendimiento: solo se anima `transform` y `opacity`. Nada de `filter`, `backdrop-filter` ni `mix-blend-mode` sobre zonas grandes que se recomponen mientras algo se mueve. Un desenfoque de fondo entra cuando el movimiento termina. `will-change` solo en el elemento activo. Las animaciones de JavaScript usan WAAPI o `requestAnimationFrame` con tiempo real y parten del estado actual para poder interrumpirse. Detalle y mediciones en `docs/rendimiento/animaciones.md`.
 
 ## Prohibiciones (Impeccable · Taste)
 
