@@ -19,7 +19,11 @@ const clean={
  view:v=>['grid','shelf','list'].includes(v)?v:undefined,
  theme:v=>['light','dark'].includes(v)?v:undefined,
  motion:v=>v==='reduce'||v===''?v:undefined,
- migrated:v=>typeof v==='boolean'?v:undefined};
+ migrated:v=>typeof v==='boolean'?v:undefined,
+ lectura(v){if(!v||typeof v!=='object'||Array.isArray(v))return undefined;const r={};Object.entries(v).slice(0,200).forEach(([k,x])=>{if(/^n\d{1,3}$/.test(k)&&typeof x==='string'&&/^(art|dt|rt)-\d{1,4}$|^d[df]$/.test(x))r[k]=x});return r},
+ lectorfs:v=>[16,17,18,19,20,22,24].includes(v)?v:undefined};
+/* normas con texto propio en el lector (lector.html?n=…) */
+const TEXTOS=['n1'];
 const cleanEntry=(k,v)=>{if(Object.hasOwn(clean,k))return clean[k](v);const m=/^note\.(.+)$/.exec(k);if(m&&ID_RE.test(m[1])&&typeof v==='string')return v.slice(0,200000);return undefined};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
 
@@ -451,7 +455,7 @@ function renderFicha(id){const d=byId[id],p=pal(d),sp=split(d);
  <div class="fhead" style="--k:${p.c}"><div class="fh"><div class="cov3" id="fcover">${cvr(d)}</div><div class="hd"><div class="kick">${esc(sp.k)}${d.n?' · '+AREA[d.area].code+' '+String(d.n).padStart(2,'0'):''}</div><h1>${esc(d.t)}</h1>
  <div class="tags"><span class="tag" style="--k:${p.c}"><i></i>${esc(d.org?d.sub:d.area)}</span><span class="tag">${esc(d.ty)}</span>${d.ab?`<span class="tag">${esc(d.ab)}</span>`:''}${d.n===1?'<span class="tag" style="--k:var(--ok)"><i></i>Vigente</span>':''}${estTag(d)}</div></div>
  ${d.desc?`<p class="desc">${esc(d.desc)}</p>`:'<span></span>'}
- <div class="fa"><button class="btn ghost fav" id="favb" aria-pressed="${favs.has(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>${favs.has(id)?'Guardado':'Guardar'}</span></button>${d.url?`<a class="btn" href="${esc(d.pdf||d.url)}" target="_blank" rel="noopener">${d.pdf?'Abrir PDF':'Leer'}</a>`:`<a class="btn" href="#s-fuentes">Fuentes</a>`}<a class="btn ghost" href="#s-notas">Notas</a><select id="addcol" aria-label="Añadir a una colección"><option value="">Añadir a una colección…</option>${ucols.map(c=>`<option value="${c.id}">${esc(c.n)}${c.ids.includes(id)?' ✓':''}</option>`).join('')}</select></div></div></div>
+ <div class="fa"><button class="btn ghost fav" id="favb" aria-pressed="${favs.has(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>${favs.has(id)?'Guardado':'Guardar'}</span></button>${TEXTOS.includes(id)?`<a class="btn" href="lector.html?n=${id}">Leer aquí</a>`:''}${d.url?`<a class="btn${TEXTOS.includes(id)?' ghost':''}" href="${esc(d.pdf||d.url)}" target="_blank" rel="noopener">${d.pdf?'Abrir PDF':'Leer'}</a>`:`<a class="btn" href="#s-fuentes">Fuentes</a>`}<a class="btn ghost" href="#s-notas">Notas</a><select id="addcol" aria-label="Añadir a una colección"><option value="">Añadir a una colección…</option>${ucols.map(c=>`<option value="${c.id}">${esc(c.n)}${c.ids.includes(id)?' ✓':''}</option>`).join('')}</select></div></div></div>
  <div class="facts">${facts(d).map(([a,b,c])=>`<div class="fact"><small>${esc(a)}</small><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join('')}</div>
  <div class="fbody"><nav class="toc" aria-label="Índice de la ficha">${d.n===1?'<a href="#s-crono">Cronología</a>':''}<a href="#s-datos">Ficha técnica</a><a href="#s-fuentes">Fuente y texto completo</a><a href="#s-cita">Cómo citar</a><a href="#s-notas">Mis notas</a><a href="#s-rel">Relacionados</a></nav><article class="fm">
  <div class="legend"><span>Estado de cada dato:</span>${bd('ok','Revisado: comprobado en la fuente oficial')}${bd('ref')}${bd('pend')}</div>
