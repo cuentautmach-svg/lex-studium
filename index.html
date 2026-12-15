@@ -245,11 +245,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .intl{background:radial-gradient(70% 60% at 70% 0,rgba(70,110,200,.20),transparent 70%),#080c18;color:#e9ecf5;--mute:#a3aac4;--line:#222a46;--panel:#10162b;--ink:#e9ecf5;--bg:#080c18;--bg2:#10162b}
 .intl-top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;align-items:center;margin-bottom:34px}
 .fig{position:relative;min-height:400px}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.globe text{font:600 13px Archivo;fill:#e9ecf5;paint-order:stroke;stroke:#080c18;stroke-width:4px}
-.globe .arc{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.6s cubic-bezier(.4,0,.2,1) forwards paused;animation-delay:var(--d)}
-#globe[data-vis] .arc{animation-play-state:running}
-@keyframes draw{to{stroke-dashoffset:0}}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px}
 .act{background:#0b1022;padding:16px}
 .act b{display:flex;align-items:center;gap:8px;font:500 19px/1.1 Newsreader,serif;margin-bottom:6px}
@@ -514,9 +510,8 @@ body{padding-bottom:72px}
 .tabs a[aria-current=page]{color:var(--ink);font-weight:600}
 .nav a[aria-current=page]{color:var(--ink);background:var(--panel)}
 .me[aria-current=page]{border-color:var(--gold)}
-/* la entrada de los lomos y el trazo de los arcos del globo se ven una vez: al volver a la vista no se repiten */
+/* la entrada de los lomos se ve una vez: al volver a la Sala no se repite */
 .hall.asentado .sp{animation:none}
-#globe[data-hecho] .arc{animation:none;stroke-dashoffset:0}
 /* cambio de vista: el contenido se desliza hacia el lado de la navegación (transform en el compositor) y las barras
    superior e inferior quedan quietas. Solo mientras dura el cambio llevan nombre, para no tocar las otras transiciones.
    La barra superior va opaca y sin desenfoque esos 360 ms: con desenfoque, cada fotograma de una pantalla grande costaba el

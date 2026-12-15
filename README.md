@@ -29,9 +29,10 @@ npm run test:content   # protege normas, fuentes, fechas y notas (7 comprobacion
 npm run test:lex       # suite completa; levanta su propio servidor
 npm run test:bloqueos  # estante y lector (Original ↔ Texto) en celular y escritorio
 npm run test:vistas    # vistas independientes, transiciones, posición y movimiento reducido
+npm run test:globo     # globo de la Sala internacional: carga bajo demanda, animación, pausa y movimiento reducido
 ```
 
-`test:lex` usa `CHROMIUM_PATH` si está definido; si no, busca Edge, Chrome o `/usr/bin/chromium`. `CHROMIUM_ARGS` añade argumentos al navegador. `test:bloqueos` y `test:vistas` aceptan `LEX_URL` para probar el sitio publicado (por ejemplo `LEX_URL=https://cuentautmach-svg.github.io/lex-studium/`). Si no hay navegador: `npx playwright install chromium`. Guarda el informe en `docs/lex/informe.json` y las capturas en `docs/lex/capturas/`.
+`test:lex` usa `CHROMIUM_PATH` si está definido; si no, busca Edge, Chrome o `/usr/bin/chromium`. `CHROMIUM_ARGS` añade argumentos al navegador. `test:bloqueos`, `test:vistas` y `test:globo` aceptan `LEX_URL` para probar el sitio publicado (por ejemplo `LEX_URL=https://cuentautmach-svg.github.io/lex-studium/`). Si no hay navegador: `npx playwright install chromium`. Guarda el informe en `docs/lex/informe.json` y las capturas en `docs/lex/capturas/`.
 
 Cubre: funciones (41 normas, búsqueda, filtros, favoritos, material compartido con respuesta de GitHub simulada, perfil, tema, simulador desactivado), ficha a página completa por debajo de 1024 px (Escape, Atrás, Adelante, `#norma-N`), teclado, 9 anchos de 320 a 1920 px en claro y oscuro, contraste AA, texto ≥ 12 px, controles ≥ 44 px, `:hover` protegido, movimiento reducido, CLS y peso de carga.
 

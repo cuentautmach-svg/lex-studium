@@ -394,26 +394,21 @@ function renderTreatyUI(){$('#actsdef').innerHTML=ACTS.map(([n,c,t])=>`<div clas
 function renderTreaties(){$$('#orgs .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.org===T.org));
  const r=ALL.filter(d=>d.org&&(T.org==='all'||d.org===T.org)&&(T.sub==='all'||d.sub===T.sub)&&(T.sit==='all'||d.sit===T.sit));
  $('#tgrid').innerHTML=r.map(d=>`<button class="card" data-open="${d.id}"><div class="cov"><div class="c3">${cvr(d)}</div></div><b>${esc(d.t)}</b><span>${esc(d.org)} · ${esc(d.sub)} · adoptado el ${fmt(d.ad)}</span><span class="dots"><span>Firma</span><span>Ratif./adhesión</span><span>Vigor</span></span><span>Ecuador: por verificar</span></button>`).join('')||'<div class="empty">Ningún tratado coincide.</div>'}
-$('#orgs').addEventListener('click',e=>{const b=e.target.closest('[data-org]');if(!b)return;T.org=b.dataset.org;swap(renderTreaties)});
+$('#orgs').addEventListener('click',e=>{const b=e.target.closest('[data-org]');if(!b)return;T.org=b.dataset.org;globo?.fijar(orgGlobo());swap(renderTreaties)});
 $('#tmat').addEventListener('change',e=>{T.sub=e.target.value;asegurar('tratados');renderTreaties()});
 $('#tsit').addEventListener('change',e=>{T.sit=e.target.value;asegurar('tratados');renderTreaties()});
-/* globe: orthographic projection with arcs from Quito to each organism's seat */
-function drawGlobe(){const box=$('#globe');const W=box.clientWidth,H=box.clientHeight;if(!W)return;const R0=Math.min(W*.42,H*.46),cx=W/2,cy=H/2,lat0=18*Math.PI/180,lon0=-38*Math.PI/180;
- const P=(la,lo)=>{const f=la*Math.PI/180,l=lo*Math.PI/180,c=Math.sin(lat0)*Math.sin(f)+Math.cos(lat0)*Math.cos(f)*Math.cos(l-lon0);return{x:cx+R0*Math.cos(f)*Math.sin(l-lon0),y:cy-R0*(Math.cos(lat0)*Math.sin(f)-Math.sin(lat0)*Math.cos(f)*Math.cos(l-lon0)),v:c>0}};
- let g=`<defs><radialGradient id="gl" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#1c2b55"/><stop offset="1" stop-color="#070b18"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${R0+26}" fill="#4f8cff" opacity=".06"/><circle cx="${cx}" cy="${cy}" r="${R0}" fill="url(#gl)" stroke="#2a3a6a"/>`;
- const line=pts=>{let d='',pen=false;pts.forEach(p=>{if(p.v){d+=(pen?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1);pen=true}else pen=false});return d};
- for(let lo=-180;lo<180;lo+=15){const pts=[];for(let la=-90;la<=90;la+=4)pts.push(P(la,lo));g+=`<path d="${line(pts)}" fill="none" stroke="#2a3a6a" stroke-width=".8"/>`}
- for(let la=-75;la<=75;la+=15){const pts=[];for(let lo=-180;lo<=180;lo+=4)pts.push(P(la,lo));g+=`<path d="${line(pts)}" fill="none" stroke="${la===0?'#3d528f':'#2a3a6a'}" stroke-width="${la===0?1.2:.8}"/>`}
- const Q=[-0.18,-78.47],SEATS=[['ONU','Nueva York',40.75,-73.97],['OEA','Washington',38.9,-77.04],['OIT','Ginebra',46.2,6.14],['HCCH','La Haya',52.08,4.3],['CAN','Lima',-12.05,-77.04]];
- const slerp=(a,b,t)=>{const r=Math.PI/180,v=([la,lo])=>[Math.cos(la*r)*Math.cos(lo*r),Math.cos(la*r)*Math.sin(lo*r),Math.sin(la*r)];const A=v(a),B=v(b),om=Math.acos(Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])),s=Math.sin(om)||1;const k1=Math.sin((1-t)*om)/s,k2=Math.sin(t*om)/s;const X=k1*A[0]+k2*B[0],Y=k1*A[1]+k2*B[1],Z=k1*A[2]+k2*B[2];return[Math.asin(Z)/r,Math.atan2(Y,X)/r]};
- SEATS.forEach(([o,city,la,lo],i)=>{const pts=[];for(let t=0;t<=1.001;t+=.04){const[a,b]=slerp(Q,[la,lo],t);const p=P(a,b);const lift=Math.sin(t*Math.PI)*R0*.1;const dx=p.x-cx,dy=p.y-cy,dd=Math.hypot(dx,dy)||1;pts.push({x:p.x+dx/dd*lift,y:p.y+dy/dd*lift,v:p.v})}
-  const d=line(pts);let len=0;for(let k=1;k<pts.length;k++)len+=Math.hypot(pts[k].x-pts[k-1].x,pts[k].y-pts[k-1].y);
-  const e=P(la,lo),c=ORGC[o];g+=`<path class="arc" d="${d}" stroke="${c==='#3B4060'?'#9aa3d6':mix(c,'#fff',.25)}" style="--len:${len.toFixed(0)};--d:${i*.15}s"/><circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="4.5" fill="${mix(c,'#fff',.3)}" stroke="#080c18" stroke-width="2"/>`;
-  const right=e.x>cx-20,lx=e.x+(right?10:-10),ly=e.y+(o==='OEA'?14:o==='HCCH'?-8:o==='OIT'?10:4);g+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${right?'start':'end'}">${o} · ${city}</text>`});
- const q=P(Q[0],Q[1]);g+=`<circle cx="${q.x}" cy="${q.y}" r="7" fill="#e6c57a" stroke="#080c18" stroke-width="2"/><text x="${q.x-12}" y="${q.y+4}" text-anchor="end">Quito</text>`;
- box.innerHTML=`<svg class="globe" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`}
-let gW=0,gH=0;const gro=new ResizeObserver(()=>{const b=$('#globe');if(!b.clientWidth||(b.clientWidth===gW&&b.clientHeight===gH))return;gW=b.clientWidth;gH=b.clientHeight;drawGlobe()});
-const gvis=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const g=e.target;g.dataset.vis='';gvis.unobserve(g);setTimeout(()=>{g.dataset.hecho=''},2600)}}),{rootMargin:'0px 0px -15% 0px'});
+/* globo de la Sala internacional: módulo aparte (js/biblioteca/globo.js), cargado al construir la vista */
+let globo=null,globoP=null;
+const orgGlobo=()=>T.org==='all'?null:T.org;
+function cargarGlobo(){if(globoP)return globoP;
+ const colores=Object.fromEntries(Object.entries(ORGC).map(([k,c])=>[k,{arco:c==='#3B4060'?'#9aa3d6':mix(c,'#fff',.25),punto:mix(c,'#fff',.3)}]));
+ return globoP=import('./biblioteca/globo.js').then(m=>{globo=m.montarGlobo($('#globe'),{colores,reducido:()=>reduce,fino:fine});globo?.fijar(orgGlobo());return globo}).catch(()=>null)}
+/* señalar un organismo en los filtros lo ilumina en el globo; el elegido queda resaltado */
+const orgSenalado=e=>{const b=e.target.closest&&e.target.closest('[data-org]');return b&&b.dataset.org!=='all'?b.dataset.org:null};
+$('#orgs').addEventListener('pointerover',e=>globo?.resaltar(orgSenalado(e)));
+$('#orgs').addEventListener('pointerleave',()=>globo?.resaltar(null));
+$('#orgs').addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))globo?.resaltar(orgSenalado(e))});
+$('#orgs').addEventListener('focusout',()=>globo?.resaltar(null));
 
 /* ---------- my readings ---------- */
 /* lo que el lector guarda por norma: dónde se quedó la lectura, marcadores, subrayados y notas */
@@ -553,7 +548,8 @@ addEventListener('pagehide',()=>{if(vista)posVista[vista]=scrollY;try{sessionSto
 function marcarNav(v){const h=HASH_VISTA[v];$$('header.top a[href^="#"]:not([data-skip]),nav.tabs a').forEach(a=>{if(a.getAttribute('href')===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
 function construir(v){if(v==='catalogo'||v==='tratados')asegurar(v);else if(v==='espacio')renderSpace()}
 function aplicar(v){const sala=$('#inicio');if(!sala.hidden&&v!=='sala')sala.classList.add('asentado');
- $$('[data-vista]').forEach(s=>{const on=s.dataset.vista===v;if(s.hidden===on)s.hidden=!on});marcarNav(v);if(listo)construir(v)}
+ const entra=v==='tratados'&&$('#tratados').hidden;
+ $$('[data-vista]').forEach(s=>{const on=s.dataset.vista===v;if(s.hidden===on)s.hidden=!on});if(entra)globo?.entrar();marcarNav(v);if(listo)construir(v)}
 function enfocar(v,sel){const el=$(typeof sel==='string'?sel:TITULO[v]);if(!el)return;if(typeof sel!=='string'&&!el.hasAttribute('tabindex'))el.tabIndex=-1;el.focus({preventScroll:true})}
 /* ancla: sección a la que ir dentro de la vista; arriba: al principio; si no, donde se dejó */
 function irA(v,{ancla=null,arriba=false,animar=true,foco=true}={}){if(!VISTAS.includes(v))v='sala';const de=vista;
@@ -646,7 +642,7 @@ $('#noimg').onclick=()=>{const n={...prof};delete n.avatar;delete n.cover;savePr
 function renderNotes(){const items=ALL.map(d=>[d,store.get('note.'+d.id,'')]).filter(([,t])=>t&&t.trim());
  $('#mynotes').innerHTML=items.length?items.map(([d,t])=>`<div class="nt">${cvr(d)}<div><b>${esc(d.t)}</b><p>${esc(t.trim().slice(0,220))}</p></div><button class="btn ghost" data-open="${d.id}">Abrir ficha</button></div>`).join(''):'<div class="empty">Escribe una nota en la ficha de cualquier norma y aparecerá aquí.</div>'}
 function syncPrefs(){const t=root.dataset.theme||'';$$('#pth button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));const m=store.get('motion','');$$('#pmo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m))}
-function applyMotion(){const m=store.get('motion','')==='reduce'?'reduce':'';if(m)root.dataset.motion=m;else delete root.dataset.motion;reduce=sysReduce||m==='reduce'}
+function applyMotion(){const m=store.get('motion','')==='reduce'?'reduce':'';if(m)root.dataset.motion=m;else delete root.dataset.motion;reduce=sysReduce||m==='reduce';globo?.refrescar()}
 $('#pth').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){root.dataset.theme=b.dataset.v;store.set('theme',b.dataset.v)}else{delete root.dataset.theme;try{localStorage.removeItem('lexv2.theme')}catch(_){}}syncPrefs()};
 $('#pmo').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('motion',b.dataset.v);applyMotion();syncPrefs()};
 const myKeys=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith('lexv2.'))}catch(e){return[]}};
@@ -695,7 +691,7 @@ applyMotion();
 /* Secciones bajo el pliegue. Se construyen en orden cuando se acercan a la vista, cuando el navegador queda en reposo
    o cuando una acción las necesita (enlace, filtro, colección). Así la primera pintura solo arma el vestíbulo. */
 const SECC={colecciones:renderCols,materias:renderCab,catalogo:()=>{renderFilters();renderCatalog()},
- tratados:()=>{renderTreatyUI();renderTreaties();gro.observe($('#globe'));gvis.observe($('#globe'))}};
+ tratados:()=>{renderTreatyUI();renderTreaties();cargarGlobo()}};
 const hechas=new Set();
 /* cada sección se construye sola y cuando hace falta: Colecciones y Materias al acercarse a la vista; Catálogo y Tratados al abrir su
    vista o al apoyar el dedo en su pestaña. Nada se construye de antemano para una vista que no se ha abierto. */
