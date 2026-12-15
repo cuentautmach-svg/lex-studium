@@ -89,6 +89,9 @@ const largo=dt=>`${dt.getDate()} de ${MESL[dt.getMonth()]} de ${dt.getFullYear()
 const isoLargo=s=>{const [y,m,d]=s.split('-').map(Number);return largo(new Date(y,m-1,d))};
 /* Cita de la norma: solo con datos que Lex Studium tiene; lo demás queda marcado para completar con la fuente oficial */
 function citaNorma(d){const sig=d.ab?` (${d.ab})`:'';
+ if(d.org&&d.v&&d.v.consentimiento.fecha){const c=d.v.consentimiento;return{t:`${d.t}${sig}. Adoptado en ${d.pl} el ${isoLargo(d.ad)}. ${c.tipo.charAt(0).toUpperCase()+c.tipo.slice(1)} del Ecuador: ${isoLargo(c.fecha)}, según el depositario. [Publicación en el Registro Oficial: por completar].`,s:'ref',n:'La fecha de ratificación o adhesión está confirmada en el depositario; el lugar y la fecha de adopción son referencia por cotejar.'}}
+ if(!d.org&&d.v&&d.v.publicacion&&d.v.publicacion.estado!=='pend'){const p=d.v.publicacion,u=d.v.ultima_reforma_conocida;
+  return{t:`Ecuador. ${d.t}${sig}. ${roTxt(p.registro)}, ${isoLargo(p.fecha)}. ${u.estado==='ok'?`Última reforma: ${roTxt(u.registro)}, ${isoLargo(u.fecha)}.`:'[Última reforma: por completar con el Registro Oficial].'}`,s:p.estado,n:p.estado==='ok'?'Publicación confirmada en el sumario del Registro Oficial.':'Número y fecha del Registro Oficial: referencia por cotejar.'}}
  if(d.org)return{t:`${d.t}${sig}. Adoptado en ${d.pl} el ${isoLargo(d.ad)}. [Firma, ratificación o adhesión del Ecuador y su publicación: por completar con el depositario y el Registro Oficial].`,s:'ref',n:'Lugar y fecha de adopción: referencia por cotejar. La situación del Ecuador está pendiente de verificación.'};
  if(d.n===1)return{t:`Ecuador. ${d.t}. Registro Oficial n.º 449, 20 de octubre de 2008. [Última reforma: por completar con el Registro Oficial].`,s:'ref',n:'Número y fecha del Registro Oficial: referencia por cotejar. La última reforma está pendiente de verificación.'};
  return{t:`Ecuador. ${d.t}${sig}. Registro Oficial [tipo, número y fecha de publicación: por completar]. [Última reforma: por completar].`,s:'pend',n:'Lex Studium aún no ha verificado la publicación en el Registro Oficial de esta norma.'}}
@@ -109,11 +112,14 @@ const lum=h=>{const [r,g,b]=rgb(h);return(r*299+g*587+b*114)/1000};
 
 /* ---------- data model ---------- */
 let ALL=[],byId={};
-function build(cat){
+function build(cat,ver){
  const nat=cat.normas.map(x=>{const m=x.title.match(/\(([A-ZÁÉÍÓÚÑ]{2,})\)\s*$/);const t=m?x.title.replace(/\s*\([^)]*\)\s*$/,''):x.title;
   return{id:'n'+x.n,n:x.n,ft:x.title,t,ab:m?m[1]:'',area:x.area,ty:x.type,desc:x.description,url:x.url,pdf:x.pdf,edition:x.edition,note:x.note,review:x.review,kind:/Jurisprudencia|Reglamento/.test(x.type)?'caja':'libro'}});
  const tr=TRE.map(x=>({id:'t-'+x.k,t:x.t,st:TST[x.k],ab:x.ab,area:'Internacional',ty:/^C\d/.test(x.ab)?'Convenio de la OIT':x.org==='HCCH'?'Convenio de La Haya':'Tratado multilateral',org:x.org,sub:x.sub,ad:x.ad,pl:x.pl,kw:x.kw,kind:'tratado',sit:'pend'}));
  ALL=[...nat,...tr];byId=Object.fromEntries(ALL.map(d=>[d.id,d]));
+ /* datos verificados (biblioteca/verificacion.json): si faltan, la ficha conserva sus marcas de pendiente */
+ const VN=ver?Object.fromEntries([...(ver.normas||[]),...(ver.tratados||[])].map(x=>[x.id,x])):{};
+ ALL.forEach(d=>{const v=VN[d.id];if(v&&v.estado_ficha&&EST[v.estado_ficha.estado]){d.v=v;d.est=v.estado_ficha.estado}});
  /* posición dentro de su materia u organismo: da a cada libro una variante propia de tela y de ilustración */
  const cnt={};ALL.forEach(d=>{const k=d.org?'o:'+d.org:d.area;d.ai=cnt[k]=(cnt[k]??-1)+1});
 }
@@ -230,7 +236,7 @@ let ucols=clean.ucols(store.get('ucols',[]));
 /* Versiones anteriores mostraban una colección de ejemplo («Examen de Procesal», id u1) que el usuario no creó.
    Se retira solo si sigue intacta; si el usuario la cambió (nombre o normas), se conserva como suya. */
 {const i=ucols.findIndex(c=>c.id==='u1'&&c.n==='Examen de Procesal'&&c.ids.join()==='n4,n8,n1');if(i>=0){ucols.splice(i,1);store.set('ucols',ucols)}}
-const S={view:clean.view(store.get('view','grid'))||'grid',area:'all',type:'all',sort:'n',q:'',fav:false,col:null,limit:24};
+const S={view:clean.view(store.get('view','grid'))||'grid',area:'all',type:'all',sort:'n',est:'all',q:'',fav:false,col:null,limit:24};
 const COL=[
  {id:'base',n:'Fundamentales del estudiante',d:'Cinco textos para tener siempre a mano.',ids:['n1','n2','n3','n4','n6']},
  {id:'organicos',n:'Los códigos orgánicos',d:'Las normas que ordenan el Estado, el proceso y la sanción.',ids:['n3','n4','n7','n8','n9','n10','n11','n12','n13','n14']},
@@ -251,9 +257,9 @@ function renderHall(){
  const lab=g=>{const a=[...new Set(g.map(d=>d.area))];return a.length>1?a[0]+' — '+a[a.length-1]:a[0]};
  if(mode==='wide'){const per=Math.ceil(nat.length/5),sh=[0,1,2,3,4].map(i=>nat.slice(i*per,(i+1)*per));
   $('#bayL').innerHTML=sh.slice(0,3).map((g,i)=>shelfRow(g,lab(g),i*per)).join('');
-  $('#bayR').innerHTML=sh.slice(3).map((g,i)=>shelfRow(g,lab(g),(i+3)*per)).join('')+shelfRow(tr,'Sala internacional',41)}
- else if(mode==='mid'){const per=Math.ceil(nat.length/2);$('#bayL').innerHTML=shelfRow(nat.slice(0,per),lab(nat.slice(0,per)),0)+shelfRow(nat.slice(per),lab(nat.slice(per)),per)+shelfRow(tr,'Sala internacional',41);$('#bayR').innerHTML=''}
- else{$('#bayL').innerHTML=shelfRow(nat,'Normas nacionales',0)+shelfRow(tr,'Sala internacional',41);$('#bayR').innerHTML=''}
+  $('#bayR').innerHTML=sh.slice(3).map((g,i)=>shelfRow(g,lab(g),(i+3)*per)).join('')+shelfRow(tr,'Sala internacional',nat.length)}
+ else if(mode==='mid'){const per=Math.ceil(nat.length/2);$('#bayL').innerHTML=shelfRow(nat.slice(0,per),lab(nat.slice(0,per)),0)+shelfRow(nat.slice(per),lab(nat.slice(per)),per)+shelfRow(tr,'Sala internacional',nat.length);$('#bayR').innerHTML=''}
+ else{$('#bayL').innerHTML=shelfRow(nat,'Normas nacionales',0)+shelfRow(tr,'Sala internacional',nat.length);$('#bayR').innerHTML=''}
  rove($('#inicio'))}
 /* Teclado en los estantes: una sola parada de tabulación por estante; flechas, Inicio y Fin recorren los libros */
 function rove(root){root.querySelectorAll('.shelf').forEach(sh=>sh.querySelectorAll('.sp').forEach((b,i)=>b.tabIndex=i?-1:0))}
@@ -265,7 +271,7 @@ document.addEventListener('keydown',e=>{const s=e.target.closest&&e.target.close
  if(t){e.preventDefault();s.tabIndex=-1;t.tabIndex=0;t.focus({preventScroll:true});t.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduce?'auto':'smooth'})}});
 function renderDesk(){
  $('#quick').innerHTML=[['n1','Constitución'],['n3','COIP'],['n4','COGEP'],['n6','Código del Trabajo']].map(([id,l])=>`<button class="qk" data-open="${id}">${l}</button>`).join('')+'<button class="qk" data-go="#tratados">Tratados</button>';
- $('#count').innerHTML=`<span><b>41</b>normas nacionales</span><span><b>${TRE.length}</b>tratados en verificación</span><span><b>${Object.keys(AREA).length-1}</b>materias</span>`;
+ $('#count').innerHTML=`<span><b>${ALL.filter(d=>d.n).length}</b>normas nacionales</span><span><b>${TRE.length}</b>tratados en verificación</span><span><b>${Object.keys(AREA).length-1}</b>materias</span>`;
  const last=recent.find(id=>byId[id]);$('#cont').innerHTML=last?`<button class="cont" data-open="${last}">${cvr(byId[last])}<span>Seguir leyendo<br><b>${esc(byId[last].t)}</b></span></button>`:''}
 
 /* hover tag */
@@ -333,11 +339,11 @@ function renderCab(){const areas=Object.keys(AREA);$('#cab').innerHTML=areas.map
 
 /* ---------- catalogue ---------- */
 function filtered(){const q=norm(S.q.trim());const cs=S.col?new Set((COL.find(c=>c.id===S.col)||ucols.find(c=>c.id===S.col)||{ids:[]}).ids):null;
- const r=ALL.filter(d=>(S.area==='all'||d.area===S.area)&&(S.type==='all'||d.ty===S.type)&&(!q||hay(d).includes(q))&&(!S.fav||favs.has(d.id))&&(!cs||cs.has(d.id)));
+ const r=ALL.filter(d=>(S.area==='all'||d.area===S.area)&&(S.type==='all'||d.ty===S.type)&&(S.est==='all'||d.est===S.est)&&(!q||hay(d).includes(q))&&(!S.fav||favs.has(d.id))&&(!cs||cs.has(d.id)));
  const order=Object.keys(AREA);r.sort(S.sort==='t'?(a,b)=>a.t.localeCompare(b.t,'es'):S.sort==='a'?(a,b)=>order.indexOf(a.area)-order.indexOf(b.area)||(a.n||99)-(b.n||99):(a,b)=>(a.n||99)-(b.n||99)||a.t.localeCompare(b.t,'es'));return r}
-const card=d=>`<button class="card" data-open="${d.id}"><div class="cov"><div class="c3">${cvr(d)}</div></div><b>${esc(d.t)}</b><span>${esc(d.org?d.org+' · '+fmt(d.ad):d.area+' · '+d.ty)}</span></button>`;
+const card=d=>`<button class="card" data-open="${d.id}"><div class="cov"><div class="c3">${cvr(d)}</div></div><b>${esc(d.t)}</b><span>${esc(d.org?d.org+' · '+fmt(d.ad):d.area+' · '+d.ty)}</span>${d.est?`<em class="est e-${d.est}">${EST[d.est]}</em>`:''}</button>`;
 function renderCatalog(){const r=filtered(),nat=r.filter(d=>d.n).length;
- $('#ccount').textContent=`${r.length} de ${ALL.length}: ${nat} de 41 normas nacionales y ${r.length-nat} de ${TRE.length} tratados en verificación.`;
+ $('#ccount').textContent=`${r.length} de ${ALL.length}: ${nat} de ${ALL.filter(d=>d.n).length} normas nacionales y ${r.length-nat} de ${TRE.length} tratados en verificación. Fichas: ${ALL.filter(d=>d.est==='ok').length} verificadas, ${ALL.filter(d=>d.est==='act').length} necesitan actualización, ${ALL.filter(d=>d.est==='pend').length} con información pendiente.`;
  $$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===S.view));
  $$('#mchips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.area===S.area));
  $$('#cab .dr').forEach(b=>b.setAttribute('aria-pressed',b.dataset.area===S.area));
@@ -354,6 +360,7 @@ document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.clo
 $('#cq').addEventListener('input',e=>{S.q=e.target.value;S.limit=24;renderCatalog()});
 $('#ctype').addEventListener('change',e=>{S.type=e.target.value;S.limit=24;renderCatalog()});
 $('#sort').addEventListener('change',e=>{S.sort=e.target.value;renderCatalog()});
+$('#cest').addEventListener('change',e=>{S.est=e.target.value;S.limit=24;renderCatalog()});
 $('#onlyfav').addEventListener('click',()=>{S.fav=!S.fav;renderCatalog()});
 const swap=fn=>{if(document.startViewTransition&&!reduce)document.startViewTransition(fn);else fn()};
 
@@ -394,32 +401,62 @@ function renderReads(){const rec=recent.filter(id=>byId[id]);const show=rec.leng
  $('#ucols').innerHTML=ucols.length?ucols.map(c=>`<div class="uc"><div class="ms">${c.ids.filter(id=>byId[id]).slice(0,4).map(id=>cvr(byId[id])).join('')}</div><b>${esc(c.n)} <small style="color:var(--mute);font-weight:400">· ${c.ids.length}</small></b><button data-col="${c.id}">Ver</button><button data-delcol="${c.id}" aria-label="Eliminar ${esc(c.n)}">Eliminar</button></div>`).join(''):'<p style="color:var(--mute);font-size:14px">Todavía no tienes colecciones.</p>';renderDesk()}
 $('#newc').addEventListener('submit',e=>{e.preventDefault();const n=$('#newcn').value.trim().slice(0,80);if(!n)return;ucols.push({id:'u'+Date.now(),n,ids:[]});store.set('ucols',ucols);$('#newcn').value='';renderReads();toast(`Colección «${n}» creada`)});
 
+/* ---------- verificación ---------- */
+const EST={ok:'Verificada',act:'Necesita actualización',pend:'Información pendiente'};
+const ORD={2:'Segundo',3:'Tercer',4:'Cuarto',5:'Quinto',6:'Sexto',7:'Séptimo',8:'Octavo',9:'Noveno'};
+/* «S 180» → «Suplemento del Registro Oficial n.º 180»; «2S 52» → «Segundo Suplemento del Registro Oficial n.º 52» */
+const roTxt=r=>{const m=/^(RO|EC|EE|(\d)?S)\s+(\d+)(.*)$/.exec(r||'');if(!m)return r||'';const [,k,o,n,x]=m;
+ return (k==='RO'?'Registro Oficial':k==='EC'?'Edición Constitucional del Registro Oficial':k==='EE'?'Edición Especial del Registro Oficial':(o?ORD[o]+' Suplemento':'Suplemento')+' del Registro Oficial')+' n.º '+n+x};
+const fmtc=s=>s&&s.length===10?fmt(s):(s||'');
+const estTag=d=>d.est?`<span class="tag est e-${d.est}"><i></i>${EST[d.est]}</span>`:'';
+const detV=d=>d.v&&d.v.reformas_posteriores_detectadas?d.v.reformas_posteriores_detectadas.filter(x=>x.tipo!=='fe de erratas'):[];
+
 /* ---------- ficha ---------- */
 const bd=(s,txt)=>`<span class="bd ${s}">${txt||(s==='ref'?'Referencia, por cotejar':s==='ok'?'Revisado':'Pendiente de verificación')}</span>`;
 const PV='Pendiente de verificación';
-function rows(d){if(d.org)return[['Nombre',d.t,'ref'],['Organismo',ORGN[d.org],'ref'],['Materia',d.sub,''],['Tipo',d.ty,''],['Adopción',`${fmt(d.ad)}, ${d.pl}`,'ref'],['Depositario',DEP[d.org]||PV,DEP[d.org]?'ref':'pend'],['Firma de Ecuador',PV,'pend'],['Ratificación o adhesión',PV,'pend'],['Depósito del instrumento',PV,'pend'],['Entrada en vigor para Ecuador',PV,'pend'],['Reservas y declaraciones',PV,'pend'],['Publicación en el Registro Oficial',PV,'pend']];
+function rows(d){if(d.org&&d.v){const v=d.v,c=v.consentimiento,e=v.entrada_en_vigor_ecuador,r=v.registro_oficial;
+  return[['Nombre',d.t,'ref'],['Organismo',ORGN[d.org],'ref'],['Materia',d.sub,''],['Tipo',d.ty,''],['Adopción',`${fmt(d.ad)}, ${d.pl}`,'ref'],['Depositario',DEP[d.org]||PV,DEP[d.org]?'ref':'pend'],
+   ['Firma de Ecuador',v.firma&&v.firma.fecha?fmt(v.firma.fecha):PV,v.firma&&v.firma.fecha?v.firma.estado:'pend'],
+   ['Ratificación o adhesión',c.fecha?`${c.tipo.charAt(0).toUpperCase()+c.tipo.slice(1)}: ${fmt(c.fecha)}`:PV,c.fecha?c.estado:'pend'],
+   ...(c.nota?[['Nota de verificación',c.nota,'']]:[]),
+   ['Entrada en vigor general',v.entrada_en_vigor_general?fmt(v.entrada_en_vigor_general):PV,v.entrada_en_vigor_general?'ok':'pend'],
+   ['Entrada en vigor para Ecuador',e.fecha?fmt(e.fecha):PV+(e.nota?'. '+e.nota:''),e.fecha?e.estado:'pend'],
+   ['Reservas y declaraciones',PV,'pend'],
+   ['Publicación en el Registro Oficial',r&&r.registro?`${roTxt(r.registro)}, ${fmt(r.fecha)}. ${r.nota||''}`:PV,r&&r.registro?r.estado:'pend']]}
+ if(d.org)return[['Nombre',d.t,'ref'],['Organismo',ORGN[d.org],'ref'],['Materia',d.sub,''],['Tipo',d.ty,''],['Adopción',`${fmt(d.ad)}, ${d.pl}`,'ref'],['Depositario',DEP[d.org]||PV,DEP[d.org]?'ref':'pend'],['Firma de Ecuador',PV,'pend'],['Ratificación o adhesión',PV,'pend'],['Depósito del instrumento',PV,'pend'],['Entrada en vigor para Ecuador',PV,'pend'],['Reservas y declaraciones',PV,'pend'],['Publicación en el Registro Oficial',PV,'pend']];
  const base=[['Nombre registrado',d.t,''],['Nombre abreviado',d.ab||'Sin sigla registrada',''],['Materia',d.area,''],['Tipo',d.ty,''],['Número en el catálogo',`${AREA[d.area].code} ${String(d.n).padStart(2,'0')}`,'']];
+ if(d.v&&d.v.publicacion){const v=d.v,p=v.publicacion,u=v.ultima_reforma_conocida,t=v.texto_disponible||{},det=detV(d);
+  return[...base,...(d.n===1?[['Aprobación','24 jul 2008, Asamblea Constituyente','ref']]:[]),
+   ['Publicación original',`${roTxt(p.registro)}, ${fmt(p.fecha)}`,p.estado],
+   ['Última reforma conocida',u.registro?`${roTxt(u.registro)}, ${fmt(u.fecha)}${u.segun?' (según '+u.segun+')':''}`:PV,u.estado],
+   ['Reformas posteriores al texto enlazado',det.length?det.map(x=>`${x.tipo.charAt(0).toUpperCase()+x.tipo.slice(1)}: ${x.edicion}, ${fmt(x.fecha)}`).join(' · '):'Ninguna detectada en los sumarios de 2021 a 2026',det.length?'ok':'ref'],
+   ['Vigencia',v.vigencia.estado==='pend'?v.vigencia.texto:'Sin derogación expresa detectada en los sumarios de 2021 a 2026',v.vigencia.estado],
+   ['Texto enlazado',`${t.tipo||''}${t.corte?', corte '+fmtc(t.corte):''}`,t.tipo?'ref':'pend'],
+   ...(v.discrepancias&&v.discrepancias.length?[['Discrepancias entre fuentes',v.discrepancias.join(' '),'pend']]:[]),
+   ['Edición o reforma indicada por la fuente',d.edition||'La fuente no la indica',d.edition?'ref':'pend'],['Entrada en vigor',PV,'pend'],
+   ['Enlace a la fuente',host(d.url)||PV,d.url?'ok':'pend'],['Revisión del enlace',d.review||PV,d.review?'ok':'pend']]}
  if(d.n===1)return[...base,['Aprobación','24 jul 2008, Asamblea Constituyente','ref'],['Publicación','20 oct 2008, Registro Oficial N.º 449','ref'],['Entrada en vigor','20 oct 2008','ref'],['Última reforma verificada',PV,'pend'],['Estado','Vigente','ref'],['Enlace a la fuente',host(d.url),'ok'],['Revisión del enlace',d.review||PV,d.review?'ok':'pend']];
  return[...base,['Edición o reforma indicada por la fuente',d.edition||'La fuente no la indica',d.edition?'ref':'pend'],['Aprobación y publicación',PV,'pend'],['Entrada en vigor',PV,'pend'],['Registro Oficial',PV,'pend'],['Estado',PV,'pend'],['Enlace a la fuente',host(d.url)||PV,d.url?'ok':'pend'],['Revisión del enlace',d.review||PV,d.review?'ok':'pend']]}
-function timeline(){const y0=2008,y1=2027,pos=s=>{const[y,m,dd]=s.split('-').map(Number);return((y+(m-1)/12+dd/365-y0)/(y1-y0)*100).toFixed(2)};
- return `<section id="s-crono"><h2>Cronología</h2><p style="color:var(--mute);margin:-6px 0 10px;font-size:15px">Aprobación, publicación, vigencia y reforma son fechas distintas: cada una tiene su color.</p><div class="scale" aria-hidden="true">${[2008,2012,2016,2020,2024].map(y=>`<span class="y" style="left:${pos(y+'-01-01')}%">${y}</span>`).join('')}${CRE.map(e=>`<span class="dt" style="left:${pos(e.d)}%;--k:${KC[e.k]}"></span>`).join('')}</div><div class="ladder">${CRE.map(e=>`<div class="ev" style="--k:${KC[e.k]}"><time datetime="${e.d}">${fmt(e.d)}</time><span class="k"></span><div><em>${esc(e.l)}</em><b>${esc(e.t)}</b>${bd(e.s)}</div></div>`).join('')}<div class="ev" style="--k:var(--pend)"><time>después de 2018</time><span class="k"></span><div><em>Reformas posteriores</em><b>Por documentar con el Registro Oficial</b>${bd('pend')}</div></div></div></section>`}
-function facts(d){if(d.org)return[['Organismo',d.org,ORGN[d.org]],['Adopción',fmt(d.ad),d.pl],['Situación para Ecuador','Por verificar','Ante el depositario'],['Depositario',d.org==='CAN'?'Por verificar':d.org,DEP[d.org]?'Ver ficha técnica':'']];
- if(d.n===1)return[['Estado','Vigente','Referencia por cotejar'],['Publicación','20 oct 2008','Registro Oficial N.º 449'],['Última reforma','Por verificar','Ver cronología'],['Enlace revisado',d.review,host(d.url)]];
+function timeline(){const EV=[...CRE,...detV(byId.n1).map(x=>({k:'re',l:x.tipo==='enmienda'?'Enmienda publicada':'Reforma publicada',d:x.fecha,t:`${x.edicion}: el sumario la nombra; su contenido está por documentar`,s:'ok'}))],y0=2008,y1=2027,pos=s=>{const[y,m,dd]=s.split('-').map(Number);return((y+(m-1)/12+dd/365-y0)/(y1-y0)*100).toFixed(2)};
+ return `<section id="s-crono"><h2>Cronología</h2><p style="color:var(--mute);margin:-6px 0 10px;font-size:15px">Aprobación, publicación, vigencia y reforma son fechas distintas: cada una tiene su color.</p><div class="scale" aria-hidden="true">${[2008,2012,2016,2020,2024].map(y=>`<span class="y" style="left:${pos(y+'-01-01')}%">${y}</span>`).join('')}${EV.map(e=>`<span class="dt" style="left:${pos(e.d)}%;--k:${KC[e.k]}"></span>`).join('')}</div><div class="ladder">${EV.map(e=>`<div class="ev" style="--k:${KC[e.k]}"><time datetime="${e.d}">${fmt(e.d)}</time><span class="k"></span><div><em>${esc(e.l)}</em><b>${esc(e.t)}</b>${bd(e.s)}</div></div>`).join('')}<div class="ev" style="--k:var(--pend)"><time>después de 2018</time><span class="k"></span><div><em>Otras reformas posteriores</em><b>Por documentar con el Registro Oficial</b>${bd('pend')}</div></div></div></section>`}
+function facts(d){if(d.org)return[['Organismo',d.org,ORGN[d.org]],['Adopción',fmt(d.ad),d.pl],d.v&&d.v.consentimiento.fecha?[d.v.consentimiento.tipo==='adhesión'?'Adhesión de Ecuador':'Ratificación de Ecuador',fmt(d.v.consentimiento.fecha),'Según el depositario']:['Situación para Ecuador','Por verificar','Ante el depositario'],['Depositario',d.org==='CAN'?'Por verificar':d.org,DEP[d.org]?'Ver ficha técnica':'']];
+ if(d.n===1)return[['Estado','Vigente','Referencia por cotejar'],['Publicación','20 oct 2008','Registro Oficial N.º 449'],d.est?['Verificación',EST[d.est],'Ver ficha técnica']:['Última reforma','Por verificar','Ver cronología'],['Enlace revisado',d.review,host(d.url)]];
+ if(d.est)return[['Verificación',EST[d.est],'Ver ficha técnica'],['Edición indicada',d.edition||'No indicada','Según la fuente'],['Texto completo',d.pdf?'PDF disponible':'En la fuente',host(d.pdf||d.url)],['Enlace revisado',d.review||'—','Catálogo Lex Studium']];
  return[['Edición indicada',d.edition||'No indicada','Según la fuente'],['Tipo',d.ty,d.area],['Texto completo',d.pdf?'PDF disponible':'En la fuente',host(d.pdf||d.url)],['Enlace revisado',d.review||'—','Catálogo Lex Studium']]}
 function renderFicha(id){const d=byId[id],p=pal(d),sp=split(d);
  const rel=d.n===1?['n16','n17','t-cadh','t-pidcp','n4']:ALL.filter(x=>x.id!==d.id&&(x.area===d.area||(d.org&&x.org===d.org))).slice(0,6).map(x=>x.id);
- const srcs=d.org?[[SRC[d.org][0],SRC[d.org][1],'Fuente del depositario. El estado de Ecuador debe consultarse ahí.'],['Cancillería del Ecuador','https://www.cancilleria.gob.ec','Política exterior y tratados suscritos por Ecuador.']]:[[d.n===39||d.n>=40?'Portal oficial':'Ficha de la fuente',d.url,d.note]];
+ const srcs=d.org?[[SRC[d.org][0],SRC[d.org][1],'Fuente del depositario. El estado de Ecuador debe consultarse ahí.'],['Cancillería del Ecuador','https://www.cancilleria.gob.ec','Política exterior y tratados suscritos por Ecuador.']]:[[[39,40,41].includes(d.n)?'Portal oficial':'Ficha de la fuente',d.url,d.note]];
  const note=store.get('note.'+id,'');
  $('#ficha').innerHTML=`<div class="fbar"><button class="btn ghost" id="fback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Biblioteca</button><span class="crumb">${esc(d.org?'Sala internacional · '+d.org:d.area+' · '+d.ty)}</span></div>
  <div class="fhead" style="--k:${p.c}"><div class="fh"><div class="cov3" id="fcover">${cvr(d)}</div><div class="hd"><div class="kick">${esc(sp.k)}${d.n?' · '+AREA[d.area].code+' '+String(d.n).padStart(2,'0'):''}</div><h1>${esc(d.t)}</h1>
- <div class="tags"><span class="tag" style="--k:${p.c}"><i></i>${esc(d.org?d.sub:d.area)}</span><span class="tag">${esc(d.ty)}</span>${d.ab?`<span class="tag">${esc(d.ab)}</span>`:''}${d.n===1?'<span class="tag" style="--k:var(--ok)"><i></i>Vigente</span>':''}</div></div>
+ <div class="tags"><span class="tag" style="--k:${p.c}"><i></i>${esc(d.org?d.sub:d.area)}</span><span class="tag">${esc(d.ty)}</span>${d.ab?`<span class="tag">${esc(d.ab)}</span>`:''}${d.n===1?'<span class="tag" style="--k:var(--ok)"><i></i>Vigente</span>':''}${estTag(d)}</div></div>
  ${d.desc?`<p class="desc">${esc(d.desc)}</p>`:'<span></span>'}
  <div class="fa"><button class="btn ghost fav" id="favb" aria-pressed="${favs.has(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>${favs.has(id)?'Guardado':'Guardar'}</span></button>${d.url?`<a class="btn" href="${esc(d.pdf||d.url)}" target="_blank" rel="noopener">${d.pdf?'Abrir PDF':'Leer'}</a>`:`<a class="btn" href="#s-fuentes">Fuentes</a>`}<a class="btn ghost" href="#s-notas">Notas</a><select id="addcol" aria-label="Añadir a una colección"><option value="">Añadir a una colección…</option>${ucols.map(c=>`<option value="${c.id}">${esc(c.n)}${c.ids.includes(id)?' ✓':''}</option>`).join('')}</select></div></div></div>
  <div class="facts">${facts(d).map(([a,b,c])=>`<div class="fact"><small>${esc(a)}</small><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join('')}</div>
  <div class="fbody"><nav class="toc" aria-label="Índice de la ficha">${d.n===1?'<a href="#s-crono">Cronología</a>':''}<a href="#s-datos">Ficha técnica</a><a href="#s-fuentes">Fuente y texto completo</a><a href="#s-cita">Cómo citar</a><a href="#s-notas">Mis notas</a><a href="#s-rel">Relacionados</a></nav><article class="fm">
- <div class="legend"><span>Estado de cada dato:</span>${bd('ok','Revisado: enlace comprobado por Lex Studium')}${bd('ref')}${bd('pend')}</div>
+ <div class="legend"><span>Estado de cada dato:</span>${bd('ok','Revisado: comprobado en la fuente oficial')}${bd('ref')}${bd('pend')}</div>
  ${d.n===1?timeline():''}
- <section id="s-datos"><h2>Ficha técnica</h2><dl class="dl">${rows(d).map(([k,v,s])=>`<dt>${esc(k)}</dt><dd><span>${esc(v)}</span>${s?bd(s):''}</dd>`).join('')}</dl></section>
+ <section id="s-datos"><h2>Ficha técnica</h2>${d.est?`<p class="vmot"><b>${EST[d.est]}.</b> ${esc(d.v.estado_ficha.motivo)} <a href="metodologia.html#verificacion">Cómo verificamos</a></p>`:''}<dl class="dl">${rows(d).map(([k,v,s])=>`<dt>${esc(k)}</dt><dd><span>${esc(v)}</span>${s?bd(s):''}</dd>`).join('')}</dl></section>
  <section id="s-fuentes"><h2>Fuente y texto completo</h2><div class="srcs">${srcs.map(([n,u,t])=>`<div class="src"><h3>${esc(n)}</h3><span class="host">${esc(host(u))}</span><p>${esc(t||'')}</p><a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Abrir la fuente ↗</a></div>`).join('')}${d.pdf?`<div class="src"><h3>Documento PDF</h3><span class="host">${esc(host(d.pdf))}</span><p>Archivo enlazado por el catálogo. Algunos portales no permiten mostrarlo dentro de otra página.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${esc(d.pdf)}" target="_blank" rel="noopener">Abrir PDF ↗</a><button class="btn ghost" id="viewpdf">Mostrar aquí</button></div></div>`:''}</div><div id="viewer"></div></section>
   ${(c=>`<section id="s-cita"><h2>Cómo citar</h2><p class="cita-intro">Cita la norma por su publicación oficial. Cita Lex Studium solo si usas algo propio de esta ficha, como su resumen o su cronología.</p><div class="citas">
    <div class="cita"><h3>La norma <small>fuente oficial</small></h3><p class="ctx" id="cnorma">${esc(c.t)}</p><p class="cnote">${bd(c.s)} ${esc(c.n)} Completa lo que está entre corchetes y adapta el orden al estilo que pida tu facultad.</p><button class="btn ghost" type="button" data-copy="cnorma" data-ok="Cita de la norma copiada">Copiar cita de la norma</button></div>
@@ -550,7 +587,7 @@ applyMotion();
 
 /* ---------- boot ---------- */
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf')renderCatalog()},150)});
-fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(async cat=>{build(cat);migrate();renderHall();renderDesk();renderAvatar();
+Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(async([cat,ver])=>{build(cat,ver);migrate();renderHall();renderDesk();renderAvatar();
  const pause=()=>window.scheduler&&scheduler.yield?scheduler.yield():new Promise(r=>setTimeout(r,0));
  await pause();renderCols();renderCab();renderFilters();await pause();renderCatalog();await pause();renderTreatyUI();renderTreaties();renderReads();gro.observe($('#globe'));route()}).catch(err=>{$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Abre la página desde un servidor local.</p>`});
 }

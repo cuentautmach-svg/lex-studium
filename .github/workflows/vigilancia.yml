@@ -1,0 +1,48 @@
+# Vigilancia mensual del Registro Oficial y de los enlaces del catálogo.
+# Solo lee y avisa: abre una incidencia para revisión humana. No modifica archivos
+# (permiso de contenido de solo lectura), así que nunca cambia un dato jurídico por sí sola.
+name: Vigilancia mensual
+
+on:
+  schedule:
+    - cron: '17 11 2 * *'   # día 2 de cada mes, 06:17 en Ecuador
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Revisar las ediciones del Registro Oficial del mes anterior
+        run: |
+          DESDE=$(date -u -d "$(date -u +%Y-%m-01) -1 month" +%Y-%m-%d)
+          echo "DESDE=$DESDE" >> "$GITHUB_ENV"
+          node scripts/vigilar-registro-oficial.mjs --desde "$DESDE" --salida informe-ro.md \
+            || echo "La revisión del Registro Oficial no pudo completarse: repetir a mano." > informe-ro.md
+      - name: Revisar los enlaces del catálogo
+        run: node scripts/verificar-enlaces.mjs > enlaces.txt 2>&1 || true
+      - name: Abrir un aviso para revisión humana
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Aviso automático de vigilancia (ediciones desde $DESDE)."
+            echo
+            echo "**Este proceso no cambia ningún dato.** Antes de editar \`biblioteca/verificacion.json\` o el catálogo, confirma cada coincidencia en la edición oficial del Registro Oficial."
+            echo
+            head -c 55000 informe-ro.md
+            echo
+            echo "## Enlaces"
+            echo '```'
+            tail -n 40 enlaces.txt
+            echo '```'
+          } > cuerpo.md
+          gh issue create --title "Vigilancia mensual $(date -u +%Y-%m)" --body-file cuerpo.md

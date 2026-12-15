@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "verificado": "2026-12-14",
  "niveles": {
   "ok": "Revisado: el número y la fecha constan en la edición oficial del Registro Oficial cuyo sumario nombra la norma, en un facsímil oficial o en el depositario del tratado.",
@@ -68,7 +68,11 @@
     }
    ],
    "verificado": "2026-12-14",
-   "corte_comparado": "2011-05-07"
+   "corte_comparado": "2011-05-07",
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 2 reformas o sentencias publicadas después del texto enlazado."
+   }
   },
   {
    "id": "n2",
@@ -105,7 +109,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2022-03-14"
+   "corte_comparado": "2022-03-14",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La publicación original no está confirmada en el sumario oficial."
+   }
   },
   {
    "id": "n3",
@@ -153,13 +161,24 @@
      "sumario": "EL CASO N 34-19-IN Y ACUMULADOS DECLARESE LA INCONSTITUCIONALIDAD POR EL FONDO DEL ARTICULO 150 NUMERAL 2 DEL CODIGO ORGANICO INTEGRAL PENAL"
     },
     {
+     "fecha": "2022-01-14",
+     "edicion": "Edicion Constitucional No. 261",
+     "url": "https://www.registroficial.gob.ec/edicion-constitucional-no-261-3/",
+     "tipo": "sentencia de inconstitucionalidad",
+     "sumario": "11-20-CN 21 DECLARESE LA INCONSTITUCIONALIDAD DE LAS PALABRAS MAXIMO Y EL TIPO PENAL DEL ARTICULO 75 (1) DEL CODIGO ORGANICO INTEGRAL PENAL26 40-19-IS 21 EN EL CASO N 40-19-IS ACEPTESE LA ACCION DE INCUMPLIM"
+    },
+    {
      "fecha": "2022-01-25",
      "edicion": "Edicion Constitucional No. 267",
      "url": "https://www.registroficial.gob.ec/edicion-constitucional-no-267-3/",
      "tipo": "sentencia de inconstitucionalidad",
      "sumario": "-20-IN 21 EN EL CASO NO. 53-20-IN DECLARESE LA INCONSTITUCIONALIDAD POR EL FONDO ARTICULO 47, NUMERAL 20, DEL CODIGO ORGANICO INTEGRAL PENAL 3240-17-EP 21 EN EL CASO NO. 3240-17-EP DESESTIMESE LA ACCION EXTRA"
     }
-   ]
+   ],
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Publicación confirmada en el Registro Oficial y sin reformas posteriores detectadas en los sumarios de 2021 a 2026."
+   }
   },
   {
    "id": "n4",
@@ -206,7 +225,11 @@
      "tipo": "sentencia de inconstitucionalidad",
      "sumario": "NTE LA DEMANDA EN LA CAUSA NO. 39-17-IN, Y POR LO TANTO DECLARESE LA INCONSTITUCIONALIDAD DEL ARTICULO 27 DEL COGEP 3212-17-EP 22 EN EL CASO NO. 3212-17-EP DESESTIMESE LA ACCION EXTRA"
     }
-   ]
+   ],
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Publicación confirmada en el Registro Oficial y sin reformas posteriores detectadas en los sumarios de 2021 a 2026."
+   }
   },
   {
    "id": "n5",
@@ -244,7 +267,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2026-08-14"
+   "corte_comparado": "2026-08-14",
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Publicación confirmada en el Registro Oficial y sin reformas posteriores detectadas en los sumarios de 2021 a 2026."
+   }
   },
   {
    "id": "n6",
@@ -293,7 +320,11 @@
      "tipo": "sentencia de inconstitucionalidad",
      "sumario": "6 EN EL CASO NO. 99-22-IN SE DECLARA LA INCONSTITUCIONALIDAD ADITIVA DEL SEGUNDO INCISO DEL ARTICULO 46.1 DEL CODIGO DEL TRABAJO 1-23-IA 26 EN EL CASO NO. 1-23-IA SE ACEPTA LA DEMANDA DE ACCION PU"
     }
-   ]
+   ],
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La publicación original no está confirmada en el sumario oficial. La última reforma no está cotejada."
+   }
   },
   {
    "id": "n7",
@@ -330,7 +361,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2026-01-13"
+   "corte_comparado": "2026-01-13",
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Publicación confirmada en el Registro Oficial y sin reformas posteriores detectadas en los sumarios de 2021 a 2026."
+   }
   },
   {
    "id": "n8",
@@ -359,10 +394,10 @@
     "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
    },
    "texto_disponible": {
-    "url": "https://www.funcionjudicial.gob.ec/normativa/",
-    "corte": "2025-06-26",
-    "tipo": "PDF del Consejo de la Judicatura (texto con reformas)",
-    "nota": "Existe una compilación posterior en la Defensoría Pública (ítem 3363, corte 02-10-2026)."
+    "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3363",
+    "corte": "2026-10-02",
+    "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
+    "nota": "El Consejo de la Judicatura publica un texto con corte 26-06-2025 (funcionjudicial.gob.ec/normativa)."
    },
    "discrepancias": [
     "Tres fuentes oficiales dan cortes distintos: Consejo de la Judicatura 3S 68 (26-06-2025); Defensoría ítem 3818 EC 189 (26-03-2026); Defensoría ítem 3363 7S 382 (02-10-2026)."
@@ -374,7 +409,11 @@
     }
    ],
    "verificado": "2026-12-14",
-   "corte_comparado": "2026-10-02"
+   "corte_comparado": "2026-10-02",
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Publicación confirmada en el Registro Oficial y sin reformas posteriores detectadas en los sumarios de 2021 a 2026."
+   }
   },
   {
    "id": "n9",
@@ -449,7 +488,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2015-12-31"
+   "corte_comparado": "2015-12-31",
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 5 reformas o sentencias publicadas después del texto enlazado."
+   }
   },
   {
    "id": "n10",
@@ -495,7 +538,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2022-02-11"
+   "corte_comparado": "2022-02-11",
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 1 reforma o sentencia publicada después del texto enlazado."
+   }
   },
   {
    "id": "n11",
@@ -541,7 +588,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2021-11-29"
+   "corte_comparado": "2021-11-29",
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 1 reforma o sentencia publicada después del texto enlazado."
+   }
   },
   {
    "id": "n12",
@@ -594,7 +645,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2016-12-09"
+   "corte_comparado": "2016-12-09",
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 2 reformas o sentencias publicadas después del texto enlazado."
+   }
   },
   {
    "id": "n13",
@@ -647,7 +702,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": null
+   "corte_comparado": null,
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 2 reformas o sentencias publicadas después del texto enlazado."
+   }
   },
   {
    "id": "n14",
@@ -693,7 +752,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2021-12-31"
+   "corte_comparado": "2021-12-31",
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 1 reforma o sentencia publicada después del texto enlazado."
+   }
   },
   {
    "id": "n15",
@@ -730,7 +793,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2026-10-19"
+   "corte_comparado": "2026-10-19",
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "El texto enlazado es anterior a la última reforma conocida."
+   }
   },
   {
    "id": "n16",
@@ -769,7 +836,11 @@
    ],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2024-05-09"
+   "corte_comparado": "2024-05-09",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La última reforma no está cotejada."
+   }
   },
   {
    "id": "n17",
@@ -815,7 +886,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2011-12-31"
+   "corte_comparado": "2011-12-31",
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 1 reforma o sentencia publicada después del texto enlazado."
+   }
   },
   {
    "id": "n18",
@@ -862,7 +937,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2022-12-31"
+   "corte_comparado": "2022-12-31",
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 1 reforma o sentencia publicada después del texto enlazado."
+   }
   },
   {
    "id": "n19",
@@ -899,7 +978,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2022-04-06"
+   "corte_comparado": "2022-04-06",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La última reforma no está cotejada."
+   }
   },
   {
    "id": "n20",
@@ -936,7 +1019,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2024-11-22"
+   "corte_comparado": "2024-11-22",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La última reforma no está cotejada."
+   }
   },
   {
    "id": "n21",
@@ -973,7 +1060,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2021-05-26"
+   "corte_comparado": "2021-05-26",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La última reforma no está cotejada."
+   }
   },
   {
    "id": "n22",
@@ -1012,7 +1103,11 @@
    ],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2024-05-29"
+   "corte_comparado": "2024-05-29",
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Publicación confirmada en el Registro Oficial y sin reformas posteriores detectadas en los sumarios de 2021 a 2026."
+   }
   },
   {
    "id": "n23",
@@ -1049,7 +1144,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2011-10-13"
+   "corte_comparado": "2011-10-13",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La publicación original no está confirmada en el sumario oficial. La última reforma no está cotejada."
+   }
   },
   {
    "id": "n24",
@@ -1100,7 +1199,11 @@
     }
    ],
    "verificado": "2026-12-14",
-   "corte_comparado": "2025-10-07"
+   "corte_comparado": "2025-10-07",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La publicación original no está confirmada en el sumario oficial."
+   }
   },
   {
    "id": "n25",
@@ -1137,7 +1240,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2026-02-11"
+   "corte_comparado": "2026-02-11",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La publicación original no está confirmada en el sumario oficial."
+   }
   },
   {
    "id": "n26",
@@ -1174,7 +1281,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2016-12-30"
+   "corte_comparado": "2016-12-30",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La publicación original no está confirmada en el sumario oficial. La última reforma no está cotejada."
+   }
   },
   {
    "id": "n27",
@@ -1211,7 +1322,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2011-09-27"
+   "corte_comparado": "2011-09-27",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La publicación original no está confirmada en el sumario oficial. La última reforma no está cotejada."
+   }
   },
   {
    "id": "n28",
@@ -1248,7 +1363,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2015-05-22"
+   "corte_comparado": "2015-05-22",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La publicación original no está confirmada en el sumario oficial. La última reforma no está cotejada."
+   }
   },
   {
    "id": "n29",
@@ -1287,7 +1406,11 @@
    ],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2023-02-07"
+   "corte_comparado": "2023-02-07",
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "El texto enlazado es anterior a la última reforma conocida."
+   }
   },
   {
    "id": "n30",
@@ -1324,7 +1447,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2024-06-27"
+   "corte_comparado": "2024-06-27",
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Publicación confirmada en el Registro Oficial y sin reformas posteriores detectadas en los sumarios de 2021 a 2026."
+   }
   },
   {
    "id": "n31",
@@ -1361,7 +1488,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2025-07-03"
+   "corte_comparado": "2025-07-03",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La última reforma no está cotejada."
+   }
   },
   {
    "id": "n32",
@@ -1430,7 +1561,11 @@
    ],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2021-02-06"
+   "corte_comparado": "2021-02-06",
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 4 reformas o sentencias publicadas después del texto enlazado. El texto enlazado es anterior a la última reforma conocida."
+   }
   },
   {
    "id": "n33",
@@ -1478,7 +1613,11 @@
      "tipo": "sentencia de inconstitucionalidad",
      "sumario": "-21-IN 22 EN EL CASO NO. 102-21-IN DECLARESE LAINCONSTITUCIONALIDAD POR OMISION RELATIVA DEL ARTICULO 3 DE LA LOSEP POR SER CONTRARIO A LA AUTONOMIA Y A LA INDEPENDENCIA DE LA CORTE REC"
     }
-   ]
+   ],
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Publicación confirmada en el Registro Oficial y sin reformas posteriores detectadas en los sumarios de 2021 a 2026."
+   }
   },
   {
    "id": "n34",
@@ -1515,7 +1654,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2009-10-16"
+   "corte_comparado": "2009-10-16",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La última reforma no está cotejada."
+   }
   },
   {
    "id": "n35",
@@ -1568,7 +1711,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": "2022-04-05"
+   "corte_comparado": "2022-04-05",
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 2 reformas o sentencias publicadas después del texto enlazado."
+   }
   },
   {
    "id": "n36",
@@ -1621,7 +1768,11 @@
    "discrepancias": [],
    "fuentes": [],
    "verificado": "2026-12-14",
-   "corte_comparado": null
+   "corte_comparado": null,
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 2 reformas o sentencias publicadas después del texto enlazado."
+   }
   },
   {
    "id": "n37",
@@ -1676,7 +1827,11 @@
      "tipo": "sentencia de inconstitucionalidad",
      "sumario": "LIDAD NO. 38-21-IN 45-15-IN 22 EN EL CASO NO. 45-15-IN DECLARESE LA INCONSTITUCIONALIDAD POR LA FORMA DE LA LEY ORGANICA DE RECURSOS HIDRICOS, USOS Y APROVECHAMIENTO DEL AGUA Y SU REGLAMENTO 117-21-IS 22 EN EL"
     }
-   ]
+   ],
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 1 reforma o sentencia publicada después del texto enlazado. La vigencia está pendiente de verificación."
+   }
   },
   {
    "id": "n38",
@@ -1709,6 +1864,401 @@
    "patrones": [],
    "nota": "Portal o colección, no una norma individual: no aplica publicación ni reforma.",
    "verificado": "2026-12-14"
+  },
+  {
+   "id": "n42",
+   "titulo": "Código de Comercio",
+   "patrones": [
+    "CODIGO DE COMERCIO"
+   ],
+   "publicacion": {
+    "registro": "S 497",
+    "fecha": "2019-05-29",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-497-6/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-497-6/",
+    "corte": "2019-05-29",
+    "tipo": "página de la edición en el Registro Oficial (muestra el sumario, no el texto)",
+    "nota": "Texto original; las reformas posteriores no están incorporadas."
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2019-05-29",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La última reforma no está cotejada."
+   }
+  },
+  {
+   "id": "n43",
+   "titulo": "Ley Orgánica de la Función Legislativa",
+   "patrones": [
+    "LEY ORGANICA DE LA FUNCION LEGISLATIVA"
+   ],
+   "publicacion": {
+    "registro": "S 642",
+    "fecha": "2009-07-27",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-642-3/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-642-3/",
+    "corte": "2009-07-27",
+    "tipo": "página de la edición en el Registro Oficial (muestra el sumario, no el texto)",
+    "nota": "Texto original; las reformas posteriores no están incorporadas."
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2009-07-27",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La última reforma no está cotejada."
+   }
+  },
+  {
+   "id": "n44",
+   "titulo": "Ley Orgánica de Comunicación",
+   "patrones": [
+    "LEY ORGANICA DE COMUNICACION"
+   ],
+   "publicacion": {
+    "registro": "3S 22",
+    "fecha": "2013-06-25",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/tercer-suplemento-al-registro-oficial-no-22/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2021-02-02",
+     "edicion": "Segundo Suplemento al Registro Oficial No. 382",
+     "url": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-382-4/",
+     "tipo": "ley reformatoria",
+     "sumario": "FUNCION LEGISLATIVA LEY: ASAMBLEA NACIONAL: LEY ORGANICA REFORMATORIA A LA LEY ORGANICA DE COMUNICACION FUNCION EJECUTIVA ACUERDO: MINISTERIO DEL TRABAJO: MDT-2021-0"
+    },
+    {
+     "fecha": "2022-11-14",
+     "edicion": "Segundo Suplemento al Registro Oficial No. 188",
+     "url": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-188/",
+     "tipo": "ley reformatoria",
+     "sumario": "LEY ORGANICA REFORMATORIA DE LA LEY ORGANICA DE COMUNICACION"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.registroficial.gob.ec/tercer-suplemento-al-registro-oficial-no-22/",
+    "corte": "2013-06-25",
+    "tipo": "página de la edición en el Registro Oficial (muestra el sumario, no el texto)",
+    "nota": "Texto original; las reformas posteriores no están incorporadas.",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2013-06-25",
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 2 reformas o sentencias publicadas después del texto enlazado."
+   }
+  },
+  {
+   "id": "n45",
+   "titulo": "Ley Orgánica de Ordenamiento Territorial, Uso y Gestión de Suelo",
+   "patrones": [
+    "ORDENAMIENTO TERRITORIAL, USO Y GESTION DE SUELO",
+    "LOOTUGS"
+   ],
+   "publicacion": {
+    "registro": "S 790",
+    "fecha": "2016-07-05",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-790/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-790/",
+    "corte": "2016-07-05",
+    "tipo": "página de la edición en el Registro Oficial (muestra el sumario, no el texto)",
+    "nota": "Texto original; las reformas posteriores no están incorporadas."
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2016-07-05",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La última reforma no está cotejada."
+   }
+  },
+  {
+   "id": "n46",
+   "titulo": "Ley Orgánica de Gestión de la Identidad y Datos Civiles",
+   "patrones": [
+    "LEY ORGANICA DE GESTION DE LA IDENTIDAD"
+   ],
+   "publicacion": {
+    "registro": "2S 684",
+    "fecha": "2016-02-04",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-684-3/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-684-3/",
+    "corte": "2016-02-04",
+    "tipo": "página de la edición en el Registro Oficial (muestra el sumario, no el texto)",
+    "nota": "Texto original; las reformas posteriores no están incorporadas."
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2016-02-04",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La última reforma no está cotejada."
+   }
+  },
+  {
+   "id": "n47",
+   "titulo": "Ley Orgánica de Tierras Rurales y Territorios Ancestrales",
+   "patrones": [
+    "TIERRAS RURALES Y TERRITORIOS ANCESTRALES"
+   ],
+   "publicacion": {
+    "registro": "S 711",
+    "fecha": "2016-03-14",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-711-3/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-711-3/",
+    "corte": "2016-03-14",
+    "tipo": "página de la edición en el Registro Oficial (muestra el sumario, no el texto)",
+    "nota": "Texto original; las reformas posteriores no están incorporadas."
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2016-03-14",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La última reforma no está cotejada."
+   }
+  },
+  {
+   "id": "n48",
+   "titulo": "Ley Orgánica de la Contraloría General del Estado",
+   "patrones": [
+    "LEY ORGANICA DE LA CONTRALORIA GENERAL DEL ESTADO"
+   ],
+   "publicacion": {
+    "registro": "S 595",
+    "fecha": "2002-06-12",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-595-11/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-595-11/",
+    "corte": "2002-06-12",
+    "tipo": "página de la edición en el Registro Oficial (muestra el sumario, no el texto)",
+    "nota": "Texto original; las reformas posteriores no están incorporadas."
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2002-06-12",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La última reforma no está cotejada."
+   }
+  },
+  {
+   "id": "n49",
+   "titulo": "Ley de Seguridad Pública y del Estado",
+   "patrones": [
+    "LEY DE SEGURIDAD PUBLICA Y DEL ESTADO"
+   ],
+   "publicacion": {
+    "registro": "S 35",
+    "fecha": "2009-09-28",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-35-11/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-35-11/",
+    "corte": "2009-09-28",
+    "tipo": "página de la edición en el Registro Oficial (muestra el sumario, no el texto)",
+    "nota": "Texto original; las reformas posteriores no están incorporadas."
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2009-09-28",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La última reforma no está cotejada."
+   }
+  },
+  {
+   "id": "n50",
+   "titulo": "Ley Orgánica de Emprendimiento e Innovación",
+   "patrones": [
+    "LEY ORGANICA DE EMPRENDIMIENTO E INNOVACION"
+   ],
+   "publicacion": {
+    "registro": "S 151",
+    "fecha": "2020-02-28",
+    "estado": "ok",
+    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-151/",
+    "nota": ""
+   },
+   "ultima_reforma_conocida": {
+    "registro": null,
+    "fecha": null,
+    "estado": "pend",
+    "segun": "",
+    "fuente": "",
+    "nota": "No cotejada."
+   },
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2021-10-19",
+     "edicion": "Quinto Suplemento al Registro Oficial No. 561",
+     "url": "https://www.registroficial.gob.ec/quinto-suplemento-al-registro-oficial-no-561/",
+     "tipo": "ley reformatoria",
+     "sumario": "FUNCION LEGISLATIVA LEYES ASAMBLEA NACIONAL: LEY ORGANICA REFORMATORIA A LA LEY ORGANICA DE EMPRENDIMIENTO E INNOVACION PARA LA IMPLEMENTACION EFECTIVA DEL EMPRENDIMIENTO JUVENIL LEY REFO"
+    }
+   ],
+   "vigencia": {
+    "estado": "ref",
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+   },
+   "texto_disponible": {
+    "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-151/",
+    "corte": "2020-02-28",
+    "tipo": "página de la edición en el Registro Oficial (muestra el sumario, no el texto)",
+    "nota": "Texto original; las reformas posteriores no están incorporadas.",
+    "desactualizado": true
+   },
+   "discrepancias": [],
+   "fuentes": [],
+   "verificado": "2026-12-14",
+   "corte_comparado": "2020-02-28",
+   "estado_ficha": {
+    "estado": "act",
+    "motivo": "Hay 1 reforma o sentencia publicada después del texto enlazado."
+   }
   }
  ],
  "tratados": [
@@ -1740,7 +2290,11 @@
    ],
    "nota": "Ecuador reconoció la competencia del Comité de Derechos Humanos (art. 41) el 6-ago-1984, según el depositario.",
    "estado": "ok",
-   "verificado": "2026-12-14"
+   "verificado": "2026-12-14",
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Fechas confirmadas en el registro del depositario."
+   }
   },
   {
    "id": "t-pidesc",
@@ -1770,7 +2324,11 @@
    ],
    "nota": "",
    "estado": "ok",
-   "verificado": "2026-12-14"
+   "verificado": "2026-12-14",
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Fechas confirmadas en el registro del depositario."
+   }
   },
   {
    "id": "t-cdn",
@@ -1800,7 +2358,11 @@
    ],
    "nota": "",
    "estado": "ok",
-   "verificado": "2026-12-14"
+   "verificado": "2026-12-14",
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Fechas confirmadas en el registro del depositario."
+   }
   },
   {
    "id": "t-cedaw",
@@ -1839,7 +2401,11 @@
    ],
    "nota": "",
    "estado": "ok",
-   "verificado": "2026-12-14"
+   "verificado": "2026-12-14",
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Fechas confirmadas en el registro del depositario."
+   }
   },
   {
    "id": "t-cvdt",
@@ -1869,7 +2435,11 @@
    ],
    "nota": "",
    "estado": "ok",
-   "verificado": "2026-12-14"
+   "verificado": "2026-12-14",
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Fechas confirmadas en el registro del depositario."
+   }
   },
   {
    "id": "t-apost",
@@ -1896,7 +2466,11 @@
    ],
    "nota": "",
    "estado": "ok",
-   "verificado": "2026-12-14"
+   "verificado": "2026-12-14",
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Fechas confirmadas en el registro del depositario."
+   }
   },
   {
    "id": "t-sustr",
@@ -1923,7 +2497,11 @@
    ],
    "nota": "",
    "estado": "ok",
-   "verificado": "2026-12-14"
+   "verificado": "2026-12-14",
+   "estado_ficha": {
+    "estado": "ok",
+    "motivo": "Fechas confirmadas en el registro del depositario."
+   }
   },
   {
    "id": "t-cadh",
@@ -1956,7 +2534,11 @@
    ],
    "nota": "",
    "estado": "ref",
-   "verificado": "2026-12-14"
+   "verificado": "2026-12-14",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La ratificación o adhesión del Ecuador no está confirmada en el depositario."
+   }
   },
   {
    "id": "t-belem",
@@ -1989,7 +2571,11 @@
    ],
    "nota": "",
    "estado": "ref",
-   "verificado": "2026-12-14"
+   "verificado": "2026-12-14",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La ratificación o adhesión del Ecuador no está confirmada en el depositario."
+   }
   },
   {
    "id": "t-c169",
@@ -2017,7 +2603,11 @@
    ],
    "nota": "",
    "estado": "pend",
-   "verificado": "2026-12-14"
+   "verificado": "2026-12-14",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La ratificación o adhesión del Ecuador no está confirmada en el depositario."
+   }
   },
   {
    "id": "t-c87",
@@ -2045,7 +2635,11 @@
    ],
    "nota": "",
    "estado": "pend",
-   "verificado": "2026-12-14"
+   "verificado": "2026-12-14",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La ratificación o adhesión del Ecuador no está confirmada en el depositario."
+   }
   },
   {
    "id": "t-cartagena",
@@ -2073,7 +2667,11 @@
    ],
    "nota": "",
    "estado": "ref",
-   "verificado": "2026-12-14"
+   "verificado": "2026-12-14",
+   "estado_ficha": {
+    "estado": "pend",
+    "motivo": "La ratificación o adhesión del Ecuador no está confirmada en el depositario."
+   }
   }
  ],
  "faltantes": [
@@ -2083,7 +2681,8 @@
    "fecha": "2019-05-29",
    "estado": "ok",
    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-497-6/",
-   "nota": ""
+   "nota": "",
+   "incorporada": "n42"
   },
   {
    "nombre": "COESCOP",
@@ -2099,7 +2698,8 @@
    "fecha": "2009-07-27",
    "estado": "ok",
    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-642-3/",
-   "nota": ""
+   "nota": "",
+   "incorporada": "n43"
   },
   {
    "nombre": "Ley Orgánica de Salud",
@@ -2115,7 +2715,8 @@
    "fecha": "2013-06-25",
    "estado": "ok",
    "fuente": "https://www.registroficial.gob.ec/tercer-suplemento-al-registro-oficial-no-22/",
-   "nota": ""
+   "nota": "",
+   "incorporada": "n44"
   },
   {
    "nombre": "LOOTUGS",
@@ -2123,7 +2724,8 @@
    "fecha": "2016-07-05",
    "estado": "ok",
    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-790/",
-   "nota": ""
+   "nota": "",
+   "incorporada": "n45"
   },
   {
    "nombre": "Ley Orgánica de Gestión de la Identidad y Datos Civiles",
@@ -2131,7 +2733,8 @@
    "fecha": "2016-02-04",
    "estado": "ok",
    "fuente": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-684-3/",
-   "nota": ""
+   "nota": "",
+   "incorporada": "n46"
   },
   {
    "nombre": "Ley Orgánica de Economía Popular y Solidaria",
@@ -2155,7 +2758,8 @@
    "fecha": "2016-03-14",
    "estado": "ok",
    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-711-3/",
-   "nota": ""
+   "nota": "",
+   "incorporada": "n47"
   },
   {
    "nombre": "Ley Orgánica de la Contraloría General del Estado",
@@ -2163,7 +2767,8 @@
    "fecha": "2002-06-12",
    "estado": "ok",
    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-595-11/",
-   "nota": ""
+   "nota": "",
+   "incorporada": "n48"
   },
   {
    "nombre": "Ley de Seguridad Pública y del Estado",
@@ -2171,7 +2776,8 @@
    "fecha": "2009-09-28",
    "estado": "ok",
    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-35-11/",
-   "nota": ""
+   "nota": "",
+   "incorporada": "n49"
   },
   {
    "nombre": "Ley Orgánica de Emprendimiento e Innovación",
@@ -2179,7 +2785,8 @@
    "fecha": "2020-02-28",
    "estado": "ok",
    "fuente": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-151/",
-   "nota": ""
+   "nota": "",
+   "incorporada": "n50"
   }
  ]
 }

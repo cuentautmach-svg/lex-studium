@@ -67,7 +67,7 @@ main ul{padding-left:22px}
 .states{display:grid;gap:10px;margin-top:6px}
 .state{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}
 .bd{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;border:1px solid currentColor}
-.bd.ok{color:var(--ok)}.bd.ref{color:var(--ref)}.bd.pend{color:var(--pend)}
+.bd.ok{color:var(--ok)}.bd.ref{color:var(--ref)}.bd.pend{color:var(--pend)}.bd.act{color:var(--acc)}
 .state p{margin:0}
 .dates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:14px 0 6px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .dates div{padding:14px;border-right:1px solid var(--line);background:var(--panel)}
@@ -111,7 +111,7 @@ footer .in{max-width:1160px;margin:0 auto}
 
 <div class="wrap">
   <nav class="toc" aria-label="En esta página">
-    <a href="#que-es">Qué es</a><a href="#fuentes">Fuentes</a><a href="#estados">Estados de cada dato</a><a href="#fechas">Las fechas de una norma</a><a href="#tratados">Tratados</a><a href="#portadas">Portadas</a><a href="#citar">Cómo citar</a><a href="#errores">Reportar un error</a><a href="#datos">Tus datos</a><a href="#aviso-legal">Aviso legal</a>
+    <a href="#que-es">Qué es</a><a href="#fuentes">Fuentes</a><a href="#estados">Estados de cada dato</a><a href="#verificacion">Estado de cada ficha</a><a href="#fechas">Las fechas de una norma</a><a href="#tratados">Tratados</a><a href="#portadas">Portadas</a><a href="#citar">Cómo citar</a><a href="#errores">Reportar un error</a><a href="#datos">Tus datos</a><a href="#aviso-legal">Aviso legal</a>
   </nav>
   <main id="contenido" tabindex="-1">
     <section id="que-es" aria-labelledby="h-que-es">
@@ -125,7 +125,7 @@ footer .in{max-width:1160px;margin:0 auto}
 
     <section id="fuentes" aria-labelledby="h-fuentes">
       <h2 id="h-fuentes">De dónde vienen los datos</h2>
-      <p>El catálogo tiene 41 normas nacionales. Sus títulos, materias, tipos, ediciones indicadas y enlaces provienen del catálogo original de Lex Studium. Lex Studium no aloja copias de los textos: cada ficha enlaza a la página o al PDF del portal público que lo publica.</p>
+      <p>El catálogo tiene 50 normas nacionales: las 41 del catálogo original y 9 incorporadas en diciembre de 2026 tras confirmar su publicación en el Registro Oficial. Sus títulos, materias, tipos, ediciones indicadas y enlaces provienen del catálogo original de Lex Studium. Lex Studium no aloja copias de los textos: cada ficha enlaza a la página o al PDF del portal público que lo publica.</p>
       <p>Las fichas reúnen 60 enlaces a 19 portales con dominio .gob.ec:</p>
       <div class="scroll"><table>
         <thead><tr><th>Portal</th><th class="n">Enlaces</th></tr></thead>
@@ -139,7 +139,7 @@ footer .in{max-width:1160px;margin:0 auto}
           <tr><td>Otros 13 portales: ambiente, producción, CNE, educación superior, compras públicas, Supercías, telecomunicaciones, Corte Constitucional, Corte Nacional y mediación judicial</td><td class="n">19</td></tr>
         </tbody>
       </table></div>
-      <p>Los enlaces de las 41 normas se revisaron por última vez el 8 de noviembre de 2026. Revisar un enlace significa comprobar que lleva al documento indicado. No significa que se haya verificado la vigencia ni las reformas posteriores.</p>
+      <p>Los enlaces de las 50 normas y de los tratados se revisaron por última vez el 14 de diciembre de 2026. Revisar un enlace significa comprobar que lleva al documento indicado. No significa que se haya verificado la vigencia ni las reformas posteriores.</p>
     </section>
 
     <section id="estados" aria-labelledby="h-estados">
@@ -150,6 +150,24 @@ footer .in{max-width:1160px;margin:0 auto}
         <div class="state"><span class="bd ref">Referencia, por cotejar</span><p>Es un dato conocido, pero todavía falta compararlo con la publicación oficial. Úsalo como orientación, no como cita definitiva.</p></div>
         <div class="state"><span class="bd pend">Pendiente de verificación</span><p>Lex Studium no tiene el dato o no lo ha confirmado. Nunca se rellena con una suposición.</p></div>
       </div>
+    </section>
+
+    <section id="verificacion" aria-labelledby="h-verificacion">
+      <h2 id="h-verificacion">Estado de cada ficha</h2>
+      <p>Además de la marca de cada dato, cada ficha muestra un estado general. Se calcula con la revisión del 14 de diciembre de 2026 y no cambia solo: una persona revisa cada novedad antes de actualizarlo.</p>
+      <div class="states">
+        <div class="state"><span class="bd ok">Verificada</span><p>La publicación original consta en el sumario oficial del Registro Oficial, la última reforma conocida tiene fuente y no se detectaron reformas posteriores al texto enlazado en los sumarios de 2021 a 2026. En los tratados: la ratificación o adhesión del Ecuador consta en el registro del depositario.</p></div>
+        <div class="state"><span class="bd act">Necesita actualización</span><p>Hay leyes reformatorias, enmiendas o sentencias publicadas después del texto que enlaza la ficha, el texto enlazado es anterior a la última reforma conocida, o la vigencia está en duda. Consulta las reformas indicadas en la ficha técnica.</p></div>
+        <div class="state"><span class="bd pend">Información pendiente</span><p>Falta confirmar la publicación original o la última reforma. La ficha muestra lo que se sabe y marca lo que falta.</p></div>
+      </div>
+      <p>Cómo se revisa:</p>
+      <ul>
+        <li>Cada fecha y número se buscan en el índice público del Registro Oficial. Un dato es «revisado» solo si el sumario de esa edición nombra la norma.</li>
+        <li>Las compilaciones con reformas que alojan portales oficiales, como la Biblioteca de la Defensoría Pública, son de editoriales privadas: sirven de referencia, no de texto oficial.</li>
+        <li>Ningún portal oficial publica textos consolidados con valor oficial.</li>
+        <li>La búsqueda de reformas cubre los sumarios de 2021 a 2026. Una ley que reforma «varios cuerpos legales» sin nombrarlos en el sumario puede no detectarse.</li>
+      </ul>
+      <p>Cada mes, un proceso automático revisa las ediciones nuevas del Registro Oficial y los enlaces del catálogo, y abre un aviso para revisión humana. Nunca cambia un dato jurídico por sí solo.</p>
     </section>
 
     <section id="fechas" aria-labelledby="h-fechas">

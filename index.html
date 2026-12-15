@@ -286,6 +286,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .tag{display:inline-flex;align-items:center;gap:7px;font-size:14px;border:1px solid var(--line);border-radius:99px;padding:4px 11px;background:var(--bg2)}
 .tag i{width:9px;height:9px;border-radius:50%;background:var(--k)}
+.tag.e-ok{--k:var(--ok)}.tag.e-act{--k:var(--acc)}.tag.e-pend{--k:var(--pend)}
+.card em.est{font-style:normal;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;color:var(--mute);margin-top:-6px}.card em.est::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pend)}.card em.e-ok::before{background:var(--ok)}.card em.e-act::before{background:var(--acc)}
+.vmot{font-size:15px;line-height:1.5;margin:-4px 0 14px;padding:10px 14px;border-left:3px solid var(--line);background:var(--panel);border-radius:0 8px 8px 0}.vmot a{color:inherit}
 .desc{font:400 19px/1.45 Newsreader,serif;max-width:60ch;margin:0 0 20px}
 .fa{display:flex;flex-wrap:wrap;gap:10px}
 .fav[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -587,6 +590,7 @@ body{padding-bottom:72px}
       </div>
       <label class="fld"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="cq" type="search" placeholder="Filtrar el catálogo" aria-label="Filtrar el catálogo"></label>
       <label class="fld">Tipo <select id="ctype" aria-label="Tipo de norma"></select></label>
+      <label class="fld">Verificación <select id="cest" aria-label="Estado de verificación"><option value="all">Todas</option><option value="ok">Verificada</option><option value="act">Necesita actualización</option><option value="pend">Información pendiente</option></select></label>
       <label class="fld">Orden <select id="sort" aria-label="Ordenar"><option value="n">Catálogo</option><option value="t">Título A–Z</option><option value="a">Materia</option></select></label>
       <button class="chip" id="onlyfav" aria-pressed="false">Solo favoritos</button>
     </div>
@@ -621,7 +625,7 @@ body{padding-bottom:72px}
 <footer class="band foot">
   <div class="in">
     <p><b>Portadas:</b> ilustraciones originales de Lex Studium, marcadas como «Representación no oficial». No reproducen sellos, escudos ni logotipos institucionales.</p>
-    <p><b>Datos:</b> las 41 normas, sus enlaces, ediciones y fechas de revisión provienen del catálogo de Lex Studium. Las fechas de la Constitución y la situación de los tratados son datos de referencia pendientes de cotejo con el Registro Oficial y con cada depositario.</p>
+    <p><b>Datos:</b> las 50 normas, sus enlaces, ediciones y fechas de revisión provienen del catálogo de Lex Studium. Cada ficha indica si está verificada, si necesita actualización o si tiene información pendiente, según la revisión del Registro Oficial y de cada depositario del 14 de diciembre de 2026. <a href="metodologia.html#verificacion">Cómo verificamos</a>.</p>
     <p><b>Fotografía de la sala:</b> Ilya Semenov, Unsplash (licencia Unsplash).</p>
     <p class="flinks"><a href="metodologia.html">Metodología</a> · <a href="metodologia.html#aviso-legal">Aviso legal</a> · <a href="metodologia.html#datos">Tus datos</a> · <a href="https://github.com/cuentautmach-svg/lex-studium/issues/new?template=error-en-ficha.yml" target="_blank" rel="noopener">Reportar un error</a></p>
   </div>
