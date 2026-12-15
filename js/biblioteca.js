@@ -8,6 +8,7 @@ const sysReduce=reduce;
 const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('lexv2.'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('lexv2.'+k,JSON.stringify(v))}catch(e){}}};
 /* ---------- validación de datos locales (copias importadas, migración, almacenamiento) ---------- */
+const PID=/^((art|dt|rt|dg|dr|dd|df)-\d{1,4}|d[dfgrt])$/;
 const ID_RE=/^(n\d{1,3}|t-[a-z0-9]{1,24})$/,IMG_RE=/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
 const str=(v,max)=>typeof v==='string'?v.slice(0,max):'';
 const safeImg=v=>typeof v==='string'&&v.length<3e6&&IMG_RE.test(v)?v:'';
@@ -20,10 +21,20 @@ const clean={
  theme:v=>['light','dark'].includes(v)?v:undefined,
  motion:v=>v==='reduce'||v===''?v:undefined,
  migrated:v=>typeof v==='boolean'?v:undefined,
- lectura(v){if(!v||typeof v!=='object'||Array.isArray(v))return undefined;const r={};Object.entries(v).slice(0,200).forEach(([k,x])=>{if(/^n\d{1,3}$/.test(k)&&typeof x==='string'&&/^(art|dt|rt)-\d{1,4}$|^d[df]$/.test(x))r[k]=x});return r},
- lectorfs:v=>[16,17,18,19,20,22,24].includes(v)?v:undefined};
+ lectura(v){return porNorma(v,x=>typeof x==='string'&&PID.test(x)?x:undefined)},
+ lectorfs:v=>[16,17,18,19,20,22,24].includes(v)?v:undefined,
+ /* datos del lector (lector.html): página del original, marcadores, subrayados, notas por artículo y preferencias */
+ lecturapag(v){return porNorma(v,x=>Number.isInteger(x)&&x>0&&x<10000?x:undefined)},
+ marcadores(v){return porNorma(v,x=>Array.isArray(x)?[...new Set(x.filter(p=>typeof p==='string'&&PID.test(p)))].slice(0,3000):undefined)},
+ subrayados(v){return porNorma(v,x=>Array.isArray(x)?x.filter(h=>h&&typeof h==='object'&&typeof h.k==='string'&&/^[a-z0-9]{1,24}$/.test(h.k)&&typeof h.a==='string'&&PID.test(h.a)&&[h.i,h.s,h.e].every(n=>Number.isInteger(n)&&n>=0&&n<1e6)&&h.e>h.s&&['am','ve','az','ro'].includes(h.c)).slice(0,5000).map(h=>{const o={k:h.k,a:h.a,i:h.i,s:h.s,e:h.e,c:h.c,t:str(h.t,600),f:str(h.f,10)};const n=str(h.n,20000);if(n)o.n=n;return o}):undefined)},
+ notasart(v){return porNorma(v,x=>{if(!x||typeof x!=='object'||Array.isArray(x))return undefined;const r={};Object.entries(x).slice(0,3000).forEach(([p,n])=>{const t=n&&str(n.t,20000);if(PID.test(p)&&t)r[p]={t,f:str(n.f,10)}});return r})},
+ lectorpref(v){if(!v||typeof v!=='object'||Array.isArray(v))return undefined;const r={};
+  if([15,16,17,18,19,20,22,24,26].includes(v.fs))r.fs=v.fs;if(['1.45','1.62','1.8'].includes(v.lh))r.lh=v.lh;if(['serif','sans'].includes(v.fam))r.fam=v.fam;
+  if(['estrecho','normal','amplio'].includes(v.ancho))r.ancho=v.ancho;if(['auto','papel','sepia','noche'].includes(v.tema))r.tema=v.tema;if(typeof v.cita==='boolean')r.cita=v.cita;return r}};
 /* normas con texto propio en el lector (lector.html?n=…) */
-const TEXTOS=['n1'];
+const TEXTOS=['n1','n3','n4'];
+/* partes de una norma en el lector: art-66, dt-5, rt-3, dg-1, dr-2, dd-1, df-1 o una disposición única (dd, df) */
+function porNorma(v,f){if(!v||typeof v!=='object'||Array.isArray(v))return undefined;const r={};Object.entries(v).slice(0,300).forEach(([k,x])=>{if(/^n\d{1,3}$/.test(k)){const c=f(x);if(c!==undefined)r[k]=c}});return r}
 const cleanEntry=(k,v)=>{if(Object.hasOwn(clean,k))return clean[k](v);const m=/^note\.(.+)$/.exec(k);if(m&&ID_RE.test(m[1])&&typeof v==='string')return v.slice(0,200000);return undefined};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
 
@@ -295,7 +306,7 @@ function bookEl(d,spEl,W,H,T){const p=pal(d),sp=spEl?spEl.cloneNode(true):null;
  const el=document.createElement('div');el.className='bk';el.style.cssText=`--W:${W}px;--H:${H}px;--T:${T}px;--c:${p.c}`;
  el.innerHTML=`<div class="f front">${cvr(d)}<div class="inner"><small>Lex Studium · ${esc(d.org?ORGN[d.org]:d.area)}</small><span>${esc(d.t)}</span><small>${esc(d.ty)}</small></div></div><div class="f back"></div><div class="f spine"></div><div class="f pr"></div><div class="f pt"></div><div class="f pb"></div>`;
  const face=el.querySelector('.spine');if(sp){sp.classList.remove('out','lean');sp.removeAttribute('data-spine');sp.tabIndex=-1;const sw=parseFloat(spEl.style.getPropertyValue('--w')),sh=parseFloat(spEl.style.getPropertyValue('--h'));sp.style.transform=`scale(${T/sw},${H/sh})`;face.appendChild(sp)}else face.style.background=p.c;return el}
-function info(d){const sp=split(d);return `<small>${esc(d.org?ORGN[d.org]:d.area)} · ${esc(d.ty)}</small><h2>${esc(d.t)}</h2>${d.desc?`<p>${esc(d.desc)}</p>`:''}<dl class="meta">${d.edition?`<dt>Edición</dt><dd>${esc(d.edition)}</dd>`:''}${d.url?`<dt>Fuente</dt><dd>${esc(host(d.url))}</dd>`:''}${d.ad?`<dt>Adopción</dt><dd>${fmt(d.ad)}, ${esc(d.pl)}</dd><dt>Ecuador</dt><dd>Situación pendiente de verificación</dd>`:''}</dl><div class="row2"><button class="btn light" id="sopen">Abrir la ficha <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="btn ghost" id="sback">Devolver al estante</button></div><div class="nav2"><button class="round" id="sprev" aria-label="Libro anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><button class="round" id="snext" aria-label="Libro siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></div>`}
+function info(d){const sp=split(d);return `<small>${esc(d.org?ORGN[d.org]:d.area)} · ${esc(d.ty)}</small><h2>${esc(d.t)}</h2>${d.desc?`<p>${esc(d.desc)}</p>`:''}<dl class="meta">${d.edition?`<dt>Edición</dt><dd>${esc(d.edition)}</dd>`:''}${d.url?`<dt>Fuente</dt><dd>${esc(host(d.url))}</dd>`:''}${d.ad?`<dt>Adopción</dt><dd>${fmt(d.ad)}, ${esc(d.pl)}</dd><dt>Ecuador</dt><dd>Situación pendiente de verificación</dd>`:''}</dl><div class="row2">${TEXTOS.includes(d.id)?`<a class="btn light" id="sread" href="lector.html?n=${d.id}">Leer la norma</a>`:''}<button class="btn${TEXTOS.includes(d.id)?' ghost':' light'}" id="sopen">Abrir la ficha <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="btn ghost" id="sback">Devolver al estante</button></div><div class="nav2"><button class="round" id="sprev" aria-label="Libro anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><button class="round" id="snext" aria-label="Libro siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></div>`}
 let fly=null,phase='',queued=0;
 /* El libro se anima con la Web Animations API sobre transform y opacity, que corren en el compositor. Fases: in (sale del estante),
    shown, swap (cambia de libro), out (vuelve), open (se abre la ficha). Cualquier fase de movimiento puede interrumpirse: se toma la
@@ -428,7 +439,16 @@ const gro=new ResizeObserver(()=>drawGlobe());
 const gvis=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.dataset.vis='';gvis.unobserve(e.target)}}),{rootMargin:'0px 0px -15% 0px'});
 
 /* ---------- my readings ---------- */
-function renderReads(){const rec=recent.filter(id=>byId[id]);const show=rec.length?rec:['n1','n3','n4'];
+/* lo que el lector guarda por norma: dónde se quedó la lectura, marcadores, subrayados y notas */
+const pidLab=p=>{const m=/^(art|rt|dt|dg|dr|dd|df)-(\d+)$/.exec(p);if(!m)return p==='dd'?'Disposición derogatoria':p==='df'?'Disposición final':p;return m[1]==='art'?`Art. ${m[2]}`:m[1]==='rt'?`Régimen de transición, art. ${m[2]}`:`${{dt:'Disposición transitoria',dg:'Disposición general',dr:'Disposición reformatoria',dd:'Disposición derogatoria',df:'Disposición final'}[m[1]]} ${m[2]}`};
+function renderLector(){const o=k=>{const v=store.get(k,{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
+ const lec=o('lectura'),pag=o('lecturapag'),bm=o('marcadores'),sb=o('subrayados'),na=o('notasart');
+ const ids=TEXTOS.filter(id=>byId[id]&&(lec[id]||pag[id]||(bm[id]||[]).length||(sb[id]||[]).length||Object.keys(na[id]||{}).length));
+ const n=(x,a,b)=>x?`${x} ${x===1?a:b}`:'';
+ $('#enlector').innerHTML=ids.length?ids.map(id=>{const d=byId[id],k=new Set((sb[id]||[]).map(h=>h&&h.k)).size,det=[n((bm[id]||[]).length,'marcador','marcadores'),n(k,'subrayado','subrayados'),n(Object.keys(na[id]||{}).length,'nota','notas')].filter(Boolean).join(' · ');
+  const p=typeof lec[id]==='string'&&PID.test(lec[id])?lec[id]:'';
+  return `<div class="nt">${cvr(d)}<div><b>${esc(d.t)}</b><p>${p?`Ibas en ${esc(pidLab(p))}`:pag[id]?`Ibas en la página ${+pag[id]} del original`:'Sin lectura en curso'}${det?` · ${det}`:''}</p></div><a class="btn" href="lector.html?n=${id}${p?'#'+p:pag[id]?'&vista=original#pagina-'+(+pag[id]):''}">Continuar</a></div>`}).join(''):`<div class="empty">Lo que leas, marques, subrayes o anotes en el lector aparecerá aquí. Ya puedes leer ${TEXTOS.filter(id=>byId[id]).map(id=>`<a href="lector.html?n=${id}">${esc(byId[id].ab||byId[id].t)}</a>`).join(', ')}.</div>`}
+function renderReads(){renderLector();const rec=recent.filter(id=>byId[id]);const show=rec.length?rec:['n1','n3','n4'];
  $('#rtitle').textContent=rec.length?'Consultados recientemente':'Para empezar';$('#recent').innerHTML=show.map(id=>card(byId[id])).join('');
  $('#favs').innerHTML=favs.size?[...favs].filter(id=>byId[id]).map(id=>card(byId[id])).join(''):'<div class="empty" style="flex:1">Guarda una norma desde su ficha y aparecerá aquí.</div>';
  $('#ucols').innerHTML=ucols.length?ucols.map(c=>`<div class="uc"><div class="ms">${c.ids.filter(id=>byId[id]).slice(0,4).map(id=>cvr(byId[id])).join('')}</div><b>${esc(c.n)} <small style="color:var(--mute);font-weight:400">· ${c.ids.length}</small></b><button data-col="${c.id}">Ver</button><button data-delcol="${c.id}" aria-label="Eliminar ${esc(c.n)}">Eliminar</button></div>`).join(''):'<p style="color:var(--mute);font-size:14px">Todavía no tienes colecciones.</p>';renderDesk()}
@@ -484,7 +504,7 @@ function renderFicha(id){const d=byId[id],p=pal(d),sp=split(d);
  <div class="fhead" style="--k:${p.c}"><div class="fh"><div class="cov3" id="fcover">${cvr(d)}</div><div class="hd"><div class="kick">${esc(sp.k)}${d.n?' · '+AREA[d.area].code+' '+String(d.n).padStart(2,'0'):''}</div><h1>${esc(d.t)}</h1>
  <div class="tags"><span class="tag" style="--k:${p.c}"><i></i>${esc(d.org?d.sub:d.area)}</span><span class="tag">${esc(d.ty)}</span>${d.ab?`<span class="tag">${esc(d.ab)}</span>`:''}${d.n===1?'<span class="tag" style="--k:var(--ok)"><i></i>Vigente</span>':''}${estTag(d)}</div></div>
  ${d.desc?`<p class="desc">${esc(d.desc)}</p>`:'<span></span>'}
- <div class="fa"><button class="btn ghost fav" id="favb" aria-pressed="${favs.has(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>${favs.has(id)?'Guardado':'Guardar'}</span></button>${TEXTOS.includes(id)?`<a class="btn" href="lector.html?n=${id}">Leer aquí</a>`:''}${d.url?`<a class="btn${TEXTOS.includes(id)?' ghost':''}" href="${esc(d.pdf||d.url)}" target="_blank" rel="noopener">${d.pdf?'Abrir PDF':'Leer'}</a>`:`<a class="btn" href="#s-fuentes">Fuentes</a>`}<a class="btn ghost" href="#s-notas">Notas</a><select id="addcol" aria-label="Añadir a una colección"><option value="">Añadir a una colección…</option>${ucols.map(c=>`<option value="${c.id}">${esc(c.n)}${c.ids.includes(id)?' ✓':''}</option>`).join('')}</select></div></div></div>
+ <div class="fa"><button class="btn ghost fav" id="favb" aria-pressed="${favs.has(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>${favs.has(id)?'Guardado':'Guardar'}</span></button>${TEXTOS.includes(id)?`<a class="btn" href="lector.html?n=${id}">Leer aquí</a>`:''}${d.url?`<a class="btn${TEXTOS.includes(id)?' ghost':''}" href="${esc(d.pdf||d.url)}" target="_blank" rel="noopener"${TEXTOS.includes(id)?' title="Texto de otra fuente, fuera de Lex Studium"':''}>${TEXTOS.includes(id)?'Otra fuente':d.pdf?'Abrir PDF':'Leer'}</a>`:`<a class="btn" href="#s-fuentes">Fuentes</a>`}<a class="btn ghost" href="#s-notas">Notas</a><select id="addcol" aria-label="Añadir a una colección"><option value="">Añadir a una colección…</option>${ucols.map(c=>`<option value="${c.id}">${esc(c.n)}${c.ids.includes(id)?' ✓':''}</option>`).join('')}</select></div></div></div>
  <div class="facts">${facts(d).map(([a,b,c])=>`<div class="fact"><small>${esc(a)}</small><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join('')}</div>
  <div class="fbody"><nav class="toc" aria-label="Índice de la ficha">${d.n===1?'<a href="#s-crono">Cronología</a>':''}<a href="#s-datos">Ficha técnica</a><a href="#s-fuentes">Fuente y texto completo</a><a href="#s-cita">Cómo citar</a><a href="#s-notas">Mis notas</a><a href="#s-rel">Relacionados</a></nav><article class="fm">
  <div class="legend"><span>Estado de cada dato:</span>${bd('ok','Revisado: comprobado en la fuente oficial')}${bd('ref')}${bd('pend')}</div>

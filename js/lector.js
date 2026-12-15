@@ -23,7 +23,9 @@ const valido=/^n\d{1,3}$/.test(id);
 $('#volver').href=valido?`./#ficha-${id}`:'./';
 
 /* alturas reales de las barras fijas (cambian con el ancho y el tamaño de letra) */
-if('ResizeObserver' in window){const ro=new ResizeObserver(()=>{root.style.setProperty('--ht',$('#top').offsetHeight+'px');root.style.setProperty('--hb',$('.bar').offsetHeight+'px')});ro.observe($('#top'));ro.observe($('.bar'))}
+let ALTO=140;
+if('ResizeObserver' in window){const ro=new ResizeObserver(()=>{const a=$('#top').offsetHeight,b=$('.bar').offsetHeight;root.style.setProperty('--ht',a+'px');root.style.setProperty('--hb',b+'px');
+ if(a+b&&Math.abs(a+b+12-ALTO)>16){ALTO=a+b+12;if(D)observar()}});ro.observe($('#top'));ro.observe($('.bar'))}
 
 /* ---------- preferencias de lectura ---------- */
 const FS=[15,16,17,18,19,20,22,24,26];
@@ -114,7 +116,7 @@ function parHTML(p,i,terms,hs){const t=p.p[i];
  return `<p data-i="${i}"${esLi(t)?' class="li"':''}>${o+deco(t,terms,k,t.length)}</p>`}
 function artHTML(p,terms){
  const hs=SUB().filter(h=>h.a===p.id),bm=BM().includes(p.id),nota=NOT()[p.id];
- let h=`<p class="an"><a class="num" href="#${p.id}" id="l-${p.id}">${esc(corto(p))}</a>${p.tit?`<span class="epi">${esc(p.tit)}</span>`:''}<span class="acts">`+
+ let h=`<p class="an"><a class="num" href="#${p.id}" id="l-${p.id}">${esc(corto(p))}</a>${p.tit?`<span class="epi">${deco(p.tit,terms,0,p.tit.length)}</span>`:''}<span class="acts">`+
   `<button type="button" data-bm="${p.id}" aria-pressed="${bm}" aria-label="Marcador en ${esc(lab(p))}">${ic('marca')}</button>`+
   `<button type="button" data-menu="${p.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Acciones de ${esc(lab(p))}">${ic('mas')}</button></span></p>`;
  h+=p.p.map((_,i)=>parHTML(p,i,terms,hs)).join('');
@@ -399,11 +401,14 @@ function marcarActual(pid){if(pid===actual||!BY[pid])return;document.getElementB
  const migas=hs.slice(-2).map(h=>(PH[h]=PH[h]||PARTES.find(x=>x.id===h)).rotulo).join(' · ');
  $('#loc').innerHTML=`<b>${esc(lab(BY[pid]))}</b>${migas?` · ${esc(migas)}`:''}`;
  clearTimeout(marcarActual.t);marcarActual.t=setTimeout(()=>{const o=mio('lectura');o[id]=pid;store.set('lectura',o)},700)}
+/* el artículo actual es el primero visible bajo las barras fijas; el margen se rehace si cambia su altura */
+let ioArt=null;
+function observar(){if(!('IntersectionObserver' in window))return;ioArt?.disconnect();const vis=new Set();
+ ioArt=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target));if(vista!=='texto')return;
+  let top=null,y=1e9;vis.forEach(el=>{const r=el.getBoundingClientRect().top;if(r<y){y=r;top=el}});if(top)marcarActual(top.id)},{rootMargin:`-${ALTO}px 0px -50% 0px`});
+ $$('.art').forEach(a=>ioArt.observe(a))}
 function watch(){
- if(!('IntersectionObserver' in window))return;const vis=new Set();
- const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target));if(vista!=='texto')return;
-  let top=null,y=1e9;vis.forEach(el=>{const r=el.getBoundingClientRect().top;if(r<y){y=r;top=el}});if(top)marcarActual(top.id)},{rootMargin:'-140px 0px -55% 0px'});
- $$('.art').forEach(a=>io.observe(a));
+ if(!('IntersectionObserver' in window))return;observar();
  /* la cabecera muestra el título de la norma cuando el encabezado sale de la vista */
  new IntersectionObserver(([e])=>$('#top').classList.toggle('con-doc',!e.isIntersecting),{rootMargin:'-60px 0px 0px 0px'}).observe($('#tit'));
 }
