@@ -54,6 +54,8 @@ button{cursor:pointer}
 a{color:inherit}
 h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.02em;line-height:1.05;margin:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+/* Secciones inferiores: no se pintan hasta acercarse a la pantalla. La banda internacional (fondo oscuro propio) queda fuera para que las auditorías de contraste lean su fondo real. */
+main>.band:not(.intl){content-visibility:auto;contain-intrinsic-size:auto 900px}
 .band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .in{max-width:1280px;margin-inline:auto}
 .sec-h{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:28px;flex-wrap:wrap}
@@ -71,13 +73,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tbtn svg{width:18px;height:18px}
 /* hall + bookcase */
 .hall{position:relative;isolation:isolate;padding:28px max(3vw,16px) 0;overflow:hidden}
-.hall-bg{position:absolute;inset:-30px;z-index:-2;background:url(assets/photography/library.jpg) center 40%/cover;filter:blur(7px) saturate(.35);transform:scale(1.06)}
+.hall-bg{position:absolute;inset:-30px;z-index:-2;background:url(assets/photography/library-sala.jpg) center 40%/cover;transform:scale(1.06)}
 .hall::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 50% at 50% 0,var(--lamp),transparent 70%),linear-gradient(180deg,var(--veil),var(--veil) 70%,var(--bg))}
-.case{position:relative;max-width:1340px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,450px) minmax(0,1fr);grid-template-rows:auto 1fr auto;filter:drop-shadow(0 40px 50px rgba(0,0,0,.45))}
+.case{position:relative;isolation:isolate;max-width:1340px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,450px) minmax(0,1fr);grid-template-rows:auto 1fr auto}
+/* sombra del mueble: se pinta una sola vez (antes, filter:drop-shadow obligaba a recomponer todo el mueble en cada fotograma de cualquier animación) */
+.case::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;box-shadow:0 40px 100px rgba(0,0,0,.45)}
 .cornice{grid-column:1/-1;height:34px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#3a2f23 0,#231c15 30%,#15110d 31%,#211a13 100%);box-shadow:inset 0 1px 0 rgba(255,230,190,.18);position:relative}
 .lamp{position:absolute;top:24px;width:96px;height:12px;border-radius:0 0 50% 50%/0 0 100% 100%;background:linear-gradient(180deg,#f6dc9c,#b88a3e 60%,#7a5a25);translate:-50% 0;z-index:3;box-shadow:0 4px 18px 2px rgba(255,210,140,.55)}
 .bay{position:relative;background:linear-gradient(180deg,#120e0b,#19130e 40%,#100c09);border-inline:12px solid #211a13;box-shadow:inset 0 0 0 1px rgba(255,220,170,.05)}
-.bay::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(70% 38% at 50% 0,rgba(255,210,150,.26),transparent 75%);mix-blend-mode:screen}
+.bay::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(70% 38% at 50% 0,rgba(255,210,150,.26),transparent 75%)}
 .row{position:relative}
 .shelf{display:flex;align-items:flex-end;gap:2px;height:226px;padding:30px 12px 0;box-shadow:inset 0 16px 18px -14px rgba(0,0,0,.65);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x proximity}
 .shelf::-webkit-scrollbar{display:none}
@@ -110,7 +114,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .hall .sp{animation:rise .62s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--i)*9ms)}
 @keyframes rise{from{transform:translateY(46px);opacity:0}}
 .end{flex:none;width:22px;height:120px;margin-left:4px;align-self:flex-end;background:linear-gradient(90deg,#7a5a25,#e9cd8a 45%,#9b7432);clip-path:polygon(0 0,40% 0,40% 88%,100% 88%,100% 100%,0 100%);border-radius:2px}
-.tip{position:fixed;z-index:40;pointer-events:none;max-width:260px;background:#f4e6c3;color:#21190e;border-radius:6px;padding:8px 11px;font-size:13px;line-height:1.3;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;translate:-50% -6px;transition:opacity .16s,translate .16s}
+.tip{position:fixed;left:0;top:0;z-index:40;pointer-events:none;max-width:260px;background:#f4e6c3;color:#21190e;border-radius:6px;padding:8px 11px;font-size:13px;line-height:1.3;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;translate:-50% -6px;transition:opacity .16s,translate .16s}
 .tip.on{opacity:1;translate:-50% -12px}
 .tip b{display:block;font:600 14px/1.2 Newsreader,serif}
 /* desk */
@@ -142,7 +146,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .cvr::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9%;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.16) 45%,rgba(0,0,0,.18) 60%,transparent);pointer-events:none}
 /* stage: book pulled from the shelf */
 .stage{position:fixed;inset:0;z-index:70;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:30px;padding:60px max(6vw,20px)}
-.scrim{position:absolute;inset:0;background:radial-gradient(60% 60% at 40% 45%,rgba(40,30,20,.55),rgba(5,6,9,.92));backdrop-filter:blur(6px);opacity:0;transition:opacity .35s}
+.scrim{position:absolute;inset:0;background:radial-gradient(60% 60% at 40% 45%,rgba(40,30,20,.55),rgba(5,6,9,.92));opacity:0;transition:opacity .35s}
+/* Cambio de foco: el desenfoque del fondo vive en una capa aparte que aparece cuando el libro se detiene y se retira cuando vuelve a moverse.
+   Un backdrop-filter a pantalla completa se recalcula en cada fotograma mientras algo se anima encima; en reposo no cuesta nada. */
+.enfoque{position:absolute;inset:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .16s ease-in,visibility 0s .16s}
+.stage.foco .enfoque{opacity:1;visibility:visible;transition:opacity .32s ease-out,visibility 0s}
 .stage.on .scrim{opacity:1}
 .slot{position:relative;justify-self:center;width:var(--W);height:var(--H)}
 .info{position:relative;color:#f1ece2;max-width:460px;opacity:0;translate:0 12px;transition:opacity .35s .25s,translate .35s .25s}
@@ -220,7 +228,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:34px 22px}
 .card{border:0;background:none;padding:0;text-align:left;display:grid;gap:10px;align-content:start}
 .cov{perspective:900px}
-.c3{transform:rotateX(var(--rx,0)) rotateY(var(--ry,0));transition:transform .25s ease-out,box-shadow .3s;border-radius:2px 5px 5px 2px;box-shadow:0 14px 22px -14px rgba(0,0,0,.7)}
+.c3{transition:transform .45s cubic-bezier(.23,1,.32,1),box-shadow .3s;border-radius:2px 5px 5px 2px;box-shadow:0 14px 22px -14px rgba(0,0,0,.7)}
 .card b{font-weight:600;font-size:15px;line-height:1.25}
 .card span{font-size:13px;color:var(--mute)}
 .list{border-top:1px solid var(--line)}
@@ -238,7 +246,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .fig{position:relative;min-height:400px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .globe text{font:600 13px Archivo;fill:#e9ecf5;paint-order:stroke;stroke:#080c18;stroke-width:4px}
-.globe .arc{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.6s cubic-bezier(.4,0,.2,1) forwards;animation-delay:var(--d)}
+.globe .arc{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.6s cubic-bezier(.4,0,.2,1) forwards paused;animation-delay:var(--d)}
+#globe[data-vis] .arc{animation-play-state:running}
 @keyframes draw{to{stroke-dashoffset:0}}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px}
 .act{background:#0b1022;padding:16px}
@@ -269,7 +278,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .foot p{max-width:85ch;margin:0 0 8px}
 .foot .flinks{margin-top:16px}.foot .flinks a{color:var(--ink)}
 /* ficha */
-.ficha{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;overscroll-behavior:contain}
+.ficha{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;overscroll-behavior:contain;transition:opacity .2s cubic-bezier(.4,0,1,1),translate .2s cubic-bezier(.4,0,1,1),display .2s allow-discrete}
+.ficha[hidden],.room[hidden]{opacity:0;translate:0 10px;pointer-events:none}
 .ficha.enter{animation:fin .4s cubic-bezier(.23,1,.32,1)}
 @keyframes fin{from{opacity:0;transform:translateY(18px)}}
 .fbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) max(5vw,16px) 10px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -356,8 +366,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tabs{display:none}
 ::view-transition-group(book){animation-duration:.5s;animation-timing-function:cubic-bezier(.23,1,.32,1)}
 html.tvt::view-transition-old(root){animation:none}
-html.tvt::view-transition-new(root){animation:reveal .6s cubic-bezier(.4,0,.2,1)}
-@keyframes reveal{from{clip-path:circle(0 at var(--x) var(--y))}to{clip-path:circle(150vmax at var(--x) var(--y))}}
+html.tvt::view-transition-new(root){animation:none}
 @media(max-width:1099px){
 .case{grid-template-columns:minmax(0,1fr)}
 .desk{grid-row:2;border-inline:12px solid #211a13;padding:28px}
@@ -373,7 +382,7 @@ html.tvt::view-transition-new(root){animation:reveal .6s cubic-bezier(.4,0,.2,1)
 .nav{display:none}
 .top .tbtn{margin-left:auto}
 .hall{padding:14px 0 0}
-.case{filter:none}
+.case::before{display:none}
 .cornice{height:22px;border-radius:0}
 .lamp{top:16px;width:70px}
 .desk{padding:18px 16px 16px;border-inline-width:8px}
@@ -434,7 +443,7 @@ body{padding-bottom:72px}
 .av{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;font:600 15px/1 Newsreader,serif;color:#1d160c;background:radial-gradient(circle at 32% 28%,#f1dca8,#c99a3a 62%,#8d6213)}
 .av img{width:100%;height:100%;object-fit:cover}
 .av svg{width:55%;height:55%;color:#1d160c}
-.room{position:fixed;inset:0;z-index:55;background:var(--bg);overflow:auto;overscroll-behavior:contain}
+.room{position:fixed;inset:0;z-index:55;background:var(--bg);overflow:auto;overscroll-behavior:contain;transition:opacity .2s cubic-bezier(.4,0,1,1),translate .2s cubic-bezier(.4,0,1,1),display .2s allow-discrete}
 .room.enter{animation:fin .4s cubic-bezier(.23,1,.32,1)}
 .phead{position:relative;isolation:isolate;padding:clamp(56px,9vw,112px) max(5vw,16px) 34px;overflow:hidden;color:#f4ecd9}
 .phead::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--cv,url(assets/photography/library.jpg)) center/cover}
@@ -641,6 +650,7 @@ body{padding-bottom:72px}
 
 <div class="tip" id="tip" aria-hidden="true"></div>
 <div class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-label="Libro seleccionado">
+  <div class="enfoque" aria-hidden="true"></div>
   <div class="scrim" id="scrim"></div>
   <button class="round xclose" id="sclose" aria-label="Devolver el libro al estante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <div class="slot" id="slot"></div>
