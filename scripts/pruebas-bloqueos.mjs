@@ -3,58 +3,11 @@
    2. Volver de «Original» a «Texto» en el lector: el visor del PDF seguía actuando con la vista oculta
       (páginas de 0 px, el documento entero en cola de pintado, dirección y rótulo cambiados) y mostrar
       otra vez el texto obligaba a rehacer el estilo y la maquetación de toda la norma.
-   Levanta su propio servidor estático y usa el Chromium de Playwright (o CHROMIUM_PATH).
-   Uso: npm run test:bloqueos */
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
-/* Playwright del proyecto (npm ci) o, si no está, el instalado de forma global (NODE_PATH) */
-const { chromium, devices } = await import('playwright').catch(() => createRequire(import.meta.url)('playwright'));
-
-const root = fileURLToPath(new URL('../', import.meta.url));
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.webmanifest': 'application/manifest+json' };
-const server = createServer(async (req, res) => {
-  let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (path.endsWith('/')) path += 'index.html';
-  const file = normalize(join(root, path));
-  if (!file.startsWith(normalize(root))) { res.writeHead(403); return res.end(); }
-  try { const body = await readFile(file); res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream' }); res.end(body); }
-  catch { res.writeHead(404); res.end('404'); }
-});
-await new Promise(done => server.listen(0, '127.0.0.1', done));
-const base = `http://127.0.0.1:${server.address().port}/`;
-
-let fallos = 0, grupo = '';
-function check(nombre, ok, detalle = '') {
-  if (!ok) fallos++;
-  process.stdout.write(`${ok ? '✓' : '✗'} [${grupo}] ${nombre}${ok ? '' : ' — ' + JSON.stringify(detalle)}\n`);
-}
-
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+   Servidor, navegador y registro de comprobaciones: scripts/apoyo-pruebas.mjs.
+   Uso: npm run test:bloqueos (o LEX_URL=https://cuentautmach-svg.github.io/lex-studium/ npm run test:bloqueos) */
+import { iniciar, devices } from './apoyo-pruebas.mjs';
+const { base, check, grupo: fijarGrupo, pagina, pulsar, fin } = await iniciar();
 const MOVIL = devices['Pixel 7'], ESCRITORIO = { viewport: { width: 1366, height: 860 } };
-async function pagina(opciones, init) {
-  const ctx = await browser.newContext(opciones);
-  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
-  if (init) await ctx.addInitScript(init);
-  const p = await ctx.newPage();
-  p.tactil = !!opciones.hasTouch;
-  p.errores = [];
-  p.on('pageerror', e => p.errores.push(e.message));
-  return p;
-}
-/* toque (celular) o clic (escritorio) en el centro del elemento */
-async function pulsar(p, el) {
-  if (typeof el === 'string') el = await p.$(el);
-  let b = await el.boundingBox();
-  const vp = p.viewportSize();
-  /* solo se desplaza si no está entero a la vista: con los botones de las barras fijas, desplazar movería el texto */
-  if (!b || b.y < 0 || b.x < 0 || b.y + b.height > vp.height || b.x + b.width > vp.width) { await el.scrollIntoViewIfNeeded(); b = await el.boundingBox(); }
-  if (p.tactil) await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
-  else await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
-}
 const estadoPortada = p => p.evaluate(() => ({
   escenario: !document.querySelector('#stage').hidden,
   vuelos: document.querySelectorAll('.fly').length,
@@ -64,7 +17,7 @@ const estadoPortada = p => p.evaluate(() => ({
 
 /* ---------- 1. Devolver un libro al estante ---------- */
 for (const [nombre, opciones] of [['celular', MOVIL], ['escritorio', ESCRITORIO]]) {
-  grupo = 'estante · ' + nombre;
+  fijarGrupo('estante · ' + nombre);
   const p = await pagina(opciones);
   await p.goto(base + '#catalogo', { waitUntil: 'load' });
   await p.waitForTimeout(1500);
@@ -87,8 +40,12 @@ for (const [nombre, opciones] of [['celular', MOVIL], ['escritorio', ESCRITORIO]
   check('la página sigue respondiendo (botón de tema)', (await estadoPortada(p)).tema !== tema);
 
   await p.evaluate(() => { location.hash = '#inicio'; });
-  await p.waitForTimeout(400);
-  check('cambiar de sección no oculta el estante del catálogo', await p.evaluate(() => { const e = document.querySelector('#results .estanteria'); return !!e && !e.hidden; }));
+  await p.waitForTimeout(700);
+  await p.evaluate(() => { location.hash = '#catalogo'; });
+  await p.waitForTimeout(700);
+  check('al ir a otra sección y volver, el estante del catálogo sigue a la vista', await p.evaluate(() => { const e = document.querySelector('#results .estanteria'); return !!e && e.getBoundingClientRect().height > 100; }));
+  await p.evaluate(() => { location.hash = '#inicio'; });
+  await p.waitForTimeout(700);
 
   /* «Devolver» pulsado mientras se cambia de libro: antes se perdía y entraba el libro siguiente */
   await p.evaluate(() => scrollTo(0, 0));
@@ -136,7 +93,7 @@ async function verTexto(p) { await barras(p); await pulsar(p, '[data-vista=texto
 async function verOriginal(p) { await barras(p); await pulsar(p, '[data-vista=original]'); }
 
 { /* 2a. volver al texto antes de que termine de cargar el PDF (red lenta del celular) */
-  grupo = 'lector · PDF lento';
+  fijarGrupo('lector · PDF lento');
   const p = await pagina(MOVIL);
   await p.context().route(/originales\/.*\.pdf$/, async r => { await new Promise(z => setTimeout(z, 2500)); await r.continue(); });
   await p.goto(base + 'lector.html?n=n1', { waitUntil: 'load' });
@@ -159,7 +116,7 @@ async function verOriginal(p) { await barras(p); await pulsar(p, '[data-vista=or
 }
 
 { /* 2b. ida y vuelta con el texto leído: posición, rótulo y estructura por bloques */
-  grupo = 'lector · ida y vuelta';
+  fijarGrupo('lector · ida y vuelta');
   const p = await pagina(MOVIL);
   await p.goto(base + 'lector.html?n=n3#art-40', { waitUntil: 'load' });
   await p.waitForTimeout(2500);
@@ -185,7 +142,7 @@ async function verOriginal(p) { await barras(p); await pulsar(p, '[data-vista=or
 }
 
 { /* 2c. empezar en el original (enlace directo) y pasar al texto */
-  grupo = 'lector · desde el original';
+  fijarGrupo('lector · desde el original');
   const p = await pagina(MOVIL);
   await p.goto(base + 'lector.html?n=n1&vista=original', { waitUntil: 'load' });
   await p.waitForFunction(() => document.querySelector('#pages canvas'), null, { timeout: 20000 });
@@ -200,7 +157,7 @@ async function verOriginal(p) { await barras(p); await pulsar(p, '[data-vista=or
 }
 
 { /* 2d. navegador sin requestIdleCallback (Safari): el resto del texto se pinta por partes, no de una vez */
-  grupo = 'lector · sin requestIdleCallback';
+  fijarGrupo('lector · sin requestIdleCallback');
   const p = await pagina(MOVIL, () => { delete window.requestIdleCallback; delete window.cancelIdleCallback; });
   await p.goto(base + 'lector.html?n=n3', { waitUntil: 'load' });
   await p.waitForFunction(() => document.documentElement.classList.contains('listo'), null, { timeout: 15000 });
@@ -214,7 +171,4 @@ async function verOriginal(p) { await barras(p); await pulsar(p, '[data-vista=or
   await p.context().close();
 }
 
-await browser.close();
-server.close();
-console.log(fallos ? `\n${fallos} comprobaciones fallidas` : '\nTodas las comprobaciones pasaron');
-process.exit(fallos ? 1 : 0);
+await fin();

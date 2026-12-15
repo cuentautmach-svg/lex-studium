@@ -505,8 +505,35 @@ body{padding-bottom:72px}
 .docsbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
 .docsbar .st{font-size:14px;color:var(--mute)}
 :root[data-motion=reduce] *,:root[data-motion=reduce] *::before,:root[data-motion=reduce] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-@media(max-width:1099px){.steps{grid-template-columns:minmax(0,1fr)}.room .toc{display:flex;position:static;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:-6px}.room .toc a{flex:none;white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:7px 13px}}
+@media(max-width:1099px){.steps{grid-template-columns:minmax(0,1fr)}.room .toc,.espacio .toc{display:flex;position:static;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:-6px}.room .toc a,.espacio .toc a{flex:none;white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:7px 13px}}
 @media(max-width:760px){.pf{grid-template-columns:minmax(0,1fr)}.phead{padding-top:40px}.phead .pin{flex-direction:column;align-items:flex-start;gap:14px}.phead .big{width:84px;height:84px}.phead .big .av{font-size:30px}.phead .who{min-width:0;width:100%}.phead .bio{font-size:17px}.nt{grid-template-columns:36px minmax(0,1fr)}.nt .btn{grid-column:2;justify-self:start}.tabs{grid-template-columns:repeat(4,1fr)}.tabs .av{width:22px;height:22px;font-size:11px}.tabs .me-t{display:grid;justify-items:center}}
+/* ---------- vistas: Sala, Catálogo, Tratados y Mi espacio, una sola en el documento ----------
+   Las inactivas no se maquetan ni se pintan, y sus animaciones no corren. */
+[data-vista][hidden]{display:none!important}
+.espacio .fbar{position:static;padding-top:10px;backdrop-filter:none}
+.tabs a[aria-current=page]{color:var(--ink);font-weight:600}
+.nav a[aria-current=page]{color:var(--ink);background:var(--panel)}
+.me[aria-current=page]{border-color:var(--gold)}
+/* la entrada de los lomos y el trazo de los arcos del globo se ven una vez: al volver a la vista no se repiten */
+.hall.asentado .sp{animation:none}
+#globe[data-hecho] .arc{animation:none;stroke-dashoffset:0}
+/* cambio de vista: el contenido se desliza hacia el lado de la navegación (transform en el compositor) y las barras
+   superior e inferior quedan quietas. Solo mientras dura el cambio llevan nombre, para no tocar las otras transiciones.
+   La barra superior va opaca y sin desenfoque esos 360 ms: con desenfoque, cada fotograma de una pantalla grande costaba el
+   triple (medido); a esa altura no hay diferencia visible. La inferior (celular) conserva el desenfoque: ahí no cuesta. */
+:root[data-nav] .top{view-transition-name:barra-sup;backdrop-filter:none;background:var(--bg)}
+:root[data-nav] .tabs{view-transition-name:barra-inf}
+:root[data-nav]::view-transition-group(barra-sup),:root[data-nav]::view-transition-group(barra-inf),:root[data-nav]::view-transition-new(barra-sup),:root[data-nav]::view-transition-new(barra-inf){animation:none;mix-blend-mode:normal}
+:root[data-nav]::view-transition-old(barra-sup),:root[data-nav]::view-transition-old(barra-inf){animation:none;opacity:0}
+:root[data-nav]::view-transition-old(root),:root[data-nav]::view-transition-new(root){animation:.36s cubic-bezier(.22,.8,.22,1) both;mix-blend-mode:normal}
+:root[data-nav=adelante]::view-transition-old(root){animation-name:v-sale-izq}
+:root[data-nav=adelante]::view-transition-new(root){animation-name:v-entra-der}
+:root[data-nav=atras]::view-transition-old(root){animation-name:v-sale-der;z-index:1}
+:root[data-nav=atras]::view-transition-new(root){animation-name:v-entra-izq}
+@keyframes v-entra-der{from{transform:translateX(100%)}}
+@keyframes v-sale-izq{to{transform:translateX(-30%)}}
+@keyframes v-sale-der{to{transform:translateX(100%)}}
+@keyframes v-entra-izq{from{transform:translateX(-30%)}}
 /* salto al buscador */
 .skip{position:absolute;left:12px;top:10px;z-index:100;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:600}
 .skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
@@ -550,7 +577,7 @@ body{padding-bottom:72px}
 </header>
 
 <main>
-<section class="hall" id="inicio" aria-label="Sala de lectura">
+<section class="hall" id="inicio" data-vista="sala" aria-label="Sala de lectura">
   <div class="hall-bg" aria-hidden="true"></div>
   <div class="case" id="case">
     <div class="cornice" aria-hidden="true"><span class="lamp" style="left:16%"></span><span class="lamp" style="left:84%"></span></div>
@@ -575,21 +602,21 @@ body{padding-bottom:72px}
   <p id="shelfhint" hidden>Usa las flechas para recorrer los libros y Intro para sacar uno del estante.</p>
 </section>
 
-<section class="band" id="colecciones" style="padding-top:36px">
+<section class="band" id="colecciones" data-vista="sala" style="padding-top:36px">
   <div class="in">
     <div class="sec-h"><div><h2>Colecciones</h2><p>Selecciones de Lex Studium para estudiar por bloques.</p></div></div>
     <div class="cols" id="cols"></div>
   </div>
 </section>
 
-<section class="band" id="materias" style="padding-top:0">
+<section class="band" id="materias" data-vista="sala" style="padding-top:0">
   <div class="in">
     <div class="sec-h"><div><h2>El fichero de materias</h2><p>Cada cajón abre el catálogo filtrado. El color de su ficha es el de la tela de sus libros.</p></div></div>
     <div class="cab" id="cab"></div>
   </div>
 </section>
 
-<section class="band" id="catalogo" style="padding-top:0">
+<section class="band" id="catalogo" data-vista="catalogo" hidden style="padding-top:0">
   <div class="in">
     <div class="sec-h"><div><h2>Catálogo</h2><p id="ccount"></p></div></div>
     <div class="tool">
@@ -610,7 +637,7 @@ body{padding-bottom:72px}
   </div>
 </section>
 
-<section class="band intl" id="tratados">
+<section class="band intl" id="tratados" data-vista="tratados" hidden>
   <div class="in">
     <div class="intl-top">
       <div>
@@ -630,35 +657,7 @@ body{padding-bottom:72px}
   </div>
 </section>
 
-</main>
-
-<footer class="band foot">
-  <div class="in">
-    <p><b>Portadas:</b> ilustraciones originales de Lex Studium, marcadas como «Representación no oficial». No reproducen sellos, escudos ni logotipos institucionales.</p>
-    <p><b>Datos:</b> las 50 normas, sus enlaces, ediciones y fechas de revisión provienen del catálogo de Lex Studium. Cada ficha indica si está verificada, si necesita actualización o si tiene información pendiente, según la revisión del Registro Oficial y de cada depositario del 14 de diciembre de 2026. <a href="metodologia.html#verificacion">Cómo verificamos</a>.</p>
-    <p><b>Fotografía de la sala:</b> Ilya Semenov, Unsplash (licencia Unsplash).</p>
-    <p class="flinks"><a href="metodologia.html">Metodología</a> · <a href="metodologia.html#aviso-legal">Aviso legal</a> · <a href="metodologia.html#datos">Tus datos</a> · <a href="https://github.com/cuentautmach-svg/lex-studium/issues/new?template=error-en-ficha.yml" target="_blank" rel="noopener">Reportar un error</a></p>
-  </div>
-</footer>
-
-<nav class="tabs" aria-label="Navegación principal">
-  <a href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4v16M9 6v14M14 4v16M18 7l3 13"/></svg>Sala</a>
-  <a href="#catalogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="9"/><rect x="3" y="15" width="7" height="6"/><rect x="14" y="15" width="7" height="6"/></svg>Catálogo</a>
-  <a href="#tratados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Tratados</a>
-  <a href="#comunidad" data-community hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11v8H8l-4 3zM15 9h5v8l-3-2h-6v-2"/></svg>Comunidad</a>
-  <a href="#mi-espacio" class="me-t"><span class="av" data-av style="width:24px;height:24px;font-size:11px"></span>Mi espacio</a>
-</nav>
-
-<div class="tip" id="tip" aria-hidden="true"></div>
-<div class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-label="Libro seleccionado">
-  <div class="enfoque" aria-hidden="true"></div>
-  <div class="scrim" id="scrim"></div>
-  <button class="round xclose" id="sclose" aria-label="Devolver el libro al estante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  <div class="slot" id="slot"></div>
-  <div class="info" id="sinfo"></div>
-</div>
-<section class="ficha" id="ficha" hidden aria-label="Ficha documental"></section>
-<section class="room" id="r-espacio" hidden aria-labelledby="pname">
+<section class="espacio" id="r-espacio" data-vista="espacio" hidden aria-labelledby="pname">
   <div class="fbar"><button class="btn ghost" data-rclose><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Biblioteca</button><span class="crumb">Mi espacio · todo se guarda solo en este navegador</span></div>
   <header class="phead" id="phead">
     <div class="pin">
@@ -716,6 +715,34 @@ body{padding-bottom:72px}
   </div>
 </section>
 
+</main>
+
+<footer class="band foot">
+  <div class="in">
+    <p><b>Portadas:</b> ilustraciones originales de Lex Studium, marcadas como «Representación no oficial». No reproducen sellos, escudos ni logotipos institucionales.</p>
+    <p><b>Datos:</b> las 50 normas, sus enlaces, ediciones y fechas de revisión provienen del catálogo de Lex Studium. Cada ficha indica si está verificada, si necesita actualización o si tiene información pendiente, según la revisión del Registro Oficial y de cada depositario del 14 de diciembre de 2026. <a href="metodologia.html#verificacion">Cómo verificamos</a>.</p>
+    <p><b>Fotografía de la sala:</b> Ilya Semenov, Unsplash (licencia Unsplash).</p>
+    <p class="flinks"><a href="metodologia.html">Metodología</a> · <a href="metodologia.html#aviso-legal">Aviso legal</a> · <a href="metodologia.html#datos">Tus datos</a> · <a href="https://github.com/cuentautmach-svg/lex-studium/issues/new?template=error-en-ficha.yml" target="_blank" rel="noopener">Reportar un error</a></p>
+  </div>
+</footer>
+
+<nav class="tabs" aria-label="Navegación principal">
+  <a href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4v16M9 6v14M14 4v16M18 7l3 13"/></svg>Sala</a>
+  <a href="#catalogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="9"/><rect x="3" y="15" width="7" height="6"/><rect x="14" y="15" width="7" height="6"/></svg>Catálogo</a>
+  <a href="#tratados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Tratados</a>
+  <a href="#comunidad" data-community hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11v8H8l-4 3zM15 9h5v8l-3-2h-6v-2"/></svg>Comunidad</a>
+  <a href="#mi-espacio" class="me-t"><span class="av" data-av style="width:24px;height:24px;font-size:11px"></span>Mi espacio</a>
+</nav>
+
+<div class="tip" id="tip" aria-hidden="true"></div>
+<div class="stage" id="stage" hidden role="dialog" aria-modal="true" aria-label="Libro seleccionado">
+  <div class="enfoque" aria-hidden="true"></div>
+  <div class="scrim" id="scrim"></div>
+  <button class="round xclose" id="sclose" aria-label="Devolver el libro al estante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="slot" id="slot"></div>
+  <div class="info" id="sinfo"></div>
+</div>
+<section class="ficha" id="ficha" hidden aria-label="Ficha documental"></section>
 <section class="room" id="r-comunidad" hidden aria-labelledby="ctitle">
   <div class="fbar"><button class="btn ghost" data-rclose><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Biblioteca</button><span class="crumb">Comunidad · material compartido</span></div>
   <header class="rhead"><div class="pin"><small class="kick">Comunidad</small><h1 id="ctitle">Lo que estudiamos, compartido.</h1><p>Apuntes, guías y recursos que la comunidad de Lex Studium propone y que se publican después de revisarlos.</p></div></header>

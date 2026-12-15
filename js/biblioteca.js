@@ -1,6 +1,6 @@
 /* Lex Studium · biblioteca: estantería, escenario del libro, catálogo, ficha y Mi espacio (módulo; sin scripts en línea por la CSP).
    Comparte con el lector el núcleo de js/nucleo: utilidades, datos personales y nombres de las partes de una norma. */
-import {$,$$,esc,norm,toast,enReposo} from './nucleo/util.js';
+import {$,$$,esc,norm,toast} from './nucleo/util.js';
 import {store,PID,ID_RE,str,safeImg,idList,clean,cleanEntry,cargarTextos} from './nucleo/datos.js';
 import {etiquetaId} from './nucleo/etiquetas.js';
 /* normas con texto en el lector: se leen de biblioteca/textos/indice.json al arrancar */
@@ -348,7 +348,7 @@ $('#q').addEventListener('input',suggest);
 $('#q').addEventListener('keydown',e=>{const it=$$('#sugg .sg[data-open]');if(!it.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();si=(si+(e.key==='ArrowDown'?1:-1)+it.length)%it.length;it.forEach((x,i)=>{x.classList.toggle('on',i===si);x.setAttribute('aria-selected',i===si)});$('#q').setAttribute('aria-activedescendant','sg'+si)}});
 new MutationObserver(()=>{const h=$('#sugg').hidden;$('#q').setAttribute('aria-expanded',!h);if(h)$('#q').removeAttribute('aria-activedescendant')}).observe($('#sugg'),{attributes:true,attributeFilter:['hidden']});
 $('#sform').addEventListener('submit',e=>{e.preventDefault();const on=$('#sugg .sg.on[data-open]');if(on)openFicha(on.dataset.open,null)});
-document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&$('#ficha').hidden&&stage.hidden){e.preventDefault();$('#q').focus()}
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&$('#ficha').hidden&&stage.hidden){e.preventDefault();alBuscador()}
  if(e.key==='Escape'){if(!stage.hidden)unstage();else if(!$('#ficha').hidden)closeFicha();else if(openRoom())closeRoom();$('#sugg').hidden=true}
  if(!stage.hidden&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))step(e.key==='ArrowRight'?1:-1)});
 
@@ -412,8 +412,8 @@ function drawGlobe(){const box=$('#globe');const W=box.clientWidth,H=box.clientH
   const right=e.x>cx-20,lx=e.x+(right?10:-10),ly=e.y+(o==='OEA'?14:o==='HCCH'?-8:o==='OIT'?10:4);g+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${right?'start':'end'}">${o} · ${city}</text>`});
  const q=P(Q[0],Q[1]);g+=`<circle cx="${q.x}" cy="${q.y}" r="7" fill="#e6c57a" stroke="#080c18" stroke-width="2"/><text x="${q.x-12}" y="${q.y+4}" text-anchor="end">Quito</text>`;
  box.innerHTML=`<svg class="globe" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`}
-const gro=new ResizeObserver(()=>drawGlobe());
-const gvis=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.dataset.vis='';gvis.unobserve(e.target)}}),{rootMargin:'0px 0px -15% 0px'});
+let gW=0,gH=0;const gro=new ResizeObserver(()=>{const b=$('#globe');if(!b.clientWidth||(b.clientWidth===gW&&b.clientHeight===gH))return;gW=b.clientWidth;gH=b.clientHeight;drawGlobe()});
+const gvis=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const g=e.target;g.dataset.vis='';gvis.unobserve(g);setTimeout(()=>{g.dataset.hecho=''},2600)}}),{rootMargin:'0px 0px -15% 0px'});
 
 /* ---------- my readings ---------- */
 /* lo que el lector guarda por norma: dónde se quedó la lectura, marcadores, subrayados y notas */
@@ -513,8 +513,8 @@ function preFicha(id){const f=$('#ficha');if(!byId[id]||!f.hidden)return;renderF
 /* Al cerrar, la ficha sale con una transición de opacidad en el compositor; el trabajo pesado (listas, inert) se hace en el siguiente fotograma, mientras se ve la salida */
 function hideFicha(){$('#ficha').hidden=true;preId=null;document.body.style.overflow=openRoom()?'hidden':'';
  later(()=>{syncInert();if(!$('#ficha').hidden||!stage.hidden)return;
-  if(!refocus(fichaReturn)){const r=openRoom(),h=r&&r.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
-  renderReads();renderNotes()})}
+  if(!refocus(fichaReturn)){const r=openRoom(),h=r?r.querySelector('h1'):$(TITULO[vista]);if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+  if(vista==='espacio'){renderReads();renderNotes()}})}
 /* ---------- capas: lo que queda debajo de un diálogo abierto se vuelve inerte (ni foco ni lector de pantalla) ---------- */
 let fichaReturn=null,roomReturn=null;
 /* inert sobre toda la página obliga a recalcular el estilo de miles de elementos: se aplica cuando termina la animación de entrada */
@@ -523,33 +523,82 @@ const later=fn=>requestAnimationFrame(()=>setTimeout(fn,0));
 function syncInert(){clearTimeout(inertT);const top=!stage.hidden?stage:!$('#ficha').hidden?$('#ficha'):openRoom()||null;
  [$('header.top'),$('main'),$('footer.foot'),$('nav.tabs'),$('#ficha'),...salas()].forEach(el=>{if(el)el.inert=!!top&&el!==top})}
 function refocus(el){if(el&&el.isConnected&&!el.closest('[hidden]')&&!el.closest('[inert]')){el.focus({preventScroll:true});return true}return false}
-function closeFicha(){if(history.state&&history.state.f)history.back();else{history.replaceState(null,'','#catalogo');hideFicha();route()}}
+function closeFicha(){if(history.state&&history.state.f)history.back();else{history.replaceState(null,'','#catalogo');hideFicha();irA('catalogo',{animar:false,foco:false})}}
 /* Comunidad en pausa: para reactivarla, poner true, quitar «hidden» de los enlaces [data-community] y usar 5 columnas en .tabs (móvil). */
 const COMMUNITY_ENABLED=false;
-const ROOMS={'mi-espacio':'#r-espacio','lecturas':'#r-espacio',...(COMMUNITY_ENABLED?{'comunidad':'#r-comunidad'}:{})};
+const ROOMS=COMMUNITY_ENABLED?{'comunidad':'#r-comunidad'}:{};
 /* salas superpuestas: solo las secciones .room hijas directas de <body>; ningún otro elemento con esa clase cuenta como sala abierta */
 const salas=()=>$$('body>.room'),openRoom=()=>salas().find(r=>!r.hidden);
 function showRoom(sel){const was=openRoom(),ae=document.activeElement;salas().forEach(r=>{if('#'+r.id===sel){if(r.hidden){r.hidden=false;r.scrollTop=0;r.classList.remove('enter');void r.offsetWidth;r.classList.add('enter');if(sel==='#r-espacio')renderSpace();else loadDocs()}}else r.hidden=true});document.body.style.overflow=sel||!$('#ficha').hidden?'hidden':'';
  const now=openRoom();if(now&&now!==was){now.inert=false;if(was)syncInert();else{roomReturn=ae;syncInertSoon(420)}const h=now.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
  else if(!now&&was)later(()=>{syncInert();if($('#ficha').hidden&&stage.hidden&&!openRoom()&&!refocus(roomReturn))$('#mebtn').focus({preventScroll:true})})}
-function route(){const h=location.hash.slice(1);if(h.startsWith('ficha-')&&byId[h.slice(6)]){openFicha(h.slice(6),null,false);return}
- if(!$('#ficha').hidden)hideFicha();showRoom(ROOMS[h]||'')}
-let navd=false;addEventListener('hashchange',()=>{navd=true});
-function closeRoom(){if(navd&&history.length>1)history.back();else{history.replaceState(null,'',location.pathname+location.search);route()}}
+/* ---------- vistas independientes: Sala, Catálogo, Tratados y Mi espacio ----------
+   Una sola vista está en el documento; las demás quedan ocultas: sin estilo, maquetación, pintura ni animaciones. Cada una se
+   construye la primera vez que se abre y recuerda dónde se dejó (también al recargar o al volver del lector). El cambio usa la
+   API View Transitions: la vista nueva entra por el lado hacia el que se navega y las barras superior e inferior quedan quietas. */
+const VISTAS=['sala','catalogo','tratados','espacio'];
+const VH=new Map(Object.entries({'':'sala',inicio:'sala',colecciones:'sala',materias:'sala',catalogo:'catalogo',tratados:'tratados','mi-espacio':'espacio',lecturas:'espacio',espacio:'espacio'}));
+const HASH_VISTA={sala:'#inicio',catalogo:'#catalogo',tratados:'#tratados',espacio:'#mi-espacio'};
+const TITULO={sala:'#inicio h1',catalogo:'#catalogo h2',tratados:'#tratados h2',espacio:'#pname'};
+let vista=null,listo=false,navTok=0;const posVista={sala:0,catalogo:0,tratados:0,espacio:0};
+const hashDe=s=>{s=String(s||'').replace(/^#/,'');try{return decodeURIComponent(s)}catch{return s}};
+const enVista=id=>{const el=id&&document.getElementById(id);return el?el.closest('[data-vista]'):null};
+const vistaDe=h=>VH.get(h)||enVista(h)?.dataset.vista||null;
+/* una sección dentro de la vista: colecciones, materias o un apartado de Mi espacio */
+const anclaDe=h=>h==='lecturas'?'e-lecturas':h==='colecciones'||h==='materias'||(!VH.has(h)&&enVista(h))?h:null;
+/* el desplazamiento lo lleva cada vista: el navegador no debe restaurar uno ajeno al volver atrás */
+try{history.scrollRestoration='manual';const t=performance.getEntriesByType('navigation')[0]?.type;
+ if(t==='reload'||t==='back_forward'){const g=JSON.parse(sessionStorage.getItem('lexv2.vistas')||'{}');for(const v of VISTAS)if(Number.isFinite(g[v])&&g[v]>=0)posVista[v]=g[v]}}catch{}
+addEventListener('pagehide',()=>{if(vista)posVista[vista]=scrollY;try{sessionStorage.setItem('lexv2.vistas',JSON.stringify(posVista))}catch{}});
+function marcarNav(v){const h=HASH_VISTA[v];$$('header.top a[href^="#"]:not([data-skip]),nav.tabs a').forEach(a=>{if(a.getAttribute('href')===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+function construir(v){if(v==='catalogo'||v==='tratados')asegurar(v);else if(v==='espacio')renderSpace()}
+function aplicar(v){const sala=$('#inicio');if(!sala.hidden&&v!=='sala')sala.classList.add('asentado');
+ $$('[data-vista]').forEach(s=>{const on=s.dataset.vista===v;if(s.hidden===on)s.hidden=!on});marcarNav(v);if(listo)construir(v)}
+function enfocar(v,sel){const el=$(typeof sel==='string'?sel:TITULO[v]);if(!el)return;if(typeof sel!=='string'&&!el.hasAttribute('tabindex'))el.tabIndex=-1;el.focus({preventScroll:true})}
+/* ancla: sección a la que ir dentro de la vista; arriba: al principio; si no, donde se dejó */
+function irA(v,{ancla=null,arriba=false,animar=true,foco=true}={}){if(!VISTAS.includes(v))v='sala';const de=vista;
+ const mover=suave=>{const t=ancla&&document.getElementById(ancla),b=suave&&!reduce?'smooth':'instant';
+  if(t){asegurar(ancla);t.scrollIntoView({block:'start',behavior:b})}else if(arriba||!suave)scrollTo({top:arriba?0:posVista[v],behavior:b})};
+ if(v===de){if(ancla||arriba)mover(true);return}
+ if(de)posVista[de]=scrollY;vista=v;
+ const cambio=()=>{aplicar(v);mover(false);if(foco)enfocar(v,foco)};
+ if(animar&&de&&!reduce&&document.startViewTransition&&document.visibilityState==='visible'){const tok=++navTok;
+  root.dataset.nav=VISTAS.indexOf(v)>VISTAS.indexOf(de)?'adelante':'atras';
+  document.startViewTransition(cambio).finished.finally(()=>{if(tok===navTok)delete root.dataset.nav})}
+ else cambio()}
+/* los enlaces a una vista no saltan por la página: cambian de vista, con su entrada en el historial */
+function navegar(h,opc){const v=vistaDe(h)||'sala',ancla=anclaDe(h),misma=v===vista;
+ if(!misma)history.pushState({i:(history.state&&history.state.i||0)+1},'','#'+h);else if(ancla&&location.hash!=='#'+h)history.replaceState(history.state,'','#'+h);
+ irA(v,{ancla,arriba:misma&&!ancla,...opc})}
+const alCatalogo=()=>navegar('catalogo',{arriba:true});
+function alBuscador(){if(vista!=='sala')navegar('inicio',{arriba:true,foco:'#q'});else $('#q').focus()}
+document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.hasAttribute('data-jump')||a.hasAttribute('data-skip')||a.closest('#ficha,#stage,.room'))return;
+ const h=hashDe(a.getAttribute('href')),v=vistaDe(h);if(!v)return;e.preventDefault();navegar(h)});
+/* al apoyar el dedo (o el puntero) en una pestaña, la vista se construye ya: al soltarlo solo queda mostrarla */
+document.addEventListener('pointerdown',e=>{const a=e.target.closest&&e.target.closest('nav.tabs a,header.top a');if(!a)return;const v=vistaDe(hashDe(a.getAttribute('href')));if(v&&v!==vista&&v!=='espacio')construir(v)},{passive:true});
+/* atrás y adelante, enlaces externos con #, o la dirección escrita a mano. Se llama dos veces por paso (popstate y hashchange):
+   la vista se fija al empezar el cambio, así que la segunda no hace nada */
+function route(){const h=hashDe(location.hash);if(h.startsWith('ficha-')&&byId[h.slice(6)]){openFicha(h.slice(6),null,false);return}
+ const conFicha=!$('#ficha').hidden;if(conFicha)hideFicha();if(!stage.hidden)unstage(false);
+ showRoom(ROOMS[h]||'');if(ROOMS[h])return;
+ const v=vistaDe(h);if(v)irA(v,{ancla:anclaDe(h),animar:!conFicha,foco:!conFicha})}
+/* «← Biblioteca» vuelve atrás solo si la entrada anterior es de esta página (i cuenta los pasos dados dentro de ella); si no, a la Sala */
+function closeRoom(){if(history.state&&history.state.i)history.back();else{history.replaceState(null,'',location.pathname+location.search);route()}}
 addEventListener('popstate',route);addEventListener('hashchange',route);
 
 /* ---------- clicks ---------- */
 document.addEventListener('click',e=>{if(e.target.closest('#stage'))return;
- if(e.target.closest('[data-skip]')){e.preventDefault();$('#q').focus();return}
+ if(e.target.closest('[data-skip]')){e.preventDefault();alBuscador();return}
  if(e.target.closest('[data-rclose]')){closeRoom();return}
  const jm=e.target.closest('[data-jump]');if(jm){e.preventDefault();const t=document.querySelector(jm.getAttribute('href'));t&&t.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});return}
- const g=e.target.closest('[data-go]');if(g){asegurar(g.dataset.go.slice(1));document.querySelector(g.dataset.go).scrollIntoView();return}
- if(e.target.closest('[data-all]')){S.q=$('#q').value;$('#cq').value=S.q;$('#sugg').hidden=true;catalogo();$('#catalogo').scrollIntoView();return}
+ const g=e.target.closest('[data-go]');if(g){navegar(hashDe(g.dataset.go));return}
+ if(e.target.closest('[data-all]')){S.q=$('#q').value;$('#cq').value=S.q;$('#sugg').hidden=true;catalogo();alCatalogo();return}
  if(e.target.closest('[data-more]')){S.limit+=24;catalogo();return}
- const cl=e.target.closest('[data-col]');if(cl){S.col=cl.dataset.col;S.area='all';catalogo();$('#catalogo').scrollIntoView();return}
+ const cl=e.target.closest('[data-col]');if(cl){S.col=cl.dataset.col;S.area='all';catalogo();alCatalogo();return}
  if(e.target.closest('[data-clearcol]')){S.col=null;catalogo();return}
  const dc=e.target.closest('[data-delcol]');if(dc){if(dc.dataset.sure){ucols=ucols.filter(x=>x.id!==dc.dataset.delcol);store.set('ucols',ucols);renderReads();toast('Colección eliminada')}else{dc.dataset.sure=1;dc.textContent='¿Seguro?';dc.style.color='var(--acc)'}return}
- const ar=e.target.closest('[data-area]');if(ar){S.area=S.area===ar.dataset.area&&ar.classList.contains('dr')?'all':ar.dataset.area;S.col=null;S.limit=24;catalogo();if(ar.classList.contains('dr'))$('#catalogo').scrollIntoView();return}
+ const ar=e.target.closest('[data-area]');if(ar){S.area=S.area===ar.dataset.area&&ar.classList.contains('dr')?'all':ar.dataset.area;S.col=null;S.limit=24;catalogo();if(ar.classList.contains('dr'))alCatalogo();return}
  const sp=e.target.closest('[data-spine]');if(sp){present(sp);return}
  const o=e.target.closest('[data-open]');if(o)openFicha(o.dataset.open,o.classList.contains('card')?o.querySelector('.c3'):null)});
 document.addEventListener('click',e=>{if(!e.target.closest('#sform'))$('#sugg').hidden=true},true);
@@ -647,19 +696,22 @@ applyMotion();
    o cuando una acción las necesita (enlace, filtro, colección). Así la primera pintura solo arma el vestíbulo. */
 const SECC={colecciones:renderCols,materias:renderCab,catalogo:()=>{renderFilters();renderCatalog()},
  tratados:()=>{renderTreatyUI();renderTreaties();gro.observe($('#globe'));gvis.observe($('#globe'))}};
-const hechas=new Set(),ORDEN=Object.keys(SECC);
-function asegurar(id){const i=ORDEN.indexOf(id);if(i<0)return;for(const k of ORDEN.slice(0,i+1))if(!hechas.has(k)){hechas.add(k);secIO.unobserve($('#'+k));SECC[k]()}}
+const hechas=new Set();
+/* cada sección se construye sola y cuando hace falta: Colecciones y Materias al acercarse a la vista; Catálogo y Tratados al abrir su
+   vista o al apoyar el dedo en su pestaña. Nada se construye de antemano para una vista que no se ha abierto. */
+function asegurar(id){if(!listo||!SECC[id]||hechas.has(id))return;hechas.add(id);secIO.unobserve($('#'+id));SECC[id]()}
 const pausa=()=>window.scheduler&&scheduler.yield?scheduler.yield():new Promise(r=>setTimeout(r,0));
 /* al acercarse, una sección por tarea: el navegador puede pintar y responder entre una y otra */
-let meta=-1,enCurso=false;
-async function hasta(i){meta=Math.max(meta,i);if(enCurso)return;enCurso=true;
- for(let k;(k=ORDEN.findIndex(x=>!hechas.has(x)))>-1&&k<=meta;){asegurar(ORDEN[k]);await pausa()}enCurso=false}
-const secIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)hasta(ORDEN.indexOf(e.target.id))}),{rootMargin:'900px 0px'});
+const cola=new Set();let drenando=false;
+async function drenar(){if(drenando)return;drenando=true;while(cola.size){const k=cola.values().next().value;cola.delete(k);asegurar(k);await pausa()}drenando=false}
+const secIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)cola.add(e.target.id)});drenar()},{rootMargin:'900px 0px'});
 const catalogo=()=>hechas.has('catalogo')?renderCatalog():asegurar('catalogo');
-function diferir(){ORDEN.forEach(k=>secIO.observe($('#'+k)));const sig=()=>{const k=ORDEN.find(x=>!hechas.has(x));if(k){asegurar(k);enReposo(sig,1500)}};enReposo(sig,1500)}
-/* un enlace interno a una sección diferida la construye antes de que el navegador desplace la página */
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(a&&SECC[a.getAttribute('href').slice(1)])asegurar(a.getAttribute('href').slice(1))},true);
+function diferir(){['colecciones','materias'].forEach(k=>{if(!hechas.has(k))secIO.observe($('#'+k))})}
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf'&&hechas.has('catalogo')&&porFila()!==ultPer)renderCatalog()},150)});
-Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos()]).then(async([cat,ver,tx])=>{TEXTOS=tx;build(cat,ver);migrate();renderHall();renderDesk();renderAvatar();
- const h=location.hash.slice(1);if(SECC[h]){asegurar(h);$('#'+h).scrollIntoView()}
- await pausa();diferir();route()}).catch(err=>{$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Abre la página desde un servidor local.</p>`});
+/* la vista de la dirección se fija antes de que lleguen los datos: un enlace a otra vista no enseña antes la Sala */
+aplicar(vista=vistaDe(hashDe(location.hash))||'sala');
+Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos()]).then(async([cat,ver,tx])=>{TEXTOS=tx;build(cat,ver);migrate();renderHall();renderDesk();renderAvatar();listo=true;construir(vista);
+ const h=hashDe(location.hash),an=anclaDe(h),y=posVista[vista];
+ /* tras el primer fotograma, con las secciones ya medidas: la sección pedida o el punto donde se dejó la vista */
+ if(an||y)requestAnimationFrame(()=>requestAnimationFrame(()=>{const t=an&&document.getElementById(an);if(t){asegurar(an);t.scrollIntoView({block:'start',behavior:'instant'})}else scrollTo({top:y,behavior:'instant'})}));
+ await pausa();diferir();if(h.startsWith('ficha-')||ROOMS[h])route()}).catch(err=>{$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Abre la página desde un servidor local.</p>`});

@@ -10,6 +10,7 @@
     "test:content": "node scripts/verify-content.mjs",
     "test:lex": "node scripts/review-lex.mjs",
     "test:bloqueos": "node scripts/pruebas-bloqueos.mjs",
+    "test:vistas": "node scripts/pruebas-vistas.mjs",
     "build:catalog": "node scripts/extract-catalog.mjs"
   },
   "devDependencies": {
