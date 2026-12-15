@@ -25,7 +25,7 @@ Rama `optimizacion/animaciones-60fps`. Este documento recoge el diagnóstico, lo
 
 1. **Recálculo de estilos muy caro**
    - La textura de ruido era una URL `data:` de unos 22 KB dentro de la variable CSS `--noise`. Cada lomo y cada portada la volvía a resolver en cada recálculo. Ahora es una URL `blob:`.
-   - Marcar `main` como `inert` (4.226 elementos) costaba entre 240 y 390 ms con CPU ×4, justo al empezar cada animación. Ahora se hace cuando la animación termina, y las secciones fuera de pantalla usan `content-visibility:auto`.
+   - Marcar `main` como `inert` (4.226 elementos) costaba entre 240 y 390 ms con CPU ×4, justo al empezar cada animación. Ahora se hace cuando la animación termina, y las secciones fuera de pantalla usan `content-visibility:auto`. La banda internacional, que tiene fondo oscuro propio, queda fuera para que las auditorías de contraste lean su fondo real.
    - El cambio de tema escribía `--x` y `--y` en `:root`, lo que obligaba a un recálculo completo extra. Ahora el círculo se anima con WAAPI sobre `::view-transition-new(root)`.
 2. **Coste de GPU de toda la pantalla mientras algo se mueve**
    - `filter: drop-shadow` sobre todo el mueble. Se sustituye por una sombra fija en `::before`; el desenfoque se duplica porque `drop-shadow` usa desviación típica.
