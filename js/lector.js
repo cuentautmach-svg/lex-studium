@@ -132,7 +132,7 @@ function anexo(){const an=Object.entries(D.notas_anexo||{});
  return an.length?`<section class="anexo" aria-labelledby="anx"><h2 id="anx">Evolución normativa</h2><p>Notas que el documento original incluye al final sobre las reformas incorporadas.</p><ol>${an.map(([k,v])=>`<li value="${esc(k)}">${esc(v)}</li>`).join('')}</ol></section>`:''}
 function pintarHasta(b){if(b<hechos||hechos>=nBloques)return;const A=anot();let h='';
  for(;hechos<=Math.min(b,nBloques-1);hechos++)h+=bloque(hechos,A);if(hechos>=nBloques)h+=anexo();
- $('#texto').insertAdjacentHTML('beforeend',h);vigilarNuevos()}
+ $('#texto').insertAdjacentHTML('beforeend',h)}
 const asegurar=pid=>{if(pid in BLK)pintarHasta(BLK[pid])};
 function render(b){$('#texto').innerHTML=nBloques?'':anexo();hechos=0;pintarHasta(b)}
 /* el resto, en los ratos libres del navegador y nunca mientras se desplaza la página (cerca del final, prog() adelanta un bloque) */
@@ -204,7 +204,7 @@ document.addEventListener('copy',e=>{if(!P.cita||copiando||vista!=='texto')retur
  const t=s.toString().trim();if(!t)return;e.preventDefault();e.clipboardData.setData('text/plain',`«${t}»\n\n${cita(BY[art.id])}`);toast('Copiado con la cita de la norma')});
 
 /* ---------- menú de acciones de un artículo ---------- */
-const menu$=$('#menu');let menuDe=null,menuBtn=null;
+const menu$=$('#menu');let menuDe=null,menuBtn=null,menuY=0;
 function abrirMenu(pid,btn){const p=BY[pid];if(!p)return;if(menuDe===pid&&!menu$.hidden){cerrarMenu();return}
  cerrarMenu();menuDe=pid;menuBtn=btn;const n=NOT()[pid];
  menu$.innerHTML=`<button role="menuitem" type="button" data-a="nota">${ic('nota')}${n?'Editar mi nota':'Añadir una nota'}</button>`+
@@ -212,7 +212,7 @@ function abrirMenu(pid,btn){const p=BY[pid];if(!p)return;if(menuDe===pid&&!menu$
   `<button role="menuitem" type="button" data-a="texto">${ic('copia')}Copiar el texto con su cita</button>`+
   `<button role="menuitem" type="button" data-a="enlace">${ic('enlace')}Copiar el enlace</button>`+
   (ORIG&&p.pag?`<button role="menuitem" type="button" data-a="orig">${ic('pdf')}Ver en el original<small>p. ${p.pag}</small></button>`:'');
- menu$.setAttribute('aria-label',`Acciones de ${lab(p)}`);menu$.hidden=false;
+ menu$.setAttribute('aria-label',`Acciones de ${lab(p)}`);menu$.hidden=false;menuY=scrollY;
  const r=btn.getBoundingClientRect(),w=menu$.offsetWidth,h=menu$.offsetHeight;
  const x=Math.max(8,Math.min(innerWidth-w-8,r.right-w)),y=r.bottom+6+h>innerHeight-60?Math.max(8,r.top-h-6):r.bottom+6;
  menu$.style.setProperty('--x',x+'px');menu$.style.setProperty('--y',y+'px');btn.setAttribute('aria-expanded','true');menu$.querySelector('button').focus()}
@@ -225,7 +225,8 @@ menu$.addEventListener('keydown',e=>{const bs=[...menu$.querySelectorAll('button
  else if(e.key==='Home'||e.key==='End'){e.preventDefault();bs[e.key==='Home'?0:bs.length-1].focus()}
  else if(e.key==='Escape'){e.stopPropagation();cerrarMenu(true)}else if(e.key==='Tab')cerrarMenu()});
 document.addEventListener('pointerdown',e=>{if(!menu$.hidden&&!e.target.closest('#menu,[data-menu]'))cerrarMenu()});
-addEventListener('scroll',()=>cerrarMenu(),{passive:true});
+/* se cierra si la página se mueve (no por un aviso de desplazamiento atrasado que llega justo después de abrirlo) */
+addEventListener('scroll',()=>{if(!menu$.hidden&&Math.abs(scrollY-menuY)>4)cerrarMenu()},{passive:true});
 
 /* ---------- marcadores ---------- */
 function marcar(pid){const a=BM(),i=a.indexOf(pid);if(i>-1)a.splice(i,1);else a.push(pid);setBM(a);
@@ -402,16 +403,18 @@ function marcarActual(pid){if(pid===actual||!BY[pid])return;document.getElementB
  const migas=hs.slice(-2).map(h=>(PH[h]=PH[h]||PARTES.find(x=>x.id===h)).rotulo).join(' · ');
  $('#loc').innerHTML=`<b>${esc(lab(BY[pid]))}</b>${migas?` · ${esc(migas)}`:''}`;
  clearTimeout(marcarActual.t);marcarActual.t=setTimeout(()=>{const o=mio('lectura');o[id]=pid;guardar('lectura',o)},700)}
-/* el artículo actual es el primero visible bajo las barras fijas; el margen se rehace si cambia su altura */
-let ioArt=null;
-function observar(){if(!('IntersectionObserver' in window))return;ioArt?.disconnect();const vis=new Set();
- ioArt=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?vis.add(e.target):vis.delete(e.target));if(vista!=='texto')return;
-  let top=null,y=1e9;vis.forEach(el=>{const r=el.getBoundingClientRect().top;if(r<y){y=r;top=el}});if(top)marcarActual(top.id)},{rootMargin:`-${ALTO}px 0px -50% 0px`});
- vistos=0;vigilarNuevos()}
-let vistos=0;const artsDOM=document.getElementsByClassName('art');
-function vigilarNuevos(){if(!ioArt)return;for(;vistos<artsDOM.length;vistos++)ioArt.observe(artsDOM[vistos])}
+/* el artículo actual es el primero visible bajo las barras fijas (entre ellas y la mitad de la pantalla). Se busca por bisección
+   sobre las posiciones de los artículos (unas diez lecturas) una vez por fotograma de desplazamiento: vigilar cada artículo con un
+   IntersectionObserver obliga al navegador a calcular cientos de intersecciones en cada fotograma y no escalaría a miles. */
+let pendA=false;const artsDOM=document.getElementsByClassName('art');
+function detectar(){pendA=false;const a=artsDOM,n=a.length;if(vista!=='texto'||!n)return;
+ let lo=0,hi=n-1;while(lo<hi){const m=(lo+hi)>>1;if(a[m].getBoundingClientRect().bottom>ALTO)hi=m;else lo=m+1}
+ const r=a[lo].getBoundingClientRect();if(r.bottom>ALTO&&r.top<innerHeight/2)marcarActual(a[lo].id)}
+/* y una vez más cuando se detiene: los artículos que acaban de entrar en la vista se pintan y cambian de altura */
+let tA;const observar=()=>{if(!pendA){pendA=true;requestAnimationFrame(detectar)}clearTimeout(tA);tA=setTimeout(detectar,150)};
+addEventListener('scroll',observar,{passive:true});
 function watch(){
- if(!('IntersectionObserver' in window))return;observar();
+ observar();if(!('IntersectionObserver' in window))return;
  /* la cabecera muestra el título de la norma cuando el encabezado sale de la vista */
  new IntersectionObserver(([e])=>$('#top').classList.toggle('con-doc',!e.isIntersecting),{rootMargin:'-60px 0px 0px 0px'}).observe($('#tit'));
 }
