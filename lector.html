@@ -220,10 +220,14 @@ dialog.nd::backdrop{background:rgba(0,0,0,.4)}
 .pbar{position:sticky;top:calc(var(--ht) + var(--hb) + 6px);z-index:20;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:4px 6px;margin:0 auto 14px;width:max-content;max-width:100%}
 .pbar label{display:flex;align-items:center;gap:6px;font-size:14.5px}
 .pbar input{width:4.2em;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);text-align:center}
-.pbar .zv{min-width:4.2em;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.pbar .zv{min-width:4.2em;min-height:36px;border:0;background:none;border-radius:8px;cursor:pointer;text-align:center;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.pbar .zv:hover{background:var(--panel)}
+.pgrp{display:flex;align-items:center;gap:2px;flex:none}
+.pm{display:none}
 .pbar .sep{width:1px;height:24px;background:var(--line)}
 .pbar a.ib{text-decoration:none}
-.pscroll{overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
+.pscroll{overflow-x:auto;overflow-y:hidden;padding-bottom:4px;touch-action:pan-x pan-y}
+#pages{transform-origin:0 0}
 .pages{display:flex;flex-direction:column;align-items:center;gap:16px;width:max-content;min-width:100%}
 :root.v-orig .wrap{grid-template-columns:minmax(0,1fr)}
 :root.v-orig .toc,:root.v-orig #ib{display:none}
@@ -282,6 +286,22 @@ footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) calc(70px + e
  .bar{padding-top:6px;padding-bottom:6px}
  .an .acts button{width:34px;height:34px}
  .head h1{font-size:30px}
+ /* celular: las barras se esconden al bajar y vuelven al subir; el original ocupa todo el ancho y se controla desde abajo */
+ .top,.bar,.prog,.pbar{transition:transform .28s cubic-bezier(.32,.72,0,1)}
+ :root.sin-barras .top{transform:translate3d(0,-100%,0)}
+ :root.sin-barras .bar{transform:translate3d(0,calc(-1 * (var(--ht) + var(--hb) + 2px)),0)}
+ :root.sin-barras .prog,:root.sin-barras .pbar{transform:translate3d(0,calc(100% + 20px),0)}
+ :root.v-orig .wrap{padding-left:0;padding-right:0}
+ :root.v-orig .pages{gap:8px}
+ :root.v-orig .pg{border-radius:0;box-shadow:0 1px 2px rgba(0,0,0,.22)}
+ :root.v-orig .prog{display:none}
+ .pbar{position:fixed;top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:24;width:auto;margin:0;flex-wrap:nowrap;justify-content:space-between;gap:0;padding:4px;box-shadow:var(--sh)}
+ .pbar .sep,#zAj,.plab{display:none}
+ .pm{display:inline}
+ .pbar .ib{width:38px;height:40px}
+ .pbar input{width:2.9em;min-height:38px}
+ .pbar .zv{min-width:3.6em;padding:0 2px}
+ :root.v-orig footer{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0s!important}}
 :root[data-motion=reduce] *{transition-duration:.01ms!important;animation-duration:.01ms!important}
@@ -365,18 +385,24 @@ footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) calc(70px + e
   <div class="lect">
     <main id="texto" tabindex="-1"><p class="msg">Cargando…</p></main>
     <section class="pdfv" id="pdfv" hidden aria-label="Documento original">
-      <div class="pbar" role="toolbar" aria-label="Navegación del documento original">
-        <button class="ib" type="button" id="pPrev" aria-label="Página anterior"><svg class="i" aria-hidden="true"><use href="#i-ant"/></svg></button>
-        <label>Página <input id="pgi" inputmode="numeric" autocomplete="off" aria-label="Número de página"> <span>de <span id="pgn">…</span></span></label>
-        <button class="ib" type="button" id="pNext" aria-label="Página siguiente"><svg class="i" aria-hidden="true"><use href="#i-sig"/></svg></button>
+      <div class="pbar" id="pbar" role="toolbar" aria-label="Navegación del documento original">
+        <div class="pgrp">
+          <button class="ib" type="button" id="pPrev" aria-label="Página anterior"><svg class="i" aria-hidden="true"><use href="#i-ant"/></svg></button>
+          <label><span class="plab">Página</span> <input id="pgi" inputmode="numeric" autocomplete="off" enterkeyhint="go" aria-label="Número de página"> <span><span class="plab">de</span><span class="pm" aria-hidden="true">/</span> <span id="pgn">…</span></span></label>
+          <button class="ib" type="button" id="pNext" aria-label="Página siguiente"><svg class="i" aria-hidden="true"><use href="#i-sig"/></svg></button>
+        </div>
         <span class="sep" aria-hidden="true"></span>
-        <button class="ib" type="button" id="zMenos" aria-label="Alejar"><svg class="i" aria-hidden="true"><use href="#i-menos"/></svg></button>
-        <span class="zv" id="zv" aria-live="polite">100 %</span>
-        <button class="ib" type="button" id="zMas" aria-label="Acercar"><svg class="i" aria-hidden="true"><use href="#i-mas2"/></svg></button>
-        <button class="ib" type="button" id="zAj" aria-label="Ajustar al ancho"><svg class="i" aria-hidden="true"><use href="#i-ancho"/></svg></button>
+        <div class="pgrp">
+          <button class="ib" type="button" id="zMenos" aria-label="Alejar"><svg class="i" aria-hidden="true"><use href="#i-menos"/></svg></button>
+          <button class="zv" type="button" id="zv" title="Ajustar al ancho" aria-label="Zoom 100 %. Ajustar al ancho">100 %</button>
+          <button class="ib" type="button" id="zMas" aria-label="Acercar"><svg class="i" aria-hidden="true"><use href="#i-mas2"/></svg></button>
+          <button class="ib" type="button" id="zAj" aria-label="Ajustar al ancho"><svg class="i" aria-hidden="true"><use href="#i-ancho"/></svg></button>
+        </div>
         <span class="sep" aria-hidden="true"></span>
-        <button class="ib" type="button" id="aTexto" aria-label="Leer esta página como texto"><svg class="i" aria-hidden="true"><use href="#i-texto"/></svg></button>
-        <a class="ib" id="pDesc" href="#" download aria-label="Descargar el PDF original"><svg class="i" aria-hidden="true"><use href="#i-bajar"/></svg></a>
+        <div class="pgrp">
+          <button class="ib" type="button" id="aTexto" aria-label="Leer esta página como texto"><svg class="i" aria-hidden="true"><use href="#i-texto"/></svg></button>
+          <a class="ib" id="pDesc" href="#" download aria-label="Descargar el PDF original"><svg class="i" aria-hidden="true"><use href="#i-bajar"/></svg></a>
+        </div>
       </div>
       <div class="pscroll" id="pscroll"><div class="pages" id="pages"><p class="pmsg">Cargando el documento original…</p></div></div>
     </section>

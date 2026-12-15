@@ -16,6 +16,7 @@ if(store.get('motion','')==='reduce')root.dataset.motion='reduce';
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||root.dataset.motion==='reduce';
 const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const hoy=()=>new Date().toISOString().slice(0,10);
+const movil=matchMedia('(max-width:720px)');
 const fechaES=s=>s?s.split('-').reverse().join('/'):'';
 
 const id=new URLSearchParams(location.search).get('n')||'n1';
@@ -166,7 +167,7 @@ function go(pid,terms,opts={}){const el=document.getElementById(pid);if(!el)retu
  $$('.art.on').forEach(a=>{a.classList.remove('on');if(a._terms){a._terms=null;repintar(a.id)}});
  if(BY[pid]&&terms&&terms.length){el._terms=terms;el.innerHTML=artHTML(BY[pid],terms);el.classList.add('on')}
  if(vista!=='texto')setVista('texto');
- history.replaceState(null,'',`?n=${id}#${pid}`);
+ history.replaceState(null,'',`?n=${id}#${pid}`);salto();barras(true);
  const put=()=>el.scrollIntoView({block:'start',behavior:'instant'});put();
  /* content-visibility estima la altura de lo no pintado: tras pintar se corrige la posición */
  requestAnimationFrame(()=>requestAnimationFrame(put));
@@ -450,10 +451,11 @@ async function abrirPdf(inicial){
 const anchoUtil=()=>Math.min($('#pscroll').clientWidth,1000);
 function maquetar(){
  const w=Math.round(anchoUtil()*zoom),h=Math.round(base.height*w/base.width);
- $('#zv').textContent=Math.round(zoom*100)+' %';
+ const zp=Math.round(zoom*100)+' %';$('#zv').textContent=zp;$('#zv').setAttribute('aria-label',`Zoom ${zp}. Ajustar al ancho`);
  if(!pgs.length){let s='';for(let i=1;i<=pdf.numPages;i++)s+=`<div class="pg" id="pagina-${i}" data-p="${i}" role="img" aria-label="Página ${i} de ${pdf.numPages}"><span class="n" aria-hidden="true">${i}</span></div>`;$('#pages').innerHTML=s;pgs=$$('#pages .pg')}
- [...pintadas.keys()].forEach(despintar);
- pgs.forEach(el=>{el.style.width=w+'px';el.style.height=h+'px'});
+ /* al cambiar el zoom, la imagen anterior se estira mientras se pinta la nueva: nunca queda una página en blanco */
+ pintadas.forEach(t=>{try{t.cancel?.()}catch(_){}});pintadas.clear();
+ pgs.forEach(el=>{el.style.width=w+'px';el.style.height=h+'px';el.style.setProperty('--scale-factor',w/base.width)});
  ioPinta?.disconnect();ioVis?.disconnect();
  ioPinta=new IntersectionObserver(es=>es.forEach(e=>{const n=+e.target.dataset.p;if(e.isIntersecting)pintar(n);else despintar(n)}),{rootMargin:'120% 0px'});
  ioVis=new IntersectionObserver(es=>{if(vista!=='original')return;const e=es.filter(x=>x.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!e)return;
@@ -464,31 +466,33 @@ function maquetar(){
 async function pintar(n){if(pintadas.has(n))return;const el=pgs[n-1],tarea={cancel:null};pintadas.set(n,tarea);
  try{const page=await pdf.getPage(n);if(pintadas.get(n)!==tarea)return;
   const vp1=page.getViewport({scale:1}),css=parseFloat(el.style.width)/vp1.width;
-  /* resolución: la densidad de la pantalla (máx. 2) y no más de ~16 MP por página */
-  let dpr=Math.min(2,devicePixelRatio||1);const mp=vp1.width*vp1.height*(css*dpr)**2;if(mp>16e6)dpr*=Math.sqrt(16e6/mp);
+  /* resolución: la densidad real de la pantalla (hasta 3 en el celular) con un tope de memoria por página */
+  const cel=movil.matches,tope=cel?6e6:16e6;let dpr=Math.min(cel?3:2,devicePixelRatio||1);const mp=vp1.width*vp1.height*(css*dpr)**2;if(mp>tope)dpr*=Math.sqrt(tope/mp);
   const vp=page.getViewport({scale:css*dpr}),cv=document.createElement('canvas');cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);
   const rt=page.render({canvasContext:cv.getContext('2d',{alpha:false}),viewport:vp});tarea.cancel=()=>rt.cancel();
-  await rt.promise;if(pintadas.get(n)!==tarea)return;el.prepend(cv);
+  await rt.promise;if(pintadas.get(n)!==tarea)return;el.querySelector('canvas')?.remove();el.prepend(cv);
   const tl=document.createElement('div');tl.className='textLayer';el.style.setProperty('--scale-factor',css);
   const capa=new pdfjs.TextLayer({textContentSource:page.streamTextContent(),container:tl,viewport:page.getViewport({scale:css})});tarea.cancel=()=>capa.cancel();
-  await capa.render();if(pintadas.get(n)!==tarea)return;el.append(tl);if(busq)resaltarPdf(n);
+  await capa.render();if(pintadas.get(n)!==tarea)return;el.querySelector('.textLayer')?.remove();el.append(tl);if(busq)resaltarPdf(n);
  }catch(e){if(pintadas.get(n)===tarea)pintadas.delete(n)}}
-function despintar(n){const t=pintadas.get(n);if(!t)return;try{t.cancel?.()}catch(_){}pintadas.delete(n);const el=pgs[n-1];el.querySelector('canvas')?.remove();el.querySelector('.textLayer')?.remove()}
+function despintar(n){const t=pintadas.get(n);if(t){try{t.cancel?.()}catch(_){}pintadas.delete(n)}const el=pgs[n-1];el.querySelector('canvas')?.remove();el.querySelector('.textLayer')?.remove()}
 function irPagina(n,suave){if(vista!=='original'){setVista('original');cargarPdf().then(()=>irPagina(n,suave),()=>{});return}
  if(!pdf){cargarPdf().then(()=>irPagina(n,suave),()=>{});return}
  n=Math.max(1,Math.min(pdf.numPages,n|0||1));pagAct=n;$('#pgi').value=n;$('#loc').innerHTML=`<b>Página ${n}</b> de ${pdf.numPages} · documento original`;
- pgs[n-1].scrollIntoView({block:'start',behavior:suave&&!reduce()?'smooth':'instant'});
+ salto();pgs[n-1].scrollIntoView({block:'start',behavior:suave&&!reduce()?'smooth':'instant'});
  history.replaceState(null,'',`?n=${id}&vista=original#pagina-${n}`)}
 $('#pPrev').addEventListener('click',()=>irPagina(pagAct-1));$('#pNext').addEventListener('click',()=>irPagina(pagAct+1));
 $('#pgi').addEventListener('change',e=>irPagina(+e.target.value));
 const ZS=[.5,.67,.8,.9,1,1.15,1.3,1.5,1.75,2,2.5,3];
-function setZoom(z){if(!pdf||z===zoom)return;const el=pgs[pagAct-1],r=el.getBoundingClientRect(),ref=innerHeight*.35,off=(ref-r.top)/r.height;zoom=z;maquetar();
- const r2=pgs[pagAct-1].getBoundingClientRect();scrollBy(0,r2.top+off*r2.height-ref);
- const sc=$('#pscroll');sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2}
+/* zoom con un punto fijo: lo que está bajo los dedos (o en el centro de la pantalla) se queda en su sitio */
+function setZoom(z,fx=innerWidth/2,fy=innerHeight*.4,forzar){if(!pdf)return;z=Math.max(ZS[0],Math.min(ZS[ZS.length-1],Math.round(z*100)/100));if(z===zoom&&!forzar)return;
+ const el=document.elementFromPoint(fx,fy)?.closest('.pg')||pgs[pagAct-1],r=el.getBoundingClientRect(),rx=(fx-r.left)/r.width,ry=(fy-r.top)/r.height;
+ zoom=z;salto();maquetar();
+ const r2=el.getBoundingClientRect(),sc=$('#pscroll');scrollBy(0,r2.top+ry*r2.height-fy);sc.scrollLeft+=r2.left+rx*r2.width-fx}
 $('#zMas').addEventListener('click',()=>setZoom(ZS.find(z=>z>zoom+.001)||zoom));
 $('#zMenos').addEventListener('click',()=>setZoom([...ZS].reverse().find(z=>z<zoom-.001)||zoom));
-$('#zAj').addEventListener('click',()=>setZoom(1));
-let rz;addEventListener('resize',()=>{if(!pdf||vista!=='original')return;clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(anchoUtil()*zoom-parseFloat(pgs[0].style.width))>4){const z=zoom;zoom=0;setZoom(z)}},250)});
+$('#zAj').addEventListener('click',()=>setZoom(1));$('#zv').addEventListener('click',()=>setZoom(1));
+let rz;addEventListener('resize',()=>{if(!pdf||vista!=='original')return;clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(anchoUtil()*zoom-parseFloat(pgs[0].style.width))>4)setZoom(zoom,undefined,undefined,true)},250)});
 /* «Leer como texto»: lleva a la última parte que empieza en esta página o antes */
 $('#aTexto').addEventListener('click',()=>{let best=null;for(const p of ARTS){if(p.pag&&p.pag<=pagAct)best=p;else if(p.pag>pagAct)break}
  if(!best){toast('Esta página está antes del articulado');best=ARTS[0]}go(best.id)});
@@ -502,5 +506,33 @@ async function buscarPdf(raw){try{await cargarPdf()}catch(e){return}
  $('#res').innerHTML=`<div class="rbox"><h2><span>${hits.length?`«${esc(raw)}» aparece en ${hits.length} ${hits.length===1?'página':'páginas'} del original`:`Sin resultados para «${esc(raw)}» en el original.`}</span><button class="btn ghost" type="button" data-close-res>Cerrar</button></h2>${hits.length?`<ol>${hits.map(h=>`<li><button type="button" data-rpag="${h.p}"><b>Página ${h.p}</b><span>…${deco(h.s,terms,0,h.s.length)}…</span></button></li>`).join('')}</ol>`:''}</div>`}
 function resaltarPdf(n){const tl=pgs[n-1]?.querySelector('.textLayer');if(!tl)return;tl.querySelectorAll('span').forEach(s=>{const t=norm(s.textContent);s.classList.toggle('hit',!!busq&&busq.some(w=>t.includes(w)))})}
 
-if(matchMedia('(max-width:720px)').matches)$('#q').placeholder='Art. 66 o palabras';
+/* ---------- celular: gestos en el original y barras que se esconden al leer ---------- */
+{const psc=$('#pscroll'),pages=$('#pages');let g=null,tap=null,tapT=0,tapX=0,tapY=0,unoT;
+ psc.addEventListener('touchstart',e=>{if(!pdf)return;
+  if(e.touches.length===2){clearTimeout(unoT);tap=null;const [a,b]=e.touches,x=(a.clientX+b.clientX)/2,y=(a.clientY+b.clientY)/2,r=pages.getBoundingClientRect();
+   g={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,x,y,s:1};pages.style.transformOrigin=`${x-r.left}px ${y-r.top}px`;pages.style.willChange='transform'}
+  else if(e.touches.length===1){const t=e.touches[0];tap={x:t.clientX,y:t.clientY,t:performance.now()}}},{passive:true});
+ /* pellizcar: mientras dura el gesto solo se escala la imagen (compositor); al soltar se vuelve a pintar nítida */
+ psc.addEventListener('touchmove',e=>{if(tap){const t=e.touches[0];if(Math.hypot(t.clientX-tap.x,t.clientY-tap.y)>10)tap=null}
+  if(!g||e.touches.length!==2)return;e.preventDefault();const [a,b]=e.touches;
+  g.s=Math.max(ZS[0]/zoom,Math.min(ZS[ZS.length-1]/zoom,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/g.d));pages.style.transform=`scale(${g.s})`},{passive:false});
+ const fin=()=>{if(!g)return;const x=g;g=null;pages.style.transform='';pages.style.willChange='';if(Math.abs(x.s-1)>.03)setZoom(zoom*x.s,x.x,x.y)};
+ psc.addEventListener('touchend',e=>{if(g&&e.touches.length<2){fin();return}
+  if(!tap||e.touches.length)return;const t=tap;tap=null;if(performance.now()-t.t>350)return;
+  const now=performance.now();
+  /* doble toque: alterna entre el ancho de la pantalla y el doble; un toque: muestra u oculta las barras */
+  if(now-tapT<320&&Math.hypot(t.x-tapX,t.y-tapY)<40){clearTimeout(unoT);tapT=0;setZoom(zoom>1.05?1:2,t.x,t.y);return}
+  tapT=now;tapX=t.x;tapY=t.y;clearTimeout(unoT);unoT=setTimeout(()=>{if(movil.matches&&getSelection().isCollapsed)barras(root.classList.contains('sin-barras'))},330)});
+ psc.addEventListener('touchcancel',fin);
+ /* Safari en iPhone: sin esto, pellizcar ampliaría toda la página en vez del documento */
+ psc.addEventListener('gesturestart',e=>e.preventDefault());}
+let yAnt=scrollY,pendB=false,quietoHasta=0;
+function salto(){quietoHasta=performance.now()+400}
+function barras(v){root.classList.toggle('sin-barras',!v)}
+addEventListener('scroll',()=>{if(pendB)return;pendB=true;requestAnimationFrame(()=>{pendB=false;const y=scrollY,dy=y-yAnt;yAnt=y;
+ if(!movil.matches||performance.now()<quietoHasta||panel||toc$.classList.contains('open')||root.classList.contains('foco')||nd.open)return;
+ if(y<160||dy<-10)barras(true);else if(dy>10&&!sel$.classList.contains('on'))barras(false)})},{passive:true});
+$('.bar').addEventListener('focusin',()=>barras(true));
+movil.addEventListener?.('change',()=>{if(!movil.matches)barras(true)});
+if(movil.matches)$('#q').placeholder='Art. 66 o palabras';
 }
