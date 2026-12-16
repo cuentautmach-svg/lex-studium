@@ -461,7 +461,7 @@ def canal(pg):
     w = pg.width; ocup = [0] * (int(w) + 2)
     for c in pg.chars:
         if c['text'].strip() and c['top'] > 90:
-            for x in range(int(c['x0']), int(c['x1']) + 1): ocup[x] += 1
+            for x in range(max(0, int(c['x0'])), min(len(ocup) - 1, int(c['x1'])) + 1): ocup[x] += 1   # letras fuera de la página
     lo, hi = int(w * .4), int(w * .6)
     m0 = min(ocup[lo:hi + 1]); tramos, ini = [], None
     for x in range(lo, hi + 2):

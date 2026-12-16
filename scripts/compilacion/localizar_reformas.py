@@ -11,7 +11,9 @@ Escribe en cada referencia:
               ordinal citado) · por_contenido (otro ordinal de la misma fecha y número: la cita es imprecisa)
               · varias / sin_mencion (revisión humana)
   candidatas  si no hay ninguna edición con ese número y fecha: ediciones del mismo mes con ese número o de esa
-              fecha y tipo; son PISTAS para la revisión humana, nunca una corrección de la cita
+              fecha y tipo; son PISTAS para la revisión humana, nunca una corrección de la cita. Con --bajar se prueban
+              las plausibles (mismo número a 1-3 días, o misma fecha con una cifra distinta): si UNA sola nombra la
+              norma (y la sentencia citada junto a ella, si la hay) queda como «candidata_probable», sin registrarla
 Con --bajar descarga esas ediciones a oficiales/ro/ (sha256 en oficiales/catalogo.json) y comprueba si nombran la
 norma. Solo se borra una edición cuando otra de la misma fecha y número es la elegida y ninguna otra norma la usa;
 queda anotada en catalogo.json → descartados (url, sha256, motivo). Si no hay elección, se conservan todas.
@@ -108,6 +110,52 @@ def anotar(archivo, norma, usada, motivo=None, senales=None):
     comun.escribir_json(ruta, cat)
 
 
+def sentencias_de(norma, r):
+    """Números de sentencias o resoluciones que la fuente de consulta cita junto con esta edición."""
+    cand = comun.leer_json(comun.privado() / 'candidatos' / ('%s.json' % norma), {'partes': []})
+    ids = set()
+    for p in cand['partes']:
+        for pi in p.get('pistas', []):
+            if any(x.get('numero') == r['numero'] and x.get('fecha') == r['fecha'] for x in pi['refs']):
+                ids |= {x['id'] for x in pi['refs'] if x['tipo'] in ('sentencia', 'resolucion') and x.get('id')}
+    return sorted(ids)
+
+
+def proxima(e, r):
+    """Candidata plausible de una cita sin edición: mismo número con 1-3 días de diferencia, o misma fecha con una
+    sola cifra distinta en el número (errores de transcripción frecuentes en las ediciones comerciales)."""
+    from datetime import date as D
+    dias = abs((D.fromisoformat(e['fecha']) - D.fromisoformat(r['fecha'])).days)
+    a, b = str(e['numero']), str(int(r['numero']))
+    una_cifra = len(a) == len(b) and sum(x != y for x, y in zip(a, b)) == 1
+    return (e['numero'] == int(r['numero']) and 0 < dias <= 3) or (dias == 0 and una_cifra)
+
+
+def probar_candidatas(r, cand, norma, nombre, titulo, sentencias):
+    """Descarga las candidatas plausibles y marca «candidata_probable» si UNA sola nombra la norma (y la sentencia
+    citada, si la hay). Nunca corrige la cita ni registra la fuente: lo confirma la revisión humana."""
+    vistas = []
+    for e in [e for e in cand if proxima(e, r)][:6]:
+        arch = obtener(e, norma, titulo, sum(1 for x in cand if codigo(x) == codigo(e) and x['fecha'] == e['fecha'] and x['numero'] == e['numero']) > 1)
+        txt = texto_pdf(comun.cache() / arch)
+        t = re.sub(r'\s+', ' ', txt)
+        sen = senales(txt, nombre)
+        sen['sentencias_halladas'] = [s for s in sentencias if re.search(re.escape(s).replace(r'\-', r'\s*[-‐–]\s*'), t, re.I)]
+        sen['caracteres_por_pagina'] = len(txt) // max(1, int(e['paginas'] or 1)); sen['escaneada'] = sen['caracteres_por_pagina'] < 600
+        vistas.append(dict({k: e[k] for k in ('titulo', 'numero', 'fecha', 'paginas', 'url', 'uuid')}, archivo=arch, sha256=comun.sha256(comun.cache() / arch), **sen))
+    buenas = [v for v in vistas if v['menciones'] and (not sentencias or v['sentencias_halladas'])]
+    elegida = buenas[0] if len(buenas) == 1 else None
+    for v in vistas:
+        senal = {k: v[k] for k in ('menciones', 'reformatoria', 'verbos_cerca', 'caracteres_por_pagina', 'escaneada')}
+        anotar(v['archivo'], norma, usada=v is elegida, senales=senal,
+               motivo='Candidata de una cita sin edición exacta; no nombra la norma (o la sentencia citada) y se borró.')
+        if not (comun.cache() / v['archivo']).exists(): v['archivo'] = None
+    r['candidatas_probadas'] = vistas
+    if elegida:
+        r['localizacion'], r['probable'] = 'candidata_probable', elegida
+        r['criterio'] = 'numero_y_fecha_proximos' if elegida['numero'] == int(r['numero']) else 'una_cifra_distinta_misma_fecha'
+
+
 def principal(norma, bajar=False, solo=None):
     ruta = comun.privado() / 'ro' / ('%s.json' % norma)
     d = comun.leer_json(ruta)
@@ -118,7 +166,7 @@ def principal(norma, bajar=False, solo=None):
         t = tipo_ro(r.get('tipo'))
         if solo and t not in solo: continue
         if not (r.get('numero') and r.get('fecha')): continue
-        for k in ('candidatas', 'pdf', 'ediciones', 'localizacion', 'criterio', 'tipo_hallado'): r.pop(k, None)
+        for k in ('candidatas', 'pdf', 'ediciones', 'localizacion', 'criterio', 'tipo_hallado', 'candidatas_probadas', 'probable'): r.pop(k, None)
         lst, nord = ro_pdf.tipo_listado(t)
         a, m, _ = r['fecha'].split('-')
         igual = lambda e: e['numero'] == int(r['numero']) and e['fecha'] == r['fecha']  # noqa: E731
@@ -174,11 +222,13 @@ def principal(norma, bajar=False, solo=None):
             for l2 in ('RO', 'S', 'E', 'EC'):
                 for e in ro_pdf.mes(l2, a, int(m)):
                     if e['numero'] == int(r['numero']) or (e['fecha'] == r['fecha'] and l2 == lst):
-                        cand.append(ficha(e))
-            r['candidatas'] = cand[:12]
+                        cand.append(e)
+            r['candidatas'] = [ficha(e) for e in cand[:12]]
             r['localizacion'] = 'sin_edicion'
+            if bajar: probar_candidatas(r, cand, norma, nombre, titulo, sentencias_de(norma, r))
         print('%-5s %-4s %-10s %-4s → %-20s %s' % (r.get('tipo') or 'RO', r['numero'], r['fecha'], r.get('estado'), r.get('localizacion', '-'),
               ('%s, %s p. (%s)' % (r['pdf']['titulo'], r['pdf']['paginas'], r['criterio'])) if r.get('pdf') else
+              ('probable: %s n.º %s (%s) [%s]' % (r['probable']['titulo'], r['probable']['numero'], r['probable']['fecha'], r['criterio'])) if r.get('probable') else
               ('%d candidatas' % len(r['candidatas'])) if 'candidatas' in r else
               ', '.join('%s[%d/%d/%d%s]' % (x['titulo'], x.get('menciones', 0), x.get('reformatoria', 0), x.get('verbos_cerca', 0), ' esc' if x.get('escaneada') else '') for x in r.get('ediciones', []))))
     comun.escribir_json(ruta, d)

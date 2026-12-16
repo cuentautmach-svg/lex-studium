@@ -51,6 +51,7 @@ python3 scripts/compilacion/localizar_reformas.py <norma> --bajar               
 python3 scripts/compilacion/localizar_reformas.py <norma> --registrar             #     y su registro como fuentes de reforma
 python3 scripts/compilacion/reformas.py   <norma>                                 # 4. cotejo con las reformas oficiales
 python3 scripts/compilacion/compilar.py   <norma>                                 # 5. borrador y versión (privado)
+python3 scripts/compilacion/historial_legislativo.py <norma>                      #    historial y modificaciones por artículo (privado)
 node scripts/compilacion/pdf.mjs <norma>                                          # 6. PDF del borrador (privado)
 #    revisión jurídica y aprobación: desde el panel (datos/decisiones.json, nunca a mano)
 python3 scripts/compilacion/publicar.py   <norma>                                 # 7. copia la versión aprobada al sitio
