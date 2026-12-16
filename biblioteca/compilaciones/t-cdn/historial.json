@@ -1,0 +1,35 @@
+{
+ "norma": "t-cdn",
+ "nota": "Cada versión de la compilación se conserva: la vigente en texto.json; las anteriores en v/<versión>.json. «revisado_por» lo completa la persona responsable de la revisión jurídica.",
+ "versiones": [
+  {
+   "version": 1,
+   "fecha": "2026-12-16",
+   "huella": "d2845003b808561f011b095bbce1de04d464147afabd12d3d1f2830f53c9fea3",
+   "archivo": "texto.json",
+   "pdf": "t-cdn-lex-v1.pdf",
+   "corte": "Sin reformas registradas; texto pendiente de verificación",
+   "resumen": {
+    "sin_fuente": 56
+   },
+   "pendientes": 3,
+   "cambios": {},
+   "integridad": {
+    "huellas_editoriales": 0,
+    "identificadores_repetidos": 0,
+    "numeracion": {
+     "articulos": 54,
+     "ultimo": 54,
+     "faltan": [],
+     "duplicados": [],
+     "fuera_de_orden": []
+    }
+   },
+   "fuentes_sha256": {
+    "consulta": "2adc4475049946a25664d42186a53ee70929687caebb906b686b27f7a32638c8"
+   },
+   "estado_revision": "pendiente",
+   "revisado_por": null
+  }
+ ]
+}

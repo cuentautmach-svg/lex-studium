@@ -1,0 +1,96 @@
+{
+ "norma": "n16",
+ "titulo": "Ley Orgánica de Garantías Jurisdiccionales y Control Constitucional (LOGJCC)",
+ "nota": "Fuentes de esta compilación no oficial de Lex Studium. La fuente de consulta (una edición comercial) solo se identifica por su huella sha256: no se publica ni se reproduce ninguna de sus aportaciones editoriales.",
+ "publicacion": {
+  "registro": "Segundo Suplemento del Registro Oficial n.º 52",
+  "fecha": "2009-10-22",
+  "estado": "ok"
+ },
+ "fuentes_oficiales": [
+  {
+   "id": "original",
+   "tipo": "original",
+   "registro": "Segundo Suplemento del Registro Oficial n.º 52",
+   "fecha": "2009-10-22",
+   "estado": "pendiente",
+   "motivo": "No se localizó un facsímil oficial legible en los portales permitidos; el enlace de la Corte Constitucional probado contiene solo un extracto de una edición comercial."
+  }
+ ],
+ "consulta": {
+  "descripcion": "Edición comercial de consulta (no se publica)",
+  "sha256": "36fbe6db539933f449c14dab90350ffe55c4be5f0e34e5111064575c76574b5f",
+  "paginas": 83,
+  "corte_declarado": {
+   "ultima_reforma": "2024-05-09",
+   "ultima_reforma_registro": "554",
+   "ultima_reforma_edicion": "Suplemento"
+  }
+ },
+ "reformas_citadas": [
+  {
+   "edicion": "Registro Oficial n.º 022, 25 de junio de 2013",
+   "fecha": "2013-06-25",
+   "verificacion": "pend",
+   "motivo": "No hay ediciones con ese número y tipo en el índice del portal.",
+   "partes": [
+    "art-19"
+   ]
+  },
+  {
+   "edicion": "Suplemento del Registro Oficial n.º 506, 22 de mayo de 2015",
+   "fecha": "2015-05-22",
+   "verificacion": "ref",
+   "motivo": "La edición existe con esa fecha; su sumario no nombra la norma.",
+   "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-506-7/",
+   "partes": [
+    "art-71",
+    "art-72"
+   ]
+  },
+  {
+   "edicion": "Suplemento del Registro Oficial n.º 107, 24 de diciembre de 2019",
+   "fecha": "2019-12-24",
+   "verificacion": "ref",
+   "motivo": "La edición existe con esa fecha; su sumario no nombra la norma.",
+   "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-107-6/",
+   "partes": [
+    "art-67"
+   ]
+  },
+  {
+   "edicion": "Suplemento del Registro Oficial n.º 134, 3 de febrero de 2020",
+   "fecha": "2020-02-03",
+   "verificacion": "ref",
+   "motivo": "La edición existe con esa fecha; su sumario no nombra la norma.",
+   "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-134-4/",
+   "partes": [
+    "art-62"
+   ]
+  },
+  {
+   "edicion": "Segundo Suplemento del Registro Oficial n.º 245, 7 de febrero de 2023",
+   "fecha": "2023-02-07",
+   "verificacion": "ref",
+   "motivo": "La edición existe con esa fecha; su sumario no nombra la norma.",
+   "url": "https://www.registroficial.gob.ec/segundo-suplemento-al-registro-oficial-no-245/",
+   "partes": [
+    "art-47"
+   ]
+  },
+  {
+   "edicion": "Suplemento del Registro Oficial n.º 554, 9 de mayo de 2024",
+   "fecha": "2024-05-09",
+   "verificacion": "ref",
+   "motivo": "La edición existe con esa fecha; su sumario no nombra la norma.",
+   "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-554/",
+   "partes": [
+    "art-19",
+    "art-43",
+    "art-50",
+    "df"
+   ]
+  }
+ ],
+ "comprobado_en_registro_oficial": "2026-12-16"
+}

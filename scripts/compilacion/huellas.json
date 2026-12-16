@@ -1,0 +1,21 @@
+{
+ "nota": "Expresiones propias de las ediciones comerciales (notas, concordancias, anotaciones de reforma, pies de página). Si aparecen en el texto de una compilación, la publicación se detiene hasta revisarlas. «i»: sin distinguir mayúsculas.",
+ "texto": [
+  {"id": "pie-ediciones-legales", "re": "edicioneslegales|Ediciones Legales", "i": true},
+  {"id": "pie-lexis", "re": "LEXIS S\\.A\\.|lexis\\.com\\.ec|eSilec", "i": true},
+  {"id": "derechos-reservados", "re": "Todos los derechos reservados|Prohibida su reproducci", "i": true},
+  {"id": "medio-ambiente", "re": "Piense en el medio ambiente", "i": true},
+  {"id": "concordancias", "re": "CONCORDANCIAS\\s*:"},
+  {"id": "nota", "re": "(^|\\s)Nota\\s*:"},
+  {"id": "anotacion-reforma", "re": "\\(\\s?(?:[A-Za-zÁÉÍÓÚáéíóúñ.]+\\s+){0,9}(?:Agregad|Reformad|Sustituid|Derogad|Renumerad|Reenumerad|Suprimid|Eliminad|Incorporad|Modificad|Interpretad|Declarad)[oa]s?\\s+(?:por|mediante)", "i": true},
+  {"id": "cita-ro-abreviada", "re": "R\\.\\s?O\\.\\s*(?:E\\.\\s?C\\.\\s*)?\\d{1,4}(?:-\\d?[A-Z]{1,2})?,\\s*\\d{1,2}-[IVX]{1,4}-\\d{4}"},
+  {"id": "nota-jurisprudencia", "re": "^(?:Mediante|De conformidad con (?:la|el) (?:Sentencia|Res\\.|Resoluci))", "i": false},
+  {"id": "texto-anterior", "re": "era el siguiente:|El Texto anterior", "i": true},
+  {"id": "pagina", "re": "P[áa]g\\.\\s*\\d+\\s+de\\s+\\d+", "i": true}
+ ],
+ "archivos_prohibidos": {
+  "nota": "Nombres y huellas de los PDF de consulta privados: nunca deben estar en el repositorio.",
+  "patrones_nombre": ["(?i)Ley_Org[_a-z]*nica.*\\.pdf$", "(?i)C_digo_Org.*\\.pdf$", "(?i)Convenci_n.*\\.pdf$", "(?i)lexis.*\\.pdf$", "(?i)ediciones.?legales.*\\.pdf$"],
+  "texto_binario": ["edicioneslegales.com.ec", "LEXIS S.A.", "Prohibida su reproducción parcial o total"]
+ }
+}

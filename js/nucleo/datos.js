@@ -4,7 +4,8 @@
 import {store} from './util.js';
 export {store};
 /* ---------- validación de datos locales (copias importadas, migración, almacenamiento) ---------- */
-const PID=/^((art|dt|rt|dg|dr|dd|df)-\d{1,4}|d[dfgrt])$/;
+/* partes: art-12, dt-3, dd… y, en las compilaciones de Lex Studium, art-75-8, art-678-a, dt2-1, preambulo, cierre */
+const PID=/^((art|rt|d[dfgrt]\d{0,2})-\d{1,4}(-[a-z0-9]{1,8}){0,3}|d[dfgrt]\d{0,2}|preambulo|cierre)$/;
 const ID_RE=/^(n\d{1,3}|t-[a-z0-9]{1,24})$/,IMG_RE=/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
 const str=(v,max)=>typeof v==='string'?v.slice(0,max):'';
 const safeImg=v=>typeof v==='string'&&v.length<3e6&&IMG_RE.test(v)?v:'';
@@ -28,7 +29,7 @@ const clean={
   if([15,16,17,18,19,20,22,24,26].includes(v.fs))r.fs=v.fs;if(['1.45','1.62','1.8'].includes(v.lh))r.lh=v.lh;if(['serif','sans'].includes(v.fam))r.fam=v.fam;
   if(['estrecho','normal','amplio'].includes(v.ancho))r.ancho=v.ancho;if(['auto','papel','sepia','noche'].includes(v.tema))r.tema=v.tema;if(typeof v.cita==='boolean')r.cita=v.cita;return r}};
 /* partes de una norma en el lector: art-66, dt-5, rt-3, dg-1, dr-2, dd-1, df-1 o una disposición única (dd, df) */
-function porNorma(v,f){if(!v||typeof v!=='object'||Array.isArray(v))return undefined;const r={};Object.entries(v).slice(0,300).forEach(([k,x])=>{if(/^n\d{1,3}$/.test(k)){const c=f(x);if(c!==undefined)r[k]=c}});return r}
+function porNorma(v,f){if(!v||typeof v!=='object'||Array.isArray(v))return undefined;const r={};Object.entries(v).slice(0,300).forEach(([k,x])=>{if(/^(n\d{1,3}|t-[a-z0-9]{1,24})(@lex)?$/.test(k)){const c=f(x);if(c!==undefined)r[k]=c}});return r}
 const cleanEntry=(k,v)=>{if(Object.hasOwn(clean,k))return clean[k](v);const m=/^note\.(.+)$/.exec(k);if(m&&ID_RE.test(m[1])&&typeof v==='string')return v.slice(0,200000);return undefined};
 export {PID,ID_RE,str,safeImg,idList,clean,porNorma,cleanEntry};
 /* normas con texto propio en el lector: las declara biblioteca/textos/indice.json, sin tocar el código para añadir una */

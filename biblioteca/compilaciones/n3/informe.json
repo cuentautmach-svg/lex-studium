@@ -1,0 +1,1042 @@
+{
+ "norma": "n3",
+ "titulo": "Código Orgánico Integral Penal (COIP)",
+ "version": 1,
+ "fecha": "2026-12-16",
+ "estado_revision": "pendiente",
+ "resumen": {
+  "original": 582,
+  "reformado": 205,
+  "agregado": 89,
+  "discrepancia": 7,
+  "derogado": 10,
+  "sentencia": 1
+ },
+ "integridad": {
+  "huellas_editoriales": 0,
+  "identificadores_repetidos": 0,
+  "numeracion": {
+   "articulos": 810,
+   "ultimo": 734,
+   "faltan": [],
+   "duplicados": [],
+   "fuera_de_orden": []
+  }
+ },
+ "pendientes": [
+  {
+   "tipo": "texto",
+   "estado": "reformado",
+   "texto": "Texto reformado tomado de la fuente de consulta: cotejar cada reforma con su publicación oficial",
+   "partes": [
+    "art-2",
+    "art-4",
+    "art-12",
+    "art-16",
+    "art-17",
+    "art-26",
+    "art-30",
+    "art-35",
+    "art-45",
+    "art-47",
+    "art-48",
+    "art-49",
+    "art-57",
+    "art-60",
+    "art-61",
+    "art-61-1",
+    "art-62",
+    "art-65",
+    "art-68",
+    "art-69",
+    "art-72",
+    "art-75",
+    "art-76",
+    "art-77",
+    "art-84",
+    "art-89",
+    "art-91",
+    "art-92",
+    "art-103",
+    "art-111",
+    "art-112",
+    "art-114",
+    "art-121",
+    "art-122",
+    "art-124",
+    "art-125",
+    "art-127",
+    "art-129",
+    "art-140",
+    "art-143",
+    "art-148",
+    "art-154",
+    "art-157",
+    "art-158",
+    "art-159",
+    "art-162",
+    "art-166",
+    "art-169",
+    "art-170",
+    "art-171",
+    "art-172",
+    "art-175",
+    "art-179",
+    "art-185",
+    "art-186",
+    "art-189",
+    "art-199",
+    "art-202",
+    "art-204",
+    "art-208",
+    "art-217",
+    "art-219",
+    "art-220",
+    "art-221",
+    "art-222",
+    "art-228",
+    "art-230",
+    "art-232",
+    "art-234",
+    "art-246",
+    "art-247",
+    "art-249",
+    "art-250",
+    "art-256",
+    "art-260",
+    "art-264",
+    "art-265",
+    "art-267",
+    "art-268",
+    "art-270",
+    "art-273",
+    "art-274",
+    "art-275",
+    "art-276",
+    "art-277",
+    "art-278",
+    "art-280",
+    "art-281",
+    "art-283",
+    "art-285",
+    "art-286",
+    "art-289",
+    "art-290",
+    "art-293",
+    "art-296",
+    "art-298",
+    "art-299",
+    "art-300",
+    "art-301",
+    "art-303",
+    "art-308",
+    "art-317",
+    "art-360",
+    "art-361",
+    "art-362",
+    "art-366",
+    "art-367",
+    "art-369",
+    "art-380",
+    "art-388",
+    "art-389",
+    "art-390",
+    "art-391",
+    "art-392",
+    "art-393",
+    "art-396",
+    "art-397",
+    "art-404",
+    "art-412",
+    "art-415",
+    "art-421",
+    "art-427",
+    "art-441",
+    "art-443",
+    "art-444",
+    "art-452",
+    "art-457",
+    "art-459",
+    "art-471",
+    "art-473",
+    "art-474",
+    "art-478",
+    "art-480",
+    "art-482",
+    "art-484",
+    "art-491",
+    "art-492",
+    "art-493",
+    "art-497",
+    "art-500",
+    "art-520",
+    "art-527",
+    "art-529",
+    "art-530",
+    "art-534",
+    "art-536",
+    "art-537",
+    "art-544",
+    "art-549",
+    "art-551",
+    "art-553",
+    "art-557",
+    "art-558",
+    "art-565",
+    "art-570",
+    "art-575",
+    "art-581",
+    "art-585",
+    "art-616",
+    "art-630",
+    "art-634",
+    "art-635",
+    "art-636",
+    "art-638",
+    "art-639",
+    "art-640",
+    "art-641",
+    "art-643",
+    "art-647",
+    "art-653",
+    "art-663",
+    "art-668",
+    "art-669",
+    "art-670",
+    "art-672",
+    "art-673",
+    "art-674",
+    "art-675",
+    "art-677",
+    "art-678",
+    "art-684",
+    "art-685",
+    "art-686",
+    "art-691",
+    "art-694",
+    "art-698",
+    "art-699",
+    "art-702",
+    "art-703",
+    "art-708",
+    "art-715",
+    "art-718",
+    "art-719",
+    "art-720",
+    "art-721",
+    "art-722",
+    "art-723",
+    "art-724",
+    "art-725",
+    "art-729",
+    "art-730",
+    "dg-1",
+    "dg-4",
+    "dr-11",
+    "dr-12"
+   ]
+  },
+  {
+   "tipo": "texto",
+   "estado": "agregado",
+   "texto": "Partes agregadas por reformas: cotejar con su publicación oficial",
+   "partes": [
+    "art-28-1",
+    "art-30-1",
+    "art-30-2",
+    "art-35-1",
+    "art-77-1",
+    "art-78-1",
+    "art-154-1",
+    "art-154-2",
+    "art-154-3",
+    "art-163-1",
+    "art-171-1",
+    "art-172-1",
+    "art-217-1",
+    "art-234-1",
+    "art-234-2",
+    "art-234-3",
+    "art-234-4",
+    "art-250-1",
+    "art-250-2",
+    "art-250-3",
+    "art-250-4",
+    "art-294-1",
+    "art-320-1",
+    "art-328-1",
+    "art-360-1",
+    "art-369-1",
+    "art-370-1",
+    "art-422-1",
+    "art-430-1",
+    "art-430-2",
+    "art-474-1",
+    "art-474-2",
+    "art-474-3",
+    "art-474-4",
+    "art-477-1",
+    "art-477-2",
+    "art-477-3",
+    "art-477-4",
+    "art-477-5",
+    "art-477-6",
+    "art-477-7",
+    "art-477-8",
+    "art-477-9",
+    "art-477-10",
+    "art-483-1",
+    "art-484-1",
+    "art-529-1",
+    "art-533-1",
+    "art-550-1",
+    "art-552-1",
+    "art-558-1",
+    "art-581-1",
+    "art-616-1",
+    "art-633-1",
+    "art-651-1",
+    "art-651-2",
+    "art-651-3",
+    "art-651-4",
+    "art-651-6",
+    "art-667-1",
+    "art-668-1",
+    "art-668-2",
+    "art-678-a",
+    "art-678-b",
+    "art-694-a",
+    "art-725-1",
+    "art-725-2",
+    "art-725-3",
+    "art-725-4",
+    "art-725-5",
+    "art-725-6",
+    "art-725-7",
+    "art-731",
+    "art-732",
+    "art-733",
+    "art-734",
+    "dg-5",
+    "dg-6",
+    "dg-7",
+    "dg-8",
+    "dg-9",
+    "dt2-1",
+    "dt2-2",
+    "dt2-3",
+    "dt2-4",
+    "dt2-5",
+    "dt2-6",
+    "dt3-1",
+    "dt3-2"
+   ]
+  },
+  {
+   "tipo": "texto",
+   "estado": "derogado",
+   "texto": "Partes derogadas: confirmar la derogatoria en el Registro Oficial",
+   "partes": [
+    "art-267-1",
+    "art-318",
+    "art-359",
+    "art-362-1",
+    "art-368",
+    "art-474-5",
+    "art-534-1",
+    "art-542-1",
+    "art-699-1",
+    "art-726"
+   ]
+  },
+  {
+   "tipo": "texto",
+   "estado": "discrepancia",
+   "texto": "Difieren del original sin reforma conocida: se publicó el texto original; decidir en la revisión jurídica",
+   "partes": [
+    "art-110",
+    "art-386",
+    "art-394",
+    "art-419",
+    "art-476",
+    "dr-2",
+    "dr-14"
+   ]
+  },
+  {
+   "tipo": "texto",
+   "estado": "sentencia",
+   "texto": "Afectadas por sentencias o resoluciones: se publicó el texto original; decidir en la revisión jurídica",
+   "partes": [
+    "art-387"
+   ]
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-278"
+   ],
+   "texto": "Segundo Suplemento del Registro Oficial n.º 332, 12 de septiembre de 2014: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "dg-1"
+   ],
+   "texto": "Suplemento del Registro Oficial n.º 506, 22 de mayo de 2015: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-474"
+   ],
+   "texto": "Suplemento del Registro Oficial n.º 615, 26 de octubre de 2015: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "dr-11"
+   ],
+   "texto": "Registro Oficial n.º 615, 26 de octubre de 2015: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-298"
+   ],
+   "texto": "Segundo Suplemento del Registro Oficial n.º 802, 21 de julio de 2016: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "pend",
+   "partes": [
+    "art-652"
+   ],
+   "texto": "Registro Oficial n.º 2, 5 de junio de 2017: Ninguna edición con ese número y tipo tiene esa fecha"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-649"
+   ],
+   "texto": "Edición Constitucional del Registro Oficial n.º 7, 4 de julio de 2017: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-78-1",
+    "art-157",
+    "art-159",
+    "art-558-1"
+   ],
+   "texto": "Suplemento del Registro Oficial n.º 175, 5 de febrero de 2018: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-16",
+    "art-60",
+    "art-68",
+    "art-75",
+    "art-77",
+    "art-280",
+    "art-285",
+    "art-289"
+   ],
+   "texto": "Suplemento del Registro Oficial n.º 181, 15 de febrero de 2018: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-397"
+   ],
+   "texto": "Suplemento del Registro Oficial n.º 478, 30 de abril de 2019: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-675",
+    "dg-5"
+   ],
+   "texto": "Suplemento del Registro Oficial n.º 481, 6 de mayo de 2019: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-581"
+   ],
+   "texto": "Edición Constitucional del Registro Oficial n.º 6, 15 de agosto de 2019: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "pend",
+   "partes": [
+    "h-190"
+   ],
+   "texto": "Suplemento del Registro Oficial n.º 207, 24 de diciembre de 2019: Ninguna edición con ese número y tipo tiene esa fecha"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "pend",
+   "partes": [
+    "art-301"
+   ],
+   "texto": "Edición Constitucional del Registro Oficial n.º 95, 18 de noviembre de 2020: Ninguna edición con ese número y tipo tiene esa fecha"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "pend",
+   "partes": [
+    "art-91"
+   ],
+   "texto": "Tercer Suplemento del Registro Oficial n.º 386, 5 de febrero de 2021: Ninguna edición con ese número y tipo tiene esa fecha"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "pend",
+   "partes": [
+    "art-452"
+   ],
+   "texto": "Quinto Suplemento del Registro Oficial n.º 452, 14 de mayo de 2021: Ninguna edición con ese número y tipo tiene esa fecha"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-17",
+    "art-388",
+    "art-389",
+    "art-390",
+    "art-391",
+    "art-392",
+    "art-404"
+   ],
+   "texto": "Quinto Suplemento del Registro Oficial n.º 512, 10 de agosto de 2021: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-60",
+    "art-65",
+    "art-208",
+    "art-267",
+    "art-299",
+    "art-301",
+    "art-303",
+    "art-317",
+    "dg-4",
+    "dr-3"
+   ],
+   "texto": "Quinto Suplemento del Registro Oficial n.º 525, 27 de agosto de 2021: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-649"
+   ],
+   "texto": "Edición Constitucional del Registro Oficial n.º 20, 16 de marzo de 2022: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-30-1",
+    "art-30-2",
+    "art-47",
+    "art-274",
+    "art-293",
+    "art-533-1",
+    "art-537",
+    "art-685",
+    "art-686"
+   ],
+   "texto": "Tercer Suplemento del Registro Oficial n.º 131, 22 de agosto de 2022: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-308"
+   ],
+   "texto": "Suplemento del Registro Oficial n.º 222, 4 de enero de 2023: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-649"
+   ],
+   "texto": "Segundo Suplemento del Registro Oficial n.º 261, 3 de marzo de 2023: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-301"
+   ],
+   "texto": "Edición Constitucional del Registro Oficial n.º 191, 8 de marzo de 2023: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-4",
+    "art-47",
+    "art-48",
+    "art-76",
+    "art-154",
+    "art-185",
+    "art-189",
+    "art-219",
+    "art-220",
+    "art-221",
+    "art-260",
+    "art-268",
+    "art-270",
+    "art-273",
+    "art-360",
+    "art-361",
+    "art-366",
+    "art-369",
+    "art-369-1",
+    "art-370-1",
+    "art-430-1",
+    "art-444",
+    "art-459",
+    "art-471",
+    "art-474",
+    "art-477-1",
+    "art-477-3",
+    "art-477-4",
+    "art-477-6",
+    "art-477-7",
+    "art-477-8",
+    "art-477-9",
+    "art-477-10",
+    "art-483-1",
+    "art-484",
+    "art-492",
+    "art-520",
+    "art-527",
+    "art-529",
+    "art-530",
+    "art-534",
+    "art-549",
+    "art-552-1",
+    "art-557",
+    "art-575",
+    "art-616",
+    "art-616-1",
+    "art-630",
+    "art-635",
+    "art-636",
+    "art-638",
+    "art-639",
+    "art-667-1",
+    "art-668",
+    "art-668-1",
+    "art-668-2",
+    "art-674",
+    "art-675",
+    "art-678",
+    "art-702",
+    "art-718",
+    "art-719",
+    "art-720",
+    "art-722",
+    "art-723",
+    "art-725",
+    "art-725-1",
+    "art-725-3",
+    "art-725-4",
+    "art-725-5",
+    "art-725-7",
+    "art-726",
+    "dg-9"
+   ],
+   "texto": "Suplemento del Registro Oficial n.º 279, 29 de marzo de 2023: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "pend",
+   "partes": [
+    "h-35"
+   ],
+   "texto": "Cuarto Suplemento del Registro Oficial n.º 459, 24 de julio de 2023: Ninguna edición con ese número y tipo tiene esa fecha"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-76"
+   ],
+   "texto": "Suplemento del Registro Oficial n.º 471, 5 de enero de 2024: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-69"
+   ],
+   "texto": "Segundo Suplemento del Registro Oficial n.º 496, 9 de febrero de 2024: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-387"
+   ],
+   "texto": "Edición Constitucional del Registro Oficial n.º 319, 26 de febrero de 2024: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-77-1",
+    "art-78-1",
+    "art-558-1"
+   ],
+   "texto": "Tercer Suplemento del Registro Oficial n.º 588, 27 de junio de 2024: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-92",
+    "art-140",
+    "art-143",
+    "art-219",
+    "art-220",
+    "art-260",
+    "art-317",
+    "art-360-1",
+    "art-362",
+    "art-366",
+    "art-367",
+    "art-369",
+    "art-474-2",
+    "art-474-3",
+    "art-474-4",
+    "art-698",
+    "art-699"
+   ],
+   "texto": "Suplemento del Registro Oficial n.º 599, 12 de julio de 2024: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-318",
+    "art-368",
+    "art-553"
+   ],
+   "texto": "Cuarto Suplemento del Registro Oficial n.º 610, 29 de julio de 2024: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "h-35"
+   ],
+   "texto": "Suplemento del Registro Oficial n.º 646, 18 de septiembre de 2024: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-317"
+   ],
+   "texto": "Segundo Suplemento del Registro Oficial n.º 689, 22 de noviembre de 2024: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-387"
+   ],
+   "texto": "Edición Constitucional del Registro Oficial n.º 467, 31 de diciembre de 2024: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "pend",
+   "partes": [
+    "art-387"
+   ],
+   "texto": "Edición Constitucional del Registro Oficial n.º 511, 22 de febrero de 2025: Ninguna edición con ese número y tipo tiene esa fecha"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "h-35",
+    "art-649"
+   ],
+   "texto": "Edición Constitucional del Registro Oficial n.º 8, 27 de marzo de 2025: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-388"
+   ],
+   "texto": "Quinto Suplemento del Registro Oficial n.º 38, 14 de mayo de 2025: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-47",
+    "art-72",
+    "art-77",
+    "h-35",
+    "art-220",
+    "art-262",
+    "art-265",
+    "art-266",
+    "art-267-1",
+    "art-296",
+    "art-362-1",
+    "art-474-5",
+    "art-480",
+    "art-482",
+    "art-534-1",
+    "art-542-1",
+    "art-562",
+    "h-161",
+    "art-699-1"
+   ],
+   "texto": "Sexto Suplemento del Registro Oficial n.º 56, 10 de junio de 2025: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-45",
+    "art-61",
+    "art-61-1",
+    "art-72",
+    "art-268",
+    "art-272",
+    "h-71",
+    "art-277",
+    "art-360",
+    "art-480",
+    "art-529",
+    "art-633-1",
+    "art-698",
+    "art-699",
+    "art-699-1"
+   ],
+   "texto": "Tercer Suplemento del Registro Oficial n.º 68, 26 de junio de 2025: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-301"
+   ],
+   "texto": "Edición Constitucional del Registro Oficial n.º 78, 19 de septiembre de 2025: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-45",
+    "art-47",
+    "art-61-1",
+    "art-72",
+    "art-77",
+    "h-35",
+    "art-220",
+    "art-228",
+    "art-262",
+    "art-264",
+    "art-265",
+    "art-266",
+    "art-267-1",
+    "art-268",
+    "art-272",
+    "h-71",
+    "art-277",
+    "art-360",
+    "art-362-1",
+    "art-474-5",
+    "art-480",
+    "art-529",
+    "art-534-1",
+    "art-536",
+    "art-542-1",
+    "art-562",
+    "art-633-1",
+    "h-161",
+    "art-698",
+    "art-699",
+    "art-699-1"
+   ],
+   "texto": "Edición Constitucional del Registro Oficial n.º 96, 3 de octubre de 2025: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-12",
+    "art-61",
+    "art-633-1",
+    "art-667-1",
+    "art-729",
+    "art-730"
+   ],
+   "texto": "Séptimo Suplemento del Registro Oficial n.º 151, 24 de octubre de 2025: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "registro_oficial",
+   "v": "ref",
+   "partes": [
+    "art-565",
+    "art-668",
+    "art-668-1",
+    "art-668-2",
+    "art-669",
+    "art-674",
+    "art-675",
+    "art-678",
+    "art-678-a",
+    "art-678-b",
+    "art-684",
+    "art-685",
+    "art-691",
+    "art-694-a",
+    "art-698",
+    "art-699",
+    "art-715",
+    "art-724",
+    "h-187"
+   ],
+   "texto": "Cuarto Suplemento del Registro Oficial n.º 275, 29 de abril de 2026: La edición existe con esa fecha; su sumario no nombra la norma"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Partes con referencias a ediciones, sentencias o resoluciones sin una acción de reforma expresa: verificar si su texto cambió",
+   "partes": [
+    "art-146",
+    "art-301",
+    "art-649",
+    "art-652",
+    "dr-11"
+   ]
+  },
+  {
+   "tipo": "corte",
+   "texto": "La biblioteca registra una reforma posible posterior al corte de esta compilación: 7S 382, 2 de octubre de 2026. No está incorporada; verificar."
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 025-17-SEP-CC: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 005-17-SCN-CC: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 14-15-CN/19: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 5-13-IN/19: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 34-19-IN/21: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 8-20-CN/21: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 11-20-CN/21: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 53-20-IN/21: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 13-18-CN/21: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 77-16-IN/22: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 17-21-CN/23: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 61-18-IN/23: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 67-23-IN/24: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 67-19-IN/24: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Resolución 15-2024: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Resolución 20-2024: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 106-20-IN/24: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 18-11-IN/25: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 94-24-IN/25: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 49-21-CN/25: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Resolución 13-2025: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 129-21-IN/25: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 51-25-IN/25: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  },
+  {
+   "tipo": "referencia_general",
+   "texto": "Sentencia 52-25-IN/25: citada por la fuente de consulta sin artículo asignado; verificar si afecta al texto"
+  }
+ ]
+}

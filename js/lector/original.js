@@ -9,7 +9,7 @@ const VENDOR=new URL('../vendor/pdfjs/',import.meta.url).href;
 const ZS=[.5,.67,.8,.9,1,1.15,1.3,1.5,1.75,2,2.5,3];
 
 export function iniciar(ctx){
-const {id,ORIG,movil,root}=ctx;
+const {id,ORIG,movil,root}=ctx,qs=ctx.qs||`?n=${id}`,clave=ctx.clave||id;
 let pdf=null,pdfjs=null,carga=null,pagAct=1,zoom=1,base=null,pgs=[],ioPinta=null,ioVis=null,busq=null,textos=null;
 const pintadas=new Map(),cola=new Set();
 const enVista=()=>ctx.vista()==='original';
@@ -24,7 +24,7 @@ function cargar(){if(!carga)carga=(async()=>{
   $('#pgn').textContent=pdf.numPages;$('#pgi').setAttribute('aria-label',`Número de página, de 1 a ${pdf.numPages}`);
   base=(await pdf.getPage(1)).getViewport({scale:1})})();return carga}
 /* n: página pedida (enlace o «continuar»); si no hay, la última leída */
-async function abrir(n){const ini=n||(pdf?pagAct:(ctx.mio('lecturapag')[id]||1));
+async function abrir(n){const ini=n||(pdf?pagAct:(ctx.mio('lecturapag')[clave]||1));
  try{await cargar()}catch(e){return}
  /* si mientras cargaba el PDF se volvió al texto, no se toca nada: ni la dirección, ni el rótulo, ni el desplazamiento */
  if(!enVista())return;
@@ -51,7 +51,7 @@ function maquetar(){const ancho=anchoUtil();if(!ancho)return;
  ioPinta=new IntersectionObserver(es=>es.forEach(e=>{const n=+e.target.dataset.p;if(e.isIntersecting)encolar(n);else despintar(n)}),{rootMargin:'100% 0px'});
  ioVis=new IntersectionObserver(es=>{if(!enVista())return;const e=es.filter(x=>x.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(!e)return;
   const n=+e.target.dataset.p;if(n===pagAct)return;pagAct=n;$('#pgi').value=n;loc(n);
-  history.replaceState(null,'',`?n=${id}&vista=original#pagina-${n}`);clearTimeout(ioVis.t);ioVis.t=setTimeout(()=>{const o=ctx.mio('lecturapag');o[id]=n;ctx.guardar('lecturapag',o)},700)},{threshold:[.3,.6]});
+  history.replaceState(null,'',`${qs}&vista=original#pagina-${n}`);clearTimeout(ioVis.t);ioVis.t=setTimeout(()=>{const o=ctx.mio('lecturapag');o[clave]=n;ctx.guardar('lecturapag',o)},700)},{threshold:[.3,.6]});
  pgs.forEach(el=>{ioPinta.observe(el);ioVis.observe(el)});
 }
 
@@ -87,7 +87,7 @@ function despintar(n){cola.delete(n);const t=pintadas.get(n);if(t){try{t.cancel?
 function irPagina(n,suave){if(!pdf){abrir(n);return}if(!pgs.length)return;
  n=Math.max(1,Math.min(pdf.numPages,n|0||1));pagAct=n;$('#pgi').value=n;loc(n);
  ctx.salto();pgs[n-1].scrollIntoView({block:'start',behavior:suave&&!ctx.reduce()?'smooth':'instant'});
- history.replaceState(null,'',`?n=${id}&vista=original#pagina-${n}`)}
+ history.replaceState(null,'',`${qs}&vista=original#pagina-${n}`)}
 $('#pPrev').addEventListener('click',()=>irPagina(pagAct-1));$('#pNext').addEventListener('click',()=>irPagina(pagAct+1));
 $('#pgi').addEventListener('change',e=>irPagina(+e.target.value));
 /* zoom con un punto fijo: lo que está bajo los dedos (o en el centro de la pantalla) se queda en su sitio */

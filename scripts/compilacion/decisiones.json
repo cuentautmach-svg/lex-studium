@@ -1,0 +1,4 @@
+{
+ "nota": "Decisiones de la revisión jurídica (las completa la persona responsable; el sistema no las rellena). Por norma: «aprobada» (true cuando la compilación completa está revisada), «revisado_por» (nombre de quien revisa) y «partes»: {\"art-37\": {\"texto\": \"oficial\" | \"consulta\", \"revisado\": true, \"nota\": \"Nota de Lex Studium que se muestra con el artículo\"}}. Tras cambiar este archivo, vuelve a ejecutar compilar.py: se creará una versión nueva y la anterior se conserva.",
+ "normas": {}
+}

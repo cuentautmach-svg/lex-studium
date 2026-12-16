@@ -12,6 +12,7 @@
     "test:bloqueos": "node scripts/pruebas-bloqueos.mjs",
     "test:vistas": "node scripts/pruebas-vistas.mjs",
     "test:globo": "node scripts/pruebas-globo.mjs",
+    "test:compilaciones": "node scripts/compilacion/verificar.mjs",
     "build:catalog": "node scripts/extract-catalog.mjs"
   },
   "devDependencies": {

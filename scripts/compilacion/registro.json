@@ -1,0 +1,62 @@
+{
+ "nota": "Fuentes oficiales con las que se coteja cada compilación. Solo se registran datos comprobados o se marcan como pendientes. «estado»: disponible (documento oficial descargable y legible), no_accesible (existe una referencia, pero este entorno no puede abrirlo), pendiente (no se ha localizado un texto oficial). Los documentos se descargan a LEX_CACHE (fuera del repositorio) y se registra su sha256.",
+ "normas": {
+  "n3": {
+   "titulo": "Código Orgánico Integral Penal (COIP)",
+   "clase": "ley",
+   "publicacion": {"registro": "Suplemento del Registro Oficial n.º 180", "fecha": "2014-02-10", "estado": "ok"},
+   "fuentes": [
+    {"id": "original", "tipo": "original", "descripcion": "Facsímil de la edición del Registro Oficial alojado por la Asamblea Nacional (ya convertido para el lector de Lex Studium)",
+     "registro": "Suplemento del Registro Oficial n.º 180", "fecha": "2014-02-10", "formato": "lector", "ruta": "biblioteca/textos/n3.json",
+     "url": "https://www.asambleanacional.gob.ec/sites/default/files/private/asambleanacional/filesasambleanacionalnameuid-20/codigo_organico_integral_penal-registro-oficial.pdf",
+     "original_lector": "biblioteca/originales/n3.pdf", "estado": "disponible"}
+   ]
+  },
+  "n16": {
+   "titulo": "Ley Orgánica de Garantías Jurisdiccionales y Control Constitucional (LOGJCC)",
+   "clase": "ley",
+   "publicacion": {"registro": "Segundo Suplemento del Registro Oficial n.º 52", "fecha": "2009-10-22", "estado": "ok"},
+   "fuentes": [
+    {"id": "original", "tipo": "original", "registro": "Segundo Suplemento del Registro Oficial n.º 52", "fecha": "2009-10-22", "estado": "pendiente",
+     "motivo": "No se localizó un facsímil oficial legible en los portales permitidos; el enlace de la Corte Constitucional probado contiene solo un extracto de una edición comercial."}
+   ]
+  },
+  "n17": {
+   "titulo": "Ley Orgánica de Participación Ciudadana (LOPC)",
+   "clase": "ley",
+   "publicacion": {"registro": "Suplemento del Registro Oficial n.º 175", "fecha": "2010-04-20", "estado": "ok"},
+   "fuentes": [
+    {"id": "original", "tipo": "original", "registro": "Suplemento del Registro Oficial n.º 175", "fecha": "2010-04-20", "estado": "pendiente",
+     "motivo": "El documento de la Asamblea Nacional probado es una imagen sin capa de texto; no se localizó otro facsímil oficial en los portales permitidos."},
+    {"id": "reforma-ro584", "tipo": "reforma", "registro": "Cuarto Suplemento del Registro Oficial n.º 584", "fecha": "2024-06-21", "estado": "pendiente",
+     "url": "https://www.registroficial.gob.ec/cuarto-suplemento-al-registro-oficial-no-584/",
+     "motivo": "El sumario oficial nombra la Ley Orgánica Reformatoria de la Ley Orgánica de Participación Ciudadana; el portal del Registro Oficial no ofrece el texto."}
+   ]
+  },
+  "n46": {
+   "titulo": "Ley Orgánica de Gestión de la Identidad y Datos Civiles (LOGIDAC)",
+   "clase": "ley",
+   "publicacion": {"registro": "Segundo Suplemento del Registro Oficial n.º 684", "fecha": "2016-02-04", "estado": "ok"},
+   "fuentes": [
+    {"id": "original", "tipo": "original", "descripcion": "Facsímil de la edición del Registro Oficial alojado por la Asamblea Nacional",
+     "registro": "Segundo Suplemento del Registro Oficial n.º 684", "fecha": "2016-02-04", "formato": "facsimil-pdf",
+     "url": "https://www.asambleanacional.gob.ec/es/system/files/ro_ley_organica_de_gestion_de_la_identidad_y_datos_civiles_ro_684_2do_supl_04-02-2015.pdf",
+     "alternativa": "https://www.gob.ec/sites/default/files/regulations/2018-10/Ley%20Org+%C3%ADnica%20de%20Gesti+%C2%A6n%20de%20la%20Identidad%20y%20Datos%20Civiles.pdf",
+     "original_lector": "biblioteca/originales/n46.pdf", "sha256": "cf3c3c85ce6763b9b5aa25eed6e298a4a759f2a57ba180fbdd564542f0b22815",
+     "estado": "disponible"},
+    {"id": "reforma-ro517", "tipo": "reforma", "registro": "Suplemento del Registro Oficial n.º 517", "fecha": "2024-03-13", "estado": "no_accesible",
+     "url": "https://www.registrocivil.gob.ec/wp-content/uploads/downloads/2024/03/RO_LEY_REFORMATORIA_LOGIDAC.pdf",
+     "motivo": "Facsímil alojado por el Registro Civil; ese portal no está entre los dominios permitidos de este entorno. Puede añadirse a LEX_CACHE a mano y volver a cotejar."}
+   ]
+  },
+  "t-cdn": {
+   "titulo": "Convención sobre los Derechos del Niño",
+   "clase": "tratado",
+   "publicacion": {"registro": "Adoptada por la Asamblea General de las Naciones Unidas", "fecha": "1989-11-20", "estado": "ref"},
+   "fuentes": [
+    {"id": "original", "tipo": "original", "registro": "Texto auténtico en español depositado ante el Secretario General de las Naciones Unidas", "estado": "pendiente",
+     "motivo": "No se ha localizado en los portales permitidos un texto oficial en español con capa de texto para el cotejo literal."}
+   ]
+  }
+ }
+}

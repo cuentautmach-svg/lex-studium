@@ -12,9 +12,13 @@ const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||root.da
 const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const movil=matchMedia('(max-width:720px)');
 
-const id=new URLSearchParams(location.search).get('n')||'n1';
-const valido=/^n\d{1,3}$/.test(id);
-$('#volver').href=valido?`./#ficha-${id}`:'./';
+const Q=new URLSearchParams(location.search),ED=Q.get('ed')==='lex';
+const id=Q.get('n')||'n1';
+const valido=ED?/^(n\d{1,3}|t-[a-z0-9]{2,12})$/.test(id):/^n\d{1,3}$/.test(id);
+/* ?ed=lex: compilación no oficial de Lex Studium (biblioteca/compilaciones/<id>). Su texto no es el del facsímil, así que
+   la lectura, los marcadores, los subrayados y las notas se guardan aparte, con la clave «<id>@lex» */
+const CLAVE=ED?`${id}@lex`:id,QS=`?n=${id}${ED?'&ed=lex':''}`;
+$('#volver').href=valido&&/^n/.test(id)?`./#ficha-${id}`:'./';
 
 /* alturas reales de las barras fijas (cambian con el ancho y el tamaño de letra) */
 let ALTO=140;
@@ -39,7 +43,7 @@ aplicar();
 
 /* ---------- datos ---------- */
 let D,PARTES=[],ARTS=[],BY={},HEAD={},HS={},IDX={},ORIG='';
-(valido?fetch(`biblioteca/textos/${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}):Promise.reject())
+(valido?fetch(ED?`biblioteca/compilaciones/${id}/texto.json`:`biblioteca/textos/${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}):Promise.reject())
  .then(init).catch(e=>{if(D)throw e;fail('Esta norma todavía no tiene su texto en el lector. Puedes abrir el documento original desde su ficha.')});
 
 function fail(m){$('#tit').textContent='Texto no disponible';$('#texto').innerHTML=`<p class="msg">${esc(m)} <a href="./">Volver a la biblioteca</a>.</p>`;$('#toc').hidden=true;$('.bar').hidden=true;$('#prog').hidden=true;listo()}
@@ -52,17 +56,41 @@ const nombreH=p=>p.nombre?(may(p.nombre)?`<span class="may">${esc(p.nombre.toLow
 function init(d){
  D=d;PARTES=d.partes;ARTS=PARTES.filter(p=>p.tipo==='art');ARTS.forEach((p,i)=>{BY[p.id]=p;IDX[p.id]=i});
  ORIG=d.fuente.original||'';
- document.title=`${d.titulo} · Lector · Lex Studium`;
+ document.title=`${d.titulo} · ${f0(d)?'Compilación no oficial':'Lector'} · Lex Studium`;
  $('#tit').textContent=d.titulo;$('#doc').textContent=d.titulo;
  const f=d.fuente;
- $('#chip').textContent=f.tipo==='facsimil'?'Facsímil del Registro Oficial':'Edición oficial';$('#chip').hidden=false;
- $('#src').innerHTML=`Fuente del texto: ${esc(f.editor)} (<a href="${esc(f.documento)}" target="_blank" rel="noopener">documento en el portal oficial</a>). ${esc(f.publicacion)}. ${esc(f.corte)}.${ORIG?` <a href="?n=${id}&amp;vista=original" data-vista-link>Ver el original página a página</a>.`:''}`;
- if(f.aviso){$('#aviso').innerHTML=`<b>Texto no actualizado.</b> ${esc(f.aviso)}`;$('#aviso').hidden=false}
+ $('#chip').textContent=f.tipo==='compilacion'?'Compilación no oficial de Lex Studium':f.tipo==='facsimil'?'Facsímil del Registro Oficial':'Edición oficial';$('#chip').hidden=false;
+ if(f.tipo==='compilacion')compilacion(d);else $('#src').innerHTML=`Fuente del texto: ${esc(f.editor)} (<a href="${esc(f.documento)}" target="_blank" rel="noopener">documento en el portal oficial</a>). ${esc(f.publicacion)}. ${esc(f.corte)}.${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver el original página a página</a>.`:''}`;
+ if(f.aviso&&f.tipo!=='compilacion'){$('#aviso').innerHTML=`<b>Texto no actualizado.</b> ${esc(f.aviso)}`;$('#aviso').hidden=false}
  if(ORIG)$('#pDesc').href=ORIG;else $('#vorig').hidden=true;
  indexar();render(BLK[decodeURIComponent(location.hash.slice(1))]||0);toc();favInit();estado();watch();prog();
  if(new URLSearchParams(location.search).get('vista')==='original'&&ORIG)setVista('original',true);else restore();
  listo();resto();
 }
+
+/* compilación no oficial: de dónde sale el texto, su versión, el PDF propio y cuánto queda por cotejar */
+function f0(d){return d.fuente&&d.fuente.tipo==='compilacion'}
+function compilacion(d){const f=d.fuente,c=d.compilacion||{},r=c.resumen||{},n=k=>r[k]||0;
+ const doc=f.documento?` (<a href="${esc(f.documento)}" target="_blank" rel="noopener">publicación oficial</a>)`:'';
+ $('#src').innerHTML=`Texto: ${esc(f.editor)}, versión ${+c.version||1}${c.fecha?` del ${fechaES(c.fecha)}`:''}. Publicación original: ${esc(f.publicacion)}${doc}. ${esc(f.corte)}.`+
+  `${f.pdf?` <a href="${esc(f.pdf)}" download>Descargar el PDF de la compilación</a>.`:''}${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver el original oficial página a página</a>.`:''}`+
+  `${f.fuentes?` <a href="${esc(f.fuentes)}" target="_blank" rel="noopener">Fuentes y verificación</a>.`:''}`;
+ const rev=n('discrepancia')+n('sentencia')+n('sin_correspondencia'),cot=n('reformado')+n('agregado')+n('derogado'),sf=n('sin_fuente');
+ const est=[n('original')?`${n('original')} cotejadas literalmente con el original`:'',cot?`${cot} con reformas por cotejar`:'',rev?`${rev} en revisión jurídica`:'',sf?`${sf} pendientes de cotejo con una publicación oficial`:''].filter(Boolean).join(' · ');
+ $('#aviso').innerHTML=`<b>${esc(f.aviso_titulo||'Compilación no oficial.')}</b> ${esc(f.aviso||'')}${c.estado_revision==='revisada'?'':' Revisión jurídica en curso.'}${est?`<br><small>Partes: ${est}.</small>`:''}`;$('#aviso').hidden=false}
+/* estado de cada parte en una compilación (y lo que se sabe de sus reformas): nunca se presenta lo pendiente como comprobado */
+const CE={original:['ok','Cotejado con el original'],reformado:['ref','Reformado · por cotejar'],agregado:['ref','Agregado · por cotejar'],derogado:['pend','Derogado · por cotejar'],
+ discrepancia:['alerta','En revisión'],sentencia:['alerta','Sentencia · en revisión'],sin_correspondencia:['alerta','En revisión'],sin_fuente:['pend','Por cotejar']};
+const VER={ok:'sumario oficial comprobado',ref:'edición localizada; contenido por cotejar',pend:'pendiente de verificación'};
+function ceHTML(p){if(!p.ce||!D.compilacion)return '';const r=D.compilacion.resumen||{};if(p.ce==='sin_fuente'&&Object.keys(r).length===1)return '';
+ const [k,t]=CE[p.ce]||CE.sin_fuente,d=(D.compilacion.estados||{})[p.ce]||'';return `<span class="ce ${k}" title="${esc(d)}">${t}</span>`}
+function lexHTML(p){if(!D.compilacion)return '';const n=[];
+ if(p.ce==='derogado'&&!(p.p||[]).length)n.push('Derogado según las reformas registradas; pendiente de cotejo con el Registro Oficial.');
+ if(['discrepancia','sentencia','sin_correspondencia'].includes(p.ce))n.push((D.compilacion.estados||{})[p.ce]||'');
+ (p.dp||[]).forEach(i=>n.push(`Párrafo ${i+1}: derogado según las reformas registradas; por cotejar.`));
+ (p.av||[]).forEach(a=>n.push(a.charAt(0).toUpperCase()+a.slice(1)+'.'));if(p.nl)n.push(p.nl);
+ if(p.rf&&p.rf.length)n.push('Reformas y referencias registradas: '+p.rf.map(r=>`${r.a?r.a+', ':''}${r.t} (${VER[r.v]||VER.pend})`).join('; ')+'.');
+ return n.filter(Boolean).length?`<p class="nota lx"><b>Lex Studium</b> ${esc(n.filter(Boolean).join(' '))}</p>`:''}
 
 /* estado de vigencia: lo que la verificación de la biblioteca sabe de la norma, con su nivel de comprobación */
 function estado(){
@@ -81,12 +109,12 @@ const MEM=new Map();
 const mio=k=>{if(!MEM.has(k))MEM.set(k,obj(store.get(k,{})));return MEM.get(k)};
 const guardar=(k,o)=>{MEM.set(k,o);store.set(k,o)};
 addEventListener('storage',e=>{if(!e.key)MEM.clear();else if(e.key.startsWith('lexv2.'))MEM.delete(e.key.slice(6))});
-const SUB=()=>{const a=mio('subrayados')[id];return Array.isArray(a)?a.filter(h=>h&&BY[h.a]&&Number.isInteger(h.i)&&Number.isInteger(h.s)&&Number.isInteger(h.e)):[]};
-const setSUB=a=>{const o=mio('subrayados');if(a.length)o[id]=a;else delete o[id];guardar('subrayados',o)};
-const NOT=()=>obj(mio('notasart')[id]);
-const setNOT=n=>{const o=mio('notasart');if(Object.keys(n).length)o[id]=n;else delete o[id];guardar('notasart',o)};
-const BM=()=>{const a=mio('marcadores')[id];return Array.isArray(a)?a:[]};
-const setBM=a=>{const o=mio('marcadores');if(a.length)o[id]=a;else delete o[id];guardar('marcadores',o)};
+const SUB=()=>{const a=mio('subrayados')[CLAVE];return Array.isArray(a)?a.filter(h=>h&&BY[h.a]&&Number.isInteger(h.i)&&Number.isInteger(h.s)&&Number.isInteger(h.e)):[]};
+const setSUB=a=>{const o=mio('subrayados');if(a.length)o[CLAVE]=a;else delete o[CLAVE];guardar('subrayados',o)};
+const NOT=()=>obj(mio('notasart')[CLAVE]);
+const setNOT=n=>{const o=mio('notasart');if(Object.keys(n).length)o[CLAVE]=n;else delete o[CLAVE];guardar('notasart',o)};
+const BM=()=>{const a=mio('marcadores')[CLAVE];return Array.isArray(a)?a:[]};
+const setBM=a=>{const o=mio('marcadores');if(a.length)o[CLAVE]=a;else delete o[CLAVE];guardar('marcadores',o)};
 /* todo lo anotado en la norma, agrupado por parte: se calcula una vez por pintado y no una vez por artículo */
 function anot(){const hs=new Map();SUB().forEach(h=>{if(!hs.has(h.a))hs.set(h.a,[]);hs.get(h.a).push(h)});return {hs,bm:new Set(BM()),not:NOT()}}
 const HC={am:'#e2b100',ve:'#2f9e5b',az:'#3478d4',ro:'#d0457f'};
@@ -109,11 +137,12 @@ function parHTML(p,i,terms,hs){const t=p.p[i];
  return `<p data-i="${i}"${esLi(t)?' class="li"':''}>${o+deco(t,terms,k,t.length)}</p>`}
 function artHTML(p,terms,A=anot()){
  const hs=A.hs.get(p.id)||[],bm=A.bm.has(p.id),nota=A.not[p.id];
- let h=`<p class="an"><a class="num" href="#${p.id}" id="l-${p.id}">${esc(corto(p))}</a>${p.tit?`<span class="epi">${deco(p.tit,terms,0,p.tit.length)}</span>`:''}<span class="acts">`+
+ let h=`<p class="an"><a class="num" href="#${p.id}" id="l-${p.id}">${esc(corto(p))}</a>${ceHTML(p)}${p.tit?`<span class="epi">${deco(p.tit,terms,0,p.tit.length)}</span>`:''}<span class="acts">`+
   `<button type="button" data-bm="${p.id}" aria-pressed="${bm}" aria-label="Marcador en ${esc(lab(p))}">${ic('marca')}</button>`+
   `<button type="button" data-menu="${p.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Acciones de ${esc(lab(p))}">${ic('mas')}</button></span></p>`;
  h+=p.p.map((_,i)=>parHTML(p,i,terms,hs)).join('');
  h+=(p.pie||[]).filter(k=>D.notas_pie&&D.notas_pie[k]).map(k=>`<p class="nota">Nota del documento original: ${esc(D.notas_pie[k])}</p>`).join('');
+ h+=lexHTML(p);
  const an=[];
  if(nota&&nota.t)an.push(`<div class="anot"><p>${esc(nota.t)}</p><button class="ed" type="button" data-nota="${p.id}">Editar nota</button></div>`);
  const vistos=new Set();hs.forEach(x=>{if(!x.n||vistos.has(x.k))return;vistos.add(x.k);an.push(`<div class="anot" style="--hc:${HC[x.c]||HC.am}"><q>${esc(x.t)}</q><p>${esc(x.n)}</p><button class="ed" type="button" data-hnota="${esc(x.k)}">Editar nota</button></div>`)});
@@ -170,7 +199,7 @@ function go(pid,terms,opts={}){asegurar(pid);const el=document.getElementById(pi
  $$('.art.on').forEach(a=>{a.classList.remove('on');if(a._terms){a._terms=null;repintar(a.id)}});
  if(BY[pid]&&terms&&terms.length){el._terms=terms;el.innerHTML=artHTML(BY[pid],terms);el.classList.add('on')}
  if(vista!=='texto')setVista('texto');
- history.replaceState(null,'',`?n=${id}#${pid}`);salto();barras(true);
+ history.replaceState(null,'',`${QS}#${pid}`);salto();barras(true);
  const put=()=>el.scrollIntoView({block:'start',behavior:'instant'});put();
  /* content-visibility estima la altura de lo no pintado: tras pintar se corrige la posición */
  requestAnimationFrame(()=>requestAnimationFrame(put));
@@ -195,7 +224,7 @@ const paso=d=>{if(vista==='original'){original().then(o=>o.irPagina(o.pagina()+d
 $('#gPrev').addEventListener('click',()=>paso(-1));$('#gNext').addEventListener('click',()=>paso(1));
 
 /* ---------- cita, copia y enlace ---------- */
-const url=pid=>`${location.origin}${location.pathname}?n=${id}#${pid}`;
+const url=pid=>`${location.origin}${location.pathname}${QS}#${pid}`;
 const cita=p=>{const f=D.fuente;return `${D.titulo}, ${enCita(p)}. ${f.publicacion}. Texto: ${f.editor} (${f.corte.charAt(0).toLowerCase()+f.corte.slice(1)}). Consultado en Lex Studium el ${fechaES(hoy())}: ${url(p.id)}`};
 const textoArt=p=>`${lab(p)}${p.tit?`. ${p.tit}`:''}.- ${p.p.join('\n')}`;
 let copiando=false;
@@ -321,7 +350,7 @@ $('#mlist').addEventListener('click',e=>{if(e.target.closest('a[href^="#"]')){ce
  const r=e.target.closest('[data-qhl]');if(r){const k=r.dataset.qhl,h=SUB().find(x=>x.k===k);setSUB(SUB().filter(x=>x.k!==k));if(h)repintar(h.a);listaMarcas();toast('Subrayado quitado')}});
 
 /* ---------- favorito: la misma lista que la biblioteca ---------- */
-function favInit(){const b=$('#fav');b.hidden=false;
+function favInit(){const b=$('#fav');if(!/^n\d/.test(id))return;b.hidden=false;   /* los tratados de la sala internacional no tienen ficha con favoritos */
  const pint=()=>{const f=store.get('favs',[]),on=Array.isArray(f)&&f.includes(id);b.setAttribute('aria-pressed',String(on));b.querySelector('span').textContent=on?'En favoritos':'Guardar en favoritos';b.querySelector('svg').style.fill=on?'currentColor':'none'};pint();
  b.addEventListener('click',()=>{let f=store.get('favs',[]);f=Array.isArray(f)?f:[];const i=f.indexOf(id);if(i>-1)f.splice(i,1);else f.unshift(id);store.set('favs',f);pint();toast(i>-1?'Quitada de favoritos':'Guardada en favoritos')})}
 
@@ -393,7 +422,7 @@ function restore(){
  if(h&&(BY[h]||HS[h])){asegurar(h);const el=document.getElementById(h),put=()=>el.scrollIntoView({block:'start',behavior:'instant'});put();requestAnimationFrame(()=>requestAnimationFrame(put));
   let moved=false;['wheel','touchmove','keydown','pointerdown'].forEach(t=>addEventListener(t,()=>moved=true,{once:true,passive:true}));
   document.fonts&&document.fonts.ready.then(()=>{if(!moved)requestAnimationFrame(put)});return}
- const s=mio('lectura')[id],pg=mio('lecturapag')[id];
+ const s=mio('lectura')[CLAVE],pg=mio('lecturapag')[CLAVE];
  let txt='',val='';
  if(s&&BY[s]&&s!==ARTS[0].id){txt=`Continúa donde lo dejaste: <b>${esc(lab(BY[s]))}</b>`;val=s}
  else if(Number.isInteger(pg)&&pg>1&&ORIG){txt=`Continúa en el original: <b>página ${pg}</b>`;val='p'+pg}
@@ -405,7 +434,7 @@ function marcarActual(pid){if(pid===actual||!BY[pid])return;document.getElementB
  if(ta){ta.setAttribute('aria-current','true');if(getComputedStyle(toc$).position==='sticky'){const r=ta.getBoundingClientRect(),tr=toc$.getBoundingClientRect();if(r.top<tr.top+40||r.bottom>tr.bottom-20)toc$.scrollTop+=r.top-tr.top-tr.height/3}}
  const migas=hs.slice(-2).map(h=>(PH[h]=PH[h]||PARTES.find(x=>x.id===h)).rotulo).join(' · ');
  $('#loc').innerHTML=`<b>${esc(lab(BY[pid]))}</b>${migas?` · ${esc(migas)}`:''}`;
- clearTimeout(marcarActual.t);marcarActual.t=setTimeout(()=>{const o=mio('lectura');o[id]=pid;guardar('lectura',o)},700)}
+ clearTimeout(marcarActual.t);marcarActual.t=setTimeout(()=>{const o=mio('lectura');o[CLAVE]=pid;guardar('lectura',o)},700)}
 /* el artículo actual es el primero visible bajo las barras fijas (entre ellas y la mitad de la pantalla). Se busca por bisección
    sobre las posiciones de los artículos (unas diez lecturas) una vez por fotograma de desplazamiento: vigilar cada artículo con un
    IntersectionObserver obliga al navegador a calcular cientos de intersecciones en cada fotograma y no escalaría a miles. */
@@ -433,7 +462,7 @@ function prog(){const ln=$('.prog .ln');let pend=false;
 
 /* ---------- vista «Original»: js/lector/original.js (y PDF.js) se cargan solo al abrirla ---------- */
 let O=null,cargaO=null;
-const original=()=>cargaO||(cargaO=import('./lector/original.js').then(m=>O=m.iniciar({id,ORIG,movil,root,reduce,vista:()=>vista,mio,guardar,deco,salto,barras}))
+const original=()=>cargaO||(cargaO=import('./lector/original.js').then(m=>O=m.iniciar({id,qs:QS,clave:CLAVE,ORIG,movil,root,reduce,vista:()=>vista,mio,guardar,deco,salto,barras}))
  .catch(e=>{cargaO=null;$('#pages').innerHTML=`<p class="pmsg">No se pudo cargar el visor del original. <a href="${esc(ORIG)}" download>Descargar el PDF</a>.</p>`;throw e}));
 $$('[data-vista]').forEach(b=>b.addEventListener('click',()=>setVista(b.dataset.vista)));
 let yTexto=0;
@@ -447,8 +476,8 @@ function setVista(v,inicial,pag){if((v===vista&&!inicial)||(v==='original'&&!ORI
  $('#q').setAttribute('aria-label',v==='texto'?'Buscar en este documento por número de artículo o por palabras':'Buscar palabras en el documento original');
  $('#gPrev').setAttribute('aria-label',v==='texto'?'Parte anterior':'Página anterior');$('#gNext').setAttribute('aria-label',v==='texto'?'Parte siguiente':'Página siguiente');
  if(v==='original'){const pd=inicial&&/^#pagina-(\d+)$/.exec(location.hash),n=pag||(pd?+pd[1]:0);
-  history.replaceState(null,'',`?n=${id}&vista=original${n?'#pagina-'+n:''}`);original().then(o=>o.abrir(n),()=>{})}
- else{history.replaceState(null,'',`?n=${id}${actual?'#'+actual:''}`);const el=actual&&document.getElementById(actual);
+  history.replaceState(null,'',`${QS}&vista=original${n?'#pagina-'+n:''}`);original().then(o=>o.abrir(n),()=>{})}
+ else{history.replaceState(null,'',`${QS}${actual?'#'+actual:''}`);const el=actual&&document.getElementById(actual);
   if(el){el.scrollIntoView({block:'start',behavior:'instant'});const p=BY[actual];$('#loc').innerHTML=`<b>${esc(lab(p))}</b>`;actual=null;marcarActual(p.id)}else{$('#loc').textContent='';scrollTo(0,yTexto);observar()}}
 }
 function irPagina(n,suave){if(vista!=='original'){setVista('original',false,n);return}original().then(o=>o.irPagina(n,suave),()=>{})}
