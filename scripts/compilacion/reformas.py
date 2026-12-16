@@ -15,7 +15,7 @@ También señala las partes que coinciden con el original aunque una reforma ofi
 Una coincidencia literal no es una comprobación: compilar.py la marca «reformado_coincide» / «coinciden_fuentes» y la
 revisión jurídica decide. No se usa el texto original para resolver nada.
 """
-import re, subprocess, sys
+import re, subprocess, sys, unicodedata
 from collections import Counter
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -28,7 +28,8 @@ ACCION = {'agregado', 'sustituido', 'reformado', 'derogado', 'renumerado', 'reen
 
 
 def obtener(norma, f):
-    destino = cache() / ('%s-%s.pdf' % (norma, f['id']))
+    destino = cache() / (f.get('archivo') or ('%s-%s.pdf' % (norma, f['id'])))   # «archivo»: PDF ya guardado (p. ej. ro_pdf.py)
+    destino.parent.mkdir(parents=True, exist_ok=True)
     if not destino.exists():
         r = subprocess.run(['curl', '-sSfL', '--max-time', '180', '-o', str(destino), f['url']], capture_output=True, text=True, encoding='utf-8', errors='replace')
         if r.returncode != 0 or not destino.exists(): sys.exit('No se pudo descargar %s: %s' % (f['url'], r.stderr.strip()[:200]))
@@ -89,6 +90,63 @@ def instrucciones(texto):
     return out
 
 
+ORDINAL_DISP = re.compile(r'\b(?:PRIMER[AO]|SEGUND[AO]|TERCER[AO]?|CUART[AO]|QUINT[AO]|SEXT[AO]|S[ÉE]PTIM[AO]|OCTAV[AO]|NOVEN[AO]|'
+                          r'D[ÉE]CIM[AO](?:\s+\w+)?|UND[ÉE]CIM[AO]|DUOD[ÉE]CIM[AO]|VIG[ÉE]SIM[AO](?:\s+\w+)?|Art[íi]culo\s+\d+)\s*\.?\s*[-–—]')
+
+
+def rx_nombre(titulo):
+    """Expresión que reconoce el nombre de la norma en un texto oficial: sin distinguir mayúsculas ni tildes, con
+    artículos opcionales («Gestión de Identidad» por «Gestión de la Identidad»)."""
+    base = re.sub(r'\s*\(.*?\)\s*$', '', titulo)
+    tr = {'a': '[aá]', 'e': '[eé]', 'i': '[ií]', 'o': '[oó]', 'u': '[uúü]', 'n': '[nñ]'}
+    out = []
+    for w in base.split():
+        llano = unicodedata.normalize('NFD', w).encode('ascii', 'ignore').decode().lower()
+        x = ''.join(tr.get(c, re.escape(c)) for c in llano)
+        out.append(r'(?:%s\s+)?' % x if llano in ('la', 'el', 'los', 'las') else x + r'\s+')
+    patron = ''.join(out)
+    return re.compile(patron[:-len(r'\s+')], re.I)                # sin el último separador
+
+
+def instrucciones_norma(texto, rx):
+    """Instrucciones oficiales que alcanzan a ESTA norma. Si la edición contiene una ley reformatoria de la norma, se
+    leen sus artículos desde el título; si no, solo los pasajes (disposiciones) que la nombran. Así no se atribuyen a
+    la norma los artículos de otras leyes publicadas en la misma edición."""
+    for m in rx.finditer(texto):
+        previo = texto[max(0, m.start() - 40):m.start()]
+        if re.search(r'REFORMATORIA\s+(?:DE\s+LA|A\s+LA|DEL|AL)\s+$', previo + ' ', re.I) or \
+           re.search(r'REFORMATORIA\s+(?:DEL|AL)\s*$', previo, re.I):     # «…Reformatoria del Código Orgánico…»
+            return instrucciones(texto[max(0, m.start() - 40):]), 'ley_reformatoria'
+    out = []
+    verbo = re.compile(r'(sustit[uú]y|agr[eé]gu|ref[oó]rm[eé]|der[oó]gu|suprim|elim[ií]n|incorp[oó]r[eé]|ins[eé]rt|a[ñn][aá]d|'
+                       r'reempl[aá]c|incl[uú]y|interpr[eé]t|dispondr[aá])', re.I)
+    propio = re.compile(r'art[íi]culos?\s+((?:\d+(?:\.\d+)?(?:\s*(?:,|y)\s*)?)+)\s*(?:,?\s*(?:numeral|inciso|literal|p[áa]rrafo)[^.;:]{0,80}?)?'
+                        r'\s*de\s+(?:la\s+)?(?:' + rx.pattern + ')', re.I)
+    def fuera_de_comillas(a, b):
+        t = texto[a:b]
+        return t.count('“') == t.count('”') and t.count('"') % 2 == 0
+
+    for k, m in enumerate(rx.finditer(texto), 1):
+        sig = next((x for x in ORDINAL_DISP.finditer(texto, m.end(), min(len(texto), m.end() + 40000)) if fuera_de_comillas(m.end(), x.start())), None)
+        fin = sig.start() if sig else min(len(texto), m.end() + 6000)
+        ini = max(texto.rfind('.', 0, max(0, m.start() - 1)) + 1, m.start() - 300)
+        seg = texto[ini:fin].strip()
+        corte = min([x for x in (seg.find('"'), seg.find('“')) if x >= 0] or [len(seg)])
+        previo = seg[:corte]
+        if not verbo.search(previo): continue                 # citas y razonamientos: no son instrucciones de reforma
+        objetivos = [n for mo in propio.finditer(previo) for n in re.findall(r'\d+(?:\.\d+)?', mo.group(1))]
+        despues = previo[previo.lower().find(m.group(0).lower()) + len(m.group(0)):]
+        if re.match(r'\s*[,:]?\s*(?:ref[oó]rm\w*\s+)?(?:las|los)?\s*siguientes', despues, re.I):
+            # «Refórmense en la Ley …, las siguientes disposiciones: 1.- El Artículo 25 dirá: “…” 2.- …»: la lista, sin el texto citado
+            lista = re.sub(r'“[^”]*”|"[^"]*"', ' ', seg[seg.lower().find(m.group(0).lower()) + len(m.group(0)):])
+            for mo in RX_OBJ.finditer(lista): objetivos += re.findall(r'\d+(?:\.\d+)?', mo.group(1))
+        if not objetivos: continue
+        out.append({'articulo': 'Pasaje %d que nombra la norma' % k, 'objetivos': sorted(set(objetivos), key=lambda x: [int(y) for y in x.split('.')]),
+                    'innumerado': bool(re.search(r'innumerad|(?:a continuaci[óo]n|despu[ée]s|luego) del art[íi]culo', previo, re.I)),
+                    'citas': [c.strip() for c in RX_CITA.findall(seg)], 'texto': seg[:2500]})
+    return out, 'pasajes'
+
+
 EPI = re.compile(r'^(.{2,200}?)[.:\-]+(?=[A-ZÁÉÍÓÚÑ¿"])')
 
 
@@ -123,7 +181,8 @@ def principal(norma):
     con = leer_json(privado() / 'contraste' / ('%s.json' % norma))
     if con['consulta_sha256'] != cand['consulta']['sha256']: sys.exit('El contraste no corresponde a la extracción: ejecuta contrastar.py.')
     reformas = [f for f in reg['fuentes'] if f['tipo'] == 'reforma']
-    disponibles, instr = {}, {}
+    disponibles, instr, f_modo = {}, {}, {}
+    rx = rx_nombre(reg['titulo'])
     usadas = []
     for f in reformas:
         if f['estado'] != 'disponible': continue
@@ -131,8 +190,9 @@ def principal(norma):
         ruta, h = obtener(norma, f)
         leg = texto_legible(ruta)
         disponibles[(f['numero'], f['fecha'])] = (f['id'], norm(leg) + '\x00' + flujo_facsimil(ruta))
-        instr[f['id']] = instrucciones(leg)
-        usadas.append({'id': f['id'], 'url': f['url'], 'sha256': h})
+        instr[f['id']], modo = instrucciones_norma(leg, rx)
+        f_modo[f['id']] = modo
+        usadas.append({'id': f['id'], 'url': f['url'], 'sha256': h, 'instrucciones': modo})
     if not disponibles: sys.exit('%s no tiene ninguna reforma con texto oficial disponible en registro.json.' % norma)
 
     heredadas, pila = {}, []

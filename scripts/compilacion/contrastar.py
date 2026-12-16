@@ -39,11 +39,10 @@ def descargar(norma, f):
 
 def flujo_facsimil(ruta):
     """Texto continuo del facsímil (dos columnas, sin cabeceras de página, sin cortes de palabra)."""
-    spec = importlib.util.spec_from_file_location('convertir_ro', RAIZ / 'scripts/lector/convertir-ro.py')
-    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     import pdfplumber
+    from extraer import renglones_ro
     with pdfplumber.open(ruta) as pdf:
-        L = m.renglones(pdf)
+        L = renglones_ro(pdf)
     L = [l for l in L if not (l['sz'] > 10 and l['top'] < 90)]
     texto = '\n'.join(l['t'] for l in L)
     texto = re.sub(r'([a-záéíóúñü])-\n([a-záéíóúñü])', r'\1\2', texto)

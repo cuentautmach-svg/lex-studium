@@ -146,7 +146,11 @@ def compilar(norma, fecha):
             or bool(rc.get('instrucciones'))
         # texto: lo automático nunca resuelve un conflicto
         alt = None
-        if est == 'conforme_original': texto, tx = 'original_comprobado', 'oficial'
+        if est == 'conforme_original' and o is None:     # hallado en el texto oficial continuo, sin la parte estructurada
+            texto, tx = 'pendiente', 'consulta'
+            avisos.setdefault(pid, []).append('sus párrafos están literalmente en el texto oficial, pero el análisis del facsímil no '
+                                              'separa esta parte: confirmar en la revisión jurídica')
+        elif est == 'conforme_original': texto, tx = 'original_comprobado', 'oficial'
         elif est in ('reformado_pendiente', 'nuevo_pendiente'):
             texto, tx = ('reformado_coincide' if rc.get('coincide') else 'pendiente'), 'consulta'
         elif est == 'discrepancia' and o is not None:

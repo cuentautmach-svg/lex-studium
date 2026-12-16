@@ -454,6 +454,12 @@ def api_paso(b):
         if '/' in archivo or '\\' in archivo or not (d / archivo).is_file() or not archivo.lower().endswith('.pdf'):
             raise Aviso('Elija un PDF de la carpeta de consulta.')
         r = ejecutar(python(COMP / 'extraer.py', n, d / archivo))
+    elif paso == 'verificar-ro':          # 3 · ediciones del Registro Oficial: verificar, localizar sus PDF oficiales y registrarlos
+        r = ejecutar(PASOS[paso](n))
+        if r['ok']:
+            r2 = ejecutar(python(COMP / 'localizar_reformas.py', n, '--bajar'), timeout=3600)
+            r3 = ejecutar(python(COMP / 'localizar_reformas.py', n, '--registrar')) if r2['ok'] else {'ok': False, 'salida': ''}
+            r = {'ok': r2['ok'] and r3['ok'], 'salida': '\n'.join(x['salida'] for x in (r, r2, r3) if x.get('salida'))[-20000:]}
     elif paso in PASOS: r = ejecutar(PASOS[paso](n))
     else: raise Aviso('Paso desconocido.')
     registrar('paso', norma=n, paso=paso, ok=r['ok'])

@@ -455,12 +455,39 @@ def analizar_tratado(pdf):
     return L, (cuerpo_f, cuerpo_s)
 
 
-def renglones_facsimil(pdf):
-    """Renglones del facsímil oficial en orden de lectura (lector de dos columnas de scripts/lector/convertir-ro.py)."""
+def canal(pg):
+    """Abscisa del canal entre las dos columnas de una página: la franja central más ancha sin letras.
+    Algunas ediciones (p. ej. 2009-2010) tienen la columna izquierda más ancha que la mitad de la página."""
+    w = pg.width; ocup = [0] * (int(w) + 2)
+    for c in pg.chars:
+        if c['text'].strip() and c['top'] > 90:
+            for x in range(int(c['x0']), int(c['x1']) + 1): ocup[x] += 1
+    lo, hi = int(w * .4), int(w * .6)
+    m0 = min(ocup[lo:hi + 1]); tramos, ini = [], None
+    for x in range(lo, hi + 2):
+        if x <= hi and ocup[x] == m0:
+            if ini is None: ini = x
+        elif ini is not None: tramos.append((ini, x - 1)); ini = None
+    a, b = max(tramos, key=lambda t: (t[1] - t[0], -abs((t[0] + t[1]) / 2 - w / 2)))
+    return (a + b + 1) / 2
+
+
+def renglones_ro(pdf):
+    """Renglones de un facsímil a dos columnas (lector de scripts/lector/convertir-ro.py, con el canal medido en cada página)."""
     import importlib.util
     spec = importlib.util.spec_from_file_location('convertir_ro', Path(__file__).resolve().parents[1] / 'lector' / 'convertir-ro.py')
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    L = [dict(l, it=0.0, color='') for l in m.renglones(pdf) if not (l['sz'] > 10 and l['top'] < 90)]   # sin cabeceras
+
+    class Pag:
+        def __init__(s, pg): s.chars, s.width = pg.chars, 2 * canal(pg)
+    class Doc:
+        pages = [Pag(pg) for pg in pdf.pages]
+    return m.renglones(Doc)
+
+
+def renglones_facsimil(pdf):
+    """Renglones del facsímil oficial en orden de lectura, sin cabeceras de página."""
+    L = [dict(l, it=0.0, color='') for l in renglones_ro(pdf) if not (l['sz'] > 10 and l['top'] < 90)]
     return L, Counter()
 
 

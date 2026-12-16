@@ -47,6 +47,8 @@ el manual completo está en `docs/manual/MANUAL.md`. Equivalencia con los script
 python3 scripts/compilacion/extraer.py    <norma> <pdf de consulta> [--perfil P]  # 1. texto normativo (privado)
 python3 scripts/compilacion/contrastar.py <norma>                                 # 2. cotejo con el original oficial
 NODE_USE_ENV_PROXY=1 node scripts/compilacion/verificar-ro.mjs <norma>           # 3. ediciones del Registro Oficial
+python3 scripts/compilacion/localizar_reformas.py <norma> --bajar                 # 3b. PDF oficiales de esas ediciones
+python3 scripts/compilacion/localizar_reformas.py <norma> --registrar             #     y su registro como fuentes de reforma
 python3 scripts/compilacion/reformas.py   <norma>                                 # 4. cotejo con las reformas oficiales
 python3 scripts/compilacion/compilar.py   <norma>                                 # 5. borrador y versión (privado)
 node scripts/compilacion/pdf.mjs <norma>                                          # 6. PDF del borrador (privado)

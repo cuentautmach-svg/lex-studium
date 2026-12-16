@@ -227,6 +227,24 @@ después de aprobar, la aprobación deja de valer, porque cambia la huella: debe
    reformas, 5 Compilar, 6 Generar PDF.
 4. Revise y apruebe como en el capítulo 5.
 
+**Qué hace el paso 3 (Registro Oficial).** Comprueba en el índice público que existen las ediciones que la fuente de
+consulta cita como reformas y, además, descarga sus PDF oficiales del listado del Registro Oficial (organizado por año
+y mes; los archivos los sirve el repositorio documental de la Corte Constitucional). Para cada cita anota en
+`trabajo/ro/<norma>.json` cómo se localizó:
+
+| Localización | Significado |
+|---|---|
+| exacta | la edición con ese tipo, número y fecha nombra la norma en su texto |
+| por_contenido | la cita es imprecisa (p. ej. «Suplemento» por «Cuarto Suplemento»); la edición que nombra la norma es otra de la misma fecha y número |
+| varias | varias ediciones de esa fecha nombran la norma y ninguna se titula reformatoria de ella: decide la revisión |
+| sin_mencion_en_texto | ninguna la nombra en su capa de texto (las escaneadas sin texto necesitan OCR) |
+| sin_edicion | no hay edición con ese número y fecha; se proponen candidatas del mismo mes |
+
+Solo las localizaciones *exacta* y *por_contenido* se registran como fuentes de reforma. Las ediciones descargadas
+para comprobar y no usadas se borran, pero su dirección y su sha256 quedan en `oficiales/catalogo.json → descartados`.
+Un PDF de más de 80 MB (límite de GitHub) se guarda como texto extraído, con el sha256 del PDF. Localizar una edición
+no prueba la reforma: el cotejo literal es el paso 4 y la decisión es siempre de la revisión jurídica.
+
 Si la edición tiene un formato que el extractor no reconoce, hace falta añadir un «perfil» en `extraer.py`. Es la única
 tarea que requiere programar (consulte `docs/compilaciones/sistema.md`).
 

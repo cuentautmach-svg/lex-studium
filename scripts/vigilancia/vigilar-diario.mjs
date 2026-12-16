@@ -235,7 +235,8 @@ try {
         const b = await get(d.url, { binario: true });
         const h = createHash('sha256').update(b).digest('hex');
         estado.documentos[d.url] = { sha256: h, revisado: HOY, fallos: 0 };
-        if (h !== d.sha256) propuestas.push({ clase: 'documento_modificado', norma: d.norma || null, extracto: `${d.archivo}: el documento oficial cambió (sha256 ${h.slice(0, 16)}…, registrado ${d.sha256.slice(0, 16)}…). Revisar antes de volver a cotejar.`, edicion: { url: d.url } });
+        const ref = d.sha256_pdf || d.sha256;   // PDF demasiado grande guardado como texto: se compara el sha256 del PDF
+        if (h !== ref) propuestas.push({ clase: 'documento_modificado', norma: d.norma || null, extracto: `${d.archivo}: el documento oficial cambió (sha256 ${h.slice(0, 16)}…, registrado ${ref.slice(0, 16)}…). Revisar antes de volver a cotejar.`, edicion: { url: d.url } });
       } catch (e) {
         const f = estado.documentos[d.url] = { ...(estado.documentos[d.url] || {}), revisado: HOY, fallos: (estado.documentos[d.url]?.fallos || 0) + 1 };
         (f.fallos >= 2 ? errores : avisos).push('documento oficial no disponible: ' + e.message);
