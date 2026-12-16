@@ -156,6 +156,23 @@ for (const [n, o] of [['celular', MOVIL], ['escritorio', ESCRITORIO]]) {
   await esperar(p, 700);
   const flot = await p.evaluate(() => { const f = document.querySelector('.flot'); const q = f?.querySelector('[data-sa=quitar]'); return f && { visible: getComputedStyle(f).opacity !== '0' && getComputedStyle(f).visibility !== 'hidden', quitar: q ? getComputedStyle(q).display : 'sin botón' } });
   check('menú de subrayado sin «Quitar» para una selección nueva', flot && flot.quitar === 'none', flot);
+  /* subrayado y marcador: se guardan, siguen tras recargar y se pueden quitar */
+  await pulsar(p, '#selbar [data-c=ve]'); await esperar(p, 400);
+  check('el subrayado aparece en el texto', await p.locator('mark.hl.c-ve').count() > 0);
+  const art = await p.evaluate(() => { const a = [...document.querySelectorAll('.art')].find(x => x.querySelector('[data-bm]')); a.scrollIntoView({ block: 'center' }); return a.id });
+  await esperar(p, 400); await pulsar(p, `#${art} [data-bm]`); await esperar(p, 300);
+  check('el marcador queda puesto', await p.getAttribute(`#${art} [data-bm]`, 'aria-pressed') === 'true');
+  await p.reload({ waitUntil: 'load' }); await p.waitForSelector('html.listo'); await esperar(p, 500);
+  check('tras recargar siguen el subrayado y el marcador', await p.locator('mark.hl.c-ve').count() > 0 && await p.getAttribute(`#${art} [data-bm]`, 'aria-pressed') === 'true');
+  await p.evaluate(() => document.querySelector('mark.hl.c-ve').scrollIntoView({ block: 'center' })); await esperar(p, 500);
+  await pulsar(p, 'mark.hl.c-ve'); await esperar(p, 500);
+  const quitar = await p.$('#selbar [data-sa=quitar]');
+  check('al tocar un subrayado, el menú ofrece «Quitar»', await quitar.isVisible());
+  await pulsar(p, quitar); await esperar(p, 400);
+  check('«Quitar» elimina el subrayado', await p.locator('mark.hl.c-ve').count() === 0);
+  await p.evaluate(a => document.getElementById(a).scrollIntoView({ block: 'center' }), art); await esperar(p, 400);
+  await pulsar(p, `#${art} [data-bm]`); await esperar(p, 300);
+  check('el marcador se puede quitar', await p.getAttribute(`#${art} [data-bm]`, 'aria-pressed') === 'false');
   check('sin errores de JavaScript', p.errores.length === 0, p.errores);
   await p.context().close();
 }

@@ -31,7 +31,7 @@ npm run test:bloqueos  # estante y lector (Original ↔ Texto) en celular y escr
 npm run test:vistas    # vistas independientes, transiciones, posición y movimiento reducido
 npm run test:globo     # globo de la Sala internacional: carga bajo demanda, animación, pausa y movimiento reducido
 npm run test:cabecera  # el script de cabecera de las tres páginas coincide con scripts/cabecera.js y su huella CSP
-npm run test:usuario   # recorrido de usuario: navegación, búsqueda, estantes, favoritos, apariencia, interrupciones, lector, casos límite y táctil
+npm run test:usuario   # recorrido de usuario: navegación, búsqueda, estantes, favoritos, apariencia, interrupciones, lector (marcadores y subrayados), casos límite y táctil
 ```
 
 `test:lex` usa `CHROMIUM_PATH` si está definido; si no, busca Edge, Chrome o `/usr/bin/chromium`. `CHROMIUM_ARGS` añade argumentos al navegador. `test:bloqueos`, `test:vistas` y `test:globo` aceptan `LEX_URL` para probar el sitio publicado (por ejemplo `LEX_URL=https://cuentautmach-svg.github.io/lex-studium/`). Si no hay navegador: `npx playwright install chromium`. Guarda el informe en `docs/lex/informe.json` y las capturas en `docs/lex/capturas/`.
