@@ -21,7 +21,7 @@ import re, sys, statistics
 from collections import Counter
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comun import privado, sha256, escribir_json, referencias, acciones, ACCIONES, RX_ORDINAL, RX_ORDINAL_SUELTO, ordinal, fecha_romana, fecha_texto
+from comun import privado, pdf_de_consulta, sha256, escribir_json, referencias, acciones, ACCIONES, RX_ORDINAL, RX_ORDINAL_SUELTO, ordinal, fecha_romana, fecha_texto
 import pdfplumber
 
 PERFILES = {
@@ -485,6 +485,7 @@ def extraer(ruta, perfil=None):
 
 
 def principal(norma, ruta, perfil=None):
+    pdf_de_consulta(ruta)                                  # nunca un PDF comercial dentro de un repositorio
     if not re.fullmatch(r'n\d{1,3}|t-[a-z0-9]{2,12}', norma): sys.exit('Id de norma no válido: %s' % norma)
     perfil, partes, elim, huerfanos, previo, fuentes_ed, avisos, npag = extraer(ruta, perfil)
     numeracion = comprobar_numeracion(partes)

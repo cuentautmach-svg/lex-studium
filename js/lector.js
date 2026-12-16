@@ -70,26 +70,29 @@ function init(d){
 
 /* compilación no oficial: de dónde sale el texto, su versión, el PDF propio y cuánto queda por cotejar */
 function f0(d){return d.fuente&&d.fuente.tipo==='compilacion'}
-function compilacion(d){const f=d.fuente,c=d.compilacion||{},r=c.resumen||{},n=k=>r[k]||0;
+function compilacion(d){const f=d.fuente,c=d.compilacion||{};
  const doc=f.documento?` (<a href="${esc(f.documento)}" target="_blank" rel="noopener">publicación oficial</a>)`:'';
  $('#src').innerHTML=`Texto: ${esc(f.editor)}, versión ${+c.version||1}${c.fecha?` del ${fechaES(c.fecha)}`:''}. Publicación original: ${esc(f.publicacion)}${doc}. ${esc(f.corte)}.`+
   `${f.pdf?` <a href="${esc(f.pdf)}" download>Descargar el PDF de la compilación</a>.`:''}${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver el original oficial página a página</a>.`:''}`+
   `${f.fuentes?` <a href="${esc(f.fuentes)}" target="_blank" rel="noopener">Fuentes y verificación</a>.`:''}`;
- const rev=n('discrepancia')+n('sentencia')+n('sin_correspondencia'),cot=n('reformado')+n('agregado')+n('derogado'),sf=n('sin_fuente');
- const est=[n('original')?`${n('original')} cotejadas literalmente con el original`:'',cot?`${cot} con reformas por cotejar`:'',rev?`${rev} en revisión jurídica`:'',sf?`${sf} pendientes de cotejo con una publicación oficial`:''].filter(Boolean).join(' · ');
- $('#aviso').innerHTML=`<b>${esc(f.aviso_titulo||'Compilación no oficial.')}</b> ${esc(f.aviso||'')}${c.estado_revision==='revisada'?'':' Revisión jurídica en curso.'}${est?`<br><small>Partes: ${est}.</small>`:''}`;$('#aviso').hidden=false}
-/* estado de cada parte en una compilación (y lo que se sabe de sus reformas): nunca se presenta lo pendiente como comprobado */
-const CE={original:['ok','Cotejado con el original'],reformado:['ref','Reformado · por cotejar'],agregado:['ref','Agregado · por cotejar'],derogado:['pend','Derogado · por cotejar'],
- discrepancia:['alerta','En revisión'],sentencia:['alerta','Sentencia · en revisión'],sin_correspondencia:['alerta','En revisión'],sin_fuente:['pend','Por cotejar']};
-const VER={ok:'sumario oficial comprobado',ref:'edición localizada; contenido por cotejar',pend:'pendiente de verificación'};
-function ceHTML(p){if(!p.ce||!D.compilacion)return '';const r=D.compilacion.resumen||{};if(p.ce==='sin_fuente'&&Object.keys(r).length===1)return '';
- const [k,t]=CE[p.ce]||CE.sin_fuente,d=(D.compilacion.estados||{})[p.ce]||'';return `<span class="ce ${k}" title="${esc(d)}">${t}</span>`}
-function lexHTML(p){if(!D.compilacion)return '';const n=[];
- if(p.ce==='derogado'&&!(p.p||[]).length)n.push('Derogado según las reformas registradas; pendiente de cotejo con el Registro Oficial.');
- if(['discrepancia','sentencia','sin_correspondencia'].includes(p.ce))n.push((D.compilacion.estados||{})[p.ce]||'');
- (p.dp||[]).forEach(i=>n.push(`Párrafo ${i+1}: derogado según las reformas registradas; por cotejar.`));
+ const t=(c.resumen||{}).texto||{},vg=(c.resumen||{}).vigencia||{},m=k=>t[k]||0,vc=vg.comprobada||0,tot=Object.values(vg).reduce((a,b)=>a+b,0);
+ const est=[m('original_comprobado')?`${m('original_comprobado')} con el texto original comprobado`:'',m('reformado_comprobado')?`${m('reformado_comprobado')} con reformas comprobadas`:'',m('reformado_coincide')?`${m('reformado_coincide')} coinciden con reformas oficiales, por confirmar`:'',m('pendiente')?`${m('pendiente')} con texto por verificar`:''].filter(Boolean).join(' · ');
+ const vig=tot&&vc===tot&&c.vigencia_corte?`Vigencia comprobada al ${fechaES(c.vigencia_corte)}.`:vc?`Vigencia comprobada en ${vc} de ${tot} partes${c.vigencia_corte?` al ${fechaES(c.vigencia_corte)}`:''}.`:'Vigencia no comprobada.';
+ $('#aviso').innerHTML=`<b>${esc(f.aviso_titulo||'Compilación no oficial.')}</b> ${esc(f.aviso||'')}${c.estado_revision==='aprobada'?'':' Revisión jurídica en curso.'} <b>${vig}</b>${est?`<br><small>Partes: ${est}.</small>`:''}`;$('#aviso').hidden=false}
+/* cada parte de una compilación lleva cinco dimensiones separadas (texto, reformas, vigencia, derogación y jurisprudencia):
+   nunca se presenta lo pendiente como comprobado, ni la coincidencia con el original como prueba de vigencia */
+const TXC={original_comprobado:['ok','Texto original'],reformado_comprobado:['ok','Reforma comprobada'],reformado_coincide:['ref','Coincide con la reforma oficial'],pendiente:['pend','Texto por verificar'],en_conflicto:['alerta','Texto en conflicto']};
+const alerta=d=>['posible','comprobada'].includes(d.derogacion)||['posible_afectacion','afectacion_comprobada'].includes(d.jurisprudencia);
+function ceHTML(p){const d=p.d;if(!d||!D.compilacion)return '';const r=(D.compilacion.resumen||{}).texto||{},ds=D.compilacion.dimensiones||{};
+ if(d.texto==='pendiente'&&Object.keys(r).length===1&&d.vigencia!=='comprobada'&&!alerta(d))return '';
+ const [k,t]=TXC[d.texto]||TXC.pendiente,tt=[(ds.texto||{})[d.texto],(ds.vigencia||{})[d.vigencia]].filter(Boolean).join(' ');
+ return `<span class="ce ${alerta(d)?'alerta':k}" title="${esc(tt)}">${t} · ${d.vigencia==='comprobada'?'vigencia comprobada':'vigencia sin comprobar'}</span>`}
+function lexHTML(p){const d=p.d;if(!d||!D.compilacion)return '';const ds=D.compilacion.dimensiones||{},ev=D.compilacion.evidencia||{},n=[];
+ for(const k of ['reformas','derogacion','jurisprudencia'])if(d[k]&&!['sin_reformas_registradas','sin_indicios'].includes(d[k]))n.push((ds[k]||{})[d[k]]||'');
+ (p.dp||[]).forEach(i=>n.push(`Párrafo ${i+1}: derogado según las reformas registradas; por comprobar.`));
  (p.av||[]).forEach(a=>n.push(a.charAt(0).toUpperCase()+a.slice(1)+'.'));if(p.nl)n.push(p.nl);
- if(p.rf&&p.rf.length)n.push('Reformas y referencias registradas: '+p.rf.map(r=>`${r.a?r.a+', ':''}${r.t} (${VER[r.v]||VER.pend})`).join('; ')+'.');
+ if(p.rf&&p.rf.length)n.push('Referencias registradas: '+p.rf.map(r=>`${r.a?r.a+', ':''}${r.t} (${ev[r.e]||'sin verificar'})`).join('; ')+'.');
+ if(p.rev&&p.rev.fecha)n.push(`Revisado por la revisión jurídica de Lex Studium el ${fechaES(p.rev.fecha)}.`);
  return n.filter(Boolean).length?`<p class="nota lx"><b>Lex Studium</b> ${esc(n.filter(Boolean).join(' '))}</p>`:''}
 
 /* estado de vigencia: lo que la verificación de la biblioteca sabe de la norma, con su nivel de comprobación */

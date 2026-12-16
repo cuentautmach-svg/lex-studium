@@ -1,10 +1,12 @@
 /* Comprobación antes de publicar las compilaciones de Lex Studium (npm run test:compilaciones).
 
    Para cada biblioteca/compilaciones/<id>/ comprueba:
+     · solo versiones APROBADAS por la revisión jurídica (revisor y fecha); los borradores van a lex-studium-interno;
      · archivos completos (texto, fuentes, historial, informe, PDF de la versión vigente) e historial coherente
-       (versiones 1…N, cada versión anterior conservada en v/<n>.json);
-     · texto: identificadores únicos y válidos, estado conocido en cada parte, texto presente salvo derogatorias,
-       aviso «no oficial», nada pendiente presentado como comprobado;
+       (versiones crecientes, cada versión anterior conservada en v/<n>.json);
+     · texto: identificadores únicos y válidos; en cada parte, las cinco dimensiones (texto, reformas, vigencia,
+       derogación, jurisprudencia) con valores conocidos; ningún conflicto sin resolver; lo «comprobado» solo con
+       revisión jurídica registrada (revisor y fecha); aviso «no oficial» y nada de la advertencia de borrador;
      · literalidad: las partes que declaran texto «oficial» coinciden con el texto oficial del repositorio cuando lo hay
        (biblioteca/textos/<id>.json) y el facsímil original enlazado conserva el sha256 registrado;
      · ninguna huella de aportaciones editoriales (scripts/compilacion/huellas.json) en el texto ni en sus versiones;
@@ -27,7 +29,14 @@ const HUELLAS = H.texto.map(h => [h.id, new RegExp(h.re, h.i ? 'i' : '')]);
 const NOMBRES = H.archivos_prohibidos.patrones_nombre.map(rx);
 const BINARIO = H.archivos_prohibidos.texto_binario;
 const PID = /^((art|rt|d[dfgrt]\d{0,2})-\d{1,4}(-[a-z0-9]{1,8}){0,3}|d[dfgrt]\d{0,2}|preambulo|cierre)$/;
-const CE = new Set(['original', 'reformado', 'agregado', 'derogado', 'discrepancia', 'sentencia', 'sin_correspondencia', 'sin_fuente']);
+/* mismo modelo que scripts/compilacion/modelo.py */
+const DIM = { texto: ['original_comprobado', 'reformado_coincide', 'reformado_comprobado', 'pendiente', 'en_conflicto'],
+  reformas: ['sin_reformas_registradas', 'por_cotejar', 'coinciden_fuentes', 'comprobadas'], vigencia: ['no_comprobada', 'comprobada'],
+  derogacion: ['sin_indicios', 'posible', 'comprobada', 'descartada'], jurisprudencia: ['sin_indicios', 'posible_afectacion', 'afectacion_comprobada', 'descartada'] };
+const SOLO_REVISION = new Set(['texto:reformado_comprobado', 'reformas:comprobadas', 'vigencia:comprobada', 'derogacion:comprobada', 'derogacion:descartada',
+  'jurisprudencia:afectacion_comprobada', 'jurisprudencia:descartada']);
+const EVIDENCIA = new Set(['no_hallada', 'edicion_localizada', 'sumario_menciona', 'texto_obtenido', 'cotejada', 'sin_verificar']);
+const BORRADOR = /BORRADOR DE COMPILACI[ÓO]N|NO DIFUNDIR/i;
 const LEYENDA = 'Compilación no oficial · No sustituye al Registro Oficial';
 const errores = [], avisos = [];
 const mal = (n, m) => errores.push(`${n}: ${m}`);
@@ -54,10 +63,10 @@ for (const n of normas) {
   if (F.consulta?.sha256) consultas.add(F.consulta.sha256);
   // historial y versiones
   const vs = Hs.versiones || [];
-  vs.forEach((v, i) => { if (v.version !== i + 1) mal(n, `historial: versión ${v.version} fuera de serie`); });
-  const ult = vs.at(-1);
-  if (!ult || ult.version !== T.version || T.compilacion?.version !== T.version) mal(n, 'historial: la última versión no coincide con texto.json');
-  for (const v of vs.slice(0, -1)) {
+  vs.forEach((v, i) => { if (!(v.version > (vs[i - 1]?.version || 0))) mal(n, `historial: versión ${v.version} fuera de serie`); });
+  const ult = vs.find(v => v.version === (Hs.vigente ?? vs.at(-1)?.version));   /* la versión en uso (puede ser una restaurada) */
+  if (!ult || ult.version !== T.version || T.compilacion?.version !== T.version) mal(n, 'historial: la versión vigente no coincide con texto.json');
+  for (const v of vs.filter(v => v !== ult)) {
     const r = path.join(D, v.archivo || `v/${v.version}.json`);
     if (!existsSync(r)) mal(n, `historial: falta la versión anterior ${v.version} (${v.archivo})`);
     else huellas(n, (await leer(r)).partes || [], `versión ${v.version}`);
@@ -66,8 +75,9 @@ for (const n of normas) {
   const f = T.fuente || {};
   if (f.tipo !== 'compilacion') mal(n, 'fuente.tipo debe ser «compilacion»');
   if (!/no oficial/i.test(f.aviso_titulo || '') || !/No sustituye al Registro Oficial/.test(f.aviso || '')) mal(n, 'falta el aviso de compilación no oficial');
+  if (BORRADOR.test(JSON.stringify(f) + JSON.stringify(T.compilacion || {}))) mal(n, 'lleva la advertencia de borrador: no puede publicarse');
   /* en el repositorio público solo puede estar una versión aprobada por la revisión jurídica; los borradores van a lex-studium-interno */
-  if (T.compilacion?.estado_revision !== 'aprobada' || !ult?.revisado_por || !ult?.aprobado_el)
+  if (T.compilacion?.estado_revision !== 'aprobada' || !T.compilacion?.revisado_por || !T.compilacion?.aprobado_el || !ult?.revisado_por || !ult?.aprobado_el)
     mal(n, 'borrador sin aprobación jurídica registrada (revisor y fecha): no puede estar en el repositorio público');
   if ((I.pendientes || []).length !== T.compilacion?.pendientes) mal(n, 'el número de pendientes del texto no coincide con el informe');
   // partes
@@ -81,12 +91,18 @@ for (const n of normas) {
     if (ids.has(p.id)) mal(n, `identificador repetido ${p.id}`); ids.add(p.id);
     if (p.tipo === 'h') { if (!p.rotulo) mal(n, `${p.id}: encabezado sin rótulo`); continue; }
     if (!PID.test(p.id)) mal(n, `${p.id}: identificador no válido`);
-    if (!CE.has(p.ce)) mal(n, `${p.id}: estado desconocido «${p.ce}»`);
+    const d = p.d || {};
+    for (const [k, vals] of Object.entries(DIM)) {
+      if (!vals.includes(d[k])) mal(n, `${p.id}: dimensión ${k} desconocida «${d[k]}»`);
+      else if (SOLO_REVISION.has(`${k}:${d[k]}`) && !(p.rev?.por && /^\d{4}-\d{2}-\d{2}$/.test(p.rev?.fecha || ''))) mal(n, `${p.id}: ${k}=${d[k]} sin revisión jurídica registrada`);
+    }
+    if (d.texto === 'en_conflicto' || p.alt) mal(n, `${p.id}: conflicto de texto sin resolver`);
+    if (d.vigencia === 'comprobada' && !/^\d{4}-\d{2}-\d{2}$/.test(T.compilacion?.vigencia_corte || '')) mal(n, `${p.id}: vigencia comprobada sin fecha de corte`);
     if (!['oficial', 'consulta'].includes(p.tx)) mal(n, `${p.id}: origen del texto desconocido`);
     if (!Array.isArray(p.p) || p.p.some(x => typeof x !== 'string' || !x.trim())) mal(n, `${p.id}: párrafos no válidos`);
-    if (!p.p?.length && p.ce !== 'derogado') mal(n, `${p.id}: sin texto`);
-    if (p.ce === 'original' && p.tx !== 'oficial' && f.original) mal(n, `${p.id}: «original» sin texto oficial`);
-    for (const r of p.rf || []) if (!['ok', 'ref', 'pend'].includes(r.v)) mal(n, `${p.id}: verificación de reforma desconocida`);
+    if (!p.p?.length && !['posible', 'comprobada'].includes(d.derogacion)) mal(n, `${p.id}: sin texto`);
+    if (d.texto === 'original_comprobado' && p.tx !== 'oficial') mal(n, `${p.id}: «original_comprobado» sin texto oficial`);
+    for (const r of p.rf || []) if (!EVIDENCIA.has(r.e)) mal(n, `${p.id}: evidencia de reforma desconocida «${r.e}»`);
     if (oficial && p.tx === 'oficial') {
       const o = oficial[p.id];
       if (!o || JSON.stringify(o.p) !== JSON.stringify(p.p) || (o.tit || '') !== (p.tit || '')) mal(n, `${p.id}: el texto «oficial» no coincide literalmente con biblioteca/textos/${n}.json`);
@@ -114,11 +130,12 @@ for (const n of normas) {
     if (sin.length) mal(n, `PDF: ${sin.length} páginas sin la leyenda de compilación no oficial (p. ej. ${sin.slice(0, 5)})`);
     if (!/Compilación no oficial de Lex Studium/i.test(paginas[0] || '')) mal(n, 'PDF: la portada no se identifica como compilación no oficial');
     for (const b of BINARIO) if (txt.includes(b)) mal(n, `PDF: contiene «${b}»`);
+    if (BORRADOR.test(txt)) mal(n, 'PDF: lleva la advertencia de borrador');
   }
   const otros = (await readdir(D)).filter(x => x.endsWith('.pdf') && x !== ult?.pdf);
   if (otros.length) mal(n, `PDF sobrantes: ${otros.join(', ')}`);
-  const resumen = Object.entries(T.compilacion?.resumen || {}).map(([k, v]) => `${k} ${v}`).join(', ');
-  console.log(`${n} · versión ${T.version} · ${resumen} · ${T.compilacion?.pendientes} pendientes · revisión ${T.compilacion?.estado_revision}`);
+  const resumen = Object.entries(T.compilacion?.resumen?.texto || {}).map(([k, v]) => `${k} ${v}`).join(', ');
+  console.log(`${n} · versión ${T.version} · texto: ${resumen} · ${T.compilacion?.pendientes} pendientes · aprobada por ${T.compilacion?.revisado_por} el ${T.compilacion?.aprobado_el}`);
 }
 
 /* privacidad del repositorio: archivos versionados y nuevos (no ignorados) */

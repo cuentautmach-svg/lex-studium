@@ -1,11 +1,11 @@
 """Utilidades comunes del sistema de compilaciones de Lex Studium (scripts/compilacion).
 
-Reglas que aplican todos los pasos:
-  · Los PDF de consulta (ediciones comerciales) y todo lo que se extrae de ellos viven en una carpeta
-    privada FUERA del repositorio: la variable LEX_PRIVADO (por defecto ~/lex-studium-privado).
-    Ningún script acepta una carpeta privada dentro del repositorio.
-  · Lo único que pasa al repositorio público es lo que genera compilar.py: texto normativo, estados de
-    verificación, referencias a fuentes oficiales y huellas sha256 (nunca los PDF de consulta).
+Tres lugares, siempre separados (ver docs/manual/):
+  · repositorio público  lex-studium           el sitio y estas herramientas; solo recibe versiones APROBADAS
+  · repositorio privado  lex-studium-interno   LEX_INTERNO (por defecto, la carpeta hermana ../lex-studium-interno):
+                                               borradores, cotejos, fuentes oficiales, decisiones y vigilancia
+  · carpeta de consulta  LEX_CONSULTA          (por defecto ~/lex-studium-consulta) los PDF comerciales: NUNCA en un repositorio
+Ningún script acepta una carpeta privada dentro del repositorio público ni un PDF de consulta dentro de un repositorio.
 """
 import hashlib, json, os, re, sys, unicodedata
 from pathlib import Path
@@ -13,24 +13,58 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[2]
 
 
-def _fuera_del_repo(var, defecto):
-    p = Path(os.environ.get(var) or defecto).expanduser().resolve()
+def _dentro(p, base):
     try:
-        p.relative_to(RAIZ)
+        Path(p).resolve().relative_to(Path(base).resolve()); return True
     except ValueError:
-        p.mkdir(parents=True, exist_ok=True)
-        return p
-    sys.exit('%s=%s está dentro del repositorio público: elige una carpeta fuera de %s' % (var, p, RAIZ))
+        return False
+
+
+def interno():
+    """Copia de trabajo del repositorio privado lex-studium-interno (nunca dentro del repositorio público)."""
+    p = Path(os.environ.get('LEX_INTERNO') or (RAIZ.parent / 'lex-studium-interno')).expanduser().resolve()
+    if _dentro(p, RAIZ): sys.exit('LEX_INTERNO=%s está dentro del repositorio público %s' % (p, RAIZ))
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def _sub(nombre):
+    d = interno() / nombre; d.mkdir(parents=True, exist_ok=True); return d
 
 
 def privado():
-    """Carpeta privada para PDF de consulta y extracciones (nunca dentro del repositorio)."""
-    return _fuera_del_repo('LEX_PRIVADO', '~/lex-studium-privado')
+    """Extracciones, cotejos y verificaciones de trabajo (lex-studium-interno/trabajo)."""
+    return _sub('trabajo')
 
 
 def cache():
-    """Copias locales de documentos oficiales descargados (fuera del repositorio; se registra su sha256)."""
-    return _fuera_del_repo('LEX_CACHE', '~/lex-studium-privado/oficiales')
+    """Documentos oficiales descargados, con su sha256 (lex-studium-interno/oficiales)."""
+    return _sub('oficiales')
+
+
+def borradores():
+    """Compilaciones en preparación o en revisión (lex-studium-interno/borradores)."""
+    return _sub('borradores')
+
+
+def datos(nombre):
+    """registro.json (normas y fuentes oficiales) y decisiones.json (revisión jurídica) en lex-studium-interno/datos."""
+    return _sub('datos') / nombre
+
+
+def consulta():
+    """Carpeta de los PDF comerciales de consulta: fuera de los dos repositorios."""
+    p = Path(os.environ.get('LEX_CONSULTA') or '~/lex-studium-consulta').expanduser().resolve()
+    if _dentro(p, RAIZ) or _dentro(p, interno()): sys.exit('LEX_CONSULTA no puede estar dentro de un repositorio')
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def pdf_de_consulta(ruta):
+    """Comprueba que un PDF de consulta no esté dentro de un repositorio (para no publicarlo por accidente)."""
+    if _dentro(ruta, RAIZ) or _dentro(ruta, interno()):
+        sys.exit('El PDF de consulta %s está dentro de un repositorio: muévelo a LEX_CONSULTA (%s)' % (ruta, consulta()))
+    return Path(ruta)
 
 
 def sha256(ruta):

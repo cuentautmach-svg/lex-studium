@@ -1,89 +1,107 @@
 # Compilaciones normativas de Lex Studium
 
-Sistema reutilizable para reconstruir el texto de una norma, contrastarlo con las fuentes oficiales y publicarlo en el
-lector y en PDF como **compilación no oficial de Lex Studium**. Código: `scripts/compilacion/`.
+Sistema reutilizable para reconstruir el texto de una norma y contrastarlo con las fuentes oficiales. Tras la revisión
+jurídica y su aprobación expresa, publica la norma en el lector y en PDF como **compilación no oficial de Lex Studium**.
+El código está en `scripts/compilacion/`. El manual completo de instalación y mantenimiento está en `docs/manual/`.
+
+## Tres lugares, siempre separados
+
+| Lugar | Contenido |
+|---|---|
+| Repositorio público `lex-studium` | El sitio y estas herramientas. Solo recibe versiones **aprobadas** por la revisión jurídica. |
+| Repositorio privado `lex-studium-interno` (`LEX_INTERNO`, por defecto la carpeta hermana `../lex-studium-interno`) | Borradores, cotejos, documentos oficiales descargados (con sha256), `datos/registro.json`, `datos/decisiones.json`, registro de publicaciones y vigilancia. |
+| Carpeta de consulta `LEX_CONSULTA` (por defecto `~/lex-studium-consulta`) | Los PDF de las ediciones comerciales. **Nunca** van en un repositorio; los scripts se niegan a leerlos si están dentro de uno. |
 
 ## Reglas
 
-- Las ediciones comerciales (Lexis, Ediciones Legales, etc.) son solo **fuentes de consulta y contraste**. Sus PDF y todo
-  lo que se extrae de ellos viven en una carpeta privada **fuera del repositorio** (`LEX_PRIVADO`, por defecto
-  `~/lex-studium-privado`). Los scripts se niegan a usar una carpeta privada dentro del repositorio.
-- Al repositorio solo pasa lo que genera `compilar.py`: texto normativo, estados de verificación, referencias a fuentes
-  oficiales y huellas sha256. Nunca notas, concordancias, anotaciones, paginación ni el nombre del editor de la consulta.
-- Cuando existe un texto oficial estructurado, el artículo que coincide con él (o que difiere sin reforma conocida) se
-  publica **literalmente con el texto oficial**. El resto queda marcado como pendiente de verificación.
-- Nada pendiente se presenta como comprobado. La revisión jurídica la hace una persona y se registra en `decisiones.json`.
+- Las ediciones comerciales (Lexis, Ediciones Legales, etc.) son solo **fuentes de consulta y contraste**. Nunca se
+  guardan sus notas, concordancias, anotaciones o paginación, ni el nombre del editor: solo texto normativo y la huella sha256.
+- **Lo automático nunca llega a «comprobado».** Si un artículo difiere del original oficial sin una reforma conocida, queda
+  **en conflicto**, sin texto elegido, con las dos versiones a la vista, hasta que decida la revisión jurídica.
+- Encontrar una edición del Registro Oficial, o que su sumario mencione la norma, no equivale a cotejar el contenido de la reforma.
+- Que un artículo coincida con el original no acredita que esté vigente: la vigencia es una dimensión aparte.
+- Los borradores llevan en cada página: **BORRADOR DE COMPILACIÓN · VIGENCIA NO VERIFICADA · NO DIFUNDIR**.
 - La modalidad «Original» del lector solo muestra publicaciones oficiales (`biblioteca/originales/`).
+
+## Modelo de verificación (`modelo.py`)
+
+Cada artículo o disposición tiene cinco dimensiones independientes (`d` en `texto.json`):
+
+| Dimensión | Qué indica | Valores automáticos | Valores que solo fija la revisión jurídica |
+|---|---|---|---|
+| `texto` | Autenticidad del texto | `original_comprobado`: coincide literalmente con el original oficial. `reformado_coincide`: cada párrafo nuevo está literalmente en el texto oficial de una reforma. `pendiente`. `en_conflicto` | `reformado_comprobado` |
+| `reformas` | Comprobación de reformas | `sin_reformas_registradas`, `por_cotejar`, `coinciden_fuentes` | `comprobadas` |
+| `vigencia` | Vigencia | `no_comprobada` (siempre, por defecto) | `comprobada`, con fecha de corte |
+| `derogacion` | Derogación | `sin_indicios`, `posible` | `comprobada`, `descartada` |
+| `jurisprudencia` | Afectación por sentencias o resoluciones | `sin_indicios`, `posible_afectacion` | `afectacion_comprobada`, `descartada` |
+
+Cada referencia a una reforma (`rf`) lleva su nivel de evidencia (`e`): `no_hallada`, `edicion_localizada`,
+`sumario_menciona`, `texto_obtenido` o `cotejada`. Las sentencias y resoluciones llevan `sin_verificar`.
 
 ## Pasos
 
 ```bash
-export LEX_PRIVADO=~/lex-studium-privado          # PDF de consulta y extracciones (privado)
-export LEX_CACHE=~/lex-studium-privado/oficiales  # copias de documentos oficiales y tipografías del PDF
-
-python3 scripts/compilacion/extraer.py   <norma> <pdf de consulta> [--perfil P]   # 1. texto normativo (privado)
-python3 scripts/compilacion/contrastar.py <norma>                                  # 2. cotejo con el original oficial
-NODE_USE_ENV_PROXY=1 node scripts/compilacion/verificar-ro.mjs <norma>            # 3. reformas en el Registro Oficial
-python3 scripts/compilacion/compilar.py  <norma>                                   # 4. compilación pública y versión
-node scripts/compilacion/pdf.mjs <norma>                                           # 5. PDF propio
-npm run test:compilaciones                                                         # 6. integridad y privacidad
+python3 scripts/compilacion/extraer.py    <norma> <pdf de consulta> [--perfil P]  # 1. texto normativo (privado)
+python3 scripts/compilacion/contrastar.py <norma>                                 # 2. cotejo con el original oficial
+NODE_USE_ENV_PROXY=1 node scripts/compilacion/verificar-ro.mjs <norma>           # 3. ediciones del Registro Oficial
+python3 scripts/compilacion/compilar.py   <norma>                                 # 4. borrador y versión (privado)
+node scripts/compilacion/pdf.mjs <norma>                                          # 5. PDF del borrador (privado)
+#    revisión jurídica y aprobación: datos/decisiones.json (desde el panel)
+python3 scripts/compilacion/publicar.py   <norma>                                 # 6. copia la versión aprobada al sitio
+npm run test:compilaciones                                                        # 7. integridad y privacidad
 ```
 
-| Paso | Script | Qué hace |
-|---|---|---|
-| 1 | `extraer.py` (+ `tratado.py`) | Lee el PDF de consulta y separa artículos y disposiciones de las aportaciones editoriales. Perfiles: `ediciones-legales`, `lexis`, `lexis-word`, `tratado-columnas`, `ro-facsimil`. Escribe `$LEX_PRIVADO/candidatos/<norma>.json`. |
-| 2 | `contrastar.py` | Coteja literalmente cada párrafo con el original oficial registrado en `registro.json` (texto del lector o facsímil descargado a `LEX_CACHE`, con su sha256). |
-| 3 | `verificar-ro.mjs` | Comprueba en el portal del Registro Oficial que cada edición citada existe con esa fecha (`ok`: su sumario nombra la norma; `ref`: existe, falta cotejar el contenido; `pend`: no se halló). |
-| 4 | `compilar.py` | Genera `biblioteca/compilaciones/<norma>/` y `docs/compilaciones/<norma>.md`. Se detiene si encuentra huellas editoriales (`huellas.json`) o identificadores repetidos. |
-| 5 | `pdf.mjs` | PDF con la identidad de Lex Studium (Newsreader y Archivo, licencia OFL, desde `$LEX_CACHE/fuentes`; ver la cabecera del script). Cada página dice «Compilación no oficial · No sustituye al Registro Oficial». |
-| 6 | `verificar.mjs` | Comprobación previa a publicar (ver abajo). |
+`publicar.py <norma> --restaurar N` vuelve a poner en uso una versión publicada antes, y `publicar.py <norma> --retirar`
+quita la compilación del sitio (se guarda una copia en el repositorio privado). Ninguno de los dos hace commit ni push.
 
-## Archivos públicos de cada compilación
+## Revisión jurídica y aprobación
 
-| Archivo | Contenido |
-|---|---|
-| `texto.json` | Texto para el lector (formato de `biblioteca/textos`). Cada parte lleva `ce` (estado), `tx` (`oficial` o `consulta`), `rf` (reformas y referencias con su verificación), `pag` (página del original oficial) y, si las hay, notas de Lex Studium (`av`, `nl`). |
-| `fuentes.json` | Publicación original, fuentes oficiales (con sha256), reformas citadas y su verificación, y la huella sha256 de la fuente de consulta. |
-| `historial.json` | Versiones: fecha, huella, corte, resumen, cambios respecto de la anterior, integridad, revisión. |
-| `informe.json` | Integridad y **todo lo pendiente de verificación**. |
-| `v/<n>.json` | Texto de cada versión anterior. |
-| `<norma>-lex-v<n>.pdf` | PDF de la versión vigente. El de una versión anterior se regenera con `pdf.mjs <norma> --version n` (fuera del repositorio). |
+En `lex-studium-interno/datos/decisiones.json`, normalmente desde el panel local:
 
-Estados (`ce`): `original` (coincide literalmente con el original oficial), `reformado`, `agregado`, `derogado`
-(según las reformas registradas, por cotejar), `discrepancia` y `sentencia` (se publica el texto original y queda en
-revisión jurídica), `sin_correspondencia` y `sin_fuente` (no hay texto oficial para el cotejo).
+- **Por parte** (`partes.<id>`):
+  - `texto`: `oficial` o `consulta`, para resolver un conflicto;
+  - `dimensiones`: por ejemplo, `{"vigencia": "comprobada"}`;
+  - `nota`: se mostrará con el artículo;
+  - `fuente`: la fuente de la comprobación;
+  - `revisado_por` y `fecha`: obligatorios.
+- **Por norma**:
+  - `vigencia_corte`: fecha a la que se comprobó la vigencia;
+  - `aprobacion`: `{version, huella, revisado_por, aprobado_el}` de la versión vigente del borrador.
 
-## Lector
+`publicar.py` se niega a publicar en tres casos:
 
-`lector.html?n=<norma>&ed=lex` abre la compilación. El lector muestra el aviso de compilación no oficial, el estado de cada
-artículo, las reformas registradas, el enlace al PDF propio y, si existe, el original oficial página a página. La lectura,
-los marcadores, los subrayados y las notas de una compilación se guardan aparte (`<norma>@lex`) para no mezclarse con los
-del facsímil.
-
-**Borradores:** una compilación sin aprobación jurídica registrada nunca está en este repositorio ni en GitHub Pages: vive
-en el repositorio privado `lex-studium-interno`. `npm run test:compilaciones` falla si encuentra un borrador o su informe
-aquí. Solo una versión aprobada (revisor, fecha y versión) se publica en `biblioteca/compilaciones/`.
-
-## Revisión jurídica
-
-1. Leer `docs/compilaciones/<norma>.md` y revisar en el lector las partes en revisión y las pendientes.
-2. Anotar las decisiones en `scripts/compilacion/decisiones.json`: por parte, `texto` (`oficial` o `consulta`), `revisado`
-   y una `nota` que se mostrará con el artículo; por norma, `aprobada` y `revisado_por`.
-3. Volver a ejecutar `compilar.py` y `pdf.mjs`. Se crea una versión nueva y la anterior se conserva en `v/`.
+- la aprobación no corresponde a la versión y la huella vigentes del borrador;
+- queda algún conflicto sin resolver;
+- algo figura como «comprobado» sin una revisión registrada.
 
 ## Antes de publicar
 
-`npm run test:compilaciones` comprueba:
+`npm run test:compilaciones` (`verificar.mjs`) comprueba en el repositorio público:
 
-- que cada compilación está completa, con un historial coherente y sus versiones anteriores conservadas;
-- que los identificadores son únicos y válidos, que cada parte tiene estado y texto, y que el aviso de compilación no oficial está;
-- que el texto declarado «oficial» coincide literalmente con el original del repositorio y que los facsímiles conservan su sha256;
-- que no hay huellas editoriales en el texto ni en las versiones anteriores, y que cada página del PDF lleva la leyenda;
-- que en el repositorio no hay PDF fuera de `biblioteca/originales` y de las compilaciones, ni archivos con el nombre, el
-  sha256 o las huellas de una fuente de consulta privada.
+- que solo hay versiones aprobadas, con revisor y fecha, y sin la advertencia de borrador;
+- que cada compilación está completa, con su historial coherente y sus versiones anteriores conservadas;
+- que cada parte tiene sus cinco dimensiones con valores válidos, que no queda ningún conflicto y que nada figura como «comprobado» sin revisión;
+- que el texto declarado «oficial» coincide literalmente con el original y que los facsímiles conservan su sha256;
+- que no hay huellas editoriales y que cada página del PDF lleva la leyenda de compilación no oficial;
+- que no hay PDF fuera de los lugares permitidos ni archivos con el nombre, el sha256 o las huellas de una fuente de consulta.
+
+En el repositorio privado, `guardia.py` (gancho `pre-commit`) rechaza los PDF no registrados como oficiales, las ediciones
+de consulta y sus textos característicos.
+
+## Lector
+
+`lector.html?n=<norma>&ed=lex` abre una compilación publicada. Arriba, el lector muestra el aviso de compilación no oficial
+y si la vigencia está comprobada. En cada artículo muestra:
+
+- el estado de su texto y de su vigencia;
+- las posibles derogaciones o afectaciones;
+- las referencias, con su nivel de evidencia.
+
+La lectura, los marcadores, los subrayados y las notas de una compilación se guardan aparte (`<norma>@lex`).
 
 ## Añadir una norma
 
-1. Registrar en `registro.json` su publicación y sus fuentes oficiales, con su estado (`disponible`, `no_accesible`,
-   `pendiente`). Un facsímil oficial se registra con su URL y su sha256. Para la vista «Original», también con `original_lector`.
-2. Ejecutar los pasos 1 a 6. Si la edición de consulta tiene otra maquetación, añadir un perfil en `extraer.py`.
+1. Registrar en `datos/registro.json` su publicación y sus fuentes oficiales, con su estado (`disponible`, `no_accesible`,
+   `pendiente`). Un documento oficial se registra con su URL y su sha256 (`oficiales/catalogo.json`).
+2. Ejecutar los pasos 1 a 5 y someter el borrador a la revisión jurídica. Si la edición de consulta tiene otra maquetación,
+   añadir un perfil en `extraer.py`.

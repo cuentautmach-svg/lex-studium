@@ -1,8 +1,8 @@
 /* Paso 2b · Comprueba en el portal del Registro Oficial las ediciones que citan las pistas de reforma.
 
    Uso:  NODE_USE_ENV_PROXY=1 node scripts/compilacion/verificar-ro.mjs <norma> [--sumarios archivo.jsonl]
-   Lee   $LEX_PRIVADO/candidatos/<norma>.json (solo las referencias estructuradas: número, tipo de edición y fecha)
-   Escribe $LEX_PRIVADO/ro/<norma>.json
+   Lee   lex-studium-interno/trabajo/candidatos/<norma>.json (solo las referencias estructuradas: número, tipo de edición y fecha)
+   Escribe lex-studium-interno/trabajo/ro/<norma>.json
 
    Para cada referencia busca en el índice público (wp-sitemap.xml) las ediciones con ese número y tipo, abre su
    página y compara la fecha. Niveles (los de biblioteca/verificacion.json):
@@ -10,7 +10,7 @@
      ref  la edición existe con esa fecha, pero su sumario no nombra la norma (no confirma que la reforme)
      pend no se encontró la edición con ese número, tipo y fecha
    Solo comprueba metadatos: el texto de la reforma no se publica en el portal y sigue pendiente.
-   Sin dependencias. Como máximo 4 peticiones a la vez; el índice se guarda en LEX_CACHE. */
+   Sin dependencias. Como máximo 4 peticiones a la vez; el índice se guarda en lex-studium-interno/oficiales. */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { resolve, join, relative, isAbsolute } from 'node:path';
@@ -19,7 +19,8 @@ import { fileURLToPath } from 'node:url';
 
 const raiz = fileURLToPath(new URL('../../', import.meta.url));
 const fuera = (v, def) => { const p = resolve((process.env[v] || def).replace(/^~/, homedir())); const r = relative(raiz, p); if (!r.startsWith('..') && !isAbsolute(r)) { console.error(`${v} está dentro del repositorio público`); process.exit(1); } return p; };
-const PRIV = fuera('LEX_PRIVADO', '~/lex-studium-privado'), CACHE = fuera('LEX_CACHE', '~/lex-studium-privado/oficiales');
+const INTERNO = fuera('LEX_INTERNO', join(raiz, '..', 'lex-studium-interno'));
+const PRIV = join(INTERNO, 'trabajo'), CACHE = join(INTERNO, 'oficiales');
 const RO = 'https://www.registroficial.gob.ec/';
 const [norma] = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const iS = process.argv.indexOf('--sumarios'), sumariosArchivo = iS > 0 ? process.argv[iS + 1] : null;

@@ -1,4 +1,4 @@
-"""Paso 2 · Coteja el texto extraído con las fuentes oficiales registradas (scripts/compilacion/registro.json).
+"""Paso 2 · Coteja el texto extraído con las fuentes oficiales registradas (lex-studium-interno/datos/registro.json).
 
 Uso:  python3 scripts/compilacion/contrastar.py <norma>
 Lee   $LEX_PRIVADO/candidatos/<norma>.json  (paso 1)
@@ -22,7 +22,7 @@ import importlib.util, json, re, subprocess, sys
 from difflib import SequenceMatcher
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comun import RAIZ, privado, cache, sha256, norm, leer_json, escribir_json
+from comun import RAIZ, privado, cache, datos, sha256, norm, leer_json, escribir_json
 
 REFORMA = {'agregado', 'sustituido', 'reformado', 'derogado', 'renumerado', 'reenumerado', 'suprimido', 'eliminado',
            'incorporado', 'modificado', 'reemplazado', 'insertado', 'enmendado'}
@@ -63,7 +63,7 @@ def texto_parte(p):
 
 
 def principal(norma):
-    reg = leer_json(Path(__file__).with_name('registro.json'))['normas'].get(norma)
+    reg = leer_json(datos('registro.json'))['normas'].get(norma)
     if not reg: sys.exit('La norma %s no está en registro.json' % norma)
     cand = leer_json(privado() / 'candidatos' / ('%s.json' % norma))
     arts = [p for p in cand['partes'] if p['tipo'] == 'art']
