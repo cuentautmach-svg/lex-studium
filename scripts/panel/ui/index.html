@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="__CSRF__">
+<meta name="robots" content="noindex, nofollow">
+<title>Lex Studium · Panel de administración</title>
+<link rel="stylesheet" href="/panel.css">
+</head>
+<body>
+<header class="cabecera">
+  <div class="marca"><span class="lex">Lex Studium</span><span class="sub">Panel de administración · solo este equipo</span></div>
+  <div class="sesion"><span id="revisor" class="revisor"></span><button id="sincronizar" type="button" class="sec">Sincronizar con GitHub</button></div>
+</header>
+<nav class="pestanas" aria-label="Secciones">
+  <button type="button" data-vista="inicio">Inicio</button>
+  <button type="button" data-vista="propuestas">Propuestas</button>
+  <button type="button" data-vista="normas">Normas y revisión</button>
+  <button type="button" data-vista="incorporar">Incorporar norma</button>
+  <button type="button" data-vista="publicacion">Publicación</button>
+  <button type="button" data-vista="historial">Historial</button>
+  <button type="button" data-vista="vigilancia">Vigilancia</button>
+  <button type="button" data-vista="configuracion">Configuración</button>
+</nav>
+<div id="mensaje" class="mensaje" role="status" aria-live="polite" hidden></div>
+<main id="vista" tabindex="-1"></main>
+<footer class="pie">Ninguna modificación jurídica se aplica ni se publica sin su aprobación expresa. Los borradores llevan la advertencia
+«BORRADOR DE COMPILACIÓN · VIGENCIA NO VERIFICADA · NO DIFUNDIR».</footer>
+<script src="/panel.js"></script>
+</body>
+</html>

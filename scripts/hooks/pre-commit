@@ -1,0 +1,6 @@
+#!/bin/sh
+# Lex Studium · guardia del repositorio público: impide publicar por accidente borradores o datos privados.
+# Se activa con:  git config core.hooksPath scripts/hooks   («python scripts/lex.py instalar» lo hace)
+RAIZ="$(git rev-parse --show-toplevel)"
+if command -v python3 >/dev/null 2>&1; then PY=python3; else PY=python; fi
+exec "$PY" -I "$RAIZ/scripts/compilacion/guardia_publica.py"

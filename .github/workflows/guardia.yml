@@ -1,0 +1,29 @@
+name: Guardia de publicación
+
+# Comprueba en cada envío que el repositorio público no contenga borradores, datos privados ni compilaciones sin
+# aprobación jurídica. Repositorio público: los minutos de GitHub Actions son gratuitos.
+
+on:
+  push:
+    branches: [main, 'compilaciones/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guardia:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (oficial de GitHub)
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Guardia del repositorio público
+        run: python3 -I scripts/compilacion/guardia_publica.py --todo
+      - name: Compilaciones publicadas (solo versiones aprobadas)
+        run: node scripts/compilacion/verificar.mjs
+      - name: Contenido del catálogo
+        run: node scripts/verify-content.mjs

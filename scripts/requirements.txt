@@ -1,0 +1,8 @@
+# Lex Studium · dependencias de Python del flujo de compilación (el panel y lex.py solo usan la biblioteca estándar).
+# Instalación (una vez):  python -m pip install --user -r scripts/requirements.txt
+# Versiones comprobadas el 16-12-2026 con Python 3.13. Licencias entre paréntesis.
+pdfplumber==0.11.10          # extracción de texto de los PDF (MIT)
+pdfminer.six==20260107       # motor de pdfplumber (MIT)
+pypdf==6.17.0                # lectura de PDF (BSD-3-Clause)
+# Dependencias indirectas instaladas por pip: Pillow 13.0.0.post1 (MIT-CMU), pypdfium2 5.14.0 (BSD-3/Apache-2.0),
+# charset-normalizer 3.5.1 (MIT), cryptography 50.0.1 (Apache-2.0 o BSD-3-Clause).
