@@ -9,6 +9,9 @@ Rechaza:
   · nombres de archivo o textos característicos de las ediciones comerciales (huellas.json), salvo en los registros de la
     vigilancia cuyas líneas procedan todas de un portal oficial (los sumarios oficiales pueden nombrar a cualquier empresa);
   · archivos de más de 90 MB (límite de GitHub: 100 MB).
+Los resultados del OCR (ocr/resultados/<sha256>.json) son texto de ediciones oficiales: no se buscan en ellos los textos
+de las ediciones comerciales si su huella coincide con el nombre del archivo, con un documento oficial del catálogo
+(conservado o descartado) y su URL es de un portal oficial.
 Termina con código 1 si encuentra algo; no borra ni mueve nada.
 """
 import argparse, json, subprocess, sys
@@ -37,6 +40,15 @@ def registro_oficial(t):
     return bool(lineas) and all(isinstance(x, dict) and oficial(x.get('url')) for x in lineas)
 
 
+def resultado_ocr(rel, t, huellas):
+    """Resultado del OCR de una edición oficial registrada en el catálogo (su texto puede nombrar a cualquier empresa)."""
+    if not (rel.startswith('ocr/resultados/') and rel.endswith('.json')): return False
+    try: f = json.loads(t).get('fuente') or {}
+    except ValueError: return False
+    sha = f.get('sha256')
+    return bool(sha) and rel == 'ocr/resultados/%s.json' % sha and sha in huellas and oficial(f.get('url'))
+
+
 def archivos(base, staged):
     if staged:
         out = subprocess.run(['git', 'diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z'], cwd=base, capture_output=True)
@@ -59,7 +71,10 @@ def main():
     nombres = [rx(s) for s in H['archivos_prohibidos']['patrones_nombre']]
     textos = H['archivos_prohibidos']['texto_binario']
     consultas = {leer_json(p).get('consulta', {}).get('sha256') for p in (base / 'trabajo' / 'candidatos').glob('*.json')} - {None}
-    cat = {x['archivo']: x for x in leer_json(base / 'oficiales' / 'catalogo.json', {'documentos': []})['documentos']}
+    catalogo = leer_json(base / 'oficiales' / 'catalogo.json', {'documentos': []})
+    cat = {x['archivo']: x for x in catalogo['documentos']}
+    huellas = ({x.get(k) for x in catalogo['documentos'] for k in ('sha256', 'sha256_pdf')} |
+               {x.get('sha256') for x in catalogo.get('descartados', [])}) - {None}
     mal = []
     lista = archivos(base, a.staged)
     for rel in lista:
@@ -76,6 +91,7 @@ def main():
         if r.suffix.lower() in ('.json', '.jsonl', '.md', '.txt', '.csv', '.html', '.yml', '.yaml'):
             t = r.read_text(encoding='utf-8', errors='ignore')
             if rel.startswith('vigilancia/') and r.suffix.lower() == '.jsonl' and registro_oficial(t): continue
+            if resultado_ocr(rel, t, huellas): continue
             for b in textos:
                 if b in t: mal.append('%s: contiene «%s»' % (rel, b))
         elif r.suffix.lower() == '.pdf':
