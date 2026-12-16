@@ -58,8 +58,11 @@ revisión jurídica), `sin_correspondencia` y `sin_fuente` (no hay texto oficial
 `lector.html?n=<norma>&ed=lex` abre la compilación. El lector muestra el aviso de compilación no oficial, el estado de cada
 artículo, las reformas registradas, el enlace al PDF propio y, si existe, el original oficial página a página. La lectura,
 los marcadores, los subrayados y las notas de una compilación se guardan aparte (`<norma>@lex`) para no mezclarse con los
-del facsímil. Las compilaciones **no se enlazan desde la biblioteca** (ni se añaden a `biblioteca/textos/indice.json`)
-hasta que la revisión jurídica las apruebe.
+del facsímil.
+
+**Borradores:** una compilación sin aprobación jurídica registrada nunca está en este repositorio ni en GitHub Pages: vive
+en el repositorio privado `lex-studium-interno`. `npm run test:compilaciones` falla si encuentra un borrador o su informe
+aquí. Solo una versión aprobada (revisor, fecha y versión) se publica en `biblioteca/compilaciones/`.
 
 ## Revisión jurídica
 

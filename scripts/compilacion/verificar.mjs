@@ -66,7 +66,9 @@ for (const n of normas) {
   const f = T.fuente || {};
   if (f.tipo !== 'compilacion') mal(n, 'fuente.tipo debe ser «compilacion»');
   if (!/no oficial/i.test(f.aviso_titulo || '') || !/No sustituye al Registro Oficial/.test(f.aviso || '')) mal(n, 'falta el aviso de compilación no oficial');
-  if (T.compilacion?.estado_revision === 'revisada' && !ult?.revisado_por) mal(n, 'figura como revisada sin «revisado_por»');
+  /* en el repositorio público solo puede estar una versión aprobada por la revisión jurídica; los borradores van a lex-studium-interno */
+  if (T.compilacion?.estado_revision !== 'aprobada' || !ult?.revisado_por || !ult?.aprobado_el)
+    mal(n, 'borrador sin aprobación jurídica registrada (revisor y fecha): no puede estar en el repositorio público');
   if ((I.pendientes || []).length !== T.compilacion?.pendientes) mal(n, 'el número de pendientes del texto no coincide con el informe');
   // partes
   const ids = new Set();
@@ -125,6 +127,7 @@ for (const rel of lista) {
   const r = path.join(RAIZ, rel);
   if (!existsSync(r)) continue;
   if (NOMBRES.some(x => x.test(path.basename(rel)))) mal('repositorio', `${rel}: nombre de un documento de consulta privado`);
+  if (/^docs\/compilaciones\//.test(rel) && rel !== 'docs/compilaciones/sistema.md') mal('repositorio', `${rel}: informe de un borrador (va al repositorio privado)`);
   if (/\.pdf$/i.test(rel)) {
     if (!/^biblioteca\/originales\/n\d{1,3}\.pdf$/.test(rel) && !/^biblioteca\/compilaciones\/([a-z0-9-]+)\/\1-lex-v\d+\.pdf$/.test(rel)) mal('repositorio', `${rel}: PDF fuera de los lugares permitidos`);
     if (consultas.has(await sha(r))) mal('repositorio', `${rel}: es una fuente de consulta privada`);
