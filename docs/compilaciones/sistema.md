@@ -49,6 +49,7 @@ python3 scripts/compilacion/contrastar.py <norma>                               
 NODE_USE_ENV_PROXY=1 node scripts/compilacion/verificar-ro.mjs <norma>           # 3. ediciones del Registro Oficial
 python3 scripts/compilacion/localizar_reformas.py <norma> --bajar                 # 3b. PDF oficiales de esas ediciones
 python3 scripts/compilacion/localizar_reformas.py <norma> --registrar             #     y su registro como fuentes de reforma
+python3 scripts/compilacion/localizar_reformas.py <norma> --ocr                   #     páginas que señala el OCR (ocr/resultados; sin cotejar)
 python3 scripts/compilacion/reformas.py   <norma>                                 # 4. cotejo con las reformas oficiales
 python3 scripts/compilacion/compilar.py   <norma>                                 # 5. borrador y versión (privado)
 python3 scripts/compilacion/historial_legislativo.py <norma>                      #    historial y modificaciones por artículo (privado)

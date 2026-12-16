@@ -459,7 +459,8 @@ def api_paso(b):
         if r['ok']:
             r2 = ejecutar(python(COMP / 'localizar_reformas.py', n, '--bajar'), timeout=3600)
             r3 = ejecutar(python(COMP / 'localizar_reformas.py', n, '--registrar')) if r2['ok'] else {'ok': False, 'salida': ''}
-            r = {'ok': r2['ok'] and r3['ok'], 'salida': '\n'.join(x['salida'] for x in (r, r2, r3) if x.get('salida'))[-20000:]}
+            r4 = ejecutar(python(COMP / 'localizar_reformas.py', n, '--ocr')) if r3['ok'] else {'ok': True, 'salida': ''}
+            r = {'ok': r2['ok'] and r3['ok'], 'salida': '\n'.join(x['salida'] for x in (r, r2, r3, r4) if x.get('salida'))[-20000:]}
     elif paso in PASOS: r = ejecutar(PASOS[paso](n))
     else: raise Aviso('Paso desconocido.')
     registrar('paso', norma=n, paso=paso, ok=r['ok'])

@@ -42,6 +42,8 @@ PAUSA = 1.0                      # segundos entre descargas al portal oficial
 DPI, OEM, PSM, IDIOMA = 300, 1, 3, 'spa'
 UMBRAL_DUDOSA = 90               # confianza (0-100) por debajo de la cual se advierte un dato sensible
 UMBRAL_BAJA = 80                 # palabra de baja confianza (métrica)
+SEGUNDA_SI = 94                  # confianza media por debajo de la cual se prueba una segunda pasada umbralizada
+UMBRAL_BINARIO = 180             # nivel de gris (0-255) que separa tinta de fondo en la segunda pasada
 MAX_ADVERTENCIAS = 80            # por página; el resto se cuenta
 MAX_INTENTOS = 3                 # descargas o procesamientos fallidos antes de dejar un documento para revisión humana
 CAPA_MIN = 200                   # caracteres de la capa de texto por debajo de los cuales la página se reconoce por OCR
@@ -202,22 +204,53 @@ def capa_de_texto(pdf):
 
 
 # ---------------------------------------------------------------- OCR de una página
-def ocr_pagina(pdf, n, tmp, tessdata=None):
-    base = Path(tmp) / ('p%05d' % n)
-    t0 = time.monotonic()
-    ejecutar(['pdftoppm', '-r', str(DPI), '-gray', '-png', '-singlefile', '-f', str(n), '-l', str(n), str(pdf), str(base)],
-             timeout=600)
-    img = base.with_suffix('.png')
-    t1 = time.monotonic()
+def tesseract(img, tessdata=None):
     cmd = ['tesseract', str(img), 'stdout', '--dpi', str(DPI), '-l', IDIOMA, '--oem', str(OEM), '--psm', str(PSM),
            '-c', 'tessedit_create_tsv=1', '-c', 'tessedit_create_txt=0']
     if tessdata: cmd[3:3] = ['--tessdata-dir', tessdata]
-    env = dict(os.environ, OMP_THREAD_LIMIT='1')
-    tsv = ejecutar(cmd, timeout=900, env=env).stdout.decode('utf-8', 'replace')
+    return ejecutar(cmd, timeout=900, env=dict(os.environ, OMP_THREAD_LIMIT='1')).stdout.decode('utf-8', 'replace')
+
+
+def umbralizar(pgm, destino, umbral=UMBRAL_BINARIO):
+    """Blanco y negro con un umbral fijo (solo biblioteca estándar: PGM binario P5). Borra la marca de agua gris clara
+    («CORTE CONSTITUCIONAL DEL ECUADOR») que el archivo de la Corte superpone a las ediciones y confunde al OCR."""
+    datos = Path(pgm).read_bytes()
+    m = re.match(rb'P5\s+(?:#[^\n]*\n\s*)*(\d+)\s+(\d+)\s+(\d+)\s', datos)
+    if not m or int(m.group(3)) != 255: return False
+    tabla = bytes(255 if v > umbral else 0 for v in range(256))
+    Path(destino).write_bytes(datos[:m.end()] + datos[m.end():].translate(tabla))
+    return True
+
+
+def calidad(met):
+    """Orden para elegir entre pasadas: primero la proporción de palabras del léxico oficial, después la confianza."""
+    return (met.get('tasa_lexico') or 0, met.get('confianza_media') or 0)
+
+
+def ocr_pagina(pdf, n, tmp, lex, tessdata=None):
+    """OCR de una página. Si la confianza media queda por debajo de SEGUNDA_SI, repite con la imagen umbralizada y se
+    queda con la pasada de mejor calidad (anotada en «preproceso»). Devuelve (texto, métricas, advertencias, preproceso,
+    segundos de render, segundos de OCR)."""
+    base = Path(tmp) / ('p%05d' % n)
+    t0 = time.monotonic()
+    ejecutar(['pdftoppm', '-r', str(DPI), '-gray', '-singlefile', '-f', str(n), '-l', str(n), str(pdf), str(base)], timeout=600)
+    img = base.with_suffix('.pgm'); t1 = time.monotonic()
+    texto, met, adv = analizar(tesseract(img, tessdata), lex); pre = 'ninguno'
+    if met['palabras'] >= 20 and (met['confianza_media'] or 0) < SEGUNDA_SI:
+        img2 = base.with_name(base.name + '-u.pgm')
+        if umbralizar(img, img2):
+            t2, m2, a2 = analizar(tesseract(img2, tessdata), lex)
+            met['segunda_pasada'] = {'umbral': UMBRAL_BINARIO, 'confianza_media': m2['confianza_media'],
+                                     'tasa_lexico': m2.get('tasa_lexico'), 'elegida': calidad(m2) > calidad(met)}
+            if calidad(m2) > calidad(met):
+                m2['segunda_pasada'] = dict(met['segunda_pasada'], confianza_primera=met['confianza_media'],
+                                            tasa_lexico_primera=met.get('tasa_lexico'))
+                m2['segunda_pasada'].pop('confianza_media', None); m2['segunda_pasada'].pop('tasa_lexico', None)
+                texto, met, adv, pre = t2, m2, a2, 'umbral_%d' % UMBRAL_BINARIO
+            img2.unlink(missing_ok=True)
     t2 = time.monotonic()
-    tam = img.stat().st_size
     img.unlink(missing_ok=True)
-    return tsv, round(t1 - t0, 3), round(t2 - t1, 3), tam
+    return texto, met, adv, pre, round(t1 - t0, 3), round(t2 - t1, 3)
 
 
 def palabras_tsv(tsv):
@@ -444,6 +477,10 @@ def procesar(a):
     hilos = a.hilos or sol.get('hilos') or os.cpu_count() or 2
     tessdata = sol.get('tessdata')
     c = leer_json(d / 'cola.json', {'documentos': []}); err = leer_json(d / 'errores.json', {})
+    for sha in sol.get('rehacer') or []:      # resultados hechos con parámetros anteriores: se rehacen una sola vez
+        r = resultado(sha); par = r.get('procesamiento', {}).get('parametros', {})
+        if r and par.get('umbral_segunda_pasada') != UMBRAL_BINARIO:
+            (d / 'resultados' / (sha + '.json')).unlink(); print('Se rehace %s con los parámetros actuales (el anterior queda en Git).' % sha[:12])
     lex = lexico(); ver = versiones()
     if 'no instalado' in (ver.get('tesseract'), ver.get('poppler')): sys.exit('Faltan Tesseract o Poppler: %s' % ver)
     cand = [x for x in c['documentos'] if situacion(x, err) in ('pendiente', 'parcial')]
@@ -531,6 +568,8 @@ def documento(x, d, hilos, max_pag, limite, lex, ver, tessdata):
                    'revision': {'estado': 'pendiente', 'revisor': None, 'fecha': None, 'observaciones': []},
                    'procesamiento': {'estado': 'parcial', 'inicio': AHORA(),
                                      'parametros': {'dpi': DPI, 'oem': OEM, 'psm': PSM, 'idioma': IDIOMA, 'escala': 'grises',
+                                                    'segunda_pasada_si_confianza_menor_que': SEGUNDA_SI,
+                                                    'umbral_segunda_pasada': UMBRAL_BINARIO,
                                                     'umbral_dudosa': UMBRAL_DUDOSA, 'capa_minima': CAPA_MIN,
                                                     'imagen_minima': IMAGEN_MIN, 'modelo_alternativo': tessdata},
                                      'herramientas': ver, 'ejecuciones': []},
@@ -544,10 +583,9 @@ def documento(x, d, hilos, max_pag, limite, lex, ver, tessdata):
                 return {'pagina': i, 'metodo': 'capa_de_texto', 'caracteres_capa': ncapa,
                         'cobertura_imagen': round(cob.get(i, 0), 2), 'texto': texto_capa.rstrip(),
                         'advertencias': [], 'metricas': {}}, 0, 0
-            tsv, sr, so, _ = ocr_pagina(pdf, i, tmp, tessdata)
-            texto, met, adv = analizar(tsv, lex)
-            pg = {'pagina': i, 'metodo': 'ocr', 'caracteres_capa': ncapa, 'cobertura_imagen': round(cob.get(i, 0), 2),
-                  'metricas': met, 'texto': texto}
+            texto, met, adv, pre, sr, so = ocr_pagina(pdf, i, tmp, lex, tessdata)
+            pg = {'pagina': i, 'metodo': 'ocr', 'preproceso': pre, 'caracteres_capa': ncapa,
+                  'cobertura_imagen': round(cob.get(i, 0), 2), 'metricas': met, 'texto': texto}
             avisos_pag = []
             if met['palabras'] < 20: avisos_pag.append('pagina_casi_vacia: puede ser una imagen, un sello o una página en blanco')
             elif met['confianza_media'] is not None and met['confianza_media'] < 75: avisos_pag.append('pagina_de_baja_calidad: confianza media inferior a 75')
@@ -591,6 +629,7 @@ def cerrar(res, paginas):
         'confianza_media': round(conf / pal, 1) if pal else None,
         'proporcion_baja_confianza': round(sum(p['metricas'].get('palabras_baja_confianza', 0) for p in ocr) / pal, 3) if pal else None,
         'tasa_lexico': round(sum(a * b for a, b in lexs) / max(1, sum(b for _, b in lexs)), 3) if lexs else None,
+        'paginas_segunda_pasada': sum(1 for p in ocr if p.get('preproceso', 'ninguno') != 'ninguno'),
         'paginas_baja_calidad': [p['pagina'] for p in pg if any(x.startswith('pagina_de_baja') for x in p.get('avisos_pagina', []))],
         'paginas_casi_vacias': [p['pagina'] for p in pg if any(x.startswith('pagina_casi') for x in p.get('avisos_pagina', []))],
         'advertencias': sum(tipos.values()) + sum(p.get('advertencias_omitidas', 0) for p in pg),
@@ -616,17 +655,17 @@ def calibrar(a):
         filas = []; t0 = time.monotonic()
         for i in elegidas:
             ref = capa[i - 1] if i - 1 < len(capa) else ''
-            tsv, sr, so, _ = ocr_pagina(pdf, i, tmp)
-            texto, met, adv = analizar(tsv, lex)
+            texto, met, adv, pre, sr, so = ocr_pagina(pdf, i, tmp, lex)
             filas.append(dict(pagina=i, segundos=round(sr + so, 2), confianza_media=met['confianza_media'],
-                              tasa_lexico=met.get('tasa_lexico'), advertencias=len(adv), **comparar(ref, texto)))
+                              tasa_lexico=met.get('tasa_lexico'), advertencias=len(adv), preproceso=pre, **comparar(ref, texto)))
         dur = time.monotonic() - t0
     tot = lambda k: round(sum(f[k] for f in filas) / len(filas), 4)
     out = {'nota': 'Calibración: el OCR de páginas que tienen capa de texto digital se compara con esa capa (palabras y '
                    'cifras, sin tener en cuenta el orden). Mide el techo de calidad del motor; las páginas escaneadas '
                    'reales rinden menos.',
            'fecha': AHORA(), 'sha256': a.sha256, 'url': a.url, 'paginas_pdf': paginas, 'herramientas': ver,
-           'parametros': {'dpi': DPI, 'oem': OEM, 'psm': PSM, 'idioma': IDIOMA},
+           'parametros': {'dpi': DPI, 'oem': OEM, 'psm': PSM, 'idioma': IDIOMA, 'segunda_pasada_si_confianza_menor_que': SEGUNDA_SI,
+                          'umbral_segunda_pasada': UMBRAL_BINARIO},
            'resultado': {'paginas': len(filas), 'segundos_por_pagina': round(dur / len(filas), 2),
                          'recuperacion_palabras': tot('recuperacion_palabras'), 'precision_palabras': tot('precision_palabras'),
                          'recuperacion_cifras': tot('recuperacion_cifras'), 'precision_cifras': tot('precision_cifras'),

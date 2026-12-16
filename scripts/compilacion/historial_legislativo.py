@@ -36,6 +36,14 @@ LOCALIZACION = {
     'candidata_probable': 'no hay edición con ese número y fecha; una sola candidata próxima nombra la norma (y la sentencia '
                           'citada, si la hay): confirmar en la revisión',
 }
+OCR = {
+    'localizada_por_ocr': 'el OCR de una edición escaneada nombra la norma (sin cotejar: revisar en el PDF oficial)',
+    'texto_ocr_disponible': 'la edición localizada está escaneada y ya tiene texto OCR para revisarla',
+    'varias_ocr': 'con el OCR, varias ediciones nombran la norma: decide la revisión',
+    'sin_mencion_tras_ocr': 'tampoco el OCR de las ediciones escaneadas nombra la norma',
+    'ocr_incompleto': 'OCR en curso: faltan ediciones escaneadas por reconocer',
+    'ocr_pendiente': 'edición escaneada pendiente de OCR',
+}
 VERIF = {'ok': 'la edición existe y su sumario nombra la norma', 'ref': 'la edición existe; su sumario no nombra la norma',
          'pend': 'edición no hallada en el índice del portal'}
 
@@ -125,7 +133,7 @@ def principal(norma):
             'edicion_oficial': ('%s n.º %s (%s, %s p.)' % (pdf['titulo'], pdf['numero'], pdf['fecha'], pdf['paginas'])) if pdf else None,
             'url_pdf': pdf.get('url'), 'sha256': pdf.get('sha256'), 'fuente_registrada': f['id'] if f else None,
             'naturaleza': f.get('naturaleza') if f else None, 'cotejo': cot if f else None,
-            'candidatas': v.get('candidatas') or None})
+            'candidatas': v.get('candidatas') or None, 'ocr': resumen_ocr(v.get('ocr'))})
     # sentencias y resoluciones: dónde están publicadas (número hallado en un PDF oficial guardado)
     if sentencias:
         textos = textos_oficiales()
@@ -188,7 +196,8 @@ def principal(norma):
     pendientes = []
     for e in eventos:
         if e['clase'] in ('reforma_citada', 'publicacion_citada') and e.get('localizacion') in ('varias', 'sin_mencion_en_texto', 'sin_edicion', 'candidata_probable', None):
-            pendientes.append('%s (%s): %s' % (e['edicion'], e['fecha'], e['localizacion_texto']))
+            pendientes.append('%s (%s): %s%s' % (e['edicion'], e['fecha'], e['localizacion_texto'],
+                              ('; OCR: ' + e['ocr']['texto']) if e.get('ocr') else ''))
         if e['clase'] in ('sentencia', 'resolucion') and not e.get('publicada_en'):
             pendientes.append('%s %s: %s' % (e['clase'].capitalize(), e['id'], e['estado']))
         if e['clase'].startswith('posterior_al_corte_posible'):   # no las menciones ni los reglamentos
@@ -202,6 +211,19 @@ def principal(norma):
     (destino / ('%s.md' % norma)).write_text(markdown(out), encoding='utf-8')
     print('%s · %d eventos (%d posteriores al corte) · %d artículos con modificaciones o pendientes · %d pendientes' % (
         norma, len(eventos), len(posteriores), len(articulos), len(pendientes)))
+
+
+def resumen_ocr(o):
+    """Lo que el OCR aporta a una cita: estado, edición y páginas exactas donde mirar (nunca un cotejo)."""
+    if not o: return None
+    el = o.get('elegida') or next((x for x in o['ediciones'] if x.get('paginas_con_mencion')), None) \
+        if o['estado'] in ('localizada_por_ocr', 'texto_ocr_disponible') else o.get('elegida')
+    return {'estado': o['estado'], 'texto': OCR.get(o['estado'], o['estado']), 'criterio': o.get('criterio'), 'aviso': o.get('aviso'),
+            'edicion': ('%s n.º %s (%s)' % (el['titulo'], el['numero'], el['fecha'])) if el else None,
+            'paginas': el.get('paginas_con_mencion') if el else None, 'sha256': el.get('sha256') if el else None,
+            'resultado': el.get('resultado') if el else None,
+            'ediciones': [{k: x.get(k) for k in ('titulo', 'numero', 'fecha', 'estado', 'menciones', 'paginas_con_mencion', 'revision', 'resultado')}
+                          for x in o['ediciones']]}
 
 
 def markdown(h):
@@ -222,6 +244,10 @@ def markdown(h):
                 comp.append('cotejo literal: %d coinciden, %d no coinciden%s' % (len(c['coinciden']), len(c['no_coinciden']),
                             (', %d con texto igual al original' % len(c['original_que_una_reforma_nombra'])) if c['original_que_una_reforma_nombra'] else ''))
             if e.get('naturaleza') == 'edicion_constitucional': comp.append('edición constitucional (sentencias o dictámenes)')
+            if e.get('ocr'):
+                o = e['ocr']
+                comp.append('OCR: %s%s' % (o['texto'], (' → %s, páginas del PDF %s' % (o['edicion'], ', '.join(map(str, o['paginas'][:12]))))
+                                            if o.get('edicion') and o.get('paginas') else ''))
             L.append('| %s | %s | %s | %s | %s |' % (e['fecha'], (', '.join(e['acciones']) or 'nota').capitalize(), e['edicion'],
                                                     '; '.join(comp), ', '.join(e['partes'][:8]) + (' …' if len(e['partes']) > 8 else '')))
         elif e['clase'] in ('sentencia', 'resolucion'):

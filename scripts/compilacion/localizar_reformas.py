@@ -2,6 +2,7 @@
 
 Uso:  python3 -I scripts/compilacion/localizar_reformas.py <norma> [--bajar] [--solo-tipos S,2S,EC]
       python3 -I scripts/compilacion/localizar_reformas.py <norma> --registrar
+      python3 -I scripts/compilacion/localizar_reformas.py <norma> --ocr
 Lee   lex-studium-interno/trabajo/ro/<norma>.json (verificar-ro.mjs: referencias con tipo, número y fecha)
 Escribe en cada referencia:
   ediciones   las ediciones del listado oficial con ese número y fecha en el mismo listado (todas las de esa
@@ -20,6 +21,10 @@ queda anotada en catalogo.json → descartados (url, sha256, motivo). Si no hay 
 Con --registrar anota en datos/registro.json, como fuentes de tipo «reforma» disponibles, las ediciones elegidas
 (localización exacta o por contenido) que aún no estén registradas; las dudosas (varias, sin mención, sin edición)
 quedan en trabajo/ro/<norma>.json para la revisión humana.
+Con --ocr revisa las ediciones ESCANEADAS con el texto reconocido por OCR (ocr/resultados/<sha256>.json, ver
+scripts/ocr/ocr_ro.py) y anota en cada referencia «ocr»: páginas exactas que nombran la norma, señales y, si una sola
+edición la nombra (o una tiene una frase de reforma más fuerte que las demás), «localizada_por_ocr». No cambia la
+localización por capa de texto, no registra fuentes y no da nada por cotejado: el OCR solo indica dónde mirar.
 Localizar el documento no comprueba la reforma: el cotejo literal lo hace reformas.py y la decisión es humana.
 """
 import re, shutil, subprocess, sys, unicodedata
@@ -268,9 +273,69 @@ def registrar(norma):
     print('%s: %d fuentes de reforma registradas o actualizadas' % (norma, hechas))
 
 
+AVISO_OCR = ('Localización por OCR: señala la edición y las páginas donde mirar; el texto reconocido no está cotejado, '
+             'puede contener errores (cifras, negaciones, signos) y no acredita la reforma ni su vigencia.')
+
+
+def con_ocr(norma):
+    """Revisa con el texto OCR las ediciones escaneadas de cada cita y anota r['ocr'] (sin tocar lo demás)."""
+    ruta = comun.privado() / 'ro' / ('%s.json' % norma); d = comun.leer_json(ruta)
+    reg = comun.leer_json(comun.datos('registro.json'))['normas'].get(norma, {})
+    nombre = llano(re.sub(r'\s*\(.*?\)\s*$', '', reg.get('titulo', norma))).strip()
+    carpeta = comun.interno() / 'ocr' / 'resultados'
+    cuenta = {}
+    for r in d['referencias']:
+        r.pop('ocr', None)
+        eds = (r.get('ediciones') or []) + (r.get('candidatas_probadas') or [])
+        if r.get('pdf'):          # ya elegida por su capa de texto: solo interesa si ella misma está escaneada
+            eds = [r['pdf']] if r['pdf'].get('escaneada') else []
+        escaneadas = [e for e in eds if e.get('escaneada') and e.get('sha256')]
+        if not escaneadas: continue
+        vistas = []
+        for e in escaneadas:
+            res = comun.leer_json(carpeta / (e['sha256'] + '.json'), {})
+            v = {k: e.get(k) for k in ('titulo', 'numero', 'fecha', 'paginas', 'url', 'sha256')}
+            if not res:
+                vistas.append(dict(v, estado='sin_ocr')); continue
+            tot = dict(menciones=0, reformatoria=0, verbos_cerca=0); pags = []
+            for pg in res.get('paginas', []):
+                sn = senales(pg.get('texto', ''), nombre)
+                if sn['menciones']: pags.append(pg['pagina'])
+                for k in tot: tot[k] += sn[k]
+            vistas.append(dict(v, estado=res['procesamiento']['estado'], paginas_con_mencion=pags,
+                               confianza_media=res.get('metricas', {}).get('confianza_media'),
+                               revision=res.get('revision', {}).get('estado'), resultado='ocr/resultados/%s.json' % e['sha256'], **tot))
+        o = {'ediciones': vistas, 'aviso': AVISO_OCR}
+        faltan = [v for v in vistas if v['estado'] != 'completo']
+        if r.get('pdf') and r['pdf'].get('escaneada'):
+            v = next((x for x in vistas if x['sha256'] == r['pdf']['sha256']), None)
+            o['estado'] = 'texto_ocr_disponible' if v and v['estado'] == 'completo' else 'ocr_pendiente'
+        else:
+            texto = [e for e in eds if not e.get('escaneada') and e.get('menciones')]
+            con = [v for v in vistas if v.get('menciones')]
+            fuerza = lambda v: (v.get('reformatoria', 0), v.get('verbos_cerca', 0))  # noqa: E731
+            elegida = None
+            if len(con) == 1 and not texto: elegida, o['criterio'] = con[0], 'unica_que_nombra_la_norma_ocr'
+            elif con:
+                orden = sorted(con + texto, key=fuerza, reverse=True)
+                if orden[0] in con and fuerza(orden[0]) > (0, 0) and fuerza(orden[0]) > fuerza(orden[1]):
+                    elegida, o['criterio'] = orden[0], 'frase_de_reforma_ocr'
+            if elegida and not faltan: o['estado'], o['elegida'] = 'localizada_por_ocr', elegida
+            elif faltan: o['estado'] = 'ocr_incompleto'
+            elif con: o['estado'] = 'varias_ocr'
+            else: o['estado'] = 'sin_mencion_tras_ocr'
+        r['ocr'] = o; cuenta[o['estado']] = cuenta.get(o['estado'], 0) + 1
+        print('%-5s %-4s %-10s → %-22s %s' % (r.get('tipo') or 'RO', r['numero'], r['fecha'], o['estado'],
+              ', '.join('%s[%s %s p.%s]' % (v['titulo'], v['estado'], v.get('menciones', '-'),
+                                            ','.join(map(str, v.get('paginas_con_mencion', [])[:8]))) for v in vistas)))
+    comun.escribir_json(ruta, d)
+    print('%s: %s' % (norma, ', '.join('%s %d' % kv for kv in sorted(cuenta.items())) or 'ninguna cita con ediciones escaneadas'))
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if not a or not comun.re.fullmatch(r'n\d{1,3}|t-[a-z0-9]{2,12}', a[0]): sys.exit(__doc__)
     solo = set(a[a.index('--solo-tipos') + 1].split(',')) if '--solo-tipos' in a else None
     if '--registrar' in a: registrar(a[0])
+    elif '--ocr' in a: con_ocr(a[0])
     else: principal(a[0], '--bajar' in a, solo)

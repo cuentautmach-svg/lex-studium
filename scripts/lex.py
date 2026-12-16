@@ -141,6 +141,7 @@ def procesar(a):
     correr(nd(COMP / 'verificar-ro.mjs', a.norma), salir=False)
     correr(py('localizar_reformas.py', a.norma, '--bajar'), salir=False)      # PDF oficiales de las ediciones citadas
     correr(py('localizar_reformas.py', a.norma, '--registrar'), salir=False)
+    correr(py('localizar_reformas.py', a.norma, '--ocr'), salir=False)         # páginas que el OCR (GitHub Actions) señala
     correr(py('reformas.py', a.norma))
     correr(py('compilar.py', a.norma))
     correr(nd(COMP / 'pdf.mjs', a.norma))

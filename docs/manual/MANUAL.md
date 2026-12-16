@@ -354,6 +354,80 @@ Desde su equipo: `python scripts/lex.py vigilar --desde 2026-12-01`, y después 
 - Para cambiar el límite prudente, edite `LEX_CUOTA_MINUTOS` en `.github/workflows/vigilancia-diaria.yml` del
   repositorio privado.
 
+### OCR de ediciones escaneadas
+
+Muchas ediciones del Registro Oficial de 2017 a 2025 (sobre todo suplementos y Ediciones Constitucionales) son
+imágenes escaneadas sin texto. Para saber si nombran una norma, el sistema las reconoce con **Tesseract OCR** en
+**GitHub Actions** (repositorio privado). No se instala nada en su computadora ni hace falta tenerla encendida.
+
+**Qué produce.** Por cada edición, `ocr/resultados/<sha256>.json` contiene:
+- la referencia oficial, la URL de procedencia, la fecha, el número y el tipo de edición, y la huella SHA-256 del PDF;
+- el texto reconocido página por página, con el número de **página del PDF**;
+- advertencias en los puntos delicados (números de artículo, fechas, negaciones, disposiciones derogatorias,
+  cantidades y signos de puntuación);
+- métricas de calidad, las versiones de las herramientas y el **estado de revisión** (`pendiente` hasta que una
+  persona lo cambie).
+
+El texto OCR **no es un texto oficial verificado ni acredita vigencia**: sirve para localizar la edición y las páginas
+donde mirar. Toda cifra, negación o derogación debe confirmarse en el PDF oficial.
+
+**Qué documentos procesa.** Solo los de `ocr/cola.json`, que `ocr_ro.py cola` prepara a partir de la localización
+de reformas:
+- prioridad 1: ediciones escaneadas sin las cuales no se puede decidir una cita;
+- prioridad 2: ediciones ya localizadas cuyo contenido solo es legible por OCR.
+
+Las demás ediciones escaneadas, descartadas ya por el texto de otra, no se procesan.
+
+**Ejecutar.** Edite `ocr/solicitud.json` en el repositorio privado y súbalo (`git push`); también puede usar
+*Actions → OCR del Registro Oficial → Run workflow*. Campos principales:
+
+| Campo | Significado |
+|---|---|
+| `activo` | `true` para procesar; `false` detiene todo |
+| `modo` | `lotes` (cola completa, en lotes) o `piloto` (solo los `documentos` indicados) |
+| `max_paginas`, `max_minutos` | Límite de cada lote (por defecto 600 páginas y 40 minutos) |
+| `encadenar` | `true`: al terminar un lote, si quedan documentos y hay cuota, lanza el siguiente |
+| `prioridad_maxima` | 1 = solo lo imprescindible; 2 = también las ediciones localizadas |
+
+**Detener.** Ponga `"activo": false` y súbalo. Para pararlo de inmediato, use *Actions → OCR del Registro Oficial →
+Disable workflow*. Si hay un lote en curso, pulse *Cancel run* en esa ejecución.
+
+**Reanudar.** Ponga `"activo": true` y súbalo, o vuelva a activar el workflow. Un documento a medias continúa en la
+página siguiente a la última guardada. Lo ya hecho no se repite: cada resultado se identifica por la huella del PDF.
+Si una cadena de lotes se interrumpe, la tarea programada de los lunes la retoma mientras queden documentos.
+
+**Recuperar.** Los resultados están en Git; para volver atrás, use `git log -- ocr/` y `git revert`. Si un documento
+falla tres veces, o el portal sirve un archivo con otra huella, queda anotado en `ocr/errores.json` y se abre un aviso
+con la etiqueta `ocr-error`. Cuando lo haya revisado, borre su entrada de ese archivo para reintentarlo.
+
+**Coste y cuota.** Antes de cada lote se miden los minutos del mes y el lote no empieza si superaría:
+- `LEX_OCR_MINUTOS`: 700 minutos al mes para el OCR;
+- `LEX_CUOTA_MINUTOS`: 1 500 minutos para todo el repositorio, de los 2 000 gratuitos.
+
+Si no se pueden medir, tampoco se procesa. En ese caso abre un aviso con la etiqueta `cuota`. Ambos límites están en
+`.github/workflows/ocr.yml`. GitHub reparte la cuota gratuita entre todos sus repositorios privados, y desde un
+repositorio no se ve el consumo de los demás: compruébelo en *Settings → Billing and plans*.
+
+**Revisar un resultado (en su computadora, sin internet).**
+```
+python3 -I scripts/ocr/ocr_ro.py estado
+python3 -I scripts/ocr/ocr_ro.py texto <sha256> --pagina 5
+python3 -I scripts/ocr/ocr_ro.py revisar <sha256> --estado revisado --revisor "Nombre" --nota "Cotejado el art. 60"
+python3 -I scripts/compilacion/localizar_reformas.py n3 --ocr
+python3 -I scripts/compilacion/historial_legislativo.py n3
+```
+`localizar_reformas.py --ocr` anota en cada cita las páginas exactas del PDF donde el OCR encuentra la norma. No
+registra fuentes ni da nada por cotejado. El historial legislativo muestra ese dato junto a cada edición citada.
+
+**Versiones fijadas** (en `.github/workflows/ocr.yml`):
+- `tesseract-ocr` y `libtesseract5` 5.3.4-1build5;
+- `tesseract-ocr-spa` 1:4.1.0-2.
+
+Proceden del archivo oficial de Ubuntu 24.04 (`noble/universe`). El modelo español se comprueba por su huella SHA-256;
+si alguna versión deja de estar disponible, el workflow falla y avisa. Para actualizarlas, cambie las versiones y la
+huella y haga una nueva calibración. `poppler-utils` no se fija, para recibir las actualizaciones de seguridad de
+Ubuntu; su versión queda anotada en cada resultado.
+
 ## 9. Respaldos y recuperación desde cero
 
 **Respaldo completo** (recomendado cada mes y antes de cambios grandes):
@@ -486,6 +560,7 @@ Después de cualquier actualización, ejecute `python scripts/lex.py pruebas` an
 | `oficiales/` | Documentos oficiales descargados y su catálogo con huellas SHA-256 |
 | `trabajo/` | Extracciones, cotejos y cotejo de reformas |
 | `vigilancia/` | Estado, latido, cuota, historial mensual, propuestas e informe de la vigilancia |
+| `ocr/` | Cola, solicitud, resultados OCR por huella (`resultados/`), calibración, ejecuciones, errores, cuota y léxico |
 | `respaldos/` | Copias de lo retirado del sitio |
 
 ### Versiones comprobadas (16-12-2026)
@@ -494,6 +569,7 @@ Después de cualquier actualización, ejecute `python scripts/lex.py pruebas` an
 - Node.js 22.23.5 en pruebas (el proyecto declara Node 24)
 - Git 2.43
 - Poppler `pdftotext` 24.02
+- Tesseract OCR 5.3.4 (Leptonica 1.82.0) y modelo español `tesseract-ocr-spa` 1:4.1.0-2, solo en GitHub Actions
 - Paquetes de Python, fijados en `scripts/requirements.txt`: pdfplumber 0.11.10, pdfminer.six 20260107 y pypdf 6.17.0
 - Playwright 1.62.1, fijado en `package.json` y `package-lock.json`
 - `actions/checkout` v7.0.1 (`3d3c42e5aac5ba805825da76410c181273ba90b1`)
@@ -513,6 +589,7 @@ Después de cualquier actualización, ejecute `python scripts/lex.py pruebas` an
 | Fuentes Newsreader y Archivo (`scripts/compilacion/fuentes`) | SIL Open Font License 1.1 |
 | actions/checkout | MIT |
 | Poppler | GPL (se usa como programa externo; no se distribuye) |
+| Tesseract OCR y sus modelos de idioma | Apache-2.0 (se usa en GitHub Actions; no se distribuye) |
 
 Los textos normativos oficiales proceden del Registro Oficial y de los portales oficiales citados en cada compilación.
 Las ediciones comerciales se usan solo como referencia privada: ni sus PDF ni sus aportaciones editoriales se publican.
