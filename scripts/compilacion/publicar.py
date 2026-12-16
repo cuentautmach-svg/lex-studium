@@ -96,6 +96,7 @@ def publicar(norma):
         T2 = copy.deepcopy(T)
         c = T2['compilacion']
         c.pop('borrador', None)
+        for p in T2['partes']: p.pop('ri', None)          # las instrucciones de reforma son una ayuda interna de la revisión
         c.update({'estado_revision': 'aprobada', 'revisado_por': apro['revisado_por'], 'aprobado_el': apro['aprobado_el'], 'publicado_el': hoy})
         T2['fuente']['aviso_titulo'] = 'Compilación no oficial de Lex Studium.'
         T2['fuente']['aviso'] = ('Texto reconstruido por Lex Studium y aprobado por su revisión jurídica el %s. No sustituye al Registro Oficial ni a '

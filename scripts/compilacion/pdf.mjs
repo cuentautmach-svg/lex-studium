@@ -86,8 +86,10 @@ function parte(p) {
   h += (p.p || []).map((t, i) => `<p${esLi(t) ? ' class="li"' : ''}>${esc(t)}${(p.dp || []).includes(i) ? ' <span class="nl">[Derogado según las reformas registradas; por comprobar.]</span>' : ''}</p>`).join('');
   if (p.alt) {   /* conflicto sin resolver (solo en borradores): las dos versiones, ninguna elegida */
     h += `<div class="alt"><p class="altt">Texto en conflicto: se muestran las dos versiones; la revisión jurídica decide.</p>` +
-      Object.entries(p.alt).map(([k, v]) => `<div class="altv"><p class="altn">${k === 'oficial' ? 'Original oficial' : 'Fuente de consulta'}</p>${v.tit ? `<p><i>${esc(v.tit)}</i></p>` : ''}${(v.p || []).map(t => `<p>${esc(t)}</p>`).join('')}</div>`).join('') + '</div>';
+      (p.alt.diferencias?.length ? `<p class="altn">Diferencias (oficial → consulta): ${p.alt.diferencias.map(x => `«${esc(x.oficial)}» → «${esc(x.consulta)}»`).join(' · ')}</p>` : '') +
+      Object.entries(p.alt).filter(([k]) => k !== 'diferencias').map(([k, v]) => `<div class="altv"><p class="altn">${k === 'oficial' ? `Original oficial${v.pagina_oficial ? ` (página ${v.pagina_oficial} del documento oficial)` : ''}` : 'Fuente de consulta'}</p>${v.tit ? `<p><i>${esc(v.tit)}</i></p>` : ''}${(v.p || []).map(t => `<p>${esc(t)}</p>`).join('')}</div>`).join('') + '</div>';
   }
+  if (BORRADOR && p.ri?.length) h += p.ri.map(i => `<div class="ri"><p class="altn">Instrucción oficial de reforma (${esc(i.articulo)} · ${esc(i.reforma)}) · ${i.citas_presentes} de ${i.citas} fragmentos citados aparecen en este texto</p><p>${esc(i.texto.length > 1400 ? i.texto.slice(0, 1400) + ' […]' : i.texto)}</p></div>`).join('');
   const notas = [];
   for (const k of ['reformas', 'derogacion', 'jurisprudencia'])
     if (d[k] && !['sin_reformas_registradas', 'sin_indicios'].includes(d[k])) notas.push(dimTxt(k, d[k]));
@@ -154,7 +156,7 @@ dl{display:grid;grid-template-columns:38mm 1fr;gap:2.2mm 6mm;margin:0 0 8mm;font
 .ce{display:inline-block;font:600 6.4pt/1 Archivo,sans-serif;letter-spacing:.04em;text-transform:uppercase;border:1px solid currentColor;border-radius:3px;padding:.6mm 1.2mm;vertical-align:1.2pt;margin-left:1mm}
 .ce.ok{color:var(--ok)}.ce.ref{color:var(--ref)}.ce.pend{color:var(--pend)}.ce.alerta{color:var(--acc)}
 .alt{border:1px dashed var(--acc);padding:2mm 3mm;margin:1mm 0 2mm}.altt{font:700 7.6pt Archivo,sans-serif;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
-.altv{margin:1.5mm 0}.altn{font:700 7.4pt Archivo,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:0 0 .8mm!important}
+.altv{margin:1.5mm 0}.ri{border-left:2px solid var(--ref);padding:1mm 0 1mm 3mm;margin:1mm 0 2mm;font:8pt/1.4 Archivo,sans-serif;color:#3c3f48}.ri p{text-align:left!important}.altn{font:700 7.4pt Archivo,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:0 0 .8mm!important}
 .nota{font:8pt/1.4 Archivo,sans-serif;color:var(--mute);border-left:2px solid var(--line);padding-left:2.5mm;text-align:left!important;hyphens:manual}
 .nota span{font-weight:700;color:var(--gold);letter-spacing:.04em;text-transform:uppercase;font-size:6.8pt;margin-right:1mm}.nl{font:italic 8.6pt Newsreader,serif;color:var(--mute)}
 .anexo{page-break-before:always;font:9pt/1.45 Archivo,sans-serif}.anexo h2{font:600 15pt Newsreader,serif;margin:0 0 3mm}.anexo h3{font:700 8pt Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:6mm 0 2mm}

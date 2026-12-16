@@ -98,7 +98,8 @@ for (const n of normas) {
     }
     if (d.texto === 'en_conflicto' || p.alt) mal(n, `${p.id}: conflicto de texto sin resolver`);
     if (d.vigencia === 'comprobada' && !/^\d{4}-\d{2}-\d{2}$/.test(T.compilacion?.vigencia_corte || '')) mal(n, `${p.id}: vigencia comprobada sin fecha de corte`);
-    if (!['oficial', 'consulta'].includes(p.tx)) mal(n, `${p.id}: origen del texto desconocido`);
+    if (!['oficial', 'consulta', 'revisado'].includes(p.tx)) mal(n, `${p.id}: origen del texto desconocido`);
+    if (p.tx === 'revisado' && !(p.rev?.por && p.rev?.fuente)) mal(n, `${p.id}: texto revisado sin revisión registrada (revisor y fuente)`);
     if (!Array.isArray(p.p) || p.p.some(x => typeof x !== 'string' || !x.trim())) mal(n, `${p.id}: párrafos no válidos`);
     if (!p.p?.length && !['posible', 'comprobada'].includes(d.derogacion)) mal(n, `${p.id}: sin texto`);
     if (d.texto === 'original_comprobado' && p.tx !== 'oficial') mal(n, `${p.id}: «original_comprobado» sin texto oficial`);

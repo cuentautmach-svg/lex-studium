@@ -29,7 +29,8 @@ REFORMA = {'agregado', 'sustituido', 'reformado', 'derogado', 'renumerado', 'ree
 
 
 def descargar(norma, f):
-    destino = cache() / ('%s-%s.pdf' % (norma, f['id']))
+    destino = cache() / (f.get('archivo') or ('%s-%s.pdf' % (norma, f['id'])))
+    destino.parent.mkdir(parents=True, exist_ok=True)
     if not destino.exists():
         r = subprocess.run(['curl', '-sSfL', '--max-time', '180', '-o', str(destino), f['url']], capture_output=True, text=True)
         if r.returncode != 0 or not destino.exists(): sys.exit('No se pudo descargar %s: %s' % (f['url'], r.stderr.strip()[:200]))
@@ -47,6 +48,43 @@ def flujo_facsimil(ruta):
     texto = '\n'.join(l['t'] for l in L)
     texto = re.sub(r'([a-záéíóúñü])-\n([a-záéíóúñü])', r'\1\2', texto)
     return norm(texto)
+
+
+def estructura_texto_pdf(ruta, paginas):
+    """Partes (preámbulo, artículos, cierre) de un tratado leídas de la capa de texto de un PDF oficial, con la página de
+    cada una. Pensado para las copias certificadas de la ONU, cuya capa de texto es OCR: no se corrige nada; las diferencias
+    con la edición de consulta quedan para la revisión jurídica, que las compara con la imagen de la página."""
+    a, b = [int(x) for x in paginas.split('-')]
+    lineas = []
+    for pg in range(a, b + 1):
+        t = subprocess.run(['pdftotext', '-enc', 'UTF-8', '-f', str(pg), '-l', str(pg), str(ruta), '-'], capture_output=True, text=True).stdout
+        for l in t.splitlines():
+            x = l.strip()
+            if not x or re.fullmatch(r'-?\s*\d{1,3}\s*-?', x): continue
+            x = re.sub(r'^-\s*\d{1,3}\s*-?\s*(?=[^\d\s])', '', x)              # marca de página («-6-») pegada al texto por el OCR
+            if x: lineas.append((pg, x))
+    partes, cur, sig = [], None, 1
+    for pg, x in lineas:
+        m = re.fullmatch(r'Art[íi]cu[l1]o\s+(\d{1,2})', x)
+        if m and int(m.group(1)) == sig:
+            cur = {'tipo': 'art', 'id': 'art-%d' % sig, 'num': str(sig), 'pag': pg, 'lineas': []}; partes.append(cur); sig += 1; continue
+        if re.fullmatch(r'PRE[ÁA]MBULO', x):
+            cur = {'tipo': 'art', 'id': 'preambulo', 'num': 'Preámbulo', 'pag': pg, 'lineas': []}; partes.append(cur); continue
+        if re.fullmatch(r'PARTE\s+[IVX]+', x) or cur is None: continue
+        if x.startswith('En testimonio de lo cual') and cur['id'] != 'cierre':
+            cur = {'tipo': 'art', 'id': 'cierre', 'num': 'Cierre', 'pag': pg, 'lineas': []}; partes.append(cur)
+        cur['lineas'].append(x)
+    for p in partes:
+        pars, buf = [], ''
+        for x in p.pop('lineas'):
+            if re.fullmatch(r'\d{1,2}\.|[a-z]\)', buf): buf += ' ' + x; continue          # «1.» solo en su renglón
+            nuevo = bool(re.match(r'^(\d{1,2}\.|[a-z]\))(\s|$)', x)) or (buf and len(buf.split('\n')[-1]) < 55 and re.search(r'[.,;:]$', buf))
+            if buf and nuevo: pars.append(buf); buf = ''
+            if buf and re.search(r'[a-záéíóúñ]-$', buf) and re.match(r'[a-záéíóúñ]', x): buf = buf[:-1] + x
+            else: buf = (buf + '\n' + x) if buf else x
+        if buf: pars.append(buf)
+        p['p'] = [re.sub(r'\s*\n\s*', ' ', y).strip() for y in pars]
+    return partes
 
 
 def anclas(S):
@@ -91,7 +129,19 @@ def principal(norma):
             res[a['id']] = {'estado': 'derogado_pendiente' if a.get('derogado') else 'sin_fuente_oficial',
                             'parrafos': ['?'] * len(a['p']), 'marcas': m + (['con_reforma'] if ref else [])}
     else:
-        if orig['formato'] == 'lector':
+        if orig['formato'] == 'texto-pdf':
+            ruta = descargar(norma, orig)
+            h = sha256(ruta)
+            if orig.get('sha256') and orig['sha256'] != h:
+                sys.exit('El documento oficial cambió (sha256 %s, registrado %s): revisar antes de cotejar.' % (h, orig['sha256']))
+            usadas.append({'id': orig['id'], 'url': orig['url'], 'sha256': h})
+            ofi = estructura_texto_pdf(ruta, orig['paginas'])
+            escribir_json(cache() / ('%s-original.json' % norma), {'norma': norma, 'fuente': orig['url'], 'sha256': h, 'ocr': bool(orig.get('ocr')),
+                                                                   'paginas': orig['paginas'], 'partes': ofi})
+            oficial = {p['id']: p for p in ofi}
+            region = {k: norm(''.join(texto_parte(v))) for k, v in oficial.items()}
+            S = norm(''.join(''.join(texto_parte(v)) for v in ofi)); cubierto = bytearray(len(S))
+        elif orig['formato'] == 'lector':
             d = leer_json(RAIZ / orig['ruta'])
             oficial = {p['id']: p for p in d['partes'] if p['tipo'] == 'art'}
             usadas.append({'id': orig['id'], 'ruta': orig['ruta'], 'sha256': sha256(RAIZ / orig['ruta'])})

@@ -35,14 +35,27 @@ EVID_RO = {'ok': 'sumario_menciona', 'ref': 'edicion_localizada', 'pend': 'no_ha
 FECHA = re.compile(r'\d{4}-\d{2}-\d{2}')
 
 
+def diferencias(a, b, maximo=12):
+    """Palabras que difieren entre dos versiones (ayuda para la revisión: no decide nada)."""
+    from difflib import SequenceMatcher
+    wa = ' '.join([a.get('tit', '')] + a['p']).split(); wb = ' '.join([b.get('tit', '')] + b['p']).split()
+    out = []
+    for op, i1, i2, j1, j2 in SequenceMatcher(None, wa, wb, autojunk=False).get_opcodes():
+        if op != 'equal': out.append({'oficial': ' '.join(wa[i1:i2])[:200], 'consulta': ' '.join(wb[j1:j2])[:200]})
+    return out[:maximo] + ([{'oficial': '…', 'consulta': '… y %d diferencias más' % (len(out) - maximo)}] if len(out) > maximo else [])
+
+
 def decisiones_de(norma):
     dec = leer_json(datos('decisiones.json'), {'normas': {}})['normas'].get(norma, {})
     errores = []
     for pid, d in dec.get('partes', {}).items():
         if not d.get('revisado_por') or not FECHA.fullmatch(d.get('fecha') or ''):
             errores.append('decisión de %s sin «revisado_por» y «fecha»' % pid)
-        if d.get('texto') not in (None, 'oficial', 'consulta'):
-            errores.append('decisión de %s: «texto» debe ser oficial o consulta' % pid)
+        if d.get('texto') not in (None, 'oficial', 'consulta', 'revisado'):
+            errores.append('decisión de %s: «texto» debe ser oficial, consulta o revisado' % pid)
+        if d.get('texto') == 'revisado' and not (isinstance(d.get('p'), list) and d['p'] and all(isinstance(x, str) and x.strip() for x in d['p'])
+                                                 and d.get('fuente')):
+            errores.append('decisión de %s: un texto «revisado» necesita sus párrafos («p») y la «fuente» con la que se comprobó' % pid)
         for dim, v in (d.get('dimensiones') or {}).items():
             if dim not in DIMENSIONES or v not in DIMENSIONES[dim]:
                 errores.append('decisión de %s: %s=%s no es un valor válido' % (pid, dim, v))
@@ -123,17 +136,24 @@ def compilar(norma, fecha):
         acciones = {a for pi in p.get('pistas', []) for a in pi['acciones']}
         rc = rcot['partes'].get(pid, {})
         rf = refs(p.get('pistas', []), pid, set(rc.get('fuentes', [])) if rc.get('coincide') else set())
+        for f in reg['fuentes']:                        # reformas y enmiendas registradas para esta parte con datos oficiales
+            if f['tipo'] == 'reforma' and pid in f.get('partes', []):
+                rf.append({'a': f.get('accion', 'reformado'), 't': f.get('titulo_corto') or f.get('registro', f['id']), 'f': f.get('fecha'),
+                           'e': 'texto_obtenido' if f['estado'] == 'disponible' else 'edicion_localizada', **({'u': f['url']} if f.get('url') else {})})
         o = oficial.get(pid)
         est = c['estado']
-        con_reforma = bool(acciones - CON_SENTENCIA) or any('f' in x for x in rf) or bool({'con_reforma', 'reforma_sin_cambio'} & set(c['marcas']))
+        con_reforma = bool(acciones - CON_SENTENCIA) or any('f' in x for x in rf) or bool({'con_reforma', 'reforma_sin_cambio'} & set(c['marcas'])) \
+            or bool(rc.get('instrucciones'))
         # texto: lo automático nunca resuelve un conflicto
         alt = None
         if est == 'conforme_original': texto, tx = 'original_comprobado', 'oficial'
         elif est in ('reformado_pendiente', 'nuevo_pendiente'):
             texto, tx = ('reformado_coincide' if rc.get('coincide') else 'pendiente'), 'consulta'
         elif est == 'discrepancia' and o is not None:
-            texto, tx, alt = 'en_conflicto', None, {'oficial': {'tit': o.get('tit', ''), 'p': list(o.get('p', []))},
+            texto, tx, alt = 'en_conflicto', None, {'oficial': {'tit': o.get('tit', ''), 'p': list(o.get('p', [])),
+                                                                 **({'pagina_oficial': o['pag']} if o.get('pag') else {})},
                                                     'consulta': {'tit': p.get('tit', ''), 'p': list(p.get('p', []))}}
+            alt['diferencias'] = diferencias(alt['oficial'], alt['consulta'])
         elif est in ('derogado_pendiente', 'sin_correspondencia', 'sin_fuente_oficial', 'discrepancia'):
             texto, tx = 'pendiente', 'consulta'
         else:
@@ -151,11 +171,12 @@ def compilar(norma, fecha):
             if dp.get('texto') == 'oficial' and o is None: errores.append('%s: la decisión elige el texto oficial y no hay texto oficial' % pid)
             elif dp.get('texto'):
                 tx, alt = dp['texto'], None
-                if texto == 'en_conflicto': dim['texto'] = 'original_comprobado' if tx == 'oficial' else 'pendiente'
+                if texto == 'en_conflicto' or tx == 'revisado': dim['texto'] = 'original_comprobado' if tx == 'oficial' else 'pendiente'
             for k, v in (dp.get('dimensiones') or {}).items(): dim[k] = v
             if dim['texto'] == 'en_conflicto' and alt is None: errores.append('%s: «en_conflicto» necesita las dos versiones' % pid)
+            if dim['texto'] == 'original_comprobado' and tx != 'oficial': errores.append('%s: «original_comprobado» solo con el texto oficial' % pid)
             usadas.add(pid)
-        fuente_txt = o if tx == 'oficial' else p
+        fuente_txt = o if tx == 'oficial' else {'tit': dp.get('tit', ''), 'p': dp['p']} if tx == 'revisado' else p
         q = {'tipo': 'art', 'id': pid, 'num': p['num']}
         if tx and fuente_txt.get('tit'): q['tit'] = fuente_txt['tit']
         q['p'] = list(fuente_txt.get('p', [])) if tx else []
@@ -166,6 +187,8 @@ def compilar(norma, fecha):
         if tx: q['tx'] = tx
         if alt: q['alt'] = alt
         if rf: q['rf'] = rf
+        if rc.get('instrucciones'):                      # instrucciones oficiales de reforma (solo en el borrador, para la revisión)
+            q['ri'] = [{k: i[k] for k in ('reforma', 'articulo', 'texto', 'citas', 'citas_presentes')} for i in rc['instrucciones']]
         if 'reforma_en_encabezado' in c.get('marcas', []): q['enc'] = 1
         dpi = [m['p'] for m in p.get('marcas', []) if m['tipo'] in ('derogado', 'derogado_despues')] if tx == 'consulta' else []
         if dpi: q['dp'] = dpi
@@ -188,7 +211,7 @@ def compilar(norma, fecha):
     ids = [p['id'] for p in partes]
     rep = sorted({i for i in ids if ids.count(i) > 1})
     if rep: errores.append('identificadores repetidos: %s' % rep)
-    alts = [{'id': p['id'], **v} for p in partes if p.get('alt') for v in p['alt'].values()]
+    alts = [{'id': p['id'], **p['alt'][k]} for p in partes if p.get('alt') for k in ('oficial', 'consulta')]
     hu = buscar(partes + alts)
     if hu: errores.append('huellas editoriales en el texto: %s' % [(a, b) for a, b, _ in hu[:20]])
     num = cand['numeracion']
@@ -201,10 +224,14 @@ def compilar(norma, fecha):
             ('texto', 'pendiente', 'Texto sin cotejo literal con una publicación oficial'),
             ('texto', 'reformado_coincide', 'Coinciden con el texto oficial de sus reformas: confirmar en la revisión jurídica'),
             ('reformas', 'por_cotejar', 'Reformas registradas sin cotejar con su publicación oficial'),
+            ('reformas_original', None, 'Una reforma oficial nombra estas partes, pero su texto coincide con el original: comprobar si la reforma se aplicó'),
             ('derogacion', 'posible', 'Posible derogación: comprobar con el texto oficial derogatorio'),
             ('jurisprudencia', 'posible_afectacion', 'Posible afectación por sentencias o resoluciones: comprobar'),
             ('vigencia', 'no_comprobada', 'Vigencia no comprobada')]:
-        if por[dimn].get(valor): pend.append({'tipo': dimn, 'estado': valor, 'texto': txt, 'partes': por[dimn][valor]})
+        if dimn == 'reformas_original':
+            ps = [p['id'] for p in partes if p.get('ri') and (p.get('d') or {}).get('texto') == 'original_comprobado']
+            if ps: pend.append({'tipo': 'reformas', 'estado': 'por_cotejar', 'texto': txt, 'partes': ps})
+        elif por[dimn].get(valor): pend.append({'tipo': dimn, 'estado': valor, 'texto': txt, 'partes': por[dimn][valor]})
     for r in ro['referencias']:
         if r['estado'] != 'ok':
             pend.append({'tipo': 'registro_oficial', 'evidencia': EVID_RO[r['estado']], 'partes': r['partes'],
