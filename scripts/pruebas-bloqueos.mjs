@@ -19,16 +19,16 @@ const estadoPortada = p => p.evaluate(() => ({
 for (const [nombre, opciones] of [['celular', MOVIL], ['escritorio', ESCRITORIO]]) {
   fijarGrupo('estante · ' + nombre);
   const p = await pagina(opciones);
-  await p.goto(base + '#catalogo', { waitUntil: 'load' });
-  await p.waitForTimeout(1500);
-  await pulsar(p, '.seg [data-view=shelf]');
-  await p.waitForTimeout(700);
-  const estante = await p.evaluate(() => { const e = document.querySelector('#results .estanteria'); return e && { pos: getComputedStyle(e).position, visible: e.getBoundingClientRect().height > 100 }; });
-  check('la vista «Estante» del catálogo se pinta en su sitio, no como sala superpuesta', estante && estante.pos === 'static' && estante.visible, estante);
+  /* el Índice ya no tiene vista «Estante»: los estantes viven solo en la Sala */
+  await p.goto(base + '#inicio', { waitUntil: 'load' });
+  await p.waitForFunction(() => document.querySelector('#bayL .sp'), null, { timeout: 15000 });
+  await p.waitForTimeout(800);
+  const estante = await p.evaluate(() => { const e = document.querySelector('#bayL'); return e && { pos: getComputedStyle(e).position, visible: e.getBoundingClientRect().height > 100 }; });
+  check('las estanterías de la Sala se pintan en su sitio, no como sala superpuesta', estante && estante.pos !== 'fixed' && estante.visible, estante);
 
-  await pulsar(p, '#results .sp');
+  await pulsar(p, '#bayL .sp');
   await p.waitForTimeout(1300);
-  check('el libro del catálogo sale al escenario', (await estadoPortada(p)).escenario);
+  check('el libro de la Sala sale al escenario', (await estadoPortada(p)).escenario);
   await pulsar(p, '#sback');
   await p.waitForTimeout(1300);
   let e = await estadoPortada(p);
@@ -41,14 +41,16 @@ for (const [nombre, opciones] of [['celular', MOVIL], ['escritorio', ESCRITORIO]
   await pulsar(p, `#pth button[data-v="${tema === 'dark' ? 'light' : 'dark'}"]`);
   await p.waitForTimeout(800);
   check('la página sigue respondiendo (tema desde Mi espacio › Preferencias)', (await estadoPortada(p)).tema !== tema);
-  await p.evaluate(() => { location.hash = '#catalogo'; });
+  await p.evaluate(() => { location.hash = '#indice'; });
   await p.waitForTimeout(700);
 
   await p.evaluate(() => { location.hash = '#inicio'; });
   await p.waitForTimeout(700);
-  await p.evaluate(() => { location.hash = '#catalogo'; });
+  await p.evaluate(() => { location.hash = '#indice'; });
   await p.waitForTimeout(700);
-  check('al ir a otra sección y volver, el estante del catálogo sigue a la vista', await p.evaluate(() => { const e = document.querySelector('#results .estanteria'); return !!e && e.getBoundingClientRect().height > 100; }));
+  await p.evaluate(() => { location.hash = '#inicio'; });
+  await p.waitForTimeout(900);
+  check('al ir al Índice y volver, las estanterías de la Sala siguen a la vista', await p.evaluate(() => { const e = document.querySelector('#bayL'); return !!e && e.getBoundingClientRect().height > 100 && !!e.querySelector('.sp'); }));
   await p.evaluate(() => { location.hash = '#inicio'; });
   await p.waitForTimeout(700);
 

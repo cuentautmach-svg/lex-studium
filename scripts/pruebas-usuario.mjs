@@ -13,7 +13,7 @@ for (const [n, o] of [['celular', MOVIL], ['escritorio', ESCRITORIO]]) {
   const p = await pagina(o);
   await p.goto(base, { waitUntil: 'load' }); await esperar(p, 1200);
   const sel = n === 'celular' ? 'nav.tabs a' : 'header.top nav a';
-  for (const [h, v] of [['#catalogo', 'catalogo'], ['#tratados', 'tratados'], ['#inicio', 'sala']]) {
+  for (const [h, v] of [['#indice', 'catalogo'], ['#tratados', 'tratados'], ['#inicio', 'sala']]) {
     const a = await p.$(`${sel}[href="${h}"]`) || await p.$(`${sel}[href="${h === '#inicio' ? '#colecciones' : h}"]`);
     if (!a) { check(`enlace a ${h} en la barra`, n === 'celular' || h === '#inicio', 'falta'); continue }
     await pulsar(p, a); await esperar(p, 700);
@@ -127,7 +127,7 @@ for (const [n, o] of [['celular', MOVIL], ['escritorio', ESCRITORIO]]) {
   grupo('interrupciones · vistas');
   const p = await pagina(MOVIL);
   await p.goto(base, { waitUntil: 'load' }); await esperar(p, 1200);
-  await pulsar(p, 'nav.tabs a[href="#catalogo"]'); await esperar(p, 60);
+  await pulsar(p, 'nav.tabs a[href="#indice"]'); await esperar(p, 60);
   await pulsar(p, 'nav.tabs a[href="#mi-espacio"]'); await esperar(p, 60);
   await pulsar(p, 'nav.tabs a[href="#tratados"]'); await esperar(p, 900);
   const e = await p.evaluate(() => ({ vis: [...document.querySelectorAll('[data-vista]')].filter(s => !s.hidden).map(s => s.dataset.vista), cur: document.querySelector('nav.tabs a[aria-current]')?.getAttribute('href'), nav: document.documentElement.dataset.nav || '', hash: location.hash }));
@@ -182,10 +182,15 @@ for (const [n, o] of [['celular', MOVIL], ['escritorio', ESCRITORIO]]) {
   grupo('casos límite');
   const p = await pagina(MOVIL);
   await p.goto(base + '#catalogo', { waitUntil: 'load' }); await esperar(p, 1200);
+  /* en el celular los filtros del Índice están en una hoja que se abre con «Filtros» (el enlace antiguo #catalogo sigue funcionando) */
+  await pulsar(p, '#ixfb'); await esperar(p, 500);
   await pulsar(p, '#onlyfav'); await esperar(p, 400);
+  await p.keyboard.press('Escape'); await esperar(p, 400);
   check('«Solo favoritos» sin favoritos explica qué hacer', /Aún no tienes favoritos/.test(await p.textContent('#results')));
+  await pulsar(p, '#ixfb'); await esperar(p, 500);
   await pulsar(p, '#onlyfav'); await esperar(p, 300);
   await p.fill('#cq', 'zzqx'); await esperar(p, 500);
+  await pulsar(p, '#ixver'); await esperar(p, 400);
   check('filtro sin resultados lo dice', /Nada coincide/.test(await p.textContent('#results')));
   check('sin resultados no queda una reserva vacía enorme', await p.evaluate(() => document.querySelector('#results').getBoundingClientRect().height < 200));
   await p.context().close();

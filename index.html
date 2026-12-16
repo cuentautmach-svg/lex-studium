@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lex Studium · Biblioteca jurídica del Ecuador</title>
 <meta name="description" content="Biblioteca jurídica digital para estudiantes de Derecho del Ecuador: la Constitución, códigos, leyes y tratados, cada uno con su ficha, sus fechas y su fuente.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2dJpDa8eZKrKB8DLatHqX9DEwLyJQ03Wc+FbCMt6Yus='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uJsStEfAWerNK5QWRdEXw5WHI+/3hKwpsHs0ckr7sfo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <link rel="modulepreload" href="js/biblioteca.js"><link rel="modulepreload" href="js/nucleo/util.js"><link rel="modulepreload" href="js/nucleo/datos.js"><link rel="modulepreload" href="js/nucleo/etiquetas.js">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://cuentautmach-svg.github.io/lex-studium/">
@@ -41,11 +41,11 @@ const barra=t=>document.querySelectorAll('meta[name="theme-color"][media]').forE
 self.lexBarra=barra;
 const t=leer('lexv2.theme');if(t==='light'||t==='dark'){R.dataset.theme=t;barra(t)}
 if(/\/lector(\.html)?$/.test(location.pathname)){const p=leer('lexv2.lectorpref');if(p&&['papel','sepia','noche'].includes(p.tema))R.dataset.lectura=p.tema}
-if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}
- const v={catalogo:'catalogo',tratados:'tratados','mi-espacio':'espacio',lecturas:'espacio',espacio:'espacio'}[h]||(/^e-(lecturas|col|notas|perfil|pref)$/.test(h)?'espacio':'');
+if(R.hasAttribute('data-comp')){let h=location.hash.slice(1).split('?')[0];try{h=decodeURIComponent(h)}catch(e){}
+ const v={catalogo:'catalogo',indice:'catalogo',tratados:'tratados','mi-espacio':'espacio',lecturas:'espacio',espacio:'espacio'}[h]||(/^e-(lecturas|col|notas|perfil|pref)$/.test(h)?'espacio':'');
  if(v)R.dataset.vistaInicial=v}
 })();</script>
-<meta name="claude:search" content="Biblioteca jurídica digital del Ecuador con una estantería iluminada de libros en 3D, portadas editoriales ilustradas por materia, catálogo con vistas de estantería, portadas y lista, sala internacional de tratados con un globo y fichas documentales con cronología. Se parece a una app de lectura o a la sala de una biblioteca universitaria.">
+<meta name="claude:search" content="Biblioteca jurídica digital del Ecuador con una estantería iluminada de libros en 3D, portadas editoriales ilustradas por materia, índice normativo con filtros y expediente de cada norma, sala internacional de tratados con un globo y fichas documentales con cronología. Se parece a una app de lectura o a la sala de una biblioteca universitaria.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -248,11 +248,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @media(hover:hover) and (pointer:fine){.dr:hover{transform:translateY(-3px) scale(1.015);box-shadow:inset 0 1px 0 rgba(255,230,190,.14),0 14px 18px -6px rgba(0,0,0,.6)}}
 .dr[aria-pressed=true]{outline:2px solid #f0d394;outline-offset:2px}
 /* catalogue */
-.tool{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
-.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:3px}
-.seg button{border:0;background:none;border-radius:99px;padding:8px 14px;font-size:14px;display:flex;gap:6px;align-items:center;min-height:38px}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg svg{width:15px;height:15px}
 .fld{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:0 14px;min-height:44px}
 .fld input,.fld select{border:0;background:none;outline:0;padding:9px 0;font-size:16px}
 .fld input{width:190px}
@@ -262,22 +257,138 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:none}
 .chips .chip{flex:none}
 .active{display:flex;align-items:center;gap:10px;margin:-6px 0 16px;font-size:14px;color:var(--mute)}
-.estanteria{background:linear-gradient(180deg,#120e0b,#19130e);border:12px solid #211a13;border-radius:6px;padding-top:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:34px 22px}
 .card{border:0;background:none;padding:0;text-align:left;display:grid;gap:10px;align-content:start}
 .cov{perspective:900px}
 .c3{transition:transform .45s cubic-bezier(.23,1,.32,1),box-shadow .3s;border-radius:2px 5px 5px 2px;box-shadow:0 14px 22px -14px rgba(0,0,0,.7)}
 .card b{font-weight:600;font-size:15px;line-height:1.25}
 .card span{font-size:13px;color:var(--mute)}
-.list{border-top:1px solid var(--line)}
-.lr{display:grid;grid-template-columns:44px minmax(0,1fr) 170px 140px;gap:16px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 4px;text-align:left}
-@media(hover:hover) and (pointer:fine){.lr:hover{background:var(--panel)}}
-.lr b{display:block;font-weight:600}
-.lr small{color:var(--mute);font-size:13px}
-.mm{display:flex;align-items:center;gap:8px;font-size:14px}
-.mm i{width:10px;height:10px;border-radius:50%;background:var(--k);flex:none}
 .empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:18px}
-.more{display:flex;justify-content:center;margin-top:26px}
+/* ---------- Índice normativo: lista editorial (propuesta A) y expediente de cada norma (propuesta B, la ficha ampliada) ----------
+   Una sola lista: en escritorio, columnas con sus etiquetas ocultas a la vista (las leen los lectores de pantalla); en tableta y
+   teléfono, cada fila se apila con sus etiquetas visibles. Nada obliga a desplazarse en horizontal. */
+.ixh{padding-top:clamp(28px,4vw,52px);max-width:900px}
+.ixh h2{font-size:clamp(34px,4.2vw,54px);letter-spacing:-.025em}
+.ixh>p{margin:12px 0 0;color:var(--mute);max-width:64ch;font:400 clamp(17px,1.5vw,19px)/1.45 var(--serif)}
+.ixh .ixalc{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font:400 14px/1.55 var(--sans);max-width:84ch}
+.ixalc b{color:var(--ink);font-weight:600}.ixalc a{color:var(--ink);text-underline-offset:3px}
+.ixbar{display:flex;align-items:center;gap:14px 20px;margin-top:30px;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+.ixfb{display:none;min-height:42px;padding:8px 16px;font-size:15px}.ixfb svg{width:16px;height:16px}.ixfn:not(:empty){font-weight:500;color:var(--acc)}
+.ixcount{margin:0;font:400 19px/1.3 var(--serif);color:var(--mute);font-variant-numeric:lining-nums tabular-nums}.ixcount b{color:var(--ink);font-weight:600}
+.ixord{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.ixord select,.ixf select,.ixf input:not([type=checkbox]){font-size:16px;color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px}
+.ixgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
+.ixrail{display:none}
+.ixf{display:grid;gap:22px;font-size:15px}
+.ixf>label>span,.ixf legend{display:block;font-size:11.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;padding:0}
+.ixf input:not([type=checkbox]),.ixf select{width:100%}
+.ixf fieldset{border:0;margin:0;padding:0;display:grid;gap:2px}
+.ixfechas{grid-template-columns:1fr 1fr;column-gap:10px!important}.ixfechas legend{grid-column:1/-1}
+.ixo{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:36px;cursor:pointer;color:var(--ink);border-radius:8px}
+.ixo input{width:17px;height:17px;margin:0;accent-color:var(--acc)}
+.ixo small{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ixo:has(input:disabled){color:var(--mute);cursor:default}
+.ixf .ixd{gap:8px}
+.ixacc{display:grid;gap:6px;justify-items:start}
+.ixlink{border:0;background:none;padding:6px 0;font-size:14px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.ixsh,.ixver{display:none}
+.ixl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* marca de nivel: el color y la forma (llena, media, vacía) dicen lo mismo, para no depender solo del color */
+.ixd{display:inline-flex;align-items:baseline;gap:7px}
+.ixd::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;translate:0 -1px;box-shadow:inset 0 0 0 1.5px var(--pend)}
+.ixd.ok::before{background:var(--ok);box-shadow:none}
+.ixd.ref::before{background:linear-gradient(90deg,var(--ref) 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px var(--ref)}
+.ixleg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;font-size:13px;color:var(--mute)}
+.ixgrp+.ixgrp{margin-top:56px}
+.ixgrp>h3{display:flex;align-items:baseline;gap:12px;font-size:clamp(24px,2.4vw,30px);padding:22px 0 0}
+.ixgrp>h3 small{font:500 14px var(--sans);color:var(--mute);font-variant-numeric:tabular-nums}
+.ixgrp>p{margin:6px 0 0;color:var(--mute);font-size:14px;max-width:70ch}
+.ixhead{display:none}
+.ixy{margin:0;padding:26px 0 6px;border-bottom:1px solid var(--line);font:italic 400 24px/1 var(--serif);color:var(--gold);font-variant-numeric:lining-nums;letter-spacing:0}
+.ixol{list-style:none;margin:0;padding:0}
+.ixr{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 22px;padding:18px 12px;margin-inline:-12px;border-bottom:1px solid var(--line);border-radius:10px;transition:background-color .18s}
+.ixr:last-child{border-bottom:0}
+.ixn{grid-column:1/-1}
+.ixn a{font:400 clamp(19px,1.6vw,21px)/1.25 var(--serif);color:var(--ink);text-decoration:none;text-wrap:pretty;letter-spacing:-.005em}
+.ixn a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.ixn a:focus-visible{outline:0}.ixr:has(.ixn a:focus-visible){outline:2px solid var(--acc);outline-offset:-2px}
+.ixn small{display:block;margin-top:5px;font-size:13px;color:var(--mute)}
+.ixc{font-size:15px;line-height:1.4;color:var(--ink);font-variant-numeric:tabular-nums}
+.ixc time,.ixc .ixm{color:var(--mute)}
+.ixc .ixm{font-size:13.5px}
+.ixdet b{font-weight:600}.ixdet.cero{color:var(--mute)}
+.ixt{display:flex;flex-wrap:wrap;gap:4px 14px;align-content:start}
+.ixt a{position:relative;z-index:1;font-size:15px;color:var(--acc);text-decoration:none;padding:2px 0}
+.ixr.sel{background:var(--panel)}.ixr.sel .ixn a{color:var(--acc)}
+@media(hover:hover) and (pointer:fine){.ixr:hover{background:var(--panel)}.ixt a:hover{text-decoration:underline;text-underline-offset:3px}.ixlink:hover{text-decoration-color:currentColor}}
+.ixvacio{margin-top:20px;padding:28px 20px}.ixvacio p{margin:0 0 14px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.exp h3,.srch{font-size:21px;margin:30px 0 10px}.exp .dl+h3{margin-top:34px}
+.ixvivo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+/* etiquetas visibles en tableta y teléfono */
+.ixr .ixl{position:static;width:auto;height:auto;clip-path:none;display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px;white-space:normal}
+/* expediente lateral */
+.ixe{display:none}
+.ixe .exph{font-size:28px;line-height:1.12;margin:0 0 6px;text-wrap:balance}
+.ixe .exps{margin:0 0 16px;font-size:13.5px;color:var(--mute)}
+.ixe .dl{grid-template-columns:minmax(0,1fr);border-top:0}
+.ixe .dl dt{padding:12px 0 2px;border:0;font-size:12.5px}
+.ixe .dl dd{padding:0 0 12px}
+.ixe .exp h3{font-size:19px;margin:22px 0 4px}
+.ixe .ladder{margin-top:12px}.ixe .ev{grid-template-columns:78px 14px minmax(0,1fr);gap:10px;padding-bottom:14px;font-size:14px}.ixe .ev time{font-size:13px}
+.ixe .ev .k::before{left:3px}.ixe .ev .k::after{left:7px}
+.ixea{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}.ixea .btn{min-height:40px;padding:8px 14px;font-size:14px}
+.ixe .fav[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ixe0 h3{font-size:22px;margin:0 0 10px}.ixe0 p{color:var(--mute);font-size:14px;margin:0 0 12px}
+/* expediente: también dentro de la ficha */
+.exp .dl dd>small{flex-basis:100%;font-size:13px;color:var(--mute)}
+.ev.det .k::before{background:var(--bg);box-shadow:inset 0 0 0 2px var(--k)}
+.ev.corte .k::before{background:var(--bg);border-radius:2px;box-shadow:inset 0 0 0 1.5px var(--mute)}
+.ev small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.expnota{font-size:13.5px;color:var(--mute);margin:4px 0 0;max-width:70ch}
+.fof{list-style:none;margin:0;padding:0;display:grid;gap:0;border-top:1px solid var(--line)}
+.fof li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.fof li small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.fof a{color:var(--acc);text-decoration:none;white-space:nowrap}
+/* hoja de filtros (tableta y teléfono): un <dialog> fuera de la sección, que no recorta su contención; transiciones reversibles */
+.ixsheet{margin:0;padding:0;border:0;max-width:none;max-height:none;color:var(--ink);background:var(--bg2);overscroll-behavior:contain;
+ transition:translate .34s cubic-bezier(.32,.72,0,1),display .34s allow-discrete,overlay .34s allow-discrete}
+.ixsheet::backdrop{background:rgba(8,9,13,.52);transition:opacity .34s,display .34s allow-discrete,overlay .34s allow-discrete}
+.ixsheet:not([open])::backdrop{opacity:0}
+@starting-style{.ixsheet[open]::backdrop{opacity:0}}
+.ixsheet .ixf{padding:0 22px 0;gap:20px}
+.ixsheet .ixsh{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;background:var(--bg2);padding:18px 0 10px;margin-bottom:-6px;touch-action:none}
+.ixsh h3{font-size:24px}
+.ixx{border-color:var(--line);background:none;color:var(--ink);width:40px;height:40px}.ixx svg{width:18px;height:18px}
+.ixsheet .ixver{display:flex;position:sticky;bottom:0;z-index:2;margin:0 -22px;border-radius:0;min-height:56px;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -1px 0 var(--line)}
+.ixsheet .ixacc{margin-bottom:4px}
+@media(min-width:761px){.ixsheet{inset:0 auto 0 0;width:min(400px,86vw);height:100dvh;overflow:auto;box-shadow:20px 0 60px -20px rgba(0,0,0,.4)}.ixsheet:not([open]){translate:-100% 0}@starting-style{.ixsheet[open]{translate:-100% 0}}}
+@media(max-width:760px){.ixsheet{inset:auto 0 0 0;width:100%;max-height:88dvh;overflow:auto;border-radius:20px 20px 0 0;box-shadow:0 -20px 60px -20px rgba(0,0,0,.45)}.ixsheet:not([open]){translate:0 100%}@starting-style{.ixsheet[open]{translate:0 100%}}
+ .ixsheet .ixsh::before{content:"";position:absolute;left:50%;top:7px;width:38px;height:4px;border-radius:2px;background:var(--line);translate:-50% 0}}
+@media(prefers-reduced-motion:reduce){.ixsheet{transition-property:opacity,display,overlay;translate:0 0!important}.ixsheet:not([open]){opacity:0}@starting-style{.ixsheet[open]{opacity:0}}}
+@media(max-width:1099px){.ixfb{display:inline-flex}.ixord{margin-left:auto}}
+@media(min-width:1100px){
+ .ixgrid{grid-template-columns:216px minmax(0,1fr)}
+ .ixrail{display:block;position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:20px 4px 24px 0}
+ .ixhead{display:grid;grid-template-columns:var(--cols);gap:22px;padding:16px 12px 8px;margin-inline:-12px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+ .ixgrp{--cols:minmax(220px,1.7fr) 1fr 1fr .85fr .7fr}
+ .ixr{grid-template-columns:var(--cols);gap:22px;padding:16px 12px}
+ .ixn{grid-column:auto}
+ .ixr .ixl{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0;white-space:nowrap}
+ .ixt{flex-direction:column}
+}
+@media(min-width:1360px){
+ .ixgrid.conexp{grid-template-columns:200px minmax(0,1fr) 340px;gap:32px}
+ .conexp .ixgrp{--cols:minmax(180px,1.5fr) 1fr 1fr .8fr}
+ .conexp .ixt,.conexp .ixhead>span:last-child{display:none}
+ .conexp .ixe{display:block;position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:20px 2px 30px 28px;border-left:1px solid var(--line)}
+}
+@media(max-width:760px){
+ .ixbar{flex-wrap:wrap;gap:12px}.ixcount{order:3;flex-basis:100%;font-size:18px}.ixord{flex:1;justify-content:flex-end;font-size:0;gap:0}.ixord select{font-size:15px;width:100%;max-width:250px;text-overflow:ellipsis}
+ .ixr{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;padding:18px 0;margin-inline:0;border-radius:0}
+ .ixr.sel,.ixr:hover{background:none}
+ .ixt{grid-column:1/-1}.ixt .ixl{display:none}
+ .ixy{font-size:21px}
+}
 /* international room */
 .intl{background:radial-gradient(70% 60% at 70% 0,rgba(70,110,200,.20),transparent 70%),#080c18;color:#e9ecf5;--mute:#a3aac4;--line:#222a46;--panel:#10162b;--ink:#e9ecf5;--bg:#080c18;--bg2:#10162b}
 .intl-top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;align-items:center;margin-bottom:34px}
@@ -442,8 +553,7 @@ html.tvt::view-transition-new(root){animation:none}
 .nav2{margin-top:14px;justify-content:space-between}
 .acts{grid-template-columns:repeat(2,minmax(0,1fr))}
 .fig{min-height:300px}
-.grid,.tgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}
-.lr{grid-template-columns:40px minmax(0,1fr) auto}.lr .ty{display:none}.lr .mm span{display:none}
+.tgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}
 .fld{flex:1 1 100%}.fld input{width:100%}
 .cab{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}
 .dr{min-height:96px;padding:12px}
@@ -554,7 +664,6 @@ body{padding-bottom:72px}
 .reserva{visibility:hidden}
 html.js:not(.datos) :is(#results,#tgrid){min-height:100svh}
 html.js:not(.datos) #r-espacio .fm{visibility:hidden;min-height:100svh}
-#mchips:empty{min-height:38px}
 .espacio .fbar{position:static;padding-top:10px;backdrop-filter:none}
 .tabs a[aria-current=page]{color:var(--ink);font-weight:600}
 .nav a[aria-current=page]{color:var(--ink);background:var(--panel)}
@@ -620,7 +729,7 @@ button,a,select,label,[role=button]{touch-action:manipulation}
     Lex Studium
   </a>
   <nav class="nav" aria-label="Secciones">
-    <a href="#colecciones">Colecciones</a><a href="#materias">Materias</a><a href="#catalogo">Catálogo</a><a href="#tratados">Sala internacional</a><a href="#comunidad" data-community hidden>Comunidad</a>
+    <a href="#colecciones">Colecciones</a><a href="#materias">Materias</a><a href="#indice">Índice</a><a href="#tratados">Sala internacional</a><a href="#comunidad" data-community hidden>Comunidad</a>
   </nav>
   <a class="me" href="#mi-espacio" id="mebtn" aria-label="Mi espacio"><span class="av" data-av></span></a>
 </header>
@@ -660,29 +769,44 @@ button,a,select,label,[role=button]{touch-action:manipulation}
 
 <section class="band" id="materias" data-vista="sala" style="padding-top:0">
   <div class="in">
-    <div class="sec-h"><div><h2>El fichero de materias</h2><p>Cada cajón abre el catálogo filtrado. El color de su ficha es el de la tela de sus libros.</p></div></div>
+    <div class="sec-h"><div><h2>El fichero de materias</h2><p>Cada cajón abre el índice filtrado por su materia. El color de su ficha es el de la tela de sus libros.</p></div></div>
     <div class="cab" id="cab"></div>
   </div>
 </section>
 
-<section class="band" id="catalogo" data-vista="catalogo" hidden style="padding-top:0">
+<section class="band ix" id="catalogo" data-vista="catalogo" hidden style="padding-top:0">
   <div class="in">
-    <div class="sec-h"><div><h2>Catálogo</h2><p id="ccount"><span class="reserva" aria-hidden="true">00 de 00: 00 de 00 normas nacionales y 00 de 00 tratados en verificación. Fichas: 00 verificadas, 00 necesitan actualización, 00 con información pendiente.</span></p></div></div>
-    <div class="tool">
-      <div class="seg" role="group" aria-label="Vista">
-        <button data-view="grid" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="9"/><rect x="3" y="15" width="7" height="6"/><rect x="14" y="15" width="7" height="6"/></svg>Portadas</button>
-        <button data-view="shelf" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16M9 6v14M14 4v16M18 7l3 13M2 21h20"/></svg>Estante</button>
-        <button data-view="list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg>Lista</button>
-      </div>
-      <label class="fld"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="cq" type="search" placeholder="Filtrar el catálogo" aria-label="Filtrar el catálogo"></label>
-      <label class="fld">Tipo <select id="ctype" aria-label="Tipo de norma"><option value="all">Todos</option><option>Constitución</option><option>Código</option><option>Ley orgánica</option><option>Ley</option><option>Normativa</option><option>Reglamento</option><option>Jurisprudencia</option><option>Tratado multilateral</option><option>Convenio de la OIT</option><option>Convenio de La Haya</option></select></label>
-      <label class="fld">Verificación <select id="cest" aria-label="Estado de verificación"><option value="all">Todas</option><option value="ok">Verificada</option><option value="act">Necesita actualización</option><option value="pend">Información pendiente</option></select></label>
-      <label class="fld">Orden <select id="sort" aria-label="Ordenar"><option value="n">Catálogo</option><option value="t">Título A–Z</option><option value="a">Materia</option></select></label>
-      <button class="chip" id="onlyfav" aria-pressed="false">Solo favoritos</button>
+    <header class="ixh">
+      <h2>Índice normativo</h2>
+      <p>Las normas nacionales y los instrumentos internacionales de la biblioteca: su publicación, su última reforma conocida y las reformas posteriores detectadas, con el nivel de verificación de cada dato y su fuente oficial.</p>
+      <p class="ixalc"><b>Alcance.</b> Las reformas posteriores se detectan en los sumarios del Registro Oficial publicados desde el 1 de enero de 2021. «Detectada» no significa comprobada, y «ninguna detectada» no significa que la norma no tenga reformas. <a href="metodologia.html#verificacion">Cómo verificamos</a></p>
+    </header>
+    <div class="ixbar">
+      <button class="ixfb btn ghost" id="ixfb" type="button" aria-haspopup="dialog" aria-controls="ixsheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros<span class="ixfn" id="ixfn"></span></button>
+      <p class="ixcount" id="ccount"><span class="reserva" aria-hidden="true">00 de 00 documentos</span></p>
+      <label class="ixord">Ordenar <select id="sort"><option value="pub-desc">Publicación, recientes primero</option><option value="pub-asc">Publicación, antiguas primero</option><option value="ult-desc">Última reforma conocida</option><option value="det-desc">Más reformas detectadas</option><option value="titulo">Título, de la A a la Z</option></select></label>
     </div>
-    <div class="chips" id="mchips"></div>
     <div class="active" id="active" hidden></div>
-    <div id="results"></div>
+    <div class="ixgrid" id="ixgrid">
+      <div class="ixrail" id="ixrail">
+        <form class="ixf" id="ixf" role="search" aria-label="Filtros del índice">
+          <div class="ixsh"><h3 id="ixsht">Filtros</h3><button type="button" class="round ixx" id="ixx" aria-label="Cerrar los filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+          <label class="ixq"><span>Buscar</span><input id="cq" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Título, sigla, RO o año"></label>
+          <fieldset class="ixfechas"><legend>Publicada</legend><label><span class="ixl">Desde el año</span><input name="desde" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="desde" autocomplete="off"></label><label><span class="ixl">Hasta el año</span><input name="hasta" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="hasta" autocomplete="off"></label></fieldset>
+          <fieldset data-f="ambito"><legend>Ámbito</legend></fieldset>
+          <fieldset data-f="reformas"><legend>Reformas posteriores</legend></fieldset>
+          <fieldset data-f="nivel"><legend>Verificación</legend></fieldset>
+          <fieldset data-f="texto"><legend>Texto y lista personal</legend></fieldset>
+          <fieldset data-f="tipo"><legend>Tipo</legend></fieldset>
+          <label class="ixmat"><span>Materia</span><select id="cmat" name="materia"><option value="all">Todas las materias</option></select></label>
+          <div class="ixacc"><button type="button" class="ixlink" id="ixcopy">Copiar el enlace de esta consulta</button><button type="button" class="ixlink" id="ixclear">Quitar los filtros</button></div>
+          <button type="button" class="btn ixver" id="ixver">Ver resultados</button>
+        </form>
+      </div>
+      <div class="ixres" id="results"></div>
+      <aside class="ixe" id="ixe" aria-label="Expediente de la norma elegida"></aside>
+    </div>
+    <p class="ixvivo" id="ixvivo" role="status" aria-live="polite"></p>
   </div>
 </section>
 
@@ -777,7 +901,7 @@ button,a,select,label,[role=button]{touch-action:manipulation}
 
 <nav class="tabs" aria-label="Navegación principal">
   <a href="#inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4v16M9 6v14M14 4v16M18 7l3 13"/></svg>Sala</a>
-  <a href="#catalogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="9"/><rect x="3" y="15" width="7" height="6"/><rect x="14" y="15" width="7" height="6"/></svg>Catálogo</a>
+  <a href="#indice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h1M4 12h1M4 18h1" stroke-linecap="round" stroke-width="2.4"/></svg>Índice</a>
   <a href="#tratados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Tratados</a>
   <a href="#comunidad" data-community hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11v8H8l-4 3zM15 9h5v8l-3-2h-6v-2"/></svg>Comunidad</a>
   <a href="#mi-espacio" class="me-t"><span class="av" data-av style="width:24px;height:24px;font-size:11px"></span>Mi espacio</a>
@@ -816,6 +940,8 @@ button,a,select,label,[role=button]{touch-action:manipulation}
     </article>
   </div>
 </section>
+
+<dialog class="ixsheet" id="ixsheet" aria-labelledby="ixsht"></dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

@@ -38,10 +38,10 @@ const tab = h => `nav.tabs a[href="${h}"]`;
   await vigilar(p);
   const barra0 = await p.evaluate(() => document.querySelector('nav.tabs').getBoundingClientRect().top);
 
-  await pulsar(p, tab('#catalogo'));
+  await pulsar(p, tab('#indice'));
   await p.waitForTimeout(700);
   e = await estado(p);
-  check('Catálogo: única vista, construida al abrirla, con su dirección y el foco en su título', e.visibles.join() === 'catalogo' && e.catalogo > 0 && e.hash === '#catalogo' && e.foco === 'catalogo' && e.marcada.join() === '#catalogo', e);
+  check('Catálogo: única vista, construida al abrirla, con su dirección y el foco en su título', e.visibles.join() === 'catalogo' && e.catalogo > 0 && e.hash === '#indice' && e.foco === 'catalogo' && e.marcada.join() === '#indice', e);
   let c = await cambios(p);
   check('hacia una pestaña de la derecha, la vista entra por la derecha', c.length === 1 && c[0].d === 'adelante', c);
   check('durante el cambio, las barras superior e inferior van aparte (quietas)', c.length === 1 && c[0].sup === 'barra-sup' && c[0].inf === 'barra-inf', c);
@@ -53,7 +53,7 @@ const tab = h => `nav.tabs a[href="${h}"]`;
   await p.waitForTimeout(700);
   e = await estado(p);
   check('Tratados se construye al abrirla y empieza arriba', e.visibles.join() === 'tratados' && e.tratados > 0 && e.y === 0, e);
-  await pulsar(p, tab('#catalogo'));
+  await pulsar(p, tab('#indice'));
   await p.waitForTimeout(700);
   e = await estado(p);
   check('al volver al Catálogo, sigue donde se dejó', e.visibles.join() === 'catalogo' && Math.abs(e.y - 900) <= 2, e);
@@ -64,7 +64,7 @@ const tab = h => `nav.tabs a[href="${h}"]`;
   await p.waitForTimeout(700);
   e = await estado(p);
   const nav = await p.evaluate(() => {
-    const t = document.querySelector('nav.tabs'), r = t.getBoundingClientRect(), a = t.querySelector('a[href="#catalogo"]').getBoundingClientRect();
+    const t = document.querySelector('nav.tabs'), r = t.getBoundingClientRect(), a = t.querySelector('a[href="#indice"]').getBoundingClientRect();
     const el = document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2);
     return { fija: getComputedStyle(t).position === 'fixed', abajo: Math.round(innerHeight - r.bottom), libre: !!el && t.contains(el), titulo: document.querySelector('#pname').textContent.length > 0 };
   });
@@ -94,7 +94,7 @@ const tab = h => `nav.tabs a[href="${h}"]`;
   await p.waitForTimeout(1500);
   check('tocar la pestaña activa sube al principio', (await estado(p)).y === 0);
 
-  await pulsar(p, tab('#catalogo'));
+  await pulsar(p, tab('#indice'));
   await p.waitForTimeout(700);
   await p.evaluate(() => scrollTo({ top: 600, behavior: 'instant' }));
   await p.waitForTimeout(300);
@@ -168,7 +168,7 @@ for (const [nombre, opciones, init] of [
   await listo(p);
   await p.waitForTimeout(800);
   await vigilar(p);
-  await pulsar(p, tab('#catalogo'));
+  await pulsar(p, tab('#indice'));
   await p.waitForTimeout(150);
   const e = await estado(p);
   check('el cambio de vista es inmediato y sin deslizamiento', e.visibles.join() === 'catalogo' && (await cambios(p)).length === 0, e);

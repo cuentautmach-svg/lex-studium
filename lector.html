@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lector · Lex Studium</title>
 <meta name="description" content="Lector de normas de Lex Studium: texto por artículos con índice, búsqueda, subrayado, notas y marcadores, y el documento original en PDF.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2dJpDa8eZKrKB8DLatHqX9DEwLyJQ03Wc+FbCMt6Yus='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uJsStEfAWerNK5QWRdEXw5WHI+/3hKwpsHs0ckr7sfo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <link rel="modulepreload" href="js/lector.js"><link rel="modulepreload" href="js/nucleo/util.js"><link rel="modulepreload" href="js/nucleo/etiquetas.js">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
@@ -25,8 +25,8 @@ const barra=t=>document.querySelectorAll('meta[name="theme-color"][media]').forE
 self.lexBarra=barra;
 const t=leer('lexv2.theme');if(t==='light'||t==='dark'){R.dataset.theme=t;barra(t)}
 if(/\/lector(\.html)?$/.test(location.pathname)){const p=leer('lexv2.lectorpref');if(p&&['papel','sepia','noche'].includes(p.tema))R.dataset.lectura=p.tema}
-if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}
- const v={catalogo:'catalogo',tratados:'tratados','mi-espacio':'espacio',lecturas:'espacio',espacio:'espacio'}[h]||(/^e-(lecturas|col|notas|perfil|pref)$/.test(h)?'espacio':'');
+if(R.hasAttribute('data-comp')){let h=location.hash.slice(1).split('?')[0];try{h=decodeURIComponent(h)}catch(e){}
+ const v={catalogo:'catalogo',indice:'catalogo',tratados:'tratados','mi-espacio':'espacio',lecturas:'espacio',espacio:'espacio'}[h]||(/^e-(lecturas|col|notas|perfil|pref)$/.test(h)?'espacio':'');
  if(v)R.dataset.vistaInicial=v}
 })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">

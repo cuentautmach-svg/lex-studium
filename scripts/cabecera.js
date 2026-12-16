@@ -9,7 +9,7 @@
    - el tema elegido en Mi espacio › Preferencias (lexv2.theme: light, dark o, si falta, el del sistema) y el color de la barra
      del navegador a juego, para que no destelle el tema equivocado;
    - en el lector, el tema de lectura (papel, sepia, noche);
-   - en la biblioteca, la vista que pide la dirección (#catalogo, #tratados, #mi-espacio): se muestra desde la primera pintura
+   - en la biblioteca, la vista que pide la dirección (#indice o #catalogo, #tratados, #mi-espacio; sin la consulta que sigue a «?»): se muestra desde la primera pintura
      en lugar de enseñar antes la Sala; js/biblioteca.js retira la marca al tomar el control;
    - la clase js en <html>, que usan las reservas de espacio mientras llegan los datos. */
 // --- código incrustado ---
@@ -23,7 +23,7 @@ const barra=t=>document.querySelectorAll('meta[name="theme-color"][media]').forE
 self.lexBarra=barra;
 const t=leer('lexv2.theme');if(t==='light'||t==='dark'){R.dataset.theme=t;barra(t)}
 if(/\/lector(\.html)?$/.test(location.pathname)){const p=leer('lexv2.lectorpref');if(p&&['papel','sepia','noche'].includes(p.tema))R.dataset.lectura=p.tema}
-if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}
- const v={catalogo:'catalogo',tratados:'tratados','mi-espacio':'espacio',lecturas:'espacio',espacio:'espacio'}[h]||(/^e-(lecturas|col|notas|perfil|pref)$/.test(h)?'espacio':'');
+if(R.hasAttribute('data-comp')){let h=location.hash.slice(1).split('?')[0];try{h=decodeURIComponent(h)}catch(e){}
+ const v={catalogo:'catalogo',indice:'catalogo',tratados:'tratados','mi-espacio':'espacio',lecturas:'espacio',espacio:'espacio'}[h]||(/^e-(lecturas|col|notas|perfil|pref)$/.test(h)?'espacio':'');
  if(v)R.dataset.vistaInicial=v}
 })();

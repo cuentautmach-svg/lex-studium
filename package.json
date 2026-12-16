@@ -15,7 +15,8 @@
     "test:compilaciones": "node scripts/compilacion/verificar.mjs",
     "build:catalog": "node scripts/extract-catalog.mjs",
     "test:cabecera": "node scripts/cabecera.mjs --comprobar",
-    "test:usuario": "node scripts/pruebas-usuario.mjs"
+    "test:usuario": "node scripts/pruebas-usuario.mjs",
+    "test:indice": "node scripts/pruebas-indice.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

@@ -79,7 +79,7 @@ const visibleTab = async (p, h) => { for (const el of await p.$$(tab(h))) if (aw
   await p.evaluate(() => { window.__globo = 0; });
   await p.waitForTimeout(1000);
   check('se detiene al desplazarse fuera del globo', (await anim(p)) === '0' && (await p.evaluate(() => window.__globo)) === 0, await p.evaluate(() => window.__globo));
-  await pulsar(p, await visibleTab(p, '#catalogo'));
+  await pulsar(p, await visibleTab(p, '#indice'));
   await p.waitForTimeout(600);
   await p.evaluate(() => { window.__globo = 0; });
   await p.waitForTimeout(1000);
@@ -88,7 +88,7 @@ const visibleTab = async (p, h) => { for (const el of await p.$$(tab(h))) if (aw
   await pulsar(p, await visibleTab(p, '#tratados'));
   await p.waitForTimeout(400);
   await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  await pulsar(p, await visibleTab(p, '#catalogo'));
+  await pulsar(p, await visibleTab(p, '#indice'));
   await p.waitForTimeout(500);
   await pulsar(p, await visibleTab(p, '#tratados'));
   await p.waitForTimeout(200);
