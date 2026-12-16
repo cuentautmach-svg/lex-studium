@@ -439,3 +439,7 @@ select.control {
   .lex-record { display: block !important; position: static; max-height: none; }
   .lex-record-body { border: 0; box-shadow: none; padding: 0; }
 }
+
+/* La lista se rellena cuando llega library-view.js, después de la primera pintura: mientras tanto guarda su sitio
+   para que el pie y «Ver más normas» no aparezcan arriba y salten después (sin reserva si un filtro la deja vacía). */
+#catalog:not(.no-results) #lawGrid:empty { min-height: 100svh; }

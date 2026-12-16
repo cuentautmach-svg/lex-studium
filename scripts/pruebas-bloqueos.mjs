@@ -35,9 +35,14 @@ for (const [nombre, opciones] of [['celular', MOVIL], ['escritorio', ESCRITORIO]
   check('al devolverlo, nada de la página queda inerte', !e.escenario && e.vuelos === 0 && e.inertes.length === 0, e);
   check('el foco vuelve al lomo del libro', await p.evaluate(() => document.activeElement?.classList.contains('sp')));
   const tema = e.tema;
-  await pulsar(p, '#theme');
-  await p.waitForTimeout(600);
-  check('la página sigue respondiendo (botón de tema)', (await estadoPortada(p)).tema !== tema);
+  /* el tema se elige en Mi espacio › Preferencias (ya no hay botón en la barra superior) */
+  await p.evaluate(() => { location.hash = '#mi-espacio'; });
+  await p.waitForTimeout(700);
+  await pulsar(p, `#pth button[data-v="${tema === 'dark' ? 'light' : 'dark'}"]`);
+  await p.waitForTimeout(800);
+  check('la página sigue respondiendo (tema desde Mi espacio › Preferencias)', (await estadoPortada(p)).tema !== tema);
+  await p.evaluate(() => { location.hash = '#catalogo'; });
+  await p.waitForTimeout(700);
 
   await p.evaluate(() => { location.hash = '#inicio'; });
   await p.waitForTimeout(700);

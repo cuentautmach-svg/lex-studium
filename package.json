@@ -13,7 +13,9 @@
     "test:vistas": "node scripts/pruebas-vistas.mjs",
     "test:globo": "node scripts/pruebas-globo.mjs",
     "test:compilaciones": "node scripts/compilacion/verificar.mjs",
-    "build:catalog": "node scripts/extract-catalog.mjs"
+    "build:catalog": "node scripts/extract-catalog.mjs",
+    "test:cabecera": "node scripts/cabecera.mjs --comprobar",
+    "test:usuario": "node scripts/pruebas-usuario.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

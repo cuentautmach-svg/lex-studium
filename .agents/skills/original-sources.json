@@ -1,6 +1,6 @@
 {
   "mode": "manual-original-guidance-no-runtime",
-  "checkedAt": "2026-11-09",
+  "checkedAt": "2026-12-16",
   "files": [
     {
       "repository": "pbakaus/impeccable",
@@ -102,17 +102,183 @@
     },
     {
       "repository": "emilkowalski/skills",
+      "source": "skills/animate/RECIPES.md",
+      "path": ".agents/skills/animate/RECIPES.md",
+      "git_blob_sha": "20bc376c15b16541b1e45c94b60b23d73ab59656",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/animate/SKILL.md",
+      "path": ".agents/skills/animate/SKILL.md",
+      "git_blob_sha": "79647a4431bb2e8eadc34be91568fd895755374f",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/animation-performance/SKILL.md",
+      "path": ".agents/skills/animation-performance/SKILL.md",
+      "git_blob_sha": "98fa68a0e2b0066247109bb2de42773ffbe686fc",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/break-ui/CATALOG.md",
+      "path": ".agents/skills/break-ui/CATALOG.md",
+      "git_blob_sha": "40e348ba2c469cb8e36768223e4b1c0dd135e4fd",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/break-ui/SKILL.md",
+      "path": ".agents/skills/break-ui/SKILL.md",
+      "git_blob_sha": "71b60826b42f34d7d07901649da04c8569d73f17",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/choreograph/RECIPES.md",
+      "path": ".agents/skills/choreograph/RECIPES.md",
+      "git_blob_sha": "35461d735091b12a97a52e7669df5c425b825e7f",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/choreograph/SKILL.md",
+      "path": ".agents/skills/choreograph/SKILL.md",
+      "git_blob_sha": "7035e18a6dd8c766a97a09ef6809ed2749014b9a",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
       "source": "skills/emil-design-eng/SKILL.md",
       "path": ".agents/skills/emil-design-eng/SKILL.md",
-      "git_blob_sha": "dc063c2a861922c1c9f2412b824b0862746304f5",
-      "commit": "5206a950b715e0cabe7043ea0b2304332b91494e"
+      "git_blob_sha": "72bc823051dfdb7905adfa94a257c23bd21bdd95",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/fix-layout-shift/CATALOG.md",
+      "path": ".agents/skills/fix-layout-shift/CATALOG.md",
+      "git_blob_sha": "e47a90ddf0a61e378ca5b9e11117b65ef3963fa5",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/fix-layout-shift/SKILL.md",
+      "path": ".agents/skills/fix-layout-shift/SKILL.md",
+      "git_blob_sha": "dba7b740ad1e2049343ea1d0cfcd6e9bfd2b2a2f",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/gestures/SKILL.md",
+      "path": ".agents/skills/gestures/SKILL.md",
+      "git_blob_sha": "07181ab84e125aa111a8fb12b5771edd3f71ef06",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/improve-animations/AUDIT.md",
+      "path": ".agents/skills/improve-animations/AUDIT.md",
+      "git_blob_sha": "bde2a512b062ca768c01a6b18fc65a42c531bb15",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/improve-animations/PLAN-TEMPLATE.md",
+      "path": ".agents/skills/improve-animations/PLAN-TEMPLATE.md",
+      "git_blob_sha": "53fb58d5f17b3a5505a0110942a883db65c87ec3",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/improve-animations/SKILL.md",
+      "path": ".agents/skills/improve-animations/SKILL.md",
+      "git_blob_sha": "6df7877bf2f56c9533a8dfaa4a2d75a0f49004ff",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/interrupt-ui/SKILL.md",
+      "path": ".agents/skills/interrupt-ui/SKILL.md",
+      "git_blob_sha": "73f66c569ad8f1ff52940cbba3cdfac103f4d318",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/mobile-native/SKILL.md",
+      "path": ".agents/skills/mobile-native/SKILL.md",
+      "git_blob_sha": "2a4216bbd83784e928ebb646ba88deeec3c7cbfa",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/review-animations/SKILL.md",
+      "path": ".agents/skills/review-animations/SKILL.md",
+      "git_blob_sha": "58d6c2da30397d12ea3220acc7183765492a4b58",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "skills/review-animations/STANDARDS.md",
+      "path": ".agents/skills/review-animations/STANDARDS.md",
+      "git_blob_sha": "065db58d4331a93c8efe4ea4e9b5f62b599527dc",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
     },
     {
       "repository": "emilkowalski/skills",
       "source": "LICENSE",
       "path": ".agents/skills/emil-design-eng/LICENSE",
       "git_blob_sha": "57b46f1fd11dc62351ea548104a88aa3f659c11b",
-      "commit": "5206a950b715e0cabe7043ea0b2304332b91494e"
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "source": "LICENSE",
+      "path": ".agents/skills/EMIL-KOWALSKI-LICENSE.txt",
+      "git_blob_sha": "57b46f1fd11dc62351ea548104a88aa3f659c11b",
+      "commit": "26190d575e94a9d5842012a141438fa64ae6ae7b",
+      "license": "MIT",
+      "checkedAt": "2026-12-16"
     }
   ]
 }

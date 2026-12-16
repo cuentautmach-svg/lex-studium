@@ -30,6 +30,8 @@ npm run test:lex       # suite completa; levanta su propio servidor
 npm run test:bloqueos  # estante y lector (Original ↔ Texto) en celular y escritorio
 npm run test:vistas    # vistas independientes, transiciones, posición y movimiento reducido
 npm run test:globo     # globo de la Sala internacional: carga bajo demanda, animación, pausa y movimiento reducido
+npm run test:cabecera  # el script de cabecera de las tres páginas coincide con scripts/cabecera.js y su huella CSP
+npm run test:usuario   # recorrido de usuario: navegación, búsqueda, estantes, favoritos, apariencia, interrupciones, lector, casos límite y táctil
 ```
 
 `test:lex` usa `CHROMIUM_PATH` si está definido; si no, busca Edge, Chrome o `/usr/bin/chromium`. `CHROMIUM_ARGS` añade argumentos al navegador. `test:bloqueos`, `test:vistas` y `test:globo` aceptan `LEX_URL` para probar el sitio publicado (por ejemplo `LEX_URL=https://cuentautmach-svg.github.io/lex-studium/`). Si no hay navegador: `npx playwright install chromium`. Guarda el informe en `docs/lex/informe.json` y las capturas en `docs/lex/capturas/`.
@@ -66,9 +68,12 @@ Módulos ES servidos tal cual, sin compilación ni dependencias:
 | `js/lector.js` | Lector de texto: pintado por bloques, índice, búsqueda, subrayados, notas, marcadores |
 | `js/lector/original.js` | Vista «Original» con PDF.js; se carga solo al abrirla |
 | `js/vendor/pdfjs/` | PDF.js 4.10.38 sin modificar |
+| `scripts/cabecera.js` | Script de cabecera incrustado en `index.html`, `lector.html` y `metodologia.html` (tema elegido, color de la barra del navegador, tema de lectura y vista pedida por la dirección, antes de la primera pintura). La CSP lo autoriza por su huella SHA-256: se edita aquí y `node scripts/cabecera.mjs` copia el código y actualiza la huella |
 
 - **Añadir una norma al lector:** su texto en `biblioteca/textos/<id>.json` (scripts en `scripts/lector/`), el PDF oficial en `biblioteca/originales/<id>.pdf` y una entrada en `biblioteca/textos/indice.json`. No hace falta tocar el código.
 - **Añadir una herramienta** (simulador, jurisprudencia, anotaciones): importa de `js/nucleo/` lo que necesite y guarda sus datos con `store` bajo el prefijo `lexv2.`. Para que Mi espacio los exporte e importe, se añade su validador en `clean` (`datos.js`); una clave sin validador no se importa.
+- **Apariencia:** claro, oscuro o el del sistema se elige en Mi espacio › Preferencias (`lexv2.theme`; sin valor = sistema). No hay botón de tema en la barra superior.
+- **Estabilidad visual:** lo que llega con los datos reserva su sitio antes (estantes, contador, filtros, resultados) y el texto del lector aparece ya colocado; mediciones en `docs/rendimiento/estabilidad-visual.md`.
 - **Rendimiento:** solo se anima `transform` y `opacity`; el lector y la portada no construyen de golpe lo que no se ve; PDF.js pinta una página a la vez y cede el turno entre tramos.
 
 ## Página principal

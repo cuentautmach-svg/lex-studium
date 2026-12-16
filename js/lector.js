@@ -43,8 +43,10 @@ aplicar();
 
 /* ---------- datos ---------- */
 let D,PARTES=[],ARTS=[],BY={},HEAD={},HS={},IDX={},ORIG='';
-(valido?fetch(ED?`biblioteca/compilaciones/${id}/texto.json`:`biblioteca/textos/${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}):Promise.reject())
- .then(init).catch(e=>{if(D)throw e;fail('Esta norma todavía no tiene su texto en el lector. Puedes abrir el documento original desde su ficha.')});
+/* la verificación (estado de vigencia) se pide a la vez que el texto y se pinta con él: si llegara después, empujaría el texto hacia abajo */
+const VER=valido?fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null):null;
+(valido?Promise.all([fetch(ED?`biblioteca/compilaciones/${id}/texto.json`:`biblioteca/textos/${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}),VER]):Promise.reject())
+ .then(([d,v])=>init(d,v)).catch(e=>{if(D)throw e;fail('Esta norma todavía no tiene su texto en el lector. Puedes abrir el documento original desde su ficha.')});
 
 function fail(m){$('#tit').textContent='Texto no disponible';$('#texto').innerHTML=`<p class="msg">${esc(m)} <a href="./">Volver a la biblioteca</a>.</p>`;$('#toc').hidden=true;$('.bar').hidden=true;$('#prog').hidden=true;listo()}
 function listo(){requestAnimationFrame(()=>root.classList.add('listo'))}
@@ -53,7 +55,7 @@ function listo(){requestAnimationFrame(()=>root.classList.add('listo'))}
 const may=s=>s&&s===s.toUpperCase()&&/[A-ZÁÉÍÓÚÑ]{3}/.test(s);
 const nombreH=p=>p.nombre?(may(p.nombre)?`<span class="may">${esc(p.nombre.toLowerCase())}</span>`:esc(p.nombre)):'';
 
-function init(d){
+function init(d,ver){
  D=d;PARTES=d.partes;ARTS=PARTES.filter(p=>p.tipo==='art');ARTS.forEach((p,i)=>{BY[p.id]=p;IDX[p.id]=i});
  ORIG=d.fuente.original||'';
  document.title=`${d.titulo} · ${f0(d)?'Compilación no oficial':'Lector'} · Lex Studium`;
@@ -63,7 +65,7 @@ function init(d){
  if(f.tipo==='compilacion')compilacion(d);else $('#src').innerHTML=`Fuente del texto: ${esc(f.editor)} (<a href="${esc(f.documento)}" target="_blank" rel="noopener">documento en el portal oficial</a>). ${esc(f.publicacion)}. ${esc(f.corte)}.${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver el original página a página</a>.`:''}`;
  if(f.aviso&&f.tipo!=='compilacion'){$('#aviso').innerHTML=`<b>Texto no actualizado.</b> ${esc(f.aviso)}`;$('#aviso').hidden=false}
  if(ORIG)$('#pDesc').href=ORIG;else $('#vorig').hidden=true;
- indexar();render(BLK[decodeURIComponent(location.hash.slice(1))]||0);toc();favInit();estado();watch();prog();
+ indexar();render(BLK[decodeURIComponent(location.hash.slice(1))]||0);toc();favInit();estado(ver);watch();prog();
  if(new URLSearchParams(location.search).get('vista')==='original'&&ORIG)setVista('original',true);else restore();
  listo();resto();
 }
@@ -96,14 +98,12 @@ function lexHTML(p){const d=p.d;if(!d||!D.compilacion)return '';const ds=D.compi
  return n.filter(Boolean).length?`<p class="nota lx"><b>Lex Studium</b> ${esc(n.filter(Boolean).join(' '))}</p>`:''}
 
 /* estado de vigencia: lo que la verificación de la biblioteca sabe de la norma, con su nivel de comprobación */
-function estado(){
- fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).then(v=>{
-  const n=v&&(v.normas||[]).find(x=>x.id===id);if(!n)return;const u=n.ultima_reforma_conocida||{},niv={ok:'revisado',ref:'referencia por cotejar',pend:'pendiente de verificación'};
+function estado(v){
+ const n=v&&(v.normas||[]).find(x=>x.id===id);if(!n)return;const u=n.ultima_reforma_conocida||{},niv={ok:'revisado',ref:'referencia por cotejar',pend:'pendiente de verificación'};
   let h=u.registro&&u.fecha?`Última reforma conocida por la biblioteca: ${esc(u.registro)}, ${fechaES(u.fecha)} (${niv[u.estado]||niv.pend}${u.segun?`; según ${esc(u.segun)}`:''}).`:'Última reforma: pendiente de verificación.';
   const rp=(n.reformas_posteriores_detectadas||[]).filter(r=>r.fecha&&r.edicion);
   if(rp.length)h+=` Reformas detectadas en el Registro Oficial: ${rp.map(r=>`${esc(r.edicion)} (${fechaES(r.fecha)})`).join('; ')}.`;
   $('#estado').innerHTML=h+` <a href="./#ficha-${id}">Estado completo en la ficha</a>.`;$('#estado').hidden=false;
- }).catch(()=>{});
 }
 
 /* ---------- datos personales del lector ---------- */

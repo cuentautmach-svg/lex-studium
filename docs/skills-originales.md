@@ -39,3 +39,41 @@ Se comprobó que no existe un directorio nuevo `scripts/` en la copia Impeccable
 | Emil `emil-design-eng` | Priorizar `transform` y `opacity`, delimitar hover con `@media (hover:hover) and (pointer:fine)`, respetar movimiento reducido y usar transiciones interrumpibles. |
 
 Las indicaciones del usuario prevalecen sobre ejemplos estéticos o procedimientos generales de las skills. Su solicitud ya identifica audiencia, función y límites, por lo que no se requieren preguntas adicionales sobre paletas o estilos. Los resultados de la implementación y sus pruebas se documentan por separado; este archivo acredita únicamente procedencia, revisión y modo de uso de las instrucciones.
+
+## Revisión del 16 de diciembre de 2026: instaladas, usadas y pendientes
+
+Se distinguió entre tener una skill en el proyecto y haberla aplicado. «Aplicada» significa que su `SKILL.md` (y sus referencias) se leyó en la sesión y que sus reglas guiaron un cambio o una prueba concreta; lo que solo se puede inferir de commits antiguos se indica como tal.
+
+### Procedencia comprobada
+
+| Proyecto | Propietario y licencia | Versión fijada |
+| --- | --- | --- |
+| [emilkowalski/skills](https://github.com/emilkowalski/skills) | Emil Kowalski, MIT | Commit `26190d575e94a9d5842012a141438fa64ae6ae7b` (16-12-2026) |
+| [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | Leonxlnx, MIT | Commit `952435f` (revisado, **no instalado**) |
+| [anthropics/skills](https://github.com/anthropics/skills) (`frontend-design`, `webapp-testing`) | Anthropic, Apache-2.0 | Commit `c82f95b` (revisado; `frontend-design` ya está disponible en el entorno de Claude, no se copia al proyecto) |
+| [obra/superpowers](https://github.com/obra/superpowers) | Jesse Vincent, MIT | Commit `522986d` (revisado; método de trabajo, no se copia al proyecto) |
+
+Las copias se hicieron con `git show <commit>:<ruta>` desde clones de solo lectura y se comprobó que el SHA del blob de cada archivo instalado coincide con el del repositorio original. `original-sources.json` registra ahora 34 archivos (14 de Impeccable sin cambios y 20 de Emil Kowalski, incluidas dos copias de su licencia MIT); los 34 coinciden con su blob original. Se corrigió una omisión anterior: `animation-performance` y `mobile-native` se habían añadido en el commit `d6d4771` (12-12-2026) sin entrada en el manifiesto; ahora la tienen, ya en la versión fijada. `emil-design-eng` pasa del commit `5206a95` (blob `dc063c2`) al `26190d5` (blob `72bc823`). Ninguna de estas skills ejecuta código ni instala hooks: son instrucciones en Markdown, y no se publican en GitHub Pages (Jekyll excluye las carpetas que empiezan por punto).
+
+### Estado por skill
+
+| Skill | En el proyecto | Aplicada en esta revisión | Dónde |
+| --- | --- | --- | --- |
+| Impeccable | Sí (copia parcial, `613fbf8`) | Sí: `reference/audit.md` (auditoría por dimensiones) | Orden de la auditoría: rendimiento, estabilidad, accesibilidad, temas, responsive |
+| `emil-design-eng` | Sí | Sí | Criterio de qué merece movimiento; hover limitado a puntero fino (se encontraron 21 reglas sin limitar) |
+| `fix-layout-shift` (+ `CATALOG.md`) | Sí (nueva) | Sí, completa | Arnés CLS (Slow 4G, caché desactivada, 390 px táctil con CPU ×4 y 1440 px); causas y correcciones en `docs/rendimiento/estabilidad-visual.md` |
+| `animation-performance` | Sí (actualizada) | Sí | Medición de CPU en reposo, capas y fotogramas por vista; el globo ya se detiene fuera de vista: no se tocó |
+| `mobile-native` | Sí (actualizada) | Sí | Color de la barra del navegador según el tema elegido, sin inflado de letra al girar, sin zoom por doble toque en controles, hover pegado tras tocar |
+| `gestures` | Sí (nueva) | Sí (lista táctil) | Objetivos táctiles ≥ 44 px, `touch-action`, hover limitado; el proyecto no tiene arrastres propios que ajustar |
+| `interrupt-ui` | Sí (nueva) | Sí | Pruebas de interrupción. Encontró que un toque durante una transición de vista o del círculo del tema se perdía (el navegador lo dirige a `<html>`): ahora termina la transición y llega al control tocado, y gana siempre la última elección |
+| `break-ui` (+ `CATALOG.md`) | Sí (nueva) | Sí | Estados vacíos (sin favoritos, búsqueda sin resultados), catálogo que no carga, nombre e institución largos reales a 360 px, norma inexistente en el lector. Encontró botones ocultos que se seguían mostrando en el lector («Quitar» en el menú de subrayado, «Guardar en favoritos» durante la carga) |
+| `review-animations` (+ `STANDARDS.md`) | Sí (nueva) | Sí | Revisión de duraciones, curvas, interrupción y movimiento reducido del cambio de tema y de las vistas |
+| `improve-animations` | Sí (nueva) | Parcial: reglas y `AUDIT.md` | Se usó su criterio de no añadir movimiento sin motivo; no se reescribió ninguna animación |
+| `choreograph` | Sí (nueva) | Parcial | Secuencia de la entrada de vistas y del cambio de tema (una sola transición por acción) |
+| `animate` | Sí (nueva) | Consultada | No se añadió ninguna animación nueva: no hacía falta |
+| Taste Skill (`design-taste-frontend`) | **No** | Revisada, no aplicada | Es un kit para webs de marketing (héroes animados, elevaciones al pasar el ratón, scripts Node de comprobación). Choca con el modo de lectura de Lex Studium y con la instrucción de conservar el diseño; instalarla no aportaría nada verificable |
+| `frontend-design` (Anthropic) | No (disponible en el entorno) | Sí, para las propuestas del Catálogo | Dirección visual coherente con la identidad existente, sin plantillas genéricas |
+| Superpowers (`systematic-debugging`, `verification-before-completion`) | No | Sí, como método | Ninguna corrección sin causa medida; ninguna afirmación sin una medición nueva |
+| `animate-expo`, `apple-design`, `write-swift`, `ask-sonner`, `pick-ui-library`… | No | No aplican | Swift, Expo/React Native o librerías ajenas a esta web estática |
+
+Sobre sesiones anteriores: el commit `d6d4771` declara un pulido «con Impeccable, Emil Kowalski y Taste Skill», pero Taste nunca estuvo en el proyecto y no queda registro de qué reglas suyas se usaron; en esta sesión, antes de hoy, solo consta la lectura de `impeccable/SKILL.md`. La optimización de animaciones del 15-12-2026 (`docs/rendimiento/animaciones.md`) sigue principios que coinciden con `animation-performance`, pero no consta la lectura del archivo.

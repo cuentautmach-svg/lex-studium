@@ -241,7 +241,6 @@ if(COMP==='actual')delete document.documentElement.dataset.comp;else document.do
 function shelfRow(list,label,start){return `<div class="row"><div class="shelf" role="group" aria-label="Estante: ${esc(label)}" aria-describedby="shelfhint">${list.map((d,i)=>spine(d,start+i)).join('')}<span class="end" aria-hidden="true"></span></div><div class="glow"></div><div class="board"><span class="plate">${esc(label)}</span></div></div>`}
 function renderHall(){
  const mode=innerWidth>=1100?'wide':innerWidth>=761?'mid':'phone';if(mode===layoutMode)return;layoutMode=mode;
- const desk=$('.desk');if(COMP==='cartela'&&mode==='wide'){if(desk.parentElement!==$('#inicio'))$('#inicio').insertBefore(desk,$('#case'))}else if(desk.parentElement!==$('#case'))$('#case').insertBefore(desk,$('#bayR'));
  const order=Object.keys(AREA);const nat=ALL.filter(d=>d.n).sort((a,b)=>order.indexOf(a.area)-order.indexOf(b.area)||a.n-b.n),tr=ALL.filter(d=>d.org);
  const lab=g=>{const a=[...new Set(g.map(d=>d.area))];return a.length>1?a[0]+' — '+a[a.length-1]:a[0]};
  if(mode==='wide'){const per=Math.ceil(nat.length/5),sh=[0,1,2,3,4].map(i=>nat.slice(i*per,(i+1)*per));
@@ -382,13 +381,22 @@ $('#ctype').addEventListener('change',e=>{S.type=e.target.value;S.limit=24;catal
 $('#sort').addEventListener('change',e=>{S.sort=e.target.value;catalogo()});
 $('#cest').addEventListener('change',e=>{S.est=e.target.value;S.limit=24;catalogo()});
 $('#onlyfav').addEventListener('click',()=>{S.fav=!S.fav;catalogo()});
-const swap=fn=>{if(document.startViewTransition&&!reduce)document.startViewTransition(fn);else fn()};
+/* Mientras dura una transición de vista, el navegador dirige todos los toques a <html> (así lo define la especificación) y se
+   perdían: una segunda pestaña tocada enseguida o un cambio de opinión a mitad del círculo del tema. Ahora el toque termina la
+   transición en el acto y se entrega al control que hay debajo; si entretanto llega un toque más nuevo, gana el más nuevo. */
+let vtActiva=null,repTok=0;
+function transicion(fn){const vt=document.startViewTransition(fn);vtActiva=vt;vt.finished.finally(()=>{if(vtActiva===vt)vtActiva=null});return vt}
+document.addEventListener('click',e=>{
+ if(!vtActiva||e.target!==document.documentElement){if(e.isTrusted)repTok++;return}
+ e.preventDefault();e.stopPropagation();const x=e.clientX,y=e.clientY,t=++repTok,vt=vtActiva;vt.skipTransition();
+ vt.finished.finally(()=>requestAnimationFrame(()=>{if(t!==repTok)return;const c=document.elementFromPoint(x,y)?.closest('a[href],button,[role=button],label,input,select,textarea');
+  if(c&&!c.disabled){if(c.matches('input,select,textarea'))c.focus();else c.click()}}))},true);
+const swap=fn=>{if(document.startViewTransition&&!reduce)transicion(fn);else fn()};
 
 /* ---------- international room ---------- */
-const ACTS=[['Firma','#8d90a0','Autentica el texto y expresa la intención de obligarse más adelante. Por sí sola no obliga.'],['Ratificación','#4f8cff','Consentimiento definitivo de un Estado que firmó antes. En Ecuador exige control constitucional y, según el caso, aprobación de la Asamblea.'],['Adhesión','#4fc3d8','Consentimiento de un Estado que no firmó. Tiene el mismo efecto que la ratificación.'],['Aceptación o aprobación','#9b7bff','Otras formas de consentimiento previstas por algunos instrumentos.'],['Depósito','#e6c57a','Entrega del instrumento al depositario. Suele fijar desde cuándo cuenta el plazo de vigor.'],['Entrada en vigor','#56c98a','Fecha en que el tratado obliga a Ecuador, según sus cláusulas finales.'],['Reservas y declaraciones','#ff9f6b','Excluyen o precisan efectos de ciertas disposiciones para Ecuador.'],['Denuncia','#ff6b6b','Retiro del Estado del tratado, con los efectos que el propio tratado prevé.']];
+/* las definiciones de los actos (firma, ratificación…) están en index.html: son fijas y así se ven desde la primera pintura */
 let T={org:'all',sub:'all',sit:'all'};
-function renderTreatyUI(){$('#actsdef').innerHTML=ACTS.map(([n,c,t])=>`<div class="act" style="--k:${c}"><b><i></i>${n}</b><p>${t}</p></div>`).join('');
- const orgs=['all',...new Set(TRE.map(t=>t.org))];$('#orgs').innerHTML=orgs.map(o=>`<button class="chip" data-org="${o}" aria-pressed="${o===T.org}" style="--k:${ORGC[o]||'#888'}">${o==='all'?'Todos los organismos':`<i></i>${esc(o)}`}</button>`).join('');
+function renderTreatyUI(){const orgs=['all',...new Set(TRE.map(t=>t.org))];$('#orgs').innerHTML=orgs.map(o=>`<button class="chip" data-org="${o}" aria-pressed="${o===T.org}" style="--k:${ORGC[o]||'#888'}">${o==='all'?'Todos los organismos':`<i></i>${esc(o)}`}</button>`).join('');
  $('#tmat').innerHTML='<option value="all">Todas</option>'+[...new Set(TRE.map(t=>t.sub))].map(s=>`<option>${esc(s)}</option>`).join('');
  const n=ALL.filter(d=>d.org).length;$('#tsit').innerHTML=`<option value="all">Todas</option><option value="pend">Pendiente de verificación (${n})</option><option value="rat" disabled>Ratificado o adherido (0 verificados)</option><option value="firm" disabled>Firmado sin ratificar (0 verificados)</option><option value="den" disabled>Denunciado (0 verificados)</option>`}
 function renderTreaties(){$$('#orgs .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.org===T.org));
@@ -549,7 +557,7 @@ function marcarNav(v){const h=HASH_VISTA[v];$$('header.top a[href^="#"]:not([dat
 function construir(v){if(v==='catalogo'||v==='tratados')asegurar(v);else if(v==='espacio')renderSpace()}
 function aplicar(v){const sala=$('#inicio');if(!sala.hidden&&v!=='sala')sala.classList.add('asentado');
  const entra=v==='tratados'&&$('#tratados').hidden;
- $$('[data-vista]').forEach(s=>{const on=s.dataset.vista===v;if(s.hidden===on)s.hidden=!on});if(entra)globo?.entrar();marcarNav(v);if(listo)construir(v)}
+ $$('[data-vista]').forEach(s=>{const on=s.dataset.vista===v;if(s.hidden===on)s.hidden=!on});delete root.dataset.vistaInicial;if(entra)globo?.entrar();marcarNav(v);if(listo)construir(v)}
 function enfocar(v,sel){const el=$(typeof sel==='string'?sel:TITULO[v]);if(!el)return;if(typeof sel!=='string'&&!el.hasAttribute('tabindex'))el.tabIndex=-1;el.focus({preventScroll:true})}
 /* ancla: sección a la que ir dentro de la vista; arriba: al principio; si no, donde se dejó */
 function irA(v,{ancla=null,arriba=false,animar=true,foco=true}={}){if(!VISTAS.includes(v))v='sala';const de=vista;
@@ -560,7 +568,7 @@ function irA(v,{ancla=null,arriba=false,animar=true,foco=true}={}){if(!VISTAS.in
  const cambio=()=>{aplicar(v);mover(false);if(foco)enfocar(v,foco)};
  if(animar&&de&&!reduce&&document.startViewTransition&&document.visibilityState==='visible'){const tok=++navTok;
   root.dataset.nav=VISTAS.indexOf(v)>VISTAS.indexOf(de)?'adelante':'atras';
-  document.startViewTransition(cambio).finished.finally(()=>{if(tok===navTok)delete root.dataset.nav})}
+  transicion(cambio).finished.finally(()=>{if(tok===navTok)delete root.dataset.nav})}
  else cambio()}
 /* los enlaces a una vista no saltan por la página: cambian de vista, con su entrada en el historial */
 function navegar(h,opc){const v=vistaDe(h)||'sala',ancla=anclaDe(h),misma=v===vista;
@@ -612,16 +620,24 @@ document.addEventListener('click',e=>{if(!e.target.closest('#sform'))$('#sugg').
  document.documentElement.addEventListener('pointerleave',leave);addEventListener('scroll',()=>{if(el)rect=el.getBoundingClientRect()},{passive:true})}
 
 /* ---------- theme ---------- */
+/* El tema se elige en Mi espacio › Preferencias: claro, oscuro o el del sistema (sin lexv2.theme). el script de cabecera (scripts/cabecera.js) lo aplica antes de pintar;
+   aquí se repite por si ese script faltara, y se cambia con un círculo que se abre desde el botón pulsado. */
 const root=document.documentElement;const th=clean.theme(store.get('theme',null));if(th)root.dataset.theme=th;
-$('#theme').addEventListener('click',e=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;const set=()=>{root.dataset.theme=dark?'light':'dark';store.set('theme',root.dataset.theme);syncPrefs()};
- if(document.startViewTransition&&!reduce&&root.animate){
-  /* El círculo se anima con WAAPI sobre el pseudoelemento de la transición: no se escriben variables en :root,
-     que obligarían a recalcular el estilo de toda la página antes de capturar la instantánea. */
-  const x=e.clientX,y=e.clientY,r=1.5*Math.max(innerWidth,innerHeight);root.classList.add('tvt');
-  const vt=document.startViewTransition(set);
-  vt.ready.then(()=>root.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:600,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
-  vt.finished.finally(()=>root.classList.remove('tvt'))}else set()});
-
+function ponerTema(v){if(v){root.dataset.theme=v;store.set('theme',v)}else{delete root.dataset.theme;try{localStorage.removeItem('lexv2.theme')}catch(_){}}self.lexBarra?.(v);syncPrefs()}
+/* temaUlt: la última elección. Si se elige otra antes de que el navegador aplique la anterior, la transición pendiente aplica la última */
+let temaTok=0,temaUlt=null;
+function cambiarTema(v,b){const oscuro=t=>t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+ const actual=temaUlt??(root.dataset.theme||'');temaUlt=v;if(actual===v)return;
+ /* sin cambio visible (p. ej. de «Sistema» a su mismo color) no hay círculo */
+ if(oscuro(actual)===oscuro(v)||!document.startViewTransition||reduce||!root.animate||!b){ponerTema(v);return}
+ /* El círculo se anima con WAAPI sobre el pseudoelemento de la transición: no se escriben variables en :root,
+    que obligarían a recalcular el estilo de toda la página antes de capturar la instantánea. */
+ const q=b.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),tok=++temaTok;root.classList.add('tvt');
+ const vt=transicion(()=>ponerTema(temaUlt));
+ vt.ready.then(()=>root.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:600,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+ vt.finished.finally(()=>{if(tok===temaTok)root.classList.remove('tvt')})}
+/* otra pestaña cambió el tema: esta lo sigue sin animación */
+addEventListener('storage',e=>{if(e.key==='lexv2.theme'||e.key===null){temaUlt=null;const t=clean.theme(store.get('theme',null));if(t)root.dataset.theme=t;else delete root.dataset.theme;self.lexBarra?.(t);syncPrefs()}});
 
 /* ---------- cuenta local: perfil, notas, preferencias, copia ---------- */
 const AV_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
@@ -643,7 +659,7 @@ function renderNotes(){const items=ALL.map(d=>[d,store.get('note.'+d.id,'')]).fi
  $('#mynotes').innerHTML=items.length?items.map(([d,t])=>`<div class="nt">${cvr(d)}<div><b>${esc(d.t)}</b><p>${esc(t.trim().slice(0,220))}</p></div><button class="btn ghost" data-open="${d.id}">Abrir ficha</button></div>`).join(''):'<div class="empty">Escribe una nota en la ficha de cualquier norma y aparecerá aquí.</div>'}
 function syncPrefs(){const t=root.dataset.theme||'';$$('#pth button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===t));const m=store.get('motion','');$$('#pmo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===m))}
 function applyMotion(){const m=store.get('motion','')==='reduce'?'reduce':'';if(m)root.dataset.motion=m;else delete root.dataset.motion;reduce=sysReduce||m==='reduce';globo?.refrescar()}
-$('#pth').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){root.dataset.theme=b.dataset.v;store.set('theme',b.dataset.v)}else{delete root.dataset.theme;try{localStorage.removeItem('lexv2.theme')}catch(_){}}syncPrefs()};
+$('#pth').onclick=e=>{const b=e.target.closest('button');if(b)cambiarTema(b.dataset.v,b)};
 $('#pmo').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('motion',b.dataset.v);applyMotion();syncPrefs()};
 const myKeys=()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith('lexv2.'))}catch(e){return[]}};
 $('#dexp').onclick=()=>{const o={app:'Lex Studium',version:1,fecha:new Date().toISOString(),datos:Object.fromEntries(myKeys().map(k=>[k.slice(6),localStorage.getItem(k)]))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='lex-studium-mis-datos.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Copia descargada')};
@@ -706,8 +722,8 @@ function diferir(){['colecciones','materias'].forEach(k=>{if(!hechas.has(k))secI
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf'&&hechas.has('catalogo')&&porFila()!==ultPer)renderCatalog()},150)});
 /* la vista de la dirección se fija antes de que lleguen los datos: un enlace a otra vista no enseña antes la Sala */
 aplicar(vista=vistaDe(hashDe(location.hash))||'sala');
-Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos()]).then(async([cat,ver,tx])=>{TEXTOS=tx;build(cat,ver);migrate();renderHall();renderDesk();renderAvatar();listo=true;construir(vista);
+Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos()]).then(async([cat,ver,tx])=>{TEXTOS=tx;build(cat,ver);migrate();renderHall();renderDesk();renderAvatar();listo=true;root.classList.add('datos');construir(vista);
  const h=hashDe(location.hash),an=anclaDe(h),y=posVista[vista];
  /* tras el primer fotograma, con las secciones ya medidas: la sección pedida o el punto donde se dejó la vista */
  if(an||y)requestAnimationFrame(()=>requestAnimationFrame(()=>{const t=an&&document.getElementById(an);if(t){asegurar(an);t.scrollIntoView({block:'start',behavior:'instant'})}else scrollTo({top:y,behavior:'instant'})}));
- await pausa();diferir();if(h.startsWith('ficha-')||ROOMS[h])route()}).catch(err=>{$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Abre la página desde un servidor local.</p>`});
+ await pausa();diferir();if(h.startsWith('ficha-')||ROOMS[h])route()}).catch(err=>{root.classList.add('datos');$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Abre la página desde un servidor local.</p>`});
