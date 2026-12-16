@@ -74,7 +74,7 @@ def main():
     catalogo = leer_json(base / 'oficiales' / 'catalogo.json', {'documentos': []})
     cat = {x['archivo']: x for x in catalogo['documentos']}
     huellas = ({x.get(k) for x in catalogo['documentos'] for k in ('sha256', 'sha256_pdf')} |
-               {x.get('sha256') for x in catalogo.get('descartados', [])}) - {None}
+               {x.get(k) for x in catalogo.get('descartados', []) for k in ('sha256', 'sha256_pdf')}) - {None}
     mal = []
     lista = archivos(base, a.staged)
     for rel in lista:

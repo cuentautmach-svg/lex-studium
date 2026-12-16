@@ -95,6 +95,15 @@ def obtener(e, norma, titulo, repetida=False):
     return archivo
 
 
+def huella(arch):
+    """sha256 del PDF oficial. Si solo se guardó su texto (PDF de más de ro_pdf.GRANDE), el del PDF anotado en el
+    catálogo (sha256_pdf), no el del .txt: es el que identifica el documento del portal (OCR, vigilancia)."""
+    if str(arch).endswith('.txt'):
+        doc = next((x for x in comun.leer_json(comun.cache() / 'catalogo.json')['documentos'] if x['archivo'] == arch), {})
+        if doc.get('sha256_pdf'): return doc['sha256_pdf']
+    return comun.sha256(comun.cache() / arch)
+
+
 def anotar(archivo, norma, usada, motivo=None, senales=None):
     """Lleva en el catálogo qué normas usan cada edición; borra (y anota en «descartados») la que ninguna usa."""
     ruta = comun.cache() / 'catalogo.json'; cat = comun.leer_json(ruta)
@@ -109,7 +118,8 @@ def anotar(archivo, norma, usada, motivo=None, senales=None):
         (comun.cache() / archivo).unlink(missing_ok=True)
         cat['documentos'] = [x for x in cat['documentos'] if x['archivo'] != archivo]
         cat['descartados'] = [x for x in cat.get('descartados', []) if x.get('url') != doc.get('url')]
-        cat['descartados'].append({k: doc.get(k) for k in ('archivo', 'url', 'uuid', 'sha256', 'edicion')} | {
+        cat['descartados'].append({k: doc.get(k) for k in ('archivo', 'url', 'uuid', 'sha256', 'edicion') + (
+            ('sha256_pdf', 'bytes_pdf') if doc.get('sha256_pdf') else ())} | {
             'revisada_para': sorted(revisadas), 'comprobado_el': date.today().isoformat(), 'senales': doc.get('senales', {}),
             'motivo': motivo or 'Otra edición de la misma fecha y número es la que nombra la norma citada; esta se descargó para comprobarlo y se borró.'})
     comun.escribir_json(ruta, cat)
@@ -147,7 +157,7 @@ def probar_candidatas(r, cand, norma, nombre, titulo, sentencias):
         sen = senales(txt, nombre)
         sen['sentencias_halladas'] = [s for s in sentencias if re.search(re.escape(s).replace(r'\-', r'\s*[-‐–]\s*'), t, re.I)]
         sen['caracteres_por_pagina'] = len(txt) // max(1, int(e['paginas'] or 1)); sen['escaneada'] = sen['caracteres_por_pagina'] < 600
-        vistas.append(dict({k: e[k] for k in ('titulo', 'numero', 'fecha', 'paginas', 'url', 'uuid')}, archivo=arch, sha256=comun.sha256(comun.cache() / arch), **sen))
+        vistas.append(dict({k: e[k] for k in ('titulo', 'numero', 'fecha', 'paginas', 'url', 'uuid')}, archivo=arch, sha256=huella(arch), **sen))
     buenas = [v for v in vistas if v['menciones'] and (not sentencias or v['sentencias_halladas'])]
     elegida = buenas[0] if len(buenas) == 1 else None
     for v in vistas:
@@ -187,11 +197,12 @@ def principal(norma, bajar=False, solo=None):
                 for e in grupo:
                     previo = desc.get(e['url'], {}).get('senales', {}).get(norma)
                     if previo:                       # ya comprobada para esta norma y borrada: no se vuelve a descargar
-                        vistas.append(dict(ficha(e), archivo=None, sha256=desc[e['url']]['sha256'], otro_listado=grupo is otras, **previo)); continue
+                        vistas.append(dict(ficha(e), archivo=None, sha256=desc[e['url']].get('sha256_pdf') or desc[e['url']]['sha256'],
+                                           otro_listado=grupo is otras, **previo)); continue
                     arch = obtener(e, norma, titulo, sum(1 for x in mismas + otras if codigo(x) == codigo(e)) > 1)
                     txt = texto_pdf(comun.cache() / arch)
                     cpp = len(txt) // max(1, int(e['paginas'] or 1))
-                    vistas.append(dict(ficha(e), archivo=arch, sha256=comun.sha256(comun.cache() / arch), otro_listado=grupo is otras,
+                    vistas.append(dict(ficha(e), archivo=arch, sha256=huella(arch), otro_listado=grupo is otras,
                                        caracteres_por_pagina=cpp, escaneada=cpp < 600, **senales(txt, nombre)))
                 if any(v['menciones'] for v in vistas): break      # solo se mira en otros listados si hace falta
             con = [v for v in vistas if v['menciones']]
@@ -283,6 +294,9 @@ def con_ocr(norma):
     reg = comun.leer_json(comun.datos('registro.json'))['normas'].get(norma, {})
     nombre = llano(re.sub(r'\s*\(.*?\)\s*$', '', reg.get('titulo', norma))).strip()
     carpeta = comun.interno() / 'ocr' / 'resultados'
+    cat = comun.leer_json(comun.cache() / 'catalogo.json')
+    de_texto = {x['sha256']: x['sha256_pdf'] for x in cat['documentos'] + cat.get('descartados', [])
+                if str(x.get('archivo', '')).endswith('.txt') and x.get('sha256_pdf')}
     cuenta = {}
     for r in d['referencias']:
         r.pop('ocr', None)
@@ -293,8 +307,9 @@ def con_ocr(norma):
         if not escaneadas: continue
         vistas = []
         for e in escaneadas:
-            res = comun.leer_json(carpeta / (e['sha256'] + '.json'), {})
-            v = {k: e.get(k) for k in ('titulo', 'numero', 'fecha', 'paginas', 'url', 'sha256')}
+            sha = de_texto.get(e['sha256'], e['sha256'])
+            res = comun.leer_json(carpeta / (sha + '.json'), {})
+            v = dict({k: e.get(k) for k in ('titulo', 'numero', 'fecha', 'paginas', 'url')}, sha256=sha)
             if not res:
                 vistas.append(dict(v, estado='sin_ocr')); continue
             tot = dict(menciones=0, reformatoria=0, verbos_cerca=0); pags = []
@@ -304,11 +319,11 @@ def con_ocr(norma):
                 for k in tot: tot[k] += sn[k]
             vistas.append(dict(v, estado=res['procesamiento']['estado'], paginas_con_mencion=pags,
                                confianza_media=res.get('metricas', {}).get('confianza_media'),
-                               revision=res.get('revision', {}).get('estado'), resultado='ocr/resultados/%s.json' % e['sha256'], **tot))
+                               revision=res.get('revision', {}).get('estado'), resultado='ocr/resultados/%s.json' % sha, **tot))
         o = {'ediciones': vistas, 'aviso': AVISO_OCR}
         faltan = [v for v in vistas if v['estado'] != 'completo']
         if r.get('pdf') and r['pdf'].get('escaneada'):
-            v = next((x for x in vistas if x['sha256'] == r['pdf']['sha256']), None)
+            v = next((x for x in vistas if x['sha256'] == de_texto.get(r['pdf']['sha256'], r['pdf']['sha256'])), None)
             o['estado'] = 'texto_ocr_disponible' if v and v['estado'] == 'completo' else 'ocr_pendiente'
         else:
             texto = [e for e in eds if not e.get('escaneada') and e.get('menciones')]

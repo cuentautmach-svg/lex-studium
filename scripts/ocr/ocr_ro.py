@@ -370,11 +370,13 @@ MOTIVOS = {
 def cola(a):
     base = interno(); d = carpeta(); previa = leer_json(d / 'cola.json', {})
     cat = leer_json(base / 'oficiales' / 'catalogo.json', {'documentos': [], 'descartados': []})
-    en_cat = {x.get('sha256') for x in cat['documentos']} | {x.get('sha256_pdf') for x in cat['documentos']} | \
-             {x.get('sha256') for x in cat.get('descartados', [])}
+    en_cat = {x.get(k) for x in cat['documentos'] + cat.get('descartados', []) for k in ('sha256', 'sha256_pdf')} - {None}
+    # PDF de más de 80 MB: el catálogo guarda su texto; la huella que identifica el PDF del portal es sha256_pdf
+    de_texto = {x['sha256']: x['sha256_pdf'] for x in cat['documentos'] + cat.get('descartados', [])
+                if str(x.get('archivo', '')).endswith('.txt') and x.get('sha256_pdf')}
     docs = {}
     def add(e, prioridad, motivo, norma, r):
-        sha = e.get('sha256')
+        sha = de_texto.get(e.get('sha256'), e.get('sha256'))
         if not sha or not e.get('url'): return
         x = docs.setdefault(sha, {'sha256': sha, 'url': e['url'], 'uuid': e.get('uuid'),
                                   'edicion': {'titulo': e.get('titulo'), 'numero': e.get('numero'), 'fecha': e.get('fecha'),
