@@ -40,15 +40,19 @@ Cada referencia a una reforma (`rf`) lleva su nivel de evidencia (`e`): `no_hall
 
 ## Pasos
 
+Lo habitual es hacerlo todo desde el panel local (`python scripts/lex.py panel`) o con `python scripts/lex.py procesar <norma>`;
+el manual completo está en `docs/manual/MANUAL.md`. Equivalencia con los scripts:
+
 ```bash
 python3 scripts/compilacion/extraer.py    <norma> <pdf de consulta> [--perfil P]  # 1. texto normativo (privado)
 python3 scripts/compilacion/contrastar.py <norma>                                 # 2. cotejo con el original oficial
 NODE_USE_ENV_PROXY=1 node scripts/compilacion/verificar-ro.mjs <norma>           # 3. ediciones del Registro Oficial
-python3 scripts/compilacion/compilar.py   <norma>                                 # 4. borrador y versión (privado)
-node scripts/compilacion/pdf.mjs <norma>                                          # 5. PDF del borrador (privado)
-#    revisión jurídica y aprobación: datos/decisiones.json (desde el panel)
-python3 scripts/compilacion/publicar.py   <norma>                                 # 6. copia la versión aprobada al sitio
-npm run test:compilaciones                                                        # 7. integridad y privacidad
+python3 scripts/compilacion/reformas.py   <norma>                                 # 4. cotejo con las reformas oficiales
+python3 scripts/compilacion/compilar.py   <norma>                                 # 5. borrador y versión (privado)
+node scripts/compilacion/pdf.mjs <norma>                                          # 6. PDF del borrador (privado)
+#    revisión jurídica y aprobación: desde el panel (datos/decisiones.json, nunca a mano)
+python3 scripts/compilacion/publicar.py   <norma>                                 # 7. copia la versión aprobada al sitio
+npm run test:compilaciones                                                        # 8. integridad y privacidad
 ```
 
 `publicar.py <norma> --restaurar N` vuelve a poner en uso una versión publicada antes, y `publicar.py <norma> --retirar`

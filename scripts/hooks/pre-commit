@@ -2,5 +2,9 @@
 # Lex Studium · guardia del repositorio público: impide publicar por accidente borradores o datos privados.
 # Se activa con:  git config core.hooksPath scripts/hooks   («python scripts/lex.py instalar» lo hace)
 RAIZ="$(git rev-parse --show-toplevel)"
-if command -v python3 >/dev/null 2>&1; then PY=python3; else PY=python; fi
-exec "$PY" -I "$RAIZ/scripts/compilacion/guardia_publica.py"
+PY=""
+for c in python3 python "py -3"; do          # en Windows, «python3» puede ser el acceso directo de Microsoft Store
+  if $c -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)" >/dev/null 2>&1; then PY="$c"; break; fi
+done
+[ -n "$PY" ] || { echo "Guardia: no se encontró Python 3.10 o superior (manual, capítulo 2)." >&2; exit 1; }
+exec $PY -I "$RAIZ/scripts/compilacion/guardia_publica.py"

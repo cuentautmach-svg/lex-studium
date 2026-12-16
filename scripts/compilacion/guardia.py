@@ -79,7 +79,7 @@ def main():
             for b in textos:
                 if b in t: mal.append('%s: contiene «%s»' % (rel, b))
         elif r.suffix.lower() == '.pdf':
-            try: t = subprocess.run(['pdftotext', str(r), '-'], capture_output=True, text=True, timeout=300).stdout
+            try: t = subprocess.run(['pdftotext', str(r), '-'], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=300).stdout
             except (FileNotFoundError, subprocess.TimeoutExpired): t = ''
             for b in textos:
                 if b in t: mal.append('%s: contiene «%s»' % (rel, b))

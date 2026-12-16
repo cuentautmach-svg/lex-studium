@@ -30,7 +30,7 @@ ACCION = {'agregado', 'sustituido', 'reformado', 'derogado', 'renumerado', 'reen
 def obtener(norma, f):
     destino = cache() / ('%s-%s.pdf' % (norma, f['id']))
     if not destino.exists():
-        r = subprocess.run(['curl', '-sSfL', '--max-time', '180', '-o', str(destino), f['url']], capture_output=True, text=True)
+        r = subprocess.run(['curl', '-sSfL', '--max-time', '180', '-o', str(destino), f['url']], capture_output=True, text=True, encoding='utf-8', errors='replace')
         if r.returncode != 0 or not destino.exists(): sys.exit('No se pudo descargar %s: %s' % (f['url'], r.stderr.strip()[:200]))
     h = sha256(destino)
     if f.get('sha256') and h != f['sha256']:
@@ -45,7 +45,7 @@ def flujo_texto(ruta):
 def texto_legible(ruta):
     """Capa de texto en orden de lectura (pdftotext), sin las líneas que se repiten en muchas páginas (cabeceras y pies),
     sin números de página y con los cortes de palabra unidos. Las páginas escaneadas sin texto no aportan nada."""
-    t = subprocess.run(['pdftotext', '-enc', 'UTF-8', str(ruta), '-'], capture_output=True, text=True, check=True).stdout
+    t = subprocess.run(['pdftotext', '-enc', 'UTF-8', str(ruta), '-'], capture_output=True, text=True, encoding='utf-8', errors='replace', check=True).stdout
     paginas = t.split('\f')
     lineas = [l.strip() for pg in paginas for l in set(pg.splitlines()) if l.strip()]
     rep = {l for l, n in Counter(lineas).items() if n >= max(4, len(paginas) // 5)}

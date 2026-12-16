@@ -32,7 +32,7 @@ def descargar(norma, f):
     destino = cache() / (f.get('archivo') or ('%s-%s.pdf' % (norma, f['id'])))
     destino.parent.mkdir(parents=True, exist_ok=True)
     if not destino.exists():
-        r = subprocess.run(['curl', '-sSfL', '--max-time', '180', '-o', str(destino), f['url']], capture_output=True, text=True)
+        r = subprocess.run(['curl', '-sSfL', '--max-time', '180', '-o', str(destino), f['url']], capture_output=True, text=True, encoding='utf-8', errors='replace')
         if r.returncode != 0 or not destino.exists(): sys.exit('No se pudo descargar %s: %s' % (f['url'], r.stderr.strip()[:200]))
     return destino
 
@@ -57,7 +57,7 @@ def estructura_texto_pdf(ruta, paginas):
     a, b = [int(x) for x in paginas.split('-')]
     lineas = []
     for pg in range(a, b + 1):
-        t = subprocess.run(['pdftotext', '-enc', 'UTF-8', '-f', str(pg), '-l', str(pg), str(ruta), '-'], capture_output=True, text=True).stdout
+        t = subprocess.run(['pdftotext', '-enc', 'UTF-8', '-f', str(pg), '-l', str(pg), str(ruta), '-'], capture_output=True, text=True, encoding='utf-8', errors='replace').stdout
         for l in t.splitlines():
             x = l.strip()
             if not x or re.fullmatch(r'-?\s*\d{1,3}\s*-?', x): continue

@@ -49,7 +49,7 @@ def git(repo, *a, salir=True): return correr([programa('git'), '-C', repo, *a], 
 
 def version(args):
     try:
-        r = subprocess.run(args, capture_output=True, text=True, timeout=30)
+        r = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=30)
         return ((r.stdout or '').strip() or (r.stderr or '').strip()).splitlines()[0]
     except (OSError, IndexError, subprocess.SubprocessError): return None
 
