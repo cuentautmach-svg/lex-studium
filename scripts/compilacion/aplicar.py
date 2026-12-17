@@ -297,6 +297,14 @@ def principal(norma, fecha):
     # ---- 4. comparación con la edición de consulta (solo informe privado) ----
     consulta = comparar_consulta(partes, cand) if cand else {'disponible': False}
 
+    # ---- reformas conocidas que no se aplicaron (reformar.py): el artículo queda pendiente ----
+    for x in ops_doc.get('no_aplicadas', []):
+        if x['parte'] not in {p['id'] for p in partes}: continue
+        g = R(x['parte']); g['pend'] = True; g['noap'] = True
+        ev = eventos.get(x['evento'], {}); pb = (ev.get('publicaciones') or [{}])[0]
+        g['av'].append('Reforma no aplicada automáticamente (revisión humana): %s (%s) — «%s» — motivo: %s'
+                       % (ev.get('titulo', x['evento']), pb.get('edicion', ''), x['instruccion'], x['detalle']))
+
     # ---- 5. dimensiones, referencias y avisos ----
     sent = {}
     for s in ops_doc.get('sentencias', []):
@@ -312,7 +320,7 @@ def principal(norma, fecha):
         else: texto = 'original_comprobado'
         dim = {'texto': texto,
                'reformas': ('coinciden_fuentes' if all(e in ('cotejada', 'cotejada_ocr') for _, _, e in g['reformas']) and not g['pend'] else 'por_cotejar')
-                           if reformada else 'sin_reformas_registradas',
+                           if reformada else ('por_cotejar' if g.get('noap') else 'sin_reformas_registradas'),
                'vigencia': 'no_comprobada', 'derogacion': 'posible' if p.get('derogado') else 'sin_indicios',
                'jurisprudencia': 'posible_afectacion' if p['id'] in sent else 'sin_indicios'}
         q = {k: p[k] for k in ('tipo', 'id', 'num', 'tit', 'p', 'zona', 'et', 'pag') if k in p}
@@ -330,7 +338,8 @@ def principal(norma, fecha):
         if rf: q['rf'] = rf
         av = list(g['av'])
         if reformada and p.get('pag') and any(e != 'ref-2011' for e, _, _ in g['reformas']):
-            av.append('La vista Original muestra la edición oficial de 2011, anterior a esta reforma')
+            av.append('La vista Original muestra la %s, anterior a esta reforma'
+                      % ('edición oficial de 2011' if norma == 'n1' else ops_doc['base'].get('original_corto', 'edición oficial')))
         lect = [d for f in g['parrafos'] if f['estado'] == 'lectura_oficial' for d in f['aplicadas']]
         if lect:
             av.append('Se sigue la lectura del Registro Oficial donde la edición base difiere en la transcripción: %s'
@@ -351,7 +360,7 @@ def principal(norma, fecha):
 
     # ---- pendientes ----
     pend = []
-    for dimn, valor, txt in [('texto', 'pendiente', 'Texto por confirmar: lecturas distintas entre la edición base y el Registro Oficial, notas retiradas o reformas con advertencias'),
+    for dimn, valor, txt in [('texto', 'pendiente', 'Texto por confirmar: lecturas distintas entre la edición base y el Registro Oficial, notas retiradas, reformas con advertencias o reformas conocidas que no se aplicaron'),
                              ('texto', 'reformado_coincide', 'Coinciden con el texto oficial de sus reformas: confirmar en la revisión jurídica'),
                              ('reformas', 'por_cotejar', 'Reformas con advertencias o sin cotejo completo'),
                              ('jurisprudencia', 'posible_afectacion', 'Sentencias o dictámenes constitucionales relacionados: comprobar su efecto en el texto'),
@@ -381,9 +390,10 @@ def principal(norma, fecha):
               'publicacion': '%s, %s' % (pubi['registro'], fecha_larga(pubi['fecha'])), 'corte': corte,
               'aviso_titulo': AVISO_BORRADOR,
               'aviso': 'Borrador interno de Lex Studium para la revisión jurídica. Texto de la publicación original y de las reformas '
-                       'publicadas en el Registro Oficial; no sustituye al Registro Oficial. La vista Original muestra la edición oficial de '
-                       'la Asamblea Nacional de 2011 (sin las reformas posteriores). Cada artículo indica por separado la autenticidad de su '
-                       'texto, sus reformas, su vigencia y las sentencias relacionadas.',
+                       'publicadas en el Registro Oficial; no sustituye al Registro Oficial. La vista Original muestra la %s. '
+                       'Cada artículo indica por separado la autenticidad de su texto, sus reformas, su vigencia y las sentencias relacionadas.'
+                       % ('edición oficial de la Asamblea Nacional de 2011 (sin las reformas posteriores)' if norma == 'n1'
+                          else ops_doc['base'].get('original_desc', 'edición oficial de la que parte la compilación, sin sus reformas posteriores')),
               'original': ops_doc['base']['original'], 'fuentes': base + 'fuentes.json', 'informe': base + 'informe.json',
               # qué es la vista Original y el texto de la ficha (?n=): la edición oficial de la que parte la compilación, sin sus reformas posteriores
               'original_desc': ops_doc['base'].get('original_desc', 'edición oficial de la que parte la compilación, sin sus reformas posteriores'),
@@ -494,7 +504,7 @@ def escribir_md(ruta, T, inf, fu, cot):
          '- Publicación: %s' % T['fuente']['publicacion'], '- Corte: %s' % T['fuente']['corte'], '',
          '## Cotejo de la edición base con el Registro Oficial', '']
     for k, v in sorted(inf['cotejo']['base'].items()): L.append('- %s: %d párrafos' % (k, v))
-    L += ['', '## Reformas incorporadas en la base (2011)', '']
+    L += ['', '## Reformas incorporadas en la base (%s)' % ('2011' if cot.get('norma') == 'n1' else 'comprobaciones de la edición base'), '']
     for c in inf['cotejo']['comprobaciones_2011']: L.append('- %s · %s: %s' % (c['parte'], c['instruccion'], c['resultado']))
     L += ['', '## Operaciones de reforma', '', '| Parte | Acción | Fuente | Método | Resultado | Similitud mínima |', '|---|---|---|---|---|---|']
     for o in inf['cotejo']['operaciones']:

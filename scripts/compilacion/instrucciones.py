@@ -15,7 +15,7 @@ ORD = {'primer': 1, 'primero': 1, 'primera': 1, 'segundo': 2, 'segunda': 2, 'ter
        'cuarta': 4, 'quinto': 5, 'quinta': 5, 'sexto': 6, 'sexta': 6, 'séptimo': 7, 'septimo': 7, 'séptima': 7, 'octavo': 8,
        'octava': 8, 'noveno': 9, 'novena': 9, 'décimo': 10, 'decimo': 10, 'décima': 10, 'undécimo': 11, 'duodécimo': 12}
 VERBO = (r'(?:Sustit[uú]y|Sustit[uú]ir|Reempl[aá]c|Agr[eé]g|Incorp[oó]r|A[nñ]ád|Ins[eé]rt|Der[oó]g|Supr[ií]m|Elim[ií]n|Incl[uú]y|'
-         r'Ref[oó]rm|Modif[ií]c|Renumer|Efect[uú]|Realic|En\s+el|En\s+la|En\s+los|En\s+las|Al\s+final|A\s+continuaci[oó]n|'
+         r'Ref[oó]rm|Modif[ií](?:c|qu)|Renumer|Efect[uú]|Realic|En\s+el|En\s+la|En\s+los|En\s+las|Al\s+final|A\s+continuaci[oó]n|'
          r'Luego\s+de|Despu[eé]s\s+de|Antes\s+de|C[aá]mbi|P[oó]n|Ub[ií]qu)')
 ORDINALES = (r'(?:(?:D[EÉ]CIMA|VIG[EÉ]SIMA|TRIG[EÉ]SIMA|CUADRAG[EÉ]SIMA)\s*)?(?:PRIMERA|SEGUNDA|TERCERA|CUARTA|QUINTA|SEXTA|S[EÉ]PTIMA|OCTAVA|NOVENA)'
              r'|D[EÉ]CIMA|UND[EÉ]CIMA|DUOD[EÉ]CIMA|VIG[EÉ]SIMA|TRIG[EÉ]SIMA|[ÚU]NICA')
@@ -28,9 +28,14 @@ CARD = ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve
         'quince', 'dieciseis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte'] + ['veinti' + x for x in
         ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve']] + ['treinta'] + \
        ['treinta y ' + x for x in ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve']]
-SUBW = re.compile(r'(?:(?<=[\.:;”"»])\s+|^)((?i:[a-zñáéíóú]+(?:\s+y\s+[a-zñáéíóú]+)?))\s*\.\s*[-–—]\s*(?=(?i:' + VERBO + '))')
-MARCA = re.compile(r'((?:[A-ZÁÉÍÓÚ][a-zñáéíóú]+(?:\s+y\s+[a-zñáéíóú]+)?)|\d{1,2})\s*\.\s*[-–—]\s*(?=' + VERBO + ')')
+# «Uno.- Agrégase…» o, sin guion, «Uno. Agrégase…» (solo con mayúscula inicial: ver operaciones)
+SUBW = re.compile(r'(?:(?<=[\.:;”"»])\s+|^)((?i:[a-zñáéíóú]+(?:\s+y\s+[a-zñáéíóú]+)?))\s*\.\s*(?:[-–—]\s*)?(?=(?i:' + VERBO + '))')
+MARCA = re.compile(r'(?:([A-ZÁÉÍÓÚ][a-zñáéíóú]+(?:\s+y\s+[a-zñáéíóú]+)?)\s*\.\s*(?:[-–—]\s*)?|(\d{1,2})\s*\.\s*[-–—]\s*)(?=' + VERBO + ')')
 SUB99 = re.compile(r'\s+(99)\s*\.\s+(?=(?i:' + VERBO + '))')
+# una instrucción de reforma dentro de un texto nuevo sin comillas («… vigente. Sustitúyase el número 4 del artículo 441 …»)
+INSTR_DENTRO = re.compile(r'(?:^|[\.:;,]\s+|\n)\s*(?:\d{1,2}\s*\.\s*)?(?:Sustit[uú]y[ae]se|Sustit[uú]ir|Reempl[aá]c[ae]se|Agr[eé]gu?[ae]n?se|'
+                          r'Der[oó]gu[ae]n?se|Supr[ií]m[ae]n?se|Elim[ií]n[ae]n?se|Ref[oó]rm[ae]n?se|Incorp[oó]r[ae]n?se|'
+                          r'A\s+continuaci[oó]n\s+del?\s+(?:art[ií]culo|n[uú]mero|numeral|inciso|literal))\b')
 SUB = re.compile(r'(?:(?<=[\.:;”"»])\s+|^)(\d{1,2}|[a-z])\s*[\.\)](?:\s*-)?\s+(?=' + VERBO + ')')
 
 
@@ -55,7 +60,7 @@ def citas(s):
         c = s[i]
         m = MARCA.match(s, i) if (i == 0 or s[i - 1].isspace()) else None
         if m and c not in ABRE:
-            v = valor_marca(m.group(1))
+            v = valor_marca(m.group(1) or m.group(2))
             if v: ult = v
         if c in ABRE:
             # la cita llega hasta el cierre que la balancea (con comillas tipográficas) o hasta el siguiente cierre «"»
@@ -69,7 +74,7 @@ def citas(s):
             # OCR: si falta la comilla de cierre, la cita absorbe la subinstrucción siguiente («… Dos.- En el artículo 443…»)
             if ult:
                 for mm in MARCA.finditer(s, i + 1, j):
-                    if s[mm.start() - 1].isspace() and valor_marca(mm.group(1)) == ult + 1:
+                    if s[mm.start() - 1].isspace() and valor_marca(mm.group(1) or mm.group(2)) == ult + 1:
                         out.append(s[i + 1:mm.start()].strip()); ins.append('«%d» ' % (len(out) - 1)); i = mm.start()
                         citas.reparadas += 1; break
                 else:
@@ -93,6 +98,8 @@ def num_art(s):
 
 
 def ordinal(s):
+    m = re.match(r'\s*d[eé]cim[oa]\s+(\w+)', s or '', re.I)      # «décimo segundo» → 12
+    if m and ordinal(m.group(1)) and ordinal(m.group(1)) < 10: return 10 + ordinal(m.group(1))
     s = llano(s)
     if re.search(r'\bultimo\b|\bfinal\b', s): return -1
     if re.search(r'\bpenultimo\b', s): return -2
@@ -107,7 +114,7 @@ def lugar(s):
     t = re.sub(r'\b(numeral|numero)\s+(' + '|'.join(sorted(CARD, key=len, reverse=True)) + r')\b',
                lambda m: '%s %d' % (m.group(1), CARD.index(m.group(2)) + 1), t)
     for m in re.finditer(r'(?:numeral|numero|num\.)\s*(\d{1,2})|literal(?!es)\s*([a-z])\)?|'
-                         r'((?:primer|segund|tercer|cuart|quint|sext|septim|octav|noven|decim|penultim|ultim)\w*|final)\s+(?:inciso|parrafo)|'
+                         r'((?:decim\w*\s+(?=(?:primer|segund|tercer|cuart|quint|sext|septim|octav|noven)))?(?:primer|segund|tercer|cuart|quint|sext|septim|octav|noven|decim|penultim|ultim)\w*|final)\s+(?:inciso|parrafo)|'
                          r'(?:inciso|parrafo)\s+((?:primer|segund|tercer|cuart|quint|sext|septim|octav|noven|decim|ultim)\w*|final)', t):
         if m.group(1): L.append(('num', m.group(1), m.start()))
         elif m.group(2): L.append(('lit', m.group(2), m.start()))
@@ -145,7 +152,8 @@ def operaciones(etq, texto, norma_rx=None):
     # subinstrucciones numeradas (1., 2., …) y literales (a), b), …) en secuencia; se descartan números fuera de orden,
     # que suelen ser numerales del texto nuevo sin comillas
     ms, ult_n, ult_l = [], 0, None
-    palabras = [m for m in SUBW.finditer(ins) if llano(m.group(1)).lower() in CARD]
+    palabras = [m for m in SUBW.finditer(ins) if llano(m.group(1)).lower() in CARD
+                and (re.search(r'\.\s*[-–—]', m.group(0)) or m.group(1)[0].isupper())]
     todas = sorted(list(SUB.finditer(ins)) + list(SUB99.finditer(ins)) + palabras, key=lambda m: m.start())
     for m in todas:
         e = m.group(1)
@@ -167,11 +175,13 @@ def operaciones(etq, texto, norma_rx=None):
             subs.append(ins[m.end():ms[i + 1].start() if i + 1 < len(ms) else len(ins)]); etqs.append(etq_sub(m.group(1)))
     else: subs = [ins]; cab = ''; etqs = ['']
     # texto nuevo sin comillas: «por el siguiente texto: Art. 84.- …» → se toma hasta el final de la subinstrucción
+    sin_comillas_dudoso = set()
     for k, sb in enumerate(subs):
         if re.search(r'«\d+»', sb): continue
         m = re.search(r'(siguientes?(?:\s+\w+){0,6}|de conformidad con el siguiente texto|lo siguiente|que dir[aá]n?)\s*:\s*', sb)
         if m and len(sb) - m.end() > 15:
             cs.append(sb[m.end():].strip()); subs[k] = sb[:m.end()] + '«%d»' % (len(cs) - 1)
+            if INSTR_DENTRO.search(cs[-1]): sin_comillas_dudoso.add(k)
     if not cs and re.match(r'\s*(en el plazo|dentro del plazo|en un plazo|en el termino)', llano(ins)):
         return [dict(etiqueta=etq, instruccion=llano(ins)[:300], citas=[], accion='no_reforma')]
     cab_ll = llano(re.sub(r'«\d+»', ' ', cab or ins[:200]))
@@ -183,7 +193,20 @@ def operaciones(etq, texto, norma_rx=None):
     lug_cab = lugar(cab) if cab else []
     ops = []
     padre = None                    # «2. En el artículo 61 efectúese las siguientes reformas: a) … b) …»
-    for e, s in zip(etqs, subs):
+    # varios cambios «“…” por “…”» en una misma subinstrucción (p. ej., literales que el OCR separó del texto):
+    # un segmento por cambio; los segmentos siguientes heredan el artículo y el verbo del primero
+    PAR = r'«\d+»\s*,?\s*por\s*,?\s*(?:una?\s+|el\s+|la\s+)?«\d+»'
+    # lugares de cambio nombrados («En el segundo inciso…», «En el numeral 3…») fuera de las citas
+    LUG = r'\b[Ee]n\s+el\s+(?:(?:primer|segund|tercer|cuart|quint|sext|s[eé]ptim|octav|noven|d[eé]cim|[uú]ltim)\w*\s+)+(?:inciso|p[aá]rrafo)'
+    seg_e, seg_s, seg_h, seg_g = [], [], [], []
+    for g, (e, s) in enumerate(zip(etqs, subs)):
+        pares = list(re.finditer(PAR, s))
+        if len(pares) >= 2:
+            cortes = [0] + [x.end() for x in pares[:-1]] + [len(s)]
+            for k in range(len(cortes) - 1):
+                seg_e.append(e); seg_s.append(s[cortes[k]:cortes[k + 1]]); seg_h.append(k > 0); seg_g.append(g)
+        else: seg_e.append(e); seg_s.append(s); seg_h.append(False); seg_g.append(g)
+    for e, s, hereda, grupo in zip(seg_e, seg_s, seg_h, seg_g):
         s_sin = re.sub(r'«\d+»', ' ', s)
         if re.search(r'(efect|realic|introduc|hag)\w*\s+(las\s+)?siguientes\s+(reformas|modificaciones|cambios)', llano(s_sin)) \
                 and not re.search(r'«\d+»', s):
@@ -195,26 +218,32 @@ def operaciones(etq, texto, norma_rx=None):
         s_llano = llano(re.sub(r'«\d+»', ' ', nucleo))
         if citas_rep: o_av = ['OCR: no se reconoció una comilla de cierre; la cita se cerró antes de la subinstrucción siguiente (por revisar)']
         else: o_av = []
-        o = dict(advertencias=o_av, etiqueta=etq, instruccion=re.sub(r'«(\d+)»', lambda m: '“…”', (cab + ' ' + s).strip()).replace('. 99. ', ' y ')[:400], citas=c)
+        o = dict(advertencias=o_av, etiqueta=etq, grupo=grupo, instruccion=re.sub(r'«(\d+)»', lambda m: '“…”', (cab + ' ' + s).strip()).replace('. 99. ', ' y ')[:400], citas=c)
         if norma_rx and re.search(r'\b(?:en|a|de)\s+(?:(?:la|el)\s+)?(ley|codigo|reglamento)\s+(?:organic|general|reformatori|de\s|del\s|para|monetari|tributari|civil|integral)', s_llano) \
                 and not re.search(norma_rx, s_llano) \
                 and not re.search(r'(este|presente) codigo', s_llano):
             o['accion'] = 'otra_norma'; ops.append(o); continue
         art = num_art(s_sin) or art_p or art_cab
         o['lugar'] = lug_cab + (lug_p if not num_art(s_sin) else []) + lugar(s_sin.split(' por ')[0])
+        if grupo in sin_comillas_dudoso:
+            o.update(articulo=art, accion='no_interpretada')
+            o['advertencias'] = o_av + ['el texto nuevo, sin comillas, parece contener otras instrucciones de reforma '
+                                        '(subnúmeros que la lectura no reconoció): revisión humana']
+            ops.append(o); continue
+        if hereda and not num_art(s_sin) and ops: art = ops[-1].get('articulo')
         if e == '99' and not num_art(s_sin) and ops:       # «…” y agrégase…»: sigue en el mismo artículo (y lugar)
             art = ops[-1].get('articulo')
             if not o['lugar']: o['lugar'] = list(ops[-1].get('lugar') or [])
         o['articulo'] = art
         frase = re.search(r'(?<!siguiente )(?<!siguientes )(frase|palabras?|texto|expresi[oó]n|t[eé]rminos?|signos?|vocablos?|numeros?|guarismos?)\s*:?\s*«\d+»', s, re.I) \
-            or (len(c) >= 2 and re.search(r'«\d+»\s*,?\s*por\s+(una?\s+|el\s+|la\s+)?«\d+»', s))
+            or (len(c) >= 2 and re.search(r'«\d+»\s*,?\s*por\s*,?\s*(una?\s+|el\s+|la\s+)?«\d+»', s))
         if re.search(r'\b(derog|suprim|elimin)', s_llano):
             o['accion'] = 'suprimir_frase' if (frase and c) else 'derogar'
             if o['accion'] == 'derogar' and not o['lugar'] and not re.search(
                     r'\b(derog|suprim|elimin)\w*\s+(?:de\s+manera\s+expresa\s+|expresamente\s+)?(?:el|los)\s+art', s_llano):
                 o['accion'] = 'no_interpretada'      # «Elimínese la sanción … contenida en los artículos 388…»: no es derogar el artículo
             if o['accion'] == 'suprimir_frase': o['buscar'] = c[0]
-        elif re.search(r'\b(sustitu|reempla[zc]|cambi)', s_llano) or (re.search(r'\b(modific|reform)', s_llano)
+        elif re.search(r'\b(sustitu|reempla[zc]|cambi)', s_llano) or (re.search(r'\b(modifi[cq]|reform)', s_llano)
                 and not re.search(r'\b(agreg|incorpor|anad|insert|añad)', s_llano)):
             if frase and len(c) >= 2: o.update(accion='sustituir_frase', buscar=c[0], poner=c[1])
             elif len(c) == 1 and not frase: o.update(accion='sustituir', texto=c[0])
@@ -238,7 +267,17 @@ def operaciones(etq, texto, norma_rx=None):
                 elif ante: o.update(accion='agregar_antes', texto='\n'.join(c))
                 else: o.update(accion='agregar_al_final', texto='\n'.join(c), supuesto='sin lugar expreso: al final')
         else: o['accion'] = 'no_interpretada'
+        if o['accion'] == 'no_interpretada' and hereda and ops and ops[-1].get('accion') == 'sustituir_frase' and frase and len(c) >= 2:
+            o.update(accion='sustituir_frase', buscar=c[0], poner=c[1])
         ops.append(o)
+    # control: si la instrucción trae más cambios «“…” por “…”» que operaciones interpretadas, no se aplica ninguna parte
+    n_pares = max(len(re.findall(PAR, ins)), len(re.findall(LUG, ins)) if len(re.findall(PAR, ins)) >= 1 else 0)
+    n_ops = sum(1 for o in ops if o.get('accion') in ('sustituir_frase', 'agregar_frase', 'suprimir_frase', 'sustituir'))
+    if n_pares > n_ops and not any(o.get('accion') in ('otra_norma', 'no_reforma') for o in ops):
+        for o in ops:
+            o['accion'] = 'no_interpretada'
+            o.setdefault('advertencias', []).append('la instrucción contiene %d cambios y solo se interpretaron %d: '
+                                                    'no se aplica ninguna parte (revisión humana)' % (n_pares, n_ops))
     return ops
 
 
@@ -258,8 +297,12 @@ def trozos(texto):
     return [t for c in texto.split('\n') for t in re.split(r'\s+(?=(?:Art[ií]culo|Art[\.,])\s*\d{1,3}(?:\s*[\.\-]\s*\d{1,2}|\s*-\s*[A-Z])?\s*(?:\.\s*[-–—]|[-–—:]))', c) if t.strip()]
 
 
+# cabecera sin «Art.»: «78.1. Mecanismos de reparación….- texto» (solo número con decimal y título seguido de «.-»)
+CAB_NUM = re.compile(r'^(\d{1,3}\.\d{1,2})\s*\.\s*([^\.:]{2,160}?)\s*\.\s*[-–—]+\s*(.*)$', re.S)
+
+
 def articulo_nuevo(cita):
-    m = CAB_ART.match(cita.strip())
+    m = CAB_ART.match(cita.strip()) or CAB_NUM.match(cita.strip())
     if not m: return None
     num = re.sub(r'\s', '', m.group(1))
     num = num if re.search(r'-[A-Z]$', num) else num.replace('-', '.')
@@ -333,7 +376,8 @@ class Motor:
                 if val and val > 0: k -= 1
                 if not (0 <= k < n): return None
                 hay_num = bool(self.bloques(sub)['num'])
-                if hay_num and ini == 0 and fin == len(p): aviso = 'inciso contado entre todos los párrafos de un artículo con números'
+                if hay_num and ini == 0 and fin == len(p):
+                    aviso = 'inciso contado entre todos los párrafos de un artículo con números'; self.ambiguo = True
                 ini, fin = ini + k, ini + k + 1
         return ini, fin, aviso
 
@@ -349,6 +393,16 @@ class Motor:
         return (r[0], r[1], 'número nuevo ubicado tras el %s' % (int(v) - 1)) if r else None
 
     def aplicar(self, o):
+        """Las operaciones sin frase que comprobar (sustituir, agregar, derogar un inciso) no se aplican cuando el inciso se
+        cuenta entre los párrafos de un artículo con números: no se sabe si los números cuentan como incisos."""
+        self.ambiguo = False
+        ok, msg = self._aplicar(o)
+        if ok and self.ambiguo and o.get('accion') not in ('sustituir_frase', 'suprimir_frase', 'agregar_frase'):
+            return False, ('inciso ambiguo: el artículo %s tiene números y no se sabe si se cuentan como incisos '
+                           '(revisión humana)' % o.get('articulo'))
+        return ok, msg
+
+    def _aplicar(self, o):
         acc = o.get('accion')
         if acc in (None, 'no_interpretada', 'otra_norma'): return False, acc or 'sin acción'
         num = o.get('articulo')

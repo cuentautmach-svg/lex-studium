@@ -51,6 +51,8 @@ def pagina_de(textos, instruccion):
 
 
 MOTIVO = [
+    (r'^revertida|^no se aplica: otra parte', 'Otra parte de la misma subinstrucción no se pudo aplicar; para no dejar la reforma a medias, no se aplicó ninguna parte.'),
+    (r'inciso ambiguo', 'El artículo tiene números y la instrucción señala un inciso por su orden: no se puede saber con certeza si los números cuentan como incisos.'),
     (r'no existe el art', 'El artículo que la instrucción reforma no existe en el texto compilado hasta esa fecha (puede depender de otra reforma no incorporada o de una numeración distinta).'),
     (r'no existe', 'El número, literal o inciso que señala la instrucción no existe en el artículo compilado hasta esa fecha.'),
     (r'no se halla', 'La frase que la instrucción manda sustituir o suprimir no aparece en el artículo compilado (otra reforma pudo cambiarla antes, o el OCR la leyó mal).'),
@@ -108,7 +110,7 @@ def principal(norma):
             pg = pagina_de(textos[r['ley']], i.get('instruccion', ''))
             lectura.append({'ley': l['titulo'], 'edicion': l['edicion'], 'fecha': l['fecha'], 'fuente': l['archivo'],
                             'metodo': r.get('metodo'), 'pagina': pg, 'etiqueta': i.get('etiqueta'), 'articulo': i.get('articulo'),
-                            'instruccion': i.get('instruccion'), 'detalle': i.get('detalle'), 'explicacion': motivo(i.get('detalle'))})
+                            'instruccion': i.get('instruccion'), 'detalle': i.get('detalle'), 'explicacion': ' '.join([motivo(i.get('detalle'))] + [x[0].upper() + x[1:] + '.' for x in i.get('advertencias') or []])})
         if r.get('estado', '').startswith('sin_texto'): sin_texto.append(l['titulo'])
 
     # 4. advertencias de ubicación del borrador (no son decisiones: comprobación de lectura)

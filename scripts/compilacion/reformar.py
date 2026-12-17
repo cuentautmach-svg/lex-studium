@@ -141,7 +141,16 @@ def principal(norma):
             if not (todo_aqui or nombra or sec or (sec is None and not otra and ley.get('alcance') == 'secciones_y_sin_encabezado')):
                 reg['instrucciones'].append({'etiqueta': etq, 'resultado': 'otra_norma', 'instruccion': txt[:160]}); continue
             ops = manuales.get((ley['id'], etq)) or I.operaciones(etq, txt, cfg['nombre_rx'])
+            # cada subinstrucción es atómica: si una de sus operaciones no se puede aplicar, se deshacen las demás
+            grupo_act, snap, fallo = object(), None, None
             for o in ops:
+                if o.get('grupo') != grupo_act:
+                    grupo_act, fallo = o.get('grupo'), None
+                    snap = (copy.deepcopy(partes), len(ops_ap), dict(zona), len(reg['instrucciones']))
+                elif fallo: 
+                    reg['instrucciones'].append({'etiqueta': etq, 'accion': o.get('accion'), 'articulo': o.get('articulo'), 'lugar': o.get('lugar'),
+                                                 'instruccion': o.get('instruccion', '')[:300], 'resultado': 'no_aplicada',
+                                                 'detalle': 'no se aplica: otra parte de la misma subinstrucción falló (%s)' % fallo}); continue
                 fila = {'etiqueta': etq, 'accion': o.get('accion'), 'articulo': o.get('articulo'), 'lugar': o.get('lugar'),
                         'instruccion': o.get('instruccion', '')[:300], **({'decision_humana': True} if (ley['id'], etq) in manuales else {})}
                 if o.get('accion') in ('otra_norma', 'no_reforma'): fila['resultado'] = o['accion']; reg['instrucciones'].append(fila); continue
@@ -149,8 +158,16 @@ def principal(norma):
                 tits = {p['id']: p.get('tit') for p in partes if p['tipo'] == 'art'}
                 ok, msg = M.aplicar(o)
                 fila.update(resultado='aplicada' if ok else 'no_aplicada', detalle=msg)
+                if o.get('advertencias'): fila['advertencias'] = o['advertencias']
                 reg['instrucciones'].append(fila)
-                if not ok: continue
+                if not ok:
+                    if o.get('accion') != 'no_interpretada' or o.get('grupo') is not None:
+                        fallo = msg
+                        partes[:] = snap[0]; del ops_ap[snap[1]:]; zona.clear(); zona.update(snap[2])
+                        for f in reg['instrucciones'][snap[3]:-1]:
+                            if f.get('resultado') == 'aplicada':
+                                f.update(resultado='no_aplicada', detalle='revertida: otra parte de la misma subinstrucción no se pudo aplicar (%s)' % msg)
+                    continue
                 # traducción a operaciones de aplicar.py
                 verif = (o.get('poner') or o.get('buscar')) if o['accion'] in ('sustituir_frase', 'agregar_frase', 'suprimir_frase') else None
                 av = list(o.get('advertencias') or [])
@@ -188,7 +205,11 @@ def principal(norma):
     doc = {'norma': norma, 'titulo': cfg['titulo'], 'nota': 'GENERADO por reformar.py: no editar a mano (las decisiones van en '
            'trabajo/reformas-auto/%s-decisiones.json).' % norma, 'base': cfg['base'], 'publicacion': cfg['publicacion'],
            'original': cfg['original'], 'consulta_auxiliar': cfg.get('consulta_auxiliar'), 'busqueda': cfg.get('busqueda'),
-           'eventos': eventos, 'operaciones': ops_ap, 'sentencias': cfg.get('sentencias', [])}
+           'eventos': eventos, 'operaciones': ops_ap, 'sentencias': cfg.get('sentencias', []),
+           # instrucciones que no se aplicaron: sus artículos quedan pendientes en el borrador (no se presentan como vigentes)
+           'no_aplicadas': [{'parte': 'art-' + str(f['articulo']).replace('.', '-').lower(), 'evento': r['ley'],
+                             'instruccion': f.get('instruccion', '')[:200], 'detalle': (f.get('detalle') or '')[:160]}
+                            for r in registro for f in r['instrucciones'] if f['resultado'] == 'no_aplicada' and f.get('articulo')]}
     escribir_json(INTERNO / 'trabajo' / 'operaciones' / ('%s.json' % norma), doc)
     escribir_json(INTERNO / 'trabajo' / 'reformas-auto' / ('%s-registro.json' % norma), {'norma': norma, 'leyes': registro})
     c = Counter(f['resultado'] for r in registro for f in r['instrucciones'])
