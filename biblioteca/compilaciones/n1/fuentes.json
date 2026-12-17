@@ -1,0 +1,424 @@
+{
+ "norma": "n1",
+ "titulo": "Constitución de la República del Ecuador",
+ "nota": "Fuentes de esta compilación no oficial de Lex Studium: la publicación original y las publicaciones oficiales de sus reformas, con la huella sha256 de cada documento. La edición de consulta (comercial) no se publica ni se reproduce.",
+ "publicacion": {
+  "registro": "Registro Oficial n.º 449",
+  "fecha": "2008-10-20"
+ },
+ "base": {
+  "descripcion": "Edición oficial de la Asamblea Nacional: Constitución publicada en el Registro Oficial n.º 449 (20-X-2008), con las reformas del referéndum y consulta popular de 7-V-2011",
+  "url": "https://www.asambleanacional.gob.ec/sites/default/files/constituciondelarepublicadelecuador-incluyereformas-consultapopular7demayo.pdf",
+  "corte": "2011-07-13"
+ },
+ "fuentes_oficiales": [
+  {
+   "registro": "Registro Oficial n.º 449",
+   "fecha": "2008-10-20",
+   "estado": "disponible",
+   "url": "https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiMDZmMTE3NmQtMGMxNC00OTNmLWFhZGYtMjQ0ZmQ0OWQ1OTVmLnBkZiJ9",
+   "sha256": "93a23b0ce6478432484a9e0f5d56effdd1153bf0f807fbaf6d0cb3e6d6822ebe",
+   "uso": "publicación original: cotejo de cada párrafo"
+  },
+  {
+   "registro": "Suplemento del Registro Oficial n.º 490",
+   "fecha": "2011-07-13",
+   "estado": "disponible",
+   "url": "https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiY2M1YTUwMjYtZTcyMS00NTExLWFlMmEtZGE2MjZlMDllYjUzLnBkZiJ9",
+   "sha256": "ce0038b4a93c375f9d767c0e97c83d3c18f957a4c8f5156a39415cd228b22fec",
+   "uso": "Referéndum y consulta popular de 7 de mayo de 2011 · Resultados del referéndum y consulta popular de 7-V-2011 con sus anexos",
+   "metodo": "capa_de_texto"
+  },
+  {
+   "registro": "Suplemento del Registro Oficial n.º 653",
+   "fecha": "2015-12-21",
+   "estado": "disponible",
+   "url": "https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiYzFhZWNmOTgtMjczYS00MDRmLThmYmEtZTg4N2ZjZTE5NTZmLnBkZiJ9",
+   "sha256": "9f9dceadfac1632fee612e5355236a50935a5e9145fef9c997a0b679ca5871d7",
+   "uso": "Enmiendas constitucionales aprobadas por la Asamblea Nacional el 3 de diciembre de 2015 · Enmiendas constitucionales aprobadas el 3-XII-2015",
+   "metodo": "capa_de_texto"
+  },
+  {
+   "registro": "Edición Constitucional del Registro Oficial n.º 79",
+   "fecha": "2019-04-30",
+   "estado": "disponible",
+   "url": "https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiYjQzZGNhZWEtY2ZjYy00MDU3LTk3ZjctMDY3MGE1ODJjODczLnBkZiJ9",
+   "sha256": "b1313ce08d578eb8323d1ff5a894037a0a0b983571534f37597cf34334aea0dd",
+   "uso": "Enmiendas constitucionales aprobadas por la Asamblea Nacional el 3 de diciembre de 2015 · Sentencia 018-18-SIN-CC (1-VIII-2018) y auto de aclaración (17-IV-2019)",
+   "metodo": "ocr_local_paginas_248_262"
+  },
+  {
+   "registro": "Suplemento del Registro Oficial n.º 180",
+   "fecha": "2018-02-14",
+   "estado": "disponible",
+   "url": "https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiOGMwNTA4ZmMtYTQ0NS00MWRlLTk3OWEtZmZiMjY5NGMyNWQ0LnBkZiJ9",
+   "sha256": "646748f7552fa346fd283a0aa4f01ce332739ece2411e8257e84c3ae84ea58d0",
+   "uso": "Referéndum de 4 de febrero de 2018 · Resolución PLE-CNE-1-8-2-2018: resultados definitivos del referéndum y consulta popular de 4-II-2018 (cinco preguntas de referéndum con la opción SÍ)",
+   "metodo": "capa_de_texto"
+  },
+  {
+   "registro": "Suplemento del Registro Oficial n.º 181",
+   "fecha": "2018-02-15",
+   "estado": "disponible",
+   "url": "https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiYTdmNjhjY2UtMmZmYy00OTExLWFlZDktMmEyYzZhZGZiMzA3LnBkZiJ9",
+   "sha256": "50cec5b5a168df720f7c9c074789a701975cfe5e79b903b0ec2095a2676f44bf",
+   "uso": "Referéndum de 4 de febrero de 2018 · Anexos de las preguntas del referéndum y consulta popular de 2018 (razón del Secretario General del CNE, 14-II-2018)",
+   "metodo": "ocr"
+  },
+  {
+   "registro": "Tercer Suplemento del Registro Oficial n.º 377",
+   "fecha": "2021-01-25",
+   "estado": "disponible",
+   "url": "https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiY2NiNDhjMmUtYjIwNy00YTBhLWFkZTEtMDczNTA2OGEyYzI3LnBkZiJ9",
+   "sha256": "bb1b35f24185e93e9766cb21462bf7dcd582b41ec28bda8f78a3cefc1be091a9",
+   "uso": "Enmienda a la Constitución (artículo 272), aprobada el 17 de enero de 2021 · Enmienda a la Constitución (Asamblea Nacional, 17-I-2021)",
+   "metodo": "ocr"
+  },
+  {
+   "registro": "Segundo Suplemento del Registro Oficial n.º 498",
+   "fecha": "2024-02-15",
+   "estado": "disponible",
+   "url": "https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiNDU4YzhmYjEtODY5NC00ZmQ2LThkMmQtYWYwOWViNzA5NzQ0LnBkZiJ9",
+   "sha256": "2f553f621171634ebd885110d7bafa913a8f564507becbb59c31d8056ef1bc06",
+   "uso": "Referéndum de 21 de abril de 2024 (Casilleros B y C) · Decreto Ejecutivo 163 (9-II-2024): convocatoria a referéndum con los Anexos 1 a 4",
+   "metodo": "capa_de_texto"
+  },
+  {
+   "registro": "Primer Suplemento del Registro Oficial n.º 554",
+   "fecha": "2024-05-09",
+   "estado": "disponible",
+   "url": "https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiMjQwYWI5MTQtMWVmOS00NTg5LWIzOTctY2M5MTA0NDAxZTcxLnBkZiJ9",
+   "sha256": "db55a3ac60f71c4f9072cce171e16375dc945bd084f83a94cf8094527453d7a0",
+   "uso": "Referéndum de 21 de abril de 2024 (Casilleros B y C) · Resolución PLE-CNE-1-8-5-2024 (Sesión 38-PLE-CNE-2024, 8-V-2024): resultados definitivos del Referéndum y Consulta Popular 2024",
+   "metodo": "capa_de_texto"
+  },
+  {
+   "registro": "Edición Constitucional del Registro Oficial n.º 326",
+   "fecha": "2024-03-11",
+   "estado": "disponible",
+   "url": "https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiZWY1MTU4ZWItYWZlYS00Y2I0LTljZTMtMmUwNmUxMmE2YmU3LnBkZiJ9",
+   "sha256": "e3e27a14ec5b1d007f000ad01640ecce84369599015ee648b708875385937d60",
+   "uso": "Referéndum de 21 de abril de 2024 (Casillero A): reforma parcial del artículo 158 · Dictamen 7-22-RC/24 de la Corte Constitucional, párrafo 28: transcribe el Anexo 1 (reforma parcial del art. 158) remitido por la Asamblea Nacional el 5-I-2024",
+   "metodo": "capa_de_texto"
+  },
+  {
+   "registro": "Primer Suplemento del Registro Oficial n.º 554",
+   "fecha": "2024-05-09",
+   "estado": "disponible",
+   "url": "https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiMjQwYWI5MTQtMWVmOS00NTg5LWIzOTctY2M5MTA0NDAxZTcxLnBkZiJ9",
+   "sha256": "db55a3ac60f71c4f9072cce171e16375dc945bd084f83a94cf8094527453d7a0",
+   "uso": "Referéndum de 21 de abril de 2024 (Casillero A): reforma parcial del artículo 158 · Resolución PLE-CNE-1-8-5-2024 (Sesión 38-PLE-CNE-2024, 8-V-2024): resultados definitivos del Referéndum y Consulta Popular 2024",
+   "metodo": "capa_de_texto"
+  },
+  {
+   "registro": "Tercer Suplemento del Registro Oficial n.º 568",
+   "fecha": "2024-05-30",
+   "estado": "disponible",
+   "url": "https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiYmE0MDA2ZDgtYThkZi00YzUzLTg0NTItZWFmYzc1NDZjODRhLnBkZiJ9",
+   "sha256": "d83c0d6b34f5768ccd0042fa251511b6173390e231c6a4f41d00f330824b1d4f",
+   "uso": "Enmienda del artículo 138 (dictamen de procedimiento 4-20-RC/20), aprobada el 30 de mayo de 2024 · Enmienda constitucional con dictamen de procedimiento 4-20-RC/20 (Asamblea Nacional, 30-V-2024)",
+   "metodo": "ocr"
+  },
+  {
+   "registro": "Suplemento del Registro Oficial n.º 264",
+   "fecha": "2023-03-08",
+   "estado": "disponible",
+   "url": "https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiNzhjYjM2YWQtNjQyOC00OWVhLTliOTktZWEwN2I3Y2M0YzI4LnBkZiJ9",
+   "sha256": "80d1627258027d4de4650f1a336c719bb59784b3b31e368cdbe9ab44ab92cf9f",
+   "uso": "Referéndum de 5 de febrero de 2023 · Resultados definitivos del Referéndum 2023 (5-II-2023)",
+   "metodo": "capa_de_texto"
+  },
+  {
+   "registro": "Cuarto Suplemento del Registro Oficial n.º 177",
+   "fecha": "2025-12-03",
+   "estado": "disponible",
+   "url": "https://esacc.corteconstitucional.gob.ec/storage/api/v1/10_DWL_FL/eyJjYXJwZXRhIjoicm8iLCJ1dWlkIjoiNjcyMzI2ODQtMDBkYS00Njc1LWJhNGYtODJhNGMwMmFmNDUxLnBkZiJ9",
+   "sha256": "400743bc731fab97e5f759ee5408485bcf392146de441cdcd4207720d43e0465",
+   "uso": "Consulta popular y referéndum de 16 de noviembre de 2025 · Resolución PLE-CNE-3-1-12-2025: resultados definitivos de la Consulta Popular y Referéndum 2025 (16-XI-2025)",
+   "metodo": "capa_de_texto"
+  }
+ ],
+ "eventos": [
+  {
+   "id": "ref-2011",
+   "fecha": "2011-05-07",
+   "tipo": "referendum",
+   "titulo": "Referéndum y consulta popular de 7 de mayo de 2011",
+   "estado": "incorporado_en_base",
+   "nota": "La edición base de la Asamblea Nacional declara incluir estas reformas; se comprueba automáticamente que los textos entrecomillados de los anexos están en ella."
+  },
+  {
+   "id": "enm-2015",
+   "fecha": "2015-12-21",
+   "tipo": "enmienda_sin_efecto",
+   "titulo": "Enmiendas constitucionales aprobadas por la Asamblea Nacional el 3 de diciembre de 2015",
+   "estado": "sin_efecto",
+   "nota": "La sentencia 018-18-SIN-CC las declaró inconstitucionales por la forma; según el auto de aclaración de 17-IV-2019, surtió efectos desde su notificación (2-VIII-2018), quedaron insubsistentes y rige el texto previo, salvo los artículos 2 y 4 (arts. 114 y 144), derogados por el referéndum de 2018. La edición base de 2011 no las contiene.",
+   "partes": [
+    "art-104",
+    "art-114",
+    "art-142",
+    "art-144",
+    "art-158",
+    "art-211",
+    "art-212",
+    "art-229",
+    "art-261",
+    "art-264",
+    "art-326",
+    "art-370",
+    "art-372",
+    "art-384"
+   ]
+  },
+  {
+   "id": "ref-2018",
+   "fecha": "2018-02-04",
+   "tipo": "referendum",
+   "titulo": "Referéndum de 4 de febrero de 2018",
+   "vigencia_desde": "2018-02-14",
+   "nota": "Las cinco preguntas de referéndum obtuvieron el SÍ. El Anexo 3 también contiene la terminación anticipada del periodo del CPCCS y un régimen de transición que no ordena incorporar texto al articulado: no se integra en la compilación (decisión editorial aprobada el 17-XII-2026)."
+  },
+  {
+   "id": "enm-2021",
+   "fecha": "2021-01-25",
+   "tipo": "enmienda",
+   "titulo": "Enmienda a la Constitución (artículo 272), aprobada el 17 de enero de 2021",
+   "vigencia_desde": "2021-01-25",
+   "nota": "Fecha impresa en la edición: lunes 25 de enero de 2021; el listado del portal la ubica el 26. La enmienda incluye una disposición transitoria (reformas legales en 120 días) y una disposición final (vigencia desde su publicación) que no se incorporan al articulado (decisión editorial aprobada el 17-XII-2026)."
+  },
+  {
+   "id": "ref-2024",
+   "fecha": "2024-04-21",
+   "tipo": "referendum",
+   "titulo": "Referéndum de 21 de abril de 2024 (Casilleros B y C)",
+   "vigencia_desde": "2024-05-09",
+   "nota": "Casillero B (art. 79) y C (art. 86): SÍ. Casillero D (art. 422, arbitraje) y E (art. 327, contrato a plazo fijo y por horas): NO; esos artículos no cambian. Fecha de incorporación: 9-V-2024 (Suplemento n.º 554, resultados definitivos); la Constitución no fija otra regla de entrada en vigor para la enmienda por referéndum (arts. 106 y 441)."
+  },
+  {
+   "id": "ref-2024-158",
+   "fecha": "2024-04-21",
+   "tipo": "referendum_reforma_parcial",
+   "titulo": "Referéndum de 21 de abril de 2024 (Casillero A): reforma parcial del artículo 158",
+   "vigencia_desde": "2024-05-09",
+   "nota": "Reforma parcial tramitada por la Asamblea Nacional (dictámenes 4-22-RC/22, 7-22-RC/22 y 7-22-RC/24); Casillero A: SÍ (72,24 %)."
+  },
+  {
+   "id": "enm-2024",
+   "fecha": "2024-05-30",
+   "tipo": "enmienda",
+   "titulo": "Enmienda del artículo 138 (dictamen de procedimiento 4-20-RC/20), aprobada el 30 de mayo de 2024",
+   "vigencia_desde": "2024-05-30"
+  },
+  {
+   "id": "ref-2023",
+   "fecha": "2023-02-05",
+   "tipo": "referendum_rechazado",
+   "titulo": "Referéndum de 5 de febrero de 2023",
+   "estado": "sin_cambios",
+   "nota": "Las ocho preguntas de enmienda obtuvieron el NO: no cambian el texto."
+  },
+  {
+   "id": "ref-2025",
+   "fecha": "2025-11-16",
+   "tipo": "referendum_rechazado",
+   "titulo": "Consulta popular y referéndum de 16 de noviembre de 2025",
+   "estado": "sin_cambios",
+   "nota": "Las tres preguntas de referéndum (bases militares extranjeras, financiamiento de organizaciones políticas, número de asambleístas) y la consulta sobre una Asamblea Constituyente obtuvieron el NO: no cambian el texto."
+  }
+ ],
+ "sentencias": [
+  {
+   "id": "018-18-SIN-CC",
+   "fecha": "2018-08-01",
+   "tipo": "inconstitucionalidad",
+   "partes": [
+    "art-441"
+   ],
+   "efecto": "Declara inconstitucionales por la forma las enmiendas de 2015 (rige el texto anterior) y fija una regla jurisprudencial: en las enmiendas de iniciativa de la Asamblea (art. 441 numeral 2) la votación es por artículo, sin votación en bloque, hasta que la ley regule el procedimiento.",
+   "publicacion": "Edición Constitucional del Registro Oficial n.º 79"
+  },
+  {
+   "id": "0001-09-SIC-CC",
+   "fecha": "2009-03-16",
+   "tipo": "interpretativa",
+   "partes": [
+    "art-422"
+   ],
+   "efecto": "Interpreta el inciso final del artículo 422 (controversias relacionadas con la deuda externa).",
+   "publicacion": "Suplemento del Registro Oficial n.º 549"
+  },
+  {
+   "id": "0006-09-SIC-CC",
+   "fecha": "2009-10-08",
+   "tipo": "interpretativa",
+   "partes": [
+    "art-408"
+   ],
+   "efecto": "Interpreta el inciso segundo del artículo 408 respecto del espectro radioeléctrico.",
+   "publicacion": "Suplemento del Registro Oficial n.º 43"
+  },
+  {
+   "id": "0005-09-SIC-CC",
+   "fecha": "2009-10-08",
+   "tipo": "interpretativa",
+   "partes": [
+    "art-232"
+   ],
+   "efecto": "Interpreta el artículo 232 (prohibición de quienes tengan intereses en áreas que deban controlar o regular): declara que dos vocales del Consejo de la Judicatura de transición estaban incursos en ella. Sentencia interpretativa del período de transición, sin cambio de texto.",
+   "publicacion": "Suplemento del Registro Oficial n.º 43"
+  },
+  {
+   "id": "0004-09-SIC-CC",
+   "fecha": "2009-10-20",
+   "tipo": "interpretativa",
+   "partes": [
+    "art-379"
+   ],
+   "efecto": "Interpreta el artículo 379 (patrimonio cultural).",
+   "publicacion": "Registro Oficial n.º 50"
+  },
+  {
+   "id": "002-10-SIC-CC",
+   "fecha": "2010-10-06",
+   "tipo": "interpretativa",
+   "partes": [
+    "art-114",
+    "art-130",
+    "art-148"
+   ],
+   "efecto": "Interpreta los artículos 114, 130 y 148: las elecciones tras la disolución de la Asamblea o la destitución presidencial son para completar el periodo.",
+   "publicacion": "Primer Suplemento del Registro Oficial n.º 294"
+  },
+  {
+   "id": "001-12-SIC-CC",
+   "fecha": "2012-01-30",
+   "tipo": "interpretativa",
+   "partes": [
+    "art-313",
+    "art-315",
+    "art-316"
+   ],
+   "efecto": "Interpreta los artículos 313, 315 y 316: las empresas públicas no pueden delegar a la iniciativa privada la gestión de sectores estratégicos ni la prestación de servicios públicos.",
+   "publicacion": "Suplemento del Registro Oficial n.º 629"
+  },
+  {
+   "id": "4-20-RC/20",
+   "fecha": "2020",
+   "tipo": "dictamen_procedimiento",
+   "partes": [
+    "art-138"
+   ],
+   "efecto": "Dictamen de procedimiento que habilitó la enmienda del artículo 138 (no descargado).",
+   "publicacion": "citado en el Tercer Suplemento n.º 568"
+  },
+  {
+   "id": "1-24-RC/24",
+   "fecha": "2024-01-24",
+   "tipo": "dictamen_procedimiento",
+   "partes": [
+    "art-79",
+    "art-86"
+   ],
+   "efecto": "Dictamen de procedimiento (24-I-2024): declara apta la enmienda por referéndum (art. 441.1) para las propuestas 1, 4, 5 y 6; la primera elimina la prohibición de extradición de ecuatorianos (art. 79) y la cuarta modifica el art. 86 (tabla 4).",
+   "publicacion": "Edición Constitucional del Registro Oficial n.º 308"
+  },
+  {
+   "id": "7-22-RC/24",
+   "fecha": "2024-02-05",
+   "tipo": "dictamen_procedimiento",
+   "partes": [
+    "art-158"
+   ],
+   "efecto": "Dictamen favorable de la pregunta del referéndum de reforma parcial del artículo 158.",
+   "publicacion": "Edición Constitucional del Registro Oficial n.º 326"
+  },
+  {
+   "id": "239-15-SEP-CC",
+   "fecha": "2015-07-22",
+   "tipo": "regla_jurisprudencial",
+   "partes": [
+    "art-89"
+   ],
+   "efecto": "Con base en el artículo 436 (numerales 1 y 6) fija una regla jurisprudencial: la Corte Nacional de Justicia es competente para conocer los hábeas corpus en casos de fuero y los propuestos contra procesos de extradición con orden de detención. No cambia el texto.",
+   "publicacion": "Tercer Suplemento del Registro Oficial n.º 597"
+  },
+  {
+   "id": "001-17-SIO-CC",
+   "fecha": "2017-04-27",
+   "tipo": "inconstitucionalidad_por_omision",
+   "partes": [
+    "art-81"
+   ],
+   "efecto": "Declara la inconstitucionalidad relativa por omisión del artículo 81 y dispone que la Asamblea Nacional instrumente, en el plazo de un año desde la notificación, un procedimiento unificado, especial y expedito para estos delitos. No cambia el texto del artículo.",
+   "publicacion": "Edición Constitucional del Registro Oficial n.º 6"
+  },
+  {
+   "id": "1-11-IC/20",
+   "fecha": "2020-01-29",
+   "tipo": "interpretativa",
+   "partes": [
+    "art-131"
+   ],
+   "efecto": "Dictamen interpretativo: los secretarios nacionales, ministros sectoriales y coordinadores que ejerzan rectoría de políticas públicas (art. 154) tienen la misma responsabilidad política que los ministros de Estado y pueden ser enjuiciados políticamente. No cambia el texto.",
+   "publicacion": "Edición Constitucional del Registro Oficial n.º 40 (tomo II)"
+  },
+  {
+   "id": "017-18-SEP-CC",
+   "fecha": "2018",
+   "tipo": "regla_jurisprudencial",
+   "partes": [
+    "art-89"
+   ],
+   "efecto": "Citada por la edición auxiliar: el hábeas corpus protege libertad, vida e integridad física y fija la competencia cuando no hay proceso penal o está en ejecución. Pendiente de localizar en la publicación oficial.",
+   "publicacion": "Boletín n.º 40 de la Corte Constitucional (28-II-2018), según la edición auxiliar; publicación en el Registro Oficial no localizada"
+  }
+ ],
+ "consulta": {
+  "descripcion": "Edición comercial de consulta (no se publica)",
+  "sha256": "9eb4df16b945ce127e89285261ae6d4db75221e60630e46d68923d4cc27f0a96"
+ },
+ "reformas_citadas": [],
+ "busqueda_registro_oficial": {
+  "fecha": "2026-12-17",
+  "alcance": "Sumarios del Registro Oficial de 2021-01-04 a 2026-12-14 (8.128 ediciones; búsqueda de enmiendas, reformas parciales, referendos, resultados del CNE y dictámenes «-RC» de la Corte Constitucional), lista de fuentes de la edición auxiliar, portales de la Asamblea Nacional, la Defensoría Pública y la Corte Constitucional",
+  "limite": "Antes de 2021 no hay sumarios completos: las reformas de 2008-2020 se identificaron por la edición base (2011), la edición auxiliar, el Suplemento n.º 653 de 2015, la sentencia 018-18-SIN-CC y los Suplementos n.º 180 y 181 de 2018. Hay procesos de reforma con dictamen favorable sin texto publicado hasta el 14-XII-2026 (casos 9-25-RC, 7-24-RC, 2-22-RC y 3-24-RC): no cambian el texto",
+  "procesos_sin_efecto_en_el_texto": [
+   {
+    "caso": "9-25-RC",
+    "dictamen": "9-25-RC/26A, Edición Constitucional n.º 223 (16-IV-2026)",
+    "objeto": "Referéndum para eliminar la facultad de designación de autoridades del CPCCS (art. 207)",
+    "estado": "Dictamen favorable; hasta el sumario del 14-XII-2026 no consta decreto de convocatoria ni resultados publicados"
+   },
+   {
+    "caso": "7-24-RC",
+    "dictamen": "7-24-RC/26, Edición Constitucional n.º 182 (25-III-2026)",
+    "objeto": "Enmienda por referéndum de los arts. 108, 109 y 118 (propuesta 1)",
+    "estado": "Dictamen de vía (enmienda apta); sin convocatoria ni texto publicado hasta el 14-XII-2026"
+   },
+   {
+    "caso": "2-22-RC",
+    "dictamen": "2-22-RC/23, Edición Constitucional n.º 297 (14-XII-2023)",
+    "objeto": "Enmienda por la Asamblea Nacional (art. 441.2)",
+    "estado": "Vía apta; no consta publicación de enmienda aprobada"
+   },
+   {
+    "caso": "3-24-RC",
+    "dictamen": "3-24-RC/24, Edición Constitucional n.º 392 (30-VII-2024)",
+    "objeto": "Enmienda por la Asamblea Nacional (art. 441.2)",
+    "estado": "Vía apta; no consta publicación de enmienda aprobada"
+   }
+  ],
+  "metodo_2021_2026": "Búsqueda automática en 8.128 sumarios del Registro Oficial (2021-01-04 a 2026-12-14): 'Enmienda a la Constitución', '-RC', referéndum, consulta popular, resultados definitivos, convocatorias. Solo aparecen dos publicaciones de texto constitucional (3S 377 de 2021 y 3S 568 de 2024) y una resolución del CNE (S 554 de 2024). Los referendos de 2023 y 2025 fueron rechazados (S 264 de 2023; 4S 177 de 2025).",
+  "metodo_2008_2020": "Sin sumarios completos. Fuentes: edición base (S 490 de 2011, que incorpora la enmienda de 2011), lista de fuentes de la edición auxiliar, S 653 de 2015 y sentencia 018-18-SIN-CC (enmiendas de 2015 sin efecto), 2S 498 y S 181 de 2018. Límite: toda modificación exige dictamen previo de la Corte Constitucional (arts. 441-444); no se revisaron uno por uno los dictámenes RC de 2008-2020."
+ },
+ "evidencia": {
+  "no_hallada": "edición no hallada en el Registro Oficial",
+  "edicion_localizada": "edición localizada; contenido sin cotejar",
+  "sumario_menciona": "el sumario oficial menciona la norma; contenido sin cotejar",
+  "texto_obtenido": "texto oficial de la reforma obtenido; cotejo pendiente",
+  "cotejada": "cotejada literalmente con el texto oficial de la reforma",
+  "sin_verificar": "sin verificar",
+  "cotejada_ocr": "cotejada con el OCR del facsímil oficial escaneado; falta la confirmación de la revisión jurídica"
+ }
+}

@@ -28,14 +28,15 @@ const rx = s => { const i = s.startsWith('(?i)'); return new RegExp(i ? s.slice(
 const HUELLAS = H.texto.map(h => [h.id, new RegExp(h.re, h.i ? 'i' : '')]);
 const NOMBRES = H.archivos_prohibidos.patrones_nombre.map(rx);
 const BINARIO = H.archivos_prohibidos.texto_binario;
-const PID = /^((art|rt|d[dfgrt]\d{0,2})-\d{1,4}(-[a-z0-9]{1,8}){0,3}|d[dfgrt]\d{0,2}|preambulo|cierre)$/;
+/* «rp24-…»: disposiciones de una reforma parcial, en sección aparte (decisión editorial aprobada para la Constitución v2) */
+const PID = /^(rp\d{2}-)?((art|rt|d[dfgrt]\d{0,2})-\d{1,4}(-[a-z0-9]{1,8}){0,3}|d[dfgrt]\d{0,2}|preambulo|cierre)$/;
 /* mismo modelo que scripts/compilacion/modelo.py */
 const DIM = { texto: ['original_comprobado', 'reformado_coincide', 'reformado_comprobado', 'pendiente', 'en_conflicto'],
   reformas: ['sin_reformas_registradas', 'por_cotejar', 'coinciden_fuentes', 'comprobadas'], vigencia: ['no_comprobada', 'comprobada'],
   derogacion: ['sin_indicios', 'posible', 'comprobada', 'descartada'], jurisprudencia: ['sin_indicios', 'posible_afectacion', 'afectacion_comprobada', 'descartada'] };
 const SOLO_REVISION = new Set(['texto:reformado_comprobado', 'reformas:comprobadas', 'vigencia:comprobada', 'derogacion:comprobada', 'derogacion:descartada',
   'jurisprudencia:afectacion_comprobada', 'jurisprudencia:descartada']);
-const EVIDENCIA = new Set(['no_hallada', 'edicion_localizada', 'sumario_menciona', 'texto_obtenido', 'cotejada', 'sin_verificar']);
+const EVIDENCIA = new Set(['no_hallada', 'edicion_localizada', 'sumario_menciona', 'texto_obtenido', 'cotejada', 'cotejada_ocr', 'sin_verificar']);
 const BORRADOR = /BORRADOR DE COMPILACI[ÓO]N|NO DIFUNDIR/i;
 const LEYENDA = 'Compilación no oficial · No sustituye al Registro Oficial';
 const errores = [], avisos = [];
@@ -106,7 +107,11 @@ for (const n of normas) {
     for (const r of p.rf || []) if (!EVIDENCIA.has(r.e)) mal(n, `${p.id}: evidencia de reforma desconocida «${r.e}»`);
     if (oficial && p.tx === 'oficial') {
       const o = oficial[p.id];
-      if (!o || JSON.stringify(o.p) !== JSON.stringify(p.p) || (o.tit || '') !== (p.tit || '')) mal(n, `${p.id}: el texto «oficial» no coincide literalmente con biblioteca/textos/${n}.json`);
+      /* El texto oficial puede apartarse de la edición de biblioteca/textos solo si es texto reformado o si el propio artículo documenta
+         la diferencia (lectura del Registro Oficial, errata aprobada): nunca un cambio silencioso. */
+      const igual = o && JSON.stringify(o.p) === JSON.stringify(p.p) && (o.tit || '') === (p.tit || '');
+      const documentada = /^reformado_/.test(d.texto) || [...(p.av || []), p.nl || ''].some(x => /Registro Oficial/.test(x));
+      if (!igual && !documentada) mal(n, `${p.id}: el texto «oficial» no coincide literalmente con biblioteca/textos/${n}.json y no documenta la diferencia`);
     }
   }
   huellas(n, T.partes, 'texto');

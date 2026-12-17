@@ -130,7 +130,7 @@ const anexo = `<section class="anexo">
  <h3>Fuentes oficiales</h3><ul>${F.fuentes_oficiales.map(f => `<li>${esc(f.registro || f.id)}${f.fecha ? `, ${fecha(f.fecha)}` : ''}: ${esc({ disponible: 'obtenida y cotejada', pendiente: 'pendiente de localizar', no_accesible: 'no accesible' }[f.estado] || f.estado)}${f.url ? `<br><small>${esc(f.url)}</small>` : ''}${f.sha256 ? `<br><small>sha256 ${esc(f.sha256)}</small>` : ''}</li>`).join('')}</ul>
  ${F.reformas_citadas.length ? `<h3>Reformas citadas: evidencia en el Registro Oficial</h3><ul>${F.reformas_citadas.map(r => `<li>${esc(r.edicion)}: ${esc(EV[r.evidencia] || r.evidencia)}</li>`).join('')}</ul>` : ''}
  <h3>Información pendiente de verificación</h3>
- <ul>${pend.map(x => `<li>${esc(x.texto)}${x.partes ? ` (${x.partes.length} ${x.partes.length === 1 ? 'parte' : 'partes'})` : ''}.</li>`).join('')}</ul>
+ <ul>${pend.map(x => `<li>${esc(x.texto.replace(/\.+$/, ''))}${x.partes ? ` (${x.partes.length} ${x.partes.length === 1 ? 'parte' : 'partes'})` : ''}.</li>`).join('')}</ul>
  <p class="colofon">${BORRADOR ? esc(AVISO) + '. ' : ''}Compilación no oficial elaborada por Lex Studium · versión ${version} · ${fecha(C.fecha)} · huella ${esc((C.huella || '').slice(0, 16))}.
  La fuente de consulta (una edición comercial) no se reproduce: solo se identifica por su huella sha256 ${esc(F.consulta.sha256)}.</p>
 </section>`;

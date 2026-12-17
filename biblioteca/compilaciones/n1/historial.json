@@ -1,0 +1,47 @@
+{
+ "norma": "n1",
+ "versiones": [
+  {
+   "version": 2,
+   "compilada_el": "2026-12-17",
+   "huella": "c1e90ecf8f1a04fc71a3a2b1c9b998d492be83ca5ea144f3f8269b46061f2bcb",
+   "archivo": "texto.json",
+   "pdf": "n1-lex-v2.pdf",
+   "corte": "Incorpora las reformas publicadas en el Registro Oficial hasta el 30 de mayo de 2024 (Enmienda del artículo 138 (dictamen de procedimiento 4-20-RC/20), aprobada el 30 de mayo de 2024, Tercer Suplemento del Registro Oficial n.º 568); búsqueda de reformas hasta el 17 de diciembre de 2026",
+   "resumen": {
+    "texto": {
+     "original_comprobado": 486,
+     "reformado_coincide": 26
+    },
+    "reformas": {
+     "coinciden_fuentes": 26,
+     "sin_reformas_registradas": 486
+    },
+    "vigencia": {
+     "no_comprobada": 512
+    },
+    "derogacion": {
+     "sin_indicios": 512
+    },
+    "jurisprudencia": {
+     "posible_afectacion": 18,
+     "sin_indicios": 494
+    }
+   },
+   "pendientes": 16,
+   "estado_revision": "aprobada",
+   "revisado_por": "Responsable de Lex Studium (autorización expresa de publicación de la v2)",
+   "aprobado_el": "2026-12-17",
+   "publicado_el": "2026-12-17"
+  }
+ ],
+ "eventos": [
+  {
+   "fecha": "2026-12-17",
+   "accion": "publicada",
+   "version": 2
+  }
+ ],
+ "nota": "Versiones de esta compilación no oficial aprobadas por la revisión jurídica de Lex Studium. «vigente» es la que está en uso (texto.json); las demás se conservan en v/<versión>.json.",
+ "vigente": 2
+}
