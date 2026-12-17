@@ -42,7 +42,7 @@ const guardarP=()=>store.set('lectorpref',P);
 aplicar();
 
 /* ---------- datos ---------- */
-let D,PARTES=[],ARTS=[],BY={},HEAD={},HS={},IDX={},ORIG='';
+let D,PARTES=[],ARTS=[],BY={},HEAD={},HS={},IDX={},ORIG='',ORIGQ='Buscar palabras en el documento original';
 /* la verificación (estado de vigencia) se pide a la vez que el texto y se pinta con él: si llegara después, empujaría el texto hacia abajo */
 const VER=valido?fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null):null;
 (valido?Promise.all([fetch(ED?`biblioteca/compilaciones/${id}/texto.json`:`biblioteca/textos/${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}),VER]):Promise.reject())
@@ -57,14 +57,14 @@ const nombreH=p=>p.nombre?(may(p.nombre)?`<span class="may">${esc(p.nombre.toLow
 
 function init(d,ver){
  D=d;PARTES=d.partes;ARTS=PARTES.filter(p=>p.tipo==='art');ARTS.forEach((p,i)=>{BY[p.id]=p;IDX[p.id]=i});
- ORIG=d.fuente.original||'';
+ ORIG=d.fuente.original||'';ORIGQ=d.fuente.original_corto?`Buscar en la ${d.fuente.original_corto}${movil.matches?'':' (sin reformas)'}`:'Buscar palabras en el documento original';
  document.title=`${d.titulo} · ${f0(d)?'Compilación no oficial':'Lector'} · Lex Studium`;
  $('#tit').textContent=d.titulo;$('#doc').textContent=d.titulo;
  const f=d.fuente;
  $('#chip').textContent=f.tipo==='compilacion'?'Compilación no oficial de Lex Studium':f.tipo==='facsimil'?'Facsímil del Registro Oficial':'Edición oficial';$('#chip').hidden=false;
- if(f.tipo==='compilacion')compilacion(d);else $('#src').innerHTML=`Fuente del texto: ${esc(f.editor)} (<a href="${esc(f.documento)}" target="_blank" rel="noopener">documento en el portal oficial</a>). ${esc(f.publicacion)}. ${esc(f.corte)}.${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver el original página a página</a>.`:''}`;
+ if(f.tipo==='compilacion')compilacion(d);else $('#src').innerHTML=`Fuente del texto: ${esc(f.editor)} (<a href="${esc(f.documento)}" target="_blank" rel="noopener">documento en el portal oficial</a>). ${esc(f.publicacion)}. ${esc(f.corte)}.${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver el original página a página</a>.`:''}${f.compilacion?` <a href="?n=${id}&amp;ed=lex">Consultar la compilación actualizada (no oficial) de Lex Studium</a>.`:''}`;
  if(f.aviso&&f.tipo!=='compilacion'){$('#aviso').innerHTML=`<b>Texto no actualizado.</b> ${esc(f.aviso)}`;$('#aviso').hidden=false}
- if(ORIG)$('#pDesc').href=ORIG;else $('#vorig').hidden=true;
+ if(ORIG){$('#pDesc').href=ORIG;if(f.tipo==='compilacion'){const t=`Descargar el PDF de la ${f.original_desc||'edición oficial'}`;$('#pDesc').setAttribute('aria-label',t);$('#pDesc').title=t}}else $('#vorig').hidden=true;
  indexar();render(BLK[decodeURIComponent(location.hash.slice(1))]||0);toc();favInit();estado(ver);watch();prog();
  if(new URLSearchParams(location.search).get('vista')==='original'&&ORIG)setVista('original',true);else restore();
  listo();resto();
@@ -75,7 +75,7 @@ function f0(d){return d.fuente&&d.fuente.tipo==='compilacion'}
 function compilacion(d){const f=d.fuente,c=d.compilacion||{};
  const doc=f.documento?` (<a href="${esc(f.documento)}" target="_blank" rel="noopener">publicación oficial</a>)`:'';
  $('#src').innerHTML=`Texto: ${esc(f.editor)}, versión ${+c.version||1}${c.fecha?` del ${fechaES(c.fecha)}`:''}. Publicación original: ${esc(f.publicacion)}${doc}. ${esc(f.corte)}.`+
-  `${f.pdf?` <a href="${esc(f.pdf)}" download>Descargar el PDF de la compilación</a>.`:''}${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver el original oficial página a página</a>.`:''}`+
+  `${f.pdf?` <a href="${esc(f.pdf)}" download>Descargar el PDF de la compilación</a>.`:''}${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver página a página la ${esc(f.original_desc||'edición oficial')}</a>. <a href="?n=${id}">Leer el texto de esa edición</a>.`:''}`+
   `${f.fuentes?` <a href="${esc(f.fuentes)}" target="_blank" rel="noopener">Fuentes y verificación</a>.`:''}`;
  const t=(c.resumen||{}).texto||{},vg=(c.resumen||{}).vigencia||{},m=k=>t[k]||0,vc=vg.comprobada||0,tot=Object.values(vg).reduce((a,b)=>a+b,0);
  const est=[m('original_comprobado')?`${m('original_comprobado')} con el texto original comprobado`:'',m('reformado_comprobado')?`${m('reformado_comprobado')} con reformas comprobadas`:'',m('reformado_coincide')?`${m('reformado_coincide')} coinciden con reformas oficiales, por confirmar`:'',m('pendiente')?`${m('pendiente')} con texto por verificar`:''].filter(Boolean).join(' · ');
@@ -465,7 +465,7 @@ function prog(){const ln=$('.prog .ln');let pend=false;
 
 /* ---------- vista «Original»: js/lector/original.js (y PDF.js) se cargan solo al abrirla ---------- */
 let O=null,cargaO=null;
-const original=()=>cargaO||(cargaO=import('./lector/original.js').then(m=>O=m.iniciar({id,qs:QS,clave:CLAVE,ORIG,movil,root,reduce,vista:()=>vista,mio,guardar,deco,salto,barras}))
+const original=()=>cargaO||(cargaO=import('./lector/original.js').then(m=>O=m.iniciar({id,qs:QS,clave:CLAVE,ORIG,ORIGN:(D.fuente||{}).original_corto,movil,root,reduce,vista:()=>vista,mio,guardar,deco,salto,barras}))
  .catch(e=>{cargaO=null;$('#pages').innerHTML=`<p class="pmsg">No se pudo cargar el visor del original. <a href="${esc(ORIG)}" download>Descargar el PDF</a>.</p>`;throw e}));
 $$('[data-vista]').forEach(b=>b.addEventListener('click',()=>setVista(b.dataset.vista)));
 let yTexto=0;
@@ -475,8 +475,8 @@ function setVista(v,inicial,pag){if((v===vista&&!inicial)||(v==='original'&&!ORI
  vista=v;root.classList.toggle('v-orig',v==='original');$$('[data-vista]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vista===v)));
  $('#texto').hidden=v!=='texto';$('#pdfv').hidden=v!=='original';
  ocultarBarra();cerrarMenu();closeToc();$('#res').innerHTML='';$('#cont')?.remove();
- $('#q').placeholder=v==='texto'?(movil.matches?'Art. 66 o palabras':'Artículo o palabras: 66, transitoria 5, debido proceso'):'Buscar palabras en el documento original';
- $('#q').setAttribute('aria-label',v==='texto'?'Buscar en este documento por número de artículo o por palabras':'Buscar palabras en el documento original');
+ $('#q').placeholder=v==='texto'?(movil.matches?'Art. 66 o palabras':'Artículo o palabras: 66, transitoria 5, debido proceso'):ORIGQ;
+ $('#q').setAttribute('aria-label',v==='texto'?'Buscar en este documento por número de artículo o por palabras':ORIGQ);
  $('#gPrev').setAttribute('aria-label',v==='texto'?'Parte anterior':'Página anterior');$('#gNext').setAttribute('aria-label',v==='texto'?'Parte siguiente':'Página siguiente');
  if(v==='original'){const pd=inicial&&/^#pagina-(\d+)$/.exec(location.hash),n=pag||(pd?+pd[1]:0);
   history.replaceState(null,'',`${QS}&vista=original${n?'#pagina-'+n:''}`);original().then(o=>o.abrir(n),()=>{})}

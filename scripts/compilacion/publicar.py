@@ -117,8 +117,20 @@ def publicar(norma):
         ok, out = ejecutar(['node', 'scripts/compilacion/pdf.mjs', norma, '--publico'])
         if not ok: raise RuntimeError('pdf.mjs: ' + out[-1500:])
     con_respaldo(dest, operar)
+    enlazar_oficial(norma, True)
     registrar(norma, 'publicada', version=vig['version'], huella=vig['huella'], revisado_por=apro['revisado_por'], aprobado_el=apro['aprobado_el'])
     print('%s · versión %d publicada en biblioteca/compilaciones/%s (falta commit y push: lex.py publicar)' % (norma, vig['version'], norma))
+
+
+def enlazar_oficial(norma, activo):
+    """Pone o quita en la edición oficial (biblioteca/textos/<norma>.json) el enlace a la compilación publicada:
+    el lector oficial solo ofrece «Consultar la compilación actualizada (no oficial)» cuando hay una versión aprobada en el sitio."""
+    ruta = RAIZ / 'biblioteca/textos' / ('%s.json' % norma)
+    if not ruta.exists(): return
+    d = leer_json(ruta)
+    if activo: d['fuente']['compilacion'] = 'biblioteca/compilaciones/%s/texto.json' % norma
+    else: d['fuente'].pop('compilacion', None)
+    escribir_json(ruta, d, compacto=True)
 
 
 def archivar(dest, hp):
@@ -162,6 +174,7 @@ def retirar(norma):
     guarda.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(dest, guarda)
     con_respaldo(dest, lambda: shutil.rmtree(dest))
+    enlazar_oficial(norma, False)
     registrar(norma, 'retirada', copia=str(guarda.relative_to(interno())))
     print('%s · retirada del sitio; copia en %s (falta commit y push: lex.py publicar)' % (norma, guarda))
 

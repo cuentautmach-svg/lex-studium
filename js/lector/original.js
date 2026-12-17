@@ -9,11 +9,11 @@ const VENDOR=new URL('../vendor/pdfjs/',import.meta.url).href;
 const ZS=[.5,.67,.8,.9,1,1.15,1.3,1.5,1.75,2,2.5,3];
 
 export function iniciar(ctx){
-const {id,ORIG,movil,root}=ctx,qs=ctx.qs||`?n=${id}`,clave=ctx.clave||id;
+const {id,ORIG,ORIGN,movil,root}=ctx,qs=ctx.qs||`?n=${id}`,clave=ctx.clave||id;
 let pdf=null,pdfjs=null,carga=null,pagAct=1,zoom=1,base=null,pgs=[],ioPinta=null,ioVis=null,busq=null,textos=null;
 const pintadas=new Map(),cola=new Set();
 const enVista=()=>ctx.vista()==='original';
-const loc=n=>{$('#loc').innerHTML=`<b>Página ${n}</b> de ${pdf.numPages} · documento original`};
+const loc=n=>{$('#loc').innerHTML=`<b>Página ${n}</b> de ${pdf.numPages} · ${ORIGN?esc(ORIGN):'documento original'}`};
 
 function fallo(m){$('#pages').innerHTML=`<p class="pmsg">${esc(m)} <a href="${esc(ORIG)}" download>Descargar el PDF</a>.</p>`}
 function cargar(){if(!carga)carga=(async()=>{
