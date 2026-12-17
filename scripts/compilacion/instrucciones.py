@@ -289,7 +289,9 @@ CAB_ART = re.compile(r'^(?:Art[ií]culo|Art[\.,]?)\s*(\d{1,3}(?:\s*[\.\-]\s*\d{1
 
 
 def parrafos(texto):
-    return [re.sub(r'\s+', ' ', x).strip() for x in re.split(r'\n|(?<=[\.:;])\s+(?=(?:\d{1,2}\.|[a-z]\))\s+[A-ZÁÉÍÓÚÑ])', texto) if x.strip()]
+    # números y literales en línea propia: «…: 1. Texto», «…; y, 2.- Texto» (la forma «N.-» admite también una coma antes)
+    return [re.sub(r'\s+', ' ', x).strip() for x in re.split(r'\n|(?<=[\.:;])\s+(?=(?:\d{1,2}\.|[a-z]\))\s+[A-ZÁÉÍÓÚÑ])'
+                                                            r'|(?<=[\.:;,])\s+(?=\d{1,2}\.\s?-\s*[A-ZÁÉÍÓÚÑ])', texto) if x.strip()]
 
 
 def trozos(texto):
@@ -318,6 +320,8 @@ class Motor:
 
     def art(self, num):
         i = self.idx().get(num)
+        if i is None:     # disposiciones (decisiones documentales): por su identificador, p. ej. «dg-1» o «dr-12»
+            i = next((k for k, p in enumerate(self.partes) if p['tipo'] == 'art' and p['id'] == num), None)
         return (i, self.partes[i]) if i is not None else (None, None)
 
     @staticmethod
@@ -397,6 +401,27 @@ class Motor:
         r = self.rango(p, lugar[:-1] + [('num', str(int(v) - 1))])
         return (r[0], r[1], 'número nuevo ubicado tras el %s' % (int(v) - 1)) if r else None
 
+    def _encabezado(self, o):
+        """Encabezados de la estructura (libro, título, capítulo, sección, parágrafo), solo por decisión documental.
+        agregar_encabezado: {'nuevo_h': {id, nivel, rotulo, nombre}} a continuación de «articulo» (número o identificador de
+        cualquier parte) o, con 'antes', delante de ella. sustituir_encabezado: {'buscar_h': {rotulo, nombre?}, 'poner_h':
+        {rotulo?, nombre?, nivel?}}; el encabezado buscado debe existir una sola vez."""
+        norm = lambda x: re.sub(r'\s+', ' ', x or '').strip().lower()
+        if o['accion'] == 'sustituir_encabezado':
+            b = o['buscar_h']
+            hs = [h for h in self.partes if h['tipo'] == 'h' and norm(h.get('rotulo')) == norm(b['rotulo'])
+                  and ('nombre' not in b or norm(h.get('nombre')) == norm(b['nombre']))]
+            if len(hs) != 1: return False, 'encabezado «%s» hallado %d veces' % (b['rotulo'], len(hs))
+            hs[0].update({k: v for k, v in o['poner_h'].items() if k in ('rotulo', 'nombre', 'nivel')})
+            return True, 'encabezado sustituido'
+        nv = o['nuevo_h']; num = o.get('articulo')
+        if any(h['id'] == nv['id'] for h in self.partes): return False, 'ya existe %s' % nv['id']
+        i = self.art(num)[0] if num else None
+        if i is None: i = next((k for k, h in enumerate(self.partes) if h['id'] == num), None)
+        if i is None: return False, 'no existe la parte %s' % num
+        self.partes.insert(i if o.get('antes') else i + 1, {'tipo': 'h', **{k: nv[k] for k in ('id', 'nivel', 'rotulo', 'nombre') if k in nv}})
+        return True, 'encabezado incorporado'
+
     def aplicar(self, o):
         """Las operaciones sin frase que comprobar (sustituir, agregar, derogar un inciso) no se aplican cuando el inciso se
         cuenta entre los párrafos de un artículo con números: no se sabe si los números cuentan como incisos."""
@@ -411,12 +436,14 @@ class Motor:
         acc = o.get('accion')
         if acc in (None, 'no_interpretada', 'otra_norma'): return False, acc or 'sin acción'
         num = o.get('articulo')
+        if acc in ('agregar_encabezado', 'sustituir_encabezado'): return self._encabezado(o)
         if not num: return False, 'sin artículo'
         # artículo nuevo agregado a continuación de otro
         if acc == 'agregar_despues' and o.get('ancla_articulo') and not o['lugar']:
             nuevos = [articulo_nuevo(c) for c in trozos(o['texto'])]
             if not all(nuevos): return False, 'texto agregado sin cabecera de artículo reconocible'
             i, _ = self.art(num)
+            if i is None: i = next((k for k, q in enumerate(self.partes) if q['id'] == num), None)   # p. ej., tras un encabezado
             if i is None: return False, 'no existe el artículo %s' % num
             j = i + 1
             while j < len(self.partes) and self.partes[j]['tipo'] == 'art' and self.partes[j]['num'].startswith(num + '.'): j += 1
@@ -426,6 +453,12 @@ class Motor:
             return True, 'incorporado'
         i, a = self.art(num)
         if a is None: return False, 'no existe el artículo %s' % num
+        if acc == 'agregar_parte_nueva':   # disposición nueva (decisiones documentales): {'nuevo': {id, num, zona}}, tras «articulo»
+            nv = o['nuevo']
+            if self.art(nv['id'])[0] is not None: return False, 'ya existe %s' % nv['id']
+            self.partes.insert(i + 1, {'tipo': 'art', 'id': nv['id'], 'num': nv['num'], 'zona': nv['zona'], 'p': parrafos(o['texto']),
+                                       **({'tit': nv['tit']} if nv.get('tit') else {})})
+            return True, 'incorporada como parte nueva'
         p = a['p']
         if acc == 'derogar' and not o['lugar']:
             a['p'] = []; a['derogado'] = True; return True, 'derogado'

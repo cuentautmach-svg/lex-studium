@@ -39,7 +39,7 @@ INTERNO = privado().parent
 EVIDENCIA_OCR = 'cotejada con el OCR del facsímil oficial escaneado; falta la confirmación de la revisión jurídica'
 UMBRAL_OCR = 0.97
 ACCION = {'suprimir_parrafos': 'inciso suprimido', 'derogar_articulo': 'derogado', 'sustituir_articulo': 'sustituido', 'sustituir_parrafos': 'reformado', 'agregar_parrafos': 'agregado', 'cambiar_epigrafe': 'epígrafe sustituido',
-          'agregar_parte': 'incorporado', 'verificar_incorporada': 'reformado', 'verificar_suprimido': 'inciso suprimido'}
+          'agregar_parte': 'incorporado', 'agregar_encabezado': 'encabezado incorporado', 'cambiar_encabezado': 'encabezado sustituido', 'verificar_incorporada': 'reformado', 'verificar_suprimido': 'inciso suprimido'}
 
 
 def error(m): sys.exit('No se compila: %s' % m)
@@ -234,12 +234,27 @@ def principal(norma, fecha):
             res.append({'estado': est, 'similitud': r.get('similitud', 0), 'diferencias': dif,
                         **({'ignoradas': len(r['diferencias']) - len(dif)} if r.get('diferencias') and len(dif) < len(r['diferencias']) else {})})
         if pub['texto_por'] == 'ocr':
-            ok = all(r['similitud'] >= UMBRAL_OCR for r in res); evid = 'cotejada_ocr' if ok else 'texto_obtenido'
+            # las diferencias que una revisión visual documentó como ruido del OCR (ruido_previsto) no cuentan
+            ok = all(r['similitud'] >= UMBRAL_OCR or (o.get('ruido_previsto') and r['similitud'] >= 0.9 and not r['diferencias']) for r in res)
+            evid = 'cotejada_ocr' if ok else 'texto_obtenido'
         else:
             ok = all(r['estado'] == 'literal' for r in res); evid = 'cotejada' if ok else 'texto_obtenido'
         verif_ops.append({'n': n, 'evento': o['evento'], 'parte': pid, 'accion': o['accion'], 'fuente': pub['archivo'], 'paginas': o['pagina'],
                           'metodo': pub['texto_por'], 'resultado': 'coincide' if ok else 'revisar', 'parrafos': res})
         texto = list(o['texto'])
+        if o['accion'] in ('agregar_encabezado', 'cambiar_encabezado'):     # estructura: libro, título, capítulo, sección…
+            h = {k: v for k, v in o['encabezado'].items() if v is not None}
+            if o['accion'] == 'agregar_encabezado':
+                if pid in por_id: error('%s ya existe' % pid)
+                q = {'tipo': 'h', 'id': pid, **h}; ancla = o.get('despues_de')
+                if ancla not in por_id: error('%s: no existe %s para insertar a continuación' % (pid, ancla))
+                partes.insert(partes.index(por_id[ancla]) + 1, q); por_id[pid] = q
+            else:
+                q = por_id.get(pid) or error('%s no existe en la base' % pid)
+                if q['tipo'] != 'h': error('%s no es un encabezado' % pid)
+                q.update(h)
+            if not ok: R(pid)['pend'] = True
+            continue
         if o['accion'] == 'agregar_parte':
             q = {'tipo': 'art', 'id': pid, 'num': o['nueva_parte']['num'], 'p': texto, 'zona': o['nueva_parte']['zona']}
             for k in ('et', 'tit'):
@@ -380,6 +395,9 @@ def principal(norma, fecha):
                          % (er['imprime'], er['propuesta'], er['motivo'])})
     for s in ops_doc.get('sentencias', []):
         if not s['partes']: pend.append({'tipo': 'jurisprudencia', 'texto': 'Corte Constitucional, %s: %s' % (s['id'], s['efecto'])})
+        if s.get('decision_pendiente'):
+            pend.append({'tipo': 'decision', 'parte': (s['partes'] or [None])[0],
+                         'texto': 'Corte Constitucional, %s: %s' % (s['id'], s['decision_pendiente'])})
     pend.append({'tipo': 'busqueda', 'texto': 'Alcance de la búsqueda de reformas: %s. %s' % (ops_doc['busqueda']['alcance'], ops_doc['busqueda']['limite'])})
 
     # ---- metadatos y versiones ----

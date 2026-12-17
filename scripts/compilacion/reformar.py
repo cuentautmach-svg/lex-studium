@@ -46,6 +46,11 @@ def leer_ley(ley):
     if ley.get('ocr_sha256'):           # el PDF no se conserva en el repositorio (solo su capa de texto vacía); se usa su OCR
         res = leer_json(INTERNO / 'ocr' / 'resultados' / ('%s.json' % ley['ocr_sha256']))
         return limpiar(flujo_ocr(res, ley.get('paginas'), extremos=True, parrafos=True).T), 'ocr', ley.get('paginas') or [1, len(res['paginas'])]
+    if ley.get('preferir_ocr'):         # capa de texto dañada (texto duplicado o fragmentado): se usa el OCR si existe
+        ocr = INTERNO / 'ocr' / 'resultados' / ('%s.json' % sha256(ruta))
+        if ocr.exists():
+            res = leer_json(ocr); pags = ley.get('paginas')
+            return limpiar(flujo_ocr(res, pags, extremos=True, parrafos=True).T), 'ocr', pags or [1, len(res['paginas'])]
     if ruta.suffix == '.txt':
         T = ruta.read_text(encoding='utf-8'); return T, 'capa_de_texto', None
     pags = ley.get('paginas')
@@ -116,6 +121,8 @@ def principal(norma):
                     'instruccion': o.get('instruccion', '')[:300], **({'decision_humana': True} if manual else {})}
             if o.get('accion') in ('otra_norma', 'no_reforma'): fila['resultado'] = o['accion']; reg['instrucciones'].append(fila); continue
             antes = {p['id']: list(p['p']) for p in partes if p['tipo'] == 'art'}
+            enc = lambda p: {k: p.get(k) for k in ('nivel', 'rotulo', 'nombre')}
+            antes_h = {p['id']: enc(p) for p in partes if p['tipo'] == 'h'}
             tits = {p['id']: p.get('tit') for p in partes if p['tipo'] == 'art'}
             ok, msg = M.aplicar(o)
             fila.update(resultado='aplicada' if ok else 'no_aplicada', detalle=msg)
@@ -137,15 +144,23 @@ def principal(norma):
             comun_op = {'evento': ley['id'], 'fuente': ley['archivo'], 'pagina': o.get('pagina') or pags, 'instruccion': o.get('instruccion', '')[:300],
                         **({'advertencias': av} if av else {}), **({'ruido_previsto': o['ruido_previsto']} if o.get('ruido_previsto') else {}),
                         **({'nota': o['nota']} if o.get('nota') else {})}
-            prev = None
+            prev = prev_x = None                   # último artículo / última parte de cualquier tipo
             for p in partes:
-                if p['tipo'] != 'art': continue
-                if p['id'] not in antes:              # artículo nuevo
-                    ancla = prev['id'] if prev else None
+                if p['tipo'] == 'h':               # encabezados de la estructura (solo por decisión documental)
+                    if p['id'] not in antes_h or antes_h[p['id']] != enc(p):
+                        nuevo = p['id'] not in antes_h
+                        ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'agregar_encabezado' if nuevo else 'cambiar_encabezado',
+                                       'texto': [], 'encabezado': enc(p), **({'despues_de': prev_x['id'] if prev_x else None} if nuevo else {}),
+                                       'texto_publicado': verif or ' '.join(x for x in (p.get('rotulo'), p.get('nombre')) if x)})
+                    prev_x = p; continue
+                if p['tipo'] != 'art': prev_x = p; continue
+                if p['id'] not in antes:              # artículo nuevo (tras la parte anterior, aunque sea un encabezado)
+                    ancla = prev_x['id'] if prev_x else None
+                    zn = zona.get(prev['id']) if prev else None
                     ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'agregar_parte', 'texto': p['p'],
-                                   'nueva_parte': {'num': p['num'], 'tit': p.get('tit'), 'zona': zona.get(ancla) or 'art',
+                                   'nueva_parte': {'num': p['num'], 'tit': p.get('tit'), 'zona': zn or 'art',
                                                    'despues_de': ancla}})
-                    zona[p['id']] = zona.get(ancla) or 'art'
+                    zona[p['id']] = zn or 'art'
                 elif p.get('derogado') and antes[p['id']]:
                     ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'derogar_articulo', 'texto': [],
                                    'texto_publicado': re.sub(r'\s+', ' ', txt[:160]).strip()})
@@ -165,7 +180,7 @@ def principal(norma):
                             else:
                                 ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'sustituir_parrafos', 'parrafos': list(range(i1, i2)),
                                                'texto': nuevos, **({'texto_publicado': verif} if verif else {})})
-                prev = p
+                prev = prev_x = p
 
     def aplicar_sentencia(s):
         pb = s['publicacion']
@@ -227,10 +242,25 @@ def principal(norma):
                 lista_ok = bool(nombra) and '“' not in txt and txt.rstrip().endswith(':')
                 if lista_ok:
                     reg['instrucciones'].append({'etiqueta': etq, 'resultado': 'encabezado', 'instruccion': txt[:160]}); continue
+            # decisión documental para esta unidad: se aplica aunque la detección la haya tomado por otra norma
+            # («unidad_contiene» distingue unidades con la misma etiqueta, p. ej. PRIMERA de disposiciones distintas)
+            man = [o for o in manuales.get((ley['id'], etq), []) if not o.get('unidad_contiene') or o['unidad_contiene'] in txt]
+            # «texto_cita»: n.º de la cita de la unidad («…») que da el texto, tomado de la publicación oficial y no transcrito a mano
+            # («quitar»: encabezado que la cita repite y que no forma parte del texto, p. ej. «Disposición General Sexta.-»)
+            cita = lambda o: re.sub(r'^\s*' + re.escape(o.get('quitar', '')) + r'\s*', '', I.citas(txt)[1][o['texto_cita']])
+            man = [dict(o, texto=cita(o)) if o.get('texto_cita') is not None and 'texto' not in o else o for o in man]
+            man = [dict(o, lugar=[tuple(x) for x in o.get('lugar') or []], ancla=[tuple(x) for x in o.get('ancla') or []]) for o in man]
+            if man:
+                # «omitir_auto»: la decisión solo corrige parte de la unidad; las demás operaciones automáticas se conservan
+                omit = [o['omitir_auto'] for o in man if o.get('omitir_auto')]
+                if omit:
+                    auto = [a for a in I.operaciones(etq, txt, cfg['nombre_rx'])
+                            if not any(all(a.get(k) == v for k, v in m.items()) for m in omit)]
+                    aplicar_ops(ley, etq, txt, auto, reg, pags, False)
+                aplicar_ops(ley, etq, txt, man, reg, pags, True); continue
             if not (todo_aqui or nombra or sec or (sec is None and not otra and ley.get('alcance') == 'secciones_y_sin_encabezado')):
                 reg['instrucciones'].append({'etiqueta': etq, 'resultado': 'otra_norma', 'instruccion': txt[:160]}); continue
-            ops = manuales.get((ley['id'], etq)) or I.operaciones(etq, txt, cfg['nombre_rx'])
-            aplicar_ops(ley, etq, txt, ops, reg, pags, (ley['id'], etq) in manuales)
+            aplicar_ops(ley, etq, txt, I.operaciones(etq, txt, cfg['nombre_rx']), reg, pags, False)
     # una instrucción no aplicada queda superada cuando una ley posterior sustituye o deroga el artículo entero: el texto vigente
     # ya no depende de ella (sigue en el registro y en el historial). No se usa para instrucciones que crean artículos nuevos.
     for k, r in enumerate(registro):

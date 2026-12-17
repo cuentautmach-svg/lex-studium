@@ -62,9 +62,16 @@ def _limpiar(paginas, todas=None, extremos=False, huecos=None):
     texto conserva un salto de línea donde termina un párrafo (ver _fin_parrafo) y solo ahí."""
     sig = lambda l: re.sub(r'\d+', '#', l)
     todas = todas or paginas
-    lineas = [sig(l.strip()) for pg in todas for l in set(pg.splitlines()) if l.strip()]
+    # Cabecera o pie: línea que se repite en muchas páginas. No lo es la que solo tiene palabras en minúscula (con
+    # puntuación final) y aparece sobre todo en medio de la página: es el final de una frase frecuente, como «años.»
+    # (pdftotext -raw puede dejar los pies de página en medio, así que el lugar solo cuenta para esas líneas).
+    n, b = Counter(), Counter()
+    for pg in todas:
+        ls = [sig(l.strip()) for l in pg.splitlines() if l.strip()]
+        n.update(set(ls)); b.update(set(ls[:3] + ls[-3:]))
     umbral = max(3, len(todas) // 5)
-    rep = {l for l, n in Counter(lineas).items() if n >= umbral and len(l) > 3} if len(todas) >= 3 else set()
+    frase = lambda l: re.fullmatch(r'[a-záéíóúñü]+(?: [a-záéíóúñü]+)*[.,;:]?', l)
+    rep = {l for l, k in n.items() if k >= umbral and len(l) > 3 and not (frase(l) and 2 * b[l] < k)} if len(todas) >= 3 else set()
     out = []
     for k, pg in enumerate(paginas):
         ls = [l for l in pg.splitlines() if l.strip()]
@@ -73,7 +80,9 @@ def _limpiar(paginas, todas=None, extremos=False, huecos=None):
             x = l.strip()
             borde = not extremos or i < 3 or i >= len(ls) - 3
             if not x or (borde and sig(x) in rep) or re.fullmatch(r'\d{1,3}|P[áa]gina \d+ de \d+', x) or CABECERA_RO.search(x): continue
-            out.append([x, re.sub(r'\s', '', x) in hk])
+            x = re.sub(r'\s*\bP[áa]gina\s+\d{1,3}\s+de\s+\d{1,3}\b\s*', ' ', x).strip()   # pie «Página 22 de 47» pegado a la línea
+            if not x: continue
+            out.append([x, _en_huecos(re.sub(r'\s', '', l.strip()), hk)])
     if huecos is None:
         t = '\n'.join(x for x, _ in out).replace('\uf020', ' ')      # espacio de la fuente Symbol en algunos PDF firmados
         t = re.sub(r'([a-záéíóúñü])-\n([a-záéíóúñü])', r'\1\2', t)
@@ -86,6 +95,15 @@ def _limpiar(paginas, todas=None, extremos=False, huecos=None):
             else: t += '\n' if (out[j - 1][1] and _fin_parrafo(out[j - 1][0], x)) else ' '
         t += x
     return t
+
+
+def _en_huecos(clave, hk):
+    """La línea está entre las seguidas de espacio; admite hasta tres letras de más en la maquetación (la marca de agua de
+    algunas ediciones duplica letras: «de lla pena.» por «de la pena.»), siempre que la línea termine igual."""
+    if clave in hk: return True
+    def sub(a, b):
+        it = iter(b); return all(c in it for c in a)
+    return len(clave) >= 15 and any(0 < len(k) - len(clave) <= 3 and k[-2:] == clave[-2:] and sub(clave, k) for k in hk)
 
 
 # Fin de párrafo: la línea va seguida de un espacio vertical y, además, termina en puntuación de cierre o la siguiente
@@ -120,18 +138,36 @@ def flujo_pdf(ruta, paginas=None, extremos=False, marca=False, parrafos=False):
     sel = todas[paginas[0] - 1:paginas[-1]] if paginas else todas
     huecos = None
     if parrafos:
-        lay = subprocess.run(['pdftotext', '-enc', 'UTF-8', '-layout', str(ruta), '-'], capture_output=True, text=True,
-                             encoding='utf-8', errors='replace', check=True).stdout.split('\f')
-        lay = lay[paginas[0] - 1:paginas[-1]] if paginas else lay
-        huecos = [_huecos(x) for x in lay] + [set()] * max(0, len(sel) - len(lay))
+        # maquetación de la página entera y de cada mitad: en las ediciones a dos columnas, -layout pone las dos columnas en la
+        # misma línea y el espacio entre párrafos de una columna solo se ve leyendo esa columna por separado
+        def lay(*recorte):
+            x = subprocess.run(['pdftotext', '-enc', 'UTF-8', '-layout', *recorte, str(ruta), '-'], capture_output=True, text=True,
+                               encoding='utf-8', errors='replace', check=True).stdout.split('\f')
+            return x[paginas[0] - 1:paginas[-1]] if paginas else x
+        m = re.search(r'Page size:\s+([\d.]+) x ([\d.]+)', subprocess.run(['pdfinfo', str(ruta)], capture_output=True, text=True,
+                      errors='replace').stdout)
+        capas = [lay()]
+        if m:
+            w, h = int(float(m.group(1))) + 1, int(float(m.group(2))) + 1
+            capas += [lay('-x', '0', '-y', '0', '-W', str(w // 2), '-H', str(h)), lay('-x', str(w // 2), '-y', '0', '-W', str(w - w // 2), '-H', str(h))]
+        huecos = [set().union(*(_huecos(c[k], columna=n > 0) for n, c in enumerate(capas) if k < len(c))) for k in range(len(capas[0]))]
+        huecos += [set()] * max(0, len(sel) - len(huecos))
     return Flujo(_limpiar(sel, todas, extremos, huecos), str(ruta))
 
 
-def _huecos(pagina, maquetada=True):
+def _ruido(x):
+    """Fragmento que la marca de agua de algunas ediciones deja en la maquetación de una columna: pocas letras, muy sangradas
+    y en minúscula («va de libertad, en», «égimen sse re»). Los encabezados centrados van en mayúscula y no lo son."""
+    t = x.strip()
+    return 0 < len(t) <= 20 and len(x) - len(x.lstrip()) >= 15 and sum(c.isupper() for c in t) <= len(t) // 3
+
+
+def _huecos(pagina, maquetada=True, columna=False):
     """Líneas (sin espacios) seguidas de una línea en blanco: en la maquetación, el espacio entre párrafos. La última línea
     de la página siempre va seguida de espacio (antes del pie): solo cuenta si es corta (no llega al margen derecho), lo que
     en un texto justificado indica que el párrafo terminó; sin maquetación (OCR) no cuenta."""
     L = pagina.split('\n'); out = set()
+    if columna: L = [x for x in L if not _ruido(x)]     # en una columna recortada, sin los fragmentos de la marca de agua
     llenas = [i for i, x in enumerate(L) if x.strip()]
     if not llenas: return out
     margen = max(len(L[i].rstrip()) for i in llenas)
