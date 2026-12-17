@@ -1,0 +1,461 @@
+"""Compilación desde una edición oficial y las publicaciones oficiales de sus reformas (vía alternativa a compilar.py).
+
+Uso:  python3 scripts/compilacion/aplicar.py <norma> [--fecha AAAA-MM-DD]
+Lee   lex-studium-interno/trabajo/operaciones/<norma>.json   eventos, operaciones de reforma con su texto oficial y su
+                                                              fuente (archivo, páginas, capa de texto u OCR), sentencias
+      el texto estructurado de la edición base (p. ej. biblioteca/textos/<norma>.json)
+      lex-studium-interno/oficiales/   publicación original y publicaciones de las reformas (PDF del Registro Oficial)
+      lex-studium-interno/ocr/resultados/<sha256>.json   OCR de las páginas escaneadas
+      lex-studium-interno/trabajo/candidatos/<norma>.json   edición de consulta (solo para comparar; nunca se copia)
+Escribe lex-studium-interno/borradores/<norma>/  texto.json  fuentes.json  historial.json  informe.json  informe.md
+      v/<n>.json (versiones anteriores) y cotejo.json (cada párrafo con su fuente oficial y cada diferencia hallada)
+
+Pasos, todos automáticos y todos informados:
+  1. Coteja cada párrafo de la edición base con la publicación original (capa de texto del Registro Oficial) y con las
+     publicaciones de las reformas ya incorporadas en ella. Cuando la base difiere del Registro Oficial solo en la
+     transcripción (tildes, mayúsculas, confusión I/l, puntuación), se toma la lectura del Registro Oficial y se anota.
+     Si difiere en letras o palabras, también se muestra la lectura del Registro Oficial, pero el párrafo queda
+     «pendiente» con las dos lecturas a la vista. Lo que no se halla queda «pendiente» sin cambios.
+  2. Comprueba las reformas que la base declara incorporadas (verificar_incorporada / verificar_suprimido).
+  3. Aplica las operaciones de reforma (sustituir_articulo · sustituir_parrafos · agregar_parrafos · agregar_parte ·
+     retirar_nota_editorial) y coteja cada texto nuevo con su fuente: literal en la capa de texto, o por similitud
+     con el OCR de las páginas escaneadas.
+  4. Compara el resultado, parte por parte, con la edición de consulta y clasifica cada diferencia (solo informe privado).
+  5. Asigna las cinco dimensiones (texto, reformas, vigencia, derogación, jurisprudencia) sin dar nada por comprobado:
+     la vigencia queda siempre «no_comprobada» y la confirmación es de la revisión jurídica (decisiones.json).
+Nada se publica: publicar.py exige la aprobación jurídica de esta versión y de su huella.
+"""
+import argparse, datetime, json, re, shutil, sys
+from collections import Counter
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from comun import RAIZ, privado, borradores, sha256, leer_json, escribir_json
+from cotejo import Flujo, flujo_pdf, flujo_ocr, localizar, diferencias, comparable, solo_comillas, TIPOGRAFICAS
+from huellas import buscar
+from modelo import AVISO_BORRADOR, DIMENSIONES, EVIDENCIA, fecha_larga, huella
+
+FECHA = re.compile(r'\d{4}-\d{2}-\d{2}')
+INTERNO = privado().parent
+EVIDENCIA_OCR = 'cotejada con el OCR del facsímil oficial escaneado; falta la confirmación de la revisión jurídica'
+UMBRAL_OCR = 0.97
+ACCION = {'sustituir_articulo': 'sustituido', 'sustituir_parrafos': 'reformado', 'agregar_parrafos': 'agregado',
+          'agregar_parte': 'incorporado', 'verificar_incorporada': 'reformado', 'verificar_suprimido': 'inciso suprimido'}
+
+
+def error(m): sys.exit('No se compila: %s' % m)
+
+
+# ---------- lecturas oficiales ----------
+class Fuentes:
+    """Flujos de texto de las publicaciones oficiales, por archivo y páginas, con su método (capa de texto u OCR)."""
+    def __init__(self):
+        self.cache, self.usadas = {}, {}
+
+    def flujo(self, pub, paginas=None, metodo=None):
+        metodo = metodo or pub.get('texto_por', 'capa_de_texto')
+        pags = paginas if paginas is None or isinstance(paginas, list) else [paginas]
+        k = (pub['archivo'], tuple(pags or ()), metodo)
+        if k in self.cache: return self.cache[k]
+        ruta = INTERNO / 'oficiales' / pub['archivo']
+        if metodo == 'ocr':
+            res = INTERNO / 'ocr' / 'resultados' / ('%s.json' % pub['sha256'])
+            if not res.exists(): error('falta el OCR de %s (%s)' % (pub['archivo'], res.name))
+            F = flujo_ocr(leer_json(res), pags)
+            self.usadas[pub['archivo']] = {'sha256': pub['sha256'], 'ocr': sha256(res)}
+        else:
+            if not ruta.exists() or ruta.suffix != '.pdf': error('falta el PDF oficial %s' % pub['archivo'])
+            h = sha256(ruta)
+            if h != pub['sha256']: error('%s no conserva el sha256 registrado' % pub['archivo'])
+            F = flujo_pdf(ruta, pags)
+            self.usadas[pub['archivo']] = {'sha256': h}
+        self.cache[k] = F
+        return F
+
+
+def leer_tipografico(base, oficial, difs):
+    """Aplica a la base la lectura oficial de las diferencias de transcripción; devuelve (texto, aplicadas, retenidas)."""
+    wa, wb = base.split(), oficial.split()
+    import difflib
+    out, aplic, ret = [], [], []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, wa, wb, autojunk=False).get_opcodes():
+        x, y = wa[i1:i2], wb[j1:j2]
+        if op == 'equal' or comparable(' '.join(x)) == comparable(' '.join(y)): out += x; continue
+        d = {'base': ' '.join(x), 'oficial': ' '.join(y)}
+        from cotejo import clase
+        d['clase'] = clase(d['base'], d['oficial'])
+        if es_artefacto_oficial(d, i1, i2, len(wa)): out += x; ret.append(d); continue
+        out += y; aplic.append(d)
+    return ' '.join(out), aplic, ret
+
+
+def publicacion(ev, o):
+    """Publicación del evento de la que se toma el texto de una operación («fuente»: su archivo)."""
+    return next((pb for pb in ev['publicaciones'] if pb['archivo'] == o.get('fuente')), None) or error(
+        'la operación de %s no indica una publicación válida del evento %s' % (o['parte'], ev['id']))
+
+
+def es_artefacto_oficial(d, i1, i2, n):
+    """Diferencias que vienen de la extracción del texto oficial y no del documento: se conserva la base."""
+    b, o = d['base'], d['oficial']
+    if re.sub(r'["“”«»]', '', o) == b: return True                            # comillas del anexo que cita el texto
+    if d['clase'] == 'guion' and '-' in b and '-' not in o: return True        # guion de fin de línea unido al extraer
+    if d['clase'] == 'i_l' and re.search(r'(^|\s)I[a-záéíóúñ]', o) and not re.search(r'(^|\s)I[a-záéíóúñ]', b): return True   # «Ileva»
+    if not o and re.fullmatch(r'\d{1,3}\.', b) and i1 == 0: return True       # el anexo cita el numeral sin su número
+    if o and b.endswith(o) and len(b) - len(o) == 1 and not b[0].isascii(): return True   # «Únicamente» → «nicamente»
+    if i2 == n and re.sub(r'[.,;:]$', '', b) == o: return True                # punto final fuera del tramo hallado
+    return False
+
+
+def principal(norma, fecha):
+    ops_doc = leer_json(privado() / 'operaciones' / ('%s.json' % norma))
+    base_doc = leer_json(RAIZ / ops_doc['base']['ruta'])
+    cand = leer_json(privado() / 'candidatos' / ('%s.json' % norma), None)
+    FU = Fuentes()
+    orig = ops_doc['original']; orig['texto_por'] = 'capa_de_texto'
+    F0 = FU.flujo(orig)
+    eventos = {e['id']: e for e in ops_doc['eventos']}
+    partes = [json.loads(json.dumps(p)) for p in base_doc['partes']]
+    por_id = {p['id']: p for p in partes}
+    reg = {}                         # registro por parte: cotejo, reformas aplicadas, avisos
+    R = lambda pid: reg.setdefault(pid, {'parrafos': [], 'reformas': [], 'av': [], 'nl': [], 'evidencia': set(), 'pend': False})
+    ops = ops_doc['operaciones']
+
+    # ---- 1. cotejo de la base con la publicación original y con las reformas que la base ya incorpora ----
+    incorporadas = {}
+    for o in ops:
+        if o['accion'] == 'verificar_incorporada':
+            for i in o['parrafos']: incorporadas[(o['parte'], i)] = o
+    retirar = {(o['parte'], i) for o in ops if o['accion'] == 'retirar_nota_editorial' for i in o['parrafos']}
+    resumen_cotejo = Counter()
+    for p in partes:
+        if p['tipo'] != 'art': continue
+        nuevos = []
+        for i, x in enumerate(p['p']):
+            if (p['id'], i) in retirar: nuevos.append(x); continue
+            o = incorporadas.get((p['id'], i))
+            pub = publicacion(eventos[o['evento']], o) if o else orig
+            F = FU.flujo(pub, o['pagina']) if o else F0
+            r = localizar(x, F)
+            if r['estado'] == 'literal':
+                fila = {'i': i, 'fuente': pub['archivo'], 'estado': 'literal'}; nuevos.append(x)
+            elif r['estado'] == 'aproximado':
+                txt, aplic, ret = leer_tipografico(x, r['oficial'], r['diferencias'])
+                sust = [d for d in aplic if d['clase'] not in TIPOGRAFICAS]
+                fila = {'i': i, 'fuente': pub['archivo'], 'estado': 'lectura_oficial' if not sust else 'lectura_oficial_por_confirmar',
+                        'similitud': r['similitud'], 'aplicadas': aplic, 'conservadas': ret}
+                nuevos.append(txt)
+                if sust:
+                    R(p['id'])['pend'] = True
+                    R(p['id'])['av'].append('Párrafo %d: se sigue el %s, que dice %s donde la edición base %s. Confirmar'
+                                            % (i + 1, pub['edicion'], ', '.join('«%s»' % (d['oficial'] or '') for d in sust),
+                                               ', '.join(('dice «%s»' % d['base']) if d['base'] else 'lo omite' for d in sust)))
+            else:
+                fila = {'i': i, 'fuente': pub['archivo'], 'estado': 'no_hallado', 'similitud': r.get('similitud', 0)}; nuevos.append(x)
+                R(p['id'])['pend'] = True
+            resumen_cotejo[fila['estado']] += 1
+            R(p['id'])['parrafos'].append(fila)
+        p['p'] = nuevos
+
+    # ---- 2. comprobaciones de lo que la base declara incorporado ----
+    comprob = []
+    for o in ops:
+        if o['accion'] == 'verificar_incorporada':
+            filas = [f for f in reg[o['parte']]['parrafos'] if f['i'] in o['parrafos']]
+            ok = all(f['estado'] in ('literal', 'lectura_oficial') for f in filas) and len(filas) == len(o['parrafos'])
+            comprob.append({'evento': o['evento'], 'parte': o['parte'], 'accion': o['accion'], 'instruccion': o['instruccion'], 'resultado': 'ok' if ok else 'revisar'})
+            R(o['parte'])['reformas'].append((o['evento'], ACCION[o['accion']], 'cotejada' if ok else 'texto_obtenido'))
+            if not ok: R(o['parte'])['pend'] = True
+        elif o['accion'] == 'verificar_suprimido':
+            pub = publicacion(eventos[o['evento']], o)
+            G = FU.flujo(pub, o['pagina'])
+            en_instr = comparable(o['instruccion'].split(': ', 1)[-1][:40]).lower() in G.S.lower()
+            en_orig = all(localizar(t, F0)['estado'] == 'literal' for t in o['texto'])
+            en_base = any(localizar(t, Flujo(' '.join(por_id[o['parte']]['p'])))['estado'] != 'no_hallado' for t in o['texto'])
+            ok = en_instr and en_orig and not en_base
+            comprob.append({'evento': o['evento'], 'parte': o['parte'], 'accion': o['accion'], 'instruccion': o['instruccion'], 'resultado': 'ok' if ok else 'revisar',
+                            'detalle': {'instruccion_en_la_publicacion': en_instr, 'inciso_en_el_original': en_orig, 'inciso_ausente_de_la_base': not en_base}})
+            R(o['parte'])['reformas'].append((o['evento'], ACCION[o['accion']], 'cotejada' if ok else 'texto_obtenido'))
+            R(o['parte'])['nl'].append(o['nota'])
+            if not ok: R(o['parte'])['pend'] = True
+
+    # ---- 3. operaciones de reforma ----
+    verif_ops = []
+    for n, o in enumerate(ops):
+        if o['accion'] in ('verificar_incorporada', 'verificar_suprimido'): continue
+        pid = o['parte']
+        if o['accion'] == 'retirar_nota_editorial':
+            p = por_id[pid]
+            for i in sorted(o['parrafos'], reverse=True):
+                if not re.search(r'suprimido|reformado|sustituido|derogado', p['p'][i], re.I): error('%s párrafo %d no parece una nota editorial' % (pid, i))
+                if localizar(p['p'][i], F0)['estado'] != 'no_hallado': error('%s párrafo %d está en el original: no es una nota' % (pid, i))
+                del p['p'][i]
+                reg[pid]['parrafos'] = [f for f in reg[pid]['parrafos'] if f['i'] != i]
+            R(pid)['av'] += o.get('advertencias', [])
+            R(pid)['pend'] = True
+            verif_ops.append({'n': n, 'evento': o['evento'], 'parte': pid, 'accion': o['accion'], 'resultado': 'aplicada'})
+            continue
+        pub = publicacion(eventos[o['evento']], o)
+        G = FU.flujo(pub, o['pagina'])
+        res = []
+        for t in ([o['texto_publicado']] if o.get('texto_publicado') else o['texto']):
+            r = localizar(t, G, minimo=0.8)
+            dif = [d for d in r.get('diferencias', []) if not solo_comillas(d) and comparable(d['oficial']) not in
+                   {comparable(x) for x in o.get('ruido_previsto', [])}]
+            est = 'literal' if r['estado'] == 'literal' or (r['estado'] == 'aproximado' and not dif and pub['texto_por'] != 'ocr') else r['estado']
+            res.append({'estado': est, 'similitud': r.get('similitud', 0), 'diferencias': dif,
+                        **({'ignoradas': len(r['diferencias']) - len(dif)} if r.get('diferencias') and len(dif) < len(r['diferencias']) else {})})
+        if pub['texto_por'] == 'ocr':
+            ok = all(r['similitud'] >= UMBRAL_OCR for r in res); evid = 'cotejada_ocr' if ok else 'texto_obtenido'
+        else:
+            ok = all(r['estado'] == 'literal' for r in res); evid = 'cotejada' if ok else 'texto_obtenido'
+        verif_ops.append({'n': n, 'evento': o['evento'], 'parte': pid, 'accion': o['accion'], 'fuente': pub['archivo'], 'paginas': o['pagina'],
+                          'metodo': pub['texto_por'], 'resultado': 'coincide' if ok else 'revisar', 'parrafos': res})
+        texto = list(o['texto'])
+        if o['accion'] == 'agregar_parte':
+            q = {'tipo': 'art', 'id': pid, 'num': o['nueva_parte']['num'], 'p': texto, 'zona': o['nueva_parte']['zona']}
+            if o['nueva_parte'].get('et'): q['et'] = o['nueva_parte']['et']
+            if pid in por_id: error('%s ya existe' % pid)
+            insertar_parte(partes, q); por_id[pid] = q
+        else:
+            p = por_id.get(pid) or error('%s no existe en la base' % pid)
+            if o['accion'] == 'sustituir_articulo':
+                p['p'] = texto; reg[pid]['parrafos'] = []
+            elif o['accion'] == 'sustituir_parrafos':
+                ix = o['parrafos']
+                if ix != list(range(ix[0], ix[-1] + 1)) or ix[-1] >= len(p['p']): error('%s: párrafos %s no válidos' % (pid, ix))
+                p['p'][ix[0]:ix[-1] + 1] = texto
+                reg[pid]['parrafos'] = [f for f in reg[pid]['parrafos'] if not ix[0] <= f['i'] <= ix[-1]]
+            elif o['accion'] == 'agregar_parrafos':
+                k = o['despues_de_parrafo']
+                if k >= len(p['p']): error('%s: no tiene párrafo %d' % (pid, k))
+                p['p'][k + 1:k + 1] = texto
+            else: error('acción desconocida %s' % o['accion'])
+        R(pid)['reformas'].append((o['evento'], ACCION[o['accion']], evid))
+        R(pid)['av'] += o.get('advertencias', [])
+        if not ok: R(pid)['pend'] = True
+        if pub['texto_por'] == 'ocr':
+            R(pid)['av'].append('Texto de la reforma tomado de páginas escaneadas y cotejado con su OCR (similitud %s)'
+                                % ', '.join(('%.3f' % r['similitud']).replace('.', ',') for r in res))
+
+    # ---- 4. comparación con la edición de consulta (solo informe privado) ----
+    consulta = comparar_consulta(partes, cand) if cand else {'disponible': False}
+
+    # ---- 5. dimensiones, referencias y avisos ----
+    sent = {}
+    for s in ops_doc.get('sentencias', []):
+        for pid in s['partes']: sent.setdefault(pid, []).append(s)
+    salida, por = [], {d: {} for d in DIMENSIONES}
+    for p in partes:
+        if p['tipo'] == 'h':
+            salida.append({k: p[k] for k in ('tipo', 'id', 'nivel', 'rotulo', 'nombre') if k in p}); continue
+        g = reg.get(p['id'], {'parrafos': [], 'reformas': [], 'av': [], 'nl': [], 'pend': False})
+        reformada = bool(g['reformas'])
+        if g['pend'] or any(f['estado'] in ('no_hallado', 'lectura_oficial_por_confirmar') for f in g['parrafos']): texto = 'pendiente'
+        elif reformada: texto = 'reformado_coincide'
+        else: texto = 'original_comprobado'
+        dim = {'texto': texto,
+               'reformas': ('coinciden_fuentes' if all(e in ('cotejada', 'cotejada_ocr') for _, _, e in g['reformas']) and not g['pend'] else 'por_cotejar')
+                           if reformada else 'sin_reformas_registradas',
+               'vigencia': 'no_comprobada', 'derogacion': 'sin_indicios',
+               'jurisprudencia': 'posible_afectacion' if p['id'] in sent else 'sin_indicios'}
+        q = {k: p[k] for k in ('tipo', 'id', 'num', 'tit', 'p', 'zona', 'et', 'pag') if k in p}
+        q['d'] = dim; q['tx'] = 'oficial'
+        rf = []
+        for evn, acc, e in g['reformas']:
+            ev = eventos[evn]; pb = ev['publicaciones'][0]
+            rf.append({'a': acc, 't': '%s (%s, %s)' % (ev['titulo'], pb['edicion'], fecha_larga(pb['fecha'])), 'f': ev.get('vigencia_desde') or pb['fecha'],
+                       'e': e, **({'u': pb['url']} if pb.get('url') else {})})
+        for s in sent.get(p['id'], []):
+            pb = s['publicacion']
+            rf.append({'a': 'sentencia o dictamen', 't': 'Corte Constitucional, %s: %s%s' % (s['id'], s['efecto'].rstrip('.'),
+                       ' (%s, %s)' % (pb['edicion'], fecha_larga(pb['fecha'])) if pb.get('fecha') else ' (%s)' % pb['edicion']),
+                       'e': 'edicion_localizada' if pb.get('sha256') else 'sin_verificar', **({'u': pb['url']} if pb.get('url') else {})})
+        if rf: q['rf'] = rf
+        av = list(g['av'])
+        if reformada and p.get('pag') and any(e != 'ref-2011' for e, _, _ in g['reformas']):
+            av.append('La vista Original muestra la edición oficial de 2011, anterior a esta reforma')
+        lect = [d for f in g['parrafos'] if f['estado'] == 'lectura_oficial' for d in f['aplicadas']]
+        if lect:
+            av.append('Se sigue la lectura del Registro Oficial donde la edición base difiere en la transcripción: %s'
+                      % '; '.join('«%s» por «%s»' % (d['base'], d['oficial']) for d in lect[:6]) + (' y %d más' % (len(lect) - 6) if len(lect) > 6 else ''))
+        if av: q['av'] = av
+        if g['nl']: q['nl'] = ' '.join(g['nl'])
+        salida.append(q)
+        for k, v in dim.items(): por[k].setdefault(v, []).append(p['id'])
+
+    # ---- integridad ----
+    ids = [p['id'] for p in salida]
+    rep = sorted({i for i in ids if ids.count(i) > 1})
+    if rep: error('identificadores repetidos %s' % rep)
+    hu = buscar(salida)
+    if hu: error('huellas editoriales en el texto: %s' % [(a, b) for a, b, _ in hu[:20]])
+    vacias = [p['id'] for p in salida if p['tipo'] == 'art' and not p['p']]
+    if vacias: error('partes sin texto: %s' % vacias)
+
+    # ---- pendientes ----
+    pend = []
+    for dimn, valor, txt in [('texto', 'pendiente', 'Texto por confirmar: lecturas distintas entre la edición base y el Registro Oficial, notas retiradas o reformas con advertencias'),
+                             ('texto', 'reformado_coincide', 'Coinciden con el texto oficial de sus reformas: confirmar en la revisión jurídica'),
+                             ('reformas', 'por_cotejar', 'Reformas con advertencias o sin cotejo completo'),
+                             ('jurisprudencia', 'posible_afectacion', 'Sentencias o dictámenes constitucionales relacionados: comprobar su efecto en el texto'),
+                             ('vigencia', 'no_comprobada', 'Vigencia no comprobada')]:
+        if por[dimn].get(valor): pend.append({'tipo': dimn, 'estado': valor, 'texto': txt, 'partes': por[dimn][valor]})
+    for o in ops:
+        for a in o.get('advertencias', []):
+            pend.append({'tipo': 'reforma', 'parte': o['parte'], 'texto': a})
+    for e in ops_doc['eventos']:
+        if e.get('nota'): pend.append({'tipo': 'evento', 'texto': '%s: %s' % (e['titulo'], e['nota'])})
+    for s in ops_doc.get('sentencias', []):
+        if not s['partes']: pend.append({'tipo': 'jurisprudencia', 'texto': 'Corte Constitucional, %s: %s' % (s['id'], s['efecto'])})
+    pend.append({'tipo': 'busqueda', 'texto': 'Alcance de la búsqueda de reformas: %s. %s' % (ops_doc['busqueda']['alcance'], ops_doc['busqueda']['limite'])})
+
+    # ---- metadatos y versiones ----
+    ult = max((e.get('vigencia_desde') or e['fecha'] for e in ops_doc['eventos'] if e.get('estado') not in ('sin_cambios', 'sin_efecto', 'incorporado_en_base')), default=None)
+    ult_ev = max((e for e in ops_doc['eventos'] if e.get('estado') not in ('sin_cambios', 'sin_efecto')), key=lambda e: e['publicaciones'][0]['fecha'])
+    corte = ('Incorpora las reformas publicadas en el Registro Oficial hasta el %s (%s, %s); búsqueda de reformas hasta el %s'
+             % (fecha_larga(ult_ev['publicaciones'][0]['fecha']), ult_ev['titulo'], ult_ev['publicaciones'][0]['edicion'], fecha_larga(ops_doc['busqueda']['fecha'])))
+    base = 'biblioteca/compilaciones/%s/' % norma
+    pubi = ops_doc['publicacion']
+    fuente = {'tipo': 'compilacion', 'editor': 'Lex Studium (compilación no oficial)', 'documento': orig['url'],
+              'publicacion': '%s, %s' % (pubi['registro'], fecha_larga(pubi['fecha'])), 'corte': corte,
+              'aviso_titulo': AVISO_BORRADOR,
+              'aviso': 'Borrador interno de Lex Studium para la revisión jurídica. Texto de la publicación original y de las reformas '
+                       'publicadas en el Registro Oficial; no sustituye al Registro Oficial. La vista Original muestra la edición oficial de '
+                       'la Asamblea Nacional de 2011 (sin las reformas posteriores). Cada artículo indica por separado la autenticidad de su '
+                       'texto, sus reformas, su vigencia y las sentencias relacionadas.',
+              'original': ops_doc['base']['original'], 'fuentes': base + 'fuentes.json', 'informe': base + 'informe.json'}
+    evid = dict(EVIDENCIA, cotejada_ocr=EVIDENCIA_OCR)
+    fuentes = {
+        'norma': norma, 'titulo': base_doc['titulo'],
+        'nota': 'Fuentes de esta compilación no oficial de Lex Studium: la publicación original y las publicaciones oficiales de sus reformas, '
+                'con la huella sha256 de cada documento. La edición de consulta (comercial) no se publica ni se reproduce.',
+        'publicacion': pubi,
+        'base': {k: ops_doc['base'][k] for k in ('descripcion', 'url', 'corte')},
+        'fuentes_oficiales': [{'registro': orig['edicion'], 'fecha': orig['fecha'], 'estado': 'disponible', 'url': orig['url'], 'sha256': orig['sha256'],
+                               'uso': 'publicación original: cotejo de cada párrafo'}] +
+                             [{'registro': pb['edicion'], 'fecha': pb['fecha'], 'estado': 'disponible', 'url': pb['url'], 'sha256': pb['sha256'],
+                               'uso': '%s · %s' % (e['titulo'], pb['contenido']), 'metodo': pb['texto_por']}
+                              for e in ops_doc['eventos'] for pb in e['publicaciones']],
+        'eventos': [{k: e[k] for k in ('id', 'fecha', 'tipo', 'titulo', 'estado', 'vigencia_desde', 'nota', 'partes') if k in e} for e in ops_doc['eventos']],
+        'sentencias': [{k: s[k] for k in ('id', 'fecha', 'tipo', 'partes', 'efecto')} | {'publicacion': s['publicacion'].get('edicion')} for s in ops_doc.get('sentencias', [])],
+        'consulta': {'descripcion': 'Edición comercial de consulta (no se publica)', 'sha256': (cand or {}).get('consulta', {}).get('sha256', '')},
+        'reformas_citadas': [], 'busqueda_registro_oficial': ops_doc['busqueda'], 'evidencia': evid,
+    }
+    resumen = {k: {v: len(x) for v, x in sorted(vs.items())} for k, vs in por.items()}
+    h = huella({'partes': salida, 'fuente': fuente, 'fuentes': fuentes, 'pendientes': pend})
+    dest = borradores() / norma
+    hist = leer_json(dest / 'historial.json', {'norma': norma, 'versiones': []})
+    hist['nota'] = ('Cada versión del borrador se conserva: la última en texto.json; las anteriores en v/<versión>.json. '
+                    'La aprobación jurídica se registra en datos/decisiones.json (revisado_por, aprobado_el, versión y huella).')
+    previa = hist['versiones'][-1] if hist['versiones'] else None
+    cot = {'norma': norma, 'fecha': fecha, 'resumen_cotejo_base': dict(resumen_cotejo), 'comprobaciones_2011': comprob, 'operaciones': verif_ops,
+           'base_por_parte': {k: v['parrafos'] for k, v in reg.items() if any(f['estado'] != 'literal' for f in v['parrafos'])},
+           'consulta': consulta, 'fuentes_usadas': FU.usadas}
+    escribir_json(dest / 'cotejo.json', cot)
+    if previa and previa['huella'] == h:
+        print('%s · sin cambios respecto de la versión %s' % (norma, previa['version'])); return
+    version = (previa['version'] + 1) if previa else 1
+    cambios = {}
+    if previa:
+        viejo = leer_json(dest / 'texto.json')
+        (dest / 'v').mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(dest / 'texto.json', dest / 'v' / ('%d.json' % previa['version']))
+        previa['archivo'] = 'v/%d.json' % previa['version']
+        A = {p['id']: p for p in viejo['partes']}; B = {p['id']: p for p in salida}
+        cambios = {'agregadas': [i for i in B if i not in A], 'eliminadas': [i for i in A if i not in B],
+                   'texto_modificado': [i for i in B if i in A and A[i].get('p') != B[i].get('p')],
+                   'estado_modificado': [i for i in B if i in A and A[i].get('d') != B[i].get('d')]}
+    pdf = '%s-lex-v%d.pdf' % (norma, version)
+    fuente['pdf'] = base + pdf
+    texto = {'id': norma, 'titulo': base_doc['titulo'], 'version': version, 'fuente': fuente,
+             'compilacion': {'version': version, 'fecha': fecha, 'huella': h, 'estado_revision': 'borrador', 'borrador': AVISO_BORRADOR,
+                             'resumen': resumen, 'pendientes': len(pend), 'dimensiones': DIMENSIONES, 'evidencia': evid,
+                             'metodo': 'edicion_oficial_mas_reformas', 'ultima_reforma_incorporada': ult},
+             'partes': salida, 'notas_pie': {}, 'notas_anexo': {}}
+    integ = {'huellas_editoriales': 0, 'identificadores_repetidos': 0, 'numeracion': {'ultimo': max(int(p['num']) for p in salida if p['tipo'] == 'art' and p.get('zona') == 'cuerpo')}}
+    hist['versiones'].append({'version': version, 'fecha': fecha, 'huella': h, 'archivo': 'texto.json', 'pdf': pdf, 'corte': corte,
+                              'resumen': resumen, 'pendientes': len(pend), 'cambios': cambios, 'integridad': integ,
+                              'fuentes_sha256': {k: v['sha256'] for k, v in FU.usadas.items()}, 'estado_revision': 'borrador'})
+    informe = {'norma': norma, 'titulo': base_doc['titulo'], 'version': version, 'fecha': fecha, 'huella': h, 'estado_revision': 'borrador',
+               'aviso': AVISO_BORRADOR, 'resumen': resumen, 'integridad': integ, 'pendientes': pend,
+               'cotejo': {'base': dict(resumen_cotejo), 'comprobaciones_2011': comprob,
+                          'operaciones': [{k: v for k, v in o.items() if k != 'parrafos'} | {'similitud_minima': min((r['similitud'] for r in o.get('parrafos', [])), default=None)} for o in verif_ops],
+                          'consulta': {k: v for k, v in consulta.items() if k != 'detalle'}}}
+    escribir_json(dest / 'texto.json', texto, compacto=True)
+    escribir_json(dest / 'fuentes.json', fuentes)
+    escribir_json(dest / 'historial.json', hist)
+    escribir_json(dest / 'informe.json', informe)
+    escribir_md(dest / 'informe.md', texto, informe, fuentes, cot)
+    print('%s · borrador v%d · texto: %s · %d pendientes' % (norma, version, ', '.join('%s %d' % kv for kv in resumen['texto'].items()), len(pend)))
+
+
+def insertar_parte(partes, q):
+    """Disposiciones generales: antes de las transitorias, con su encabezado. Otras zonas nuevas: al final, con encabezado propio."""
+    z = q['zona']
+    ult = max((i for i, p in enumerate(partes) if p.get('zona') == z), default=None)
+    if ult is not None: partes.insert(ult + 1, q); return
+    if z == 'dg':
+        i = next(i for i, p in enumerate(partes) if p.get('zona') == 'dt')
+        while i > 0 and partes[i - 1]['tipo'] == 'h': i -= 1
+        partes[i:i] = [{'tipo': 'h', 'id': 'h-dg', 'nivel': 1, 'rotulo': 'Disposiciones generales', 'nombre': ''}, q]
+    else:
+        partes += [{'tipo': 'h', 'id': 'h-%s' % z, 'nivel': 1, 'rotulo': 'Disposiciones de la reforma parcial de 2024 (artículo 158)',
+                    'nombre': ''}, q]
+
+
+def comparar_consulta(partes, cand):
+    """Diferencias con la edición de consulta, por parte y por clase (no se copia nada de ella)."""
+    C = {p['id']: p for p in cand['partes'] if p['tipo'] != 'h'}
+    det, cl, sin = {}, Counter(), []
+    for p in partes:
+        if p['tipo'] != 'art': continue
+        c = C.get(p['id'])
+        if not c: sin.append(p['id']); continue
+        a, b = ' '.join(p['p']), ' '.join(c['p'])
+        if comparable(a) == comparable(b): cl['identica'] += 1; continue
+        d = diferencias(a, b)
+        clases = Counter(x['clase'] for x in d)
+        tipo = 'tipografica' if set(clases) <= TIPOGRAFICAS else 'sustantiva'
+        cl[tipo] += 1
+        det[p['id']] = {'tipo': tipo, 'clases': dict(clases), 'n': len(d), 'muestra': [{'compilacion': x['base'][:160], 'consulta': x['oficial'][:160], 'clase': x['clase']} for x in d[:8]]}
+    solo_consulta = [i for i in C if i not in {p['id'] for p in partes}]
+    return {'disponible': True, 'resumen': dict(cl), 'sin_par_en_consulta': sin, 'solo_en_consulta': solo_consulta,
+            'sustantivas': sorted(k for k, v in det.items() if v['tipo'] == 'sustantiva'), 'detalle': det}
+
+
+def escribir_md(ruta, T, inf, fu, cot):
+    L = ['# %s · borrador de compilación de Lex Studium' % T['titulo'], '', '**%s**' % AVISO_BORRADOR, '',
+         '> Generado por `scripts/compilacion/aplicar.py`. Versión %d, %s. Huella `%s`. Estado de la revisión jurídica: **borrador**.'
+         % (inf['version'], inf['fecha'], inf['huella'][:16]), '',
+         '- Publicación: %s' % T['fuente']['publicacion'], '- Corte: %s' % T['fuente']['corte'], '',
+         '## Cotejo de la edición base con el Registro Oficial', '']
+    for k, v in sorted(inf['cotejo']['base'].items()): L.append('- %s: %d párrafos' % (k, v))
+    L += ['', '## Reformas incorporadas en la base (2011)', '']
+    for c in inf['cotejo']['comprobaciones_2011']: L.append('- %s · %s: %s' % (c['parte'], c['instruccion'], c['resultado']))
+    L += ['', '## Operaciones de reforma', '', '| Parte | Acción | Fuente | Método | Resultado | Similitud mínima |', '|---|---|---|---|---|---|']
+    for o in inf['cotejo']['operaciones']:
+        L.append('| %s | %s | %s | %s | %s | %s |' % (o['parte'], o['accion'], o.get('fuente', ''), o.get('metodo', ''), o['resultado'], o.get('similitud_minima') or ''))
+    L += ['', '## Estado de las partes, por dimensión', '']
+    for dim, vs in inf['resumen'].items():
+        L.append('- **%s**: %s' % (dim, ', '.join('%s %d' % kv for kv in vs.items())))
+    c = inf['cotejo']['consulta']
+    if c.get('disponible'):
+        L += ['', '## Comparación con la edición de consulta (privada)', '', '- Resumen: %s' % c['resumen'],
+              '- Partes sin par en la consulta: %s' % (', '.join(c['sin_par_en_consulta']) or 'ninguna'),
+              '- Diferencias sustantivas: %s' % (', '.join(c['sustantivas']) or 'ninguna')]
+    L += ['', '## Pendiente de verificación', '']
+    for x in inf['pendientes']:
+        ps = x.get('partes') or ([x['parte']] if x.get('parte') else [])
+        L.append('- **%s**: %s%s' % (x['tipo'], x['texto'].rstrip('.'), '. Partes: %s' % ', '.join(ps[:30]) + (' y %d más' % (len(ps) - 30) if len(ps) > 30 else '') if ps else ''))
+    L += ['', '## Fuentes oficiales', '']
+    for f in fu['fuentes_oficiales']:
+        L.append('- %s, %s · %s · sha256 `%s`' % (f['registro'], f['fecha'], f.get('uso', ''), (f.get('sha256') or '')[:16]))
+    Path(ruta).write_text('\n'.join(L) + '\n', encoding='utf-8')
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('norma'); ap.add_argument('--fecha', default=datetime.date.today().isoformat())
+    a = ap.parse_args()
+    if not FECHA.fullmatch(a.fecha): sys.exit('--fecha debe ser AAAA-MM-DD')
+    principal(a.norma, a.fecha)

@@ -115,8 +115,9 @@ const portada = `<section class="portada">
   <dt>Revisión jurídica</dt><dd>${revision}</dd>
   ${C.vigencia_corte ? `<dt>Vigencia comprobada a</dt><dd>${fecha(C.vigencia_corte)} (solo en los artículos que lo indican)</dd>` : ''}
  </dl>
- <div class="aviso"><b>${BORRADOR ? 'Borrador interno: no difundir.' : 'Compilación no oficial.'}</b> Texto reconstruido por Lex Studium a partir de las
- publicaciones oficiales y de una edición de consulta. No sustituye al Registro Oficial ni a las publicaciones oficiales, que son las únicas con valor
+ <div class="aviso"><b>${BORRADOR ? 'Borrador interno: no difundir.' : 'Compilación no oficial.'}</b> ${C.metodo === 'edicion_oficial_mas_reformas'
+ ? 'Texto tomado por Lex Studium de la publicación original y de las publicaciones oficiales de sus reformas en el Registro Oficial; la edición de consulta solo se usó para comparar.'
+ : 'Texto reconstruido por Lex Studium a partir de las publicaciones oficiales y de una edición de consulta.'} No sustituye al Registro Oficial ni a las publicaciones oficiales, que son las únicas con valor
  legal. Cada artículo indica por separado la autenticidad de su texto, sus reformas, su vigencia, posibles derogaciones y posibles afectaciones por
  jurisprudencia. Que un artículo coincida con el texto original no acredita que esté vigente.</div>
  <table class="res"><thead><tr><th>Estado de las partes, por dimensión</th><th>Partes</th></tr></thead><tbody>${filas}</tbody></table>
