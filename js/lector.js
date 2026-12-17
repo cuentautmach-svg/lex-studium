@@ -100,7 +100,8 @@ function lexHTML(p){const d=p.d;if(!d||!D.compilacion)return '';const ds=D.compi
 /* estado de vigencia: lo que la verificación de la biblioteca sabe de la norma, con su nivel de comprobación */
 function estado(v){
  const n=v&&(v.normas||[]).find(x=>x.id===id);if(!n)return;const u=n.ultima_reforma_conocida||{},niv={ok:'revisado',ref:'referencia por cotejar',pend:'pendiente de verificación'};
-  let h=u.registro&&u.fecha?`Última reforma conocida por la biblioteca: ${esc(u.registro)}, ${fechaES(u.fecha)} (${niv[u.estado]||niv.pend}${u.segun?`; según ${esc(u.segun)}`:''}).`:'Última reforma: pendiente de verificación.';
+  let h=u.registro&&u.fecha?(u.incorporada?`Última reforma incorporada en la ${esc(u.segun||'compilación de Lex Studium')}: ${esc(u.registro)}, ${fechaES(u.fecha)}.${n.ultima_busqueda_documental?` Última búsqueda documental: ${fechaES(n.ultima_busqueda_documental)}.`:''} Vigencia jurídica no certificada integralmente.`
+   :`Última reforma conocida por la biblioteca: ${esc(u.registro)}, ${fechaES(u.fecha)} (${niv[u.estado]||niv.pend}${u.segun?`; según ${esc(u.segun)}`:''}).`):'Última reforma: pendiente de verificación.';
   const rp=(n.reformas_posteriores_detectadas||[]).filter(r=>r.fecha&&r.edicion);
   if(rp.length)h+=` Reformas detectadas en el Registro Oficial: ${rp.map(r=>`${esc(r.edicion)} (${fechaES(r.fecha)})`).join('; ')}.`;
   $('#estado').innerHTML=h+` <a href="./#ficha-${id}">Estado completo en la ficha</a>.`;$('#estado').hidden=false;

@@ -26,20 +26,34 @@
     "nota": "La edición existe en el portal del Registro Oficial, pero su página no muestra sumario: número y fecha coinciden, el contenido no está cotejado."
    },
    "ultima_reforma_conocida": {
-    "registro": null,
-    "fecha": null,
-    "estado": "pend",
-    "segun": "",
-    "fuente": "",
-    "nota": "Los anexos de las preguntas del referéndum y consulta popular de 2018 constan en el Suplemento 181 (15-02-2018), cuyo sumario los nombra; las enmiendas y reformas posteriores no están cotejadas."
+    "registro": "Tercer Suplemento del Registro Oficial n.º 568",
+    "fecha": "2024-05-30",
+    "estado": "ref",
+    "segun": "compilación propia no oficial de Lex Studium",
+    "incorporada": true,
+    "fuente": "https://www.registroficial.gob.ec/tercer-suplemento-al-registro-oficial-no-568/",
+    "nota": "Enmienda del artículo 138, incorporada en la compilación propia no oficial de Lex Studium. Es la última reforma identificada en las publicaciones oficiales revisadas; no certifica la vigencia de todo el articulado."
    },
    "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2018-02-15",
+     "edicion": "Suplemento del Registro Oficial n.º 181",
+     "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-181-7/",
+     "tipo": "referéndum",
+     "sumario": "Anexos del referéndum y consulta popular de 4-II-2018"
+    },
     {
      "fecha": "2021-01-26",
      "edicion": "Tercer Suplemento al Registro Oficial No. 377",
      "url": "https://www.registroficial.gob.ec/tercer-suplemento-al-registro-oficial-no-377/",
      "tipo": "enmienda",
      "sumario": "FUNCION LEGISLATIVA ENMIENDA: ASAMBLEA NACIONAL: ENMIENDA A LA CONSTITUCION DE LA REPUBLICA DEL ECUADOR RESOLUCIONES: ASAMBLEA NACIONAL: II-2019-2021-014"
+    },
+    {
+     "fecha": "2024-05-09",
+     "edicion": "Suplemento del Registro Oficial n.º 554",
+     "tipo": "referéndum",
+     "sumario": "Resultados del referéndum de 21-IV-2024 (artículos 79, 86 y 158)"
     },
     {
      "fecha": "2024-05-30",
@@ -51,14 +65,15 @@
    ],
    "vigencia": {
     "estado": "ref",
-    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+    "texto": "Vigencia jurídica no certificada integralmente. No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-17); esto no confirma la vigencia de todo el articulado.",
+    "ficha": "No certificada integralmente: sin derogación expresa detectada en los sumarios de 2021 a 2026"
    },
    "texto_disponible": {
-    "url": "https://www.asambleanacional.gob.ec/es/contenido/constitucion_de_la_republica_del_ecuador_reformada",
-    "corte": "2011-05-07",
-    "tipo": "página de la Asamblea Nacional",
-    "nota": "El PDF enlazado solo incorpora las reformas de 7 de mayo de 2011: está desactualizado.",
-    "desactualizado": true
+    "url": "lector.html?n=n1&ed=lex",
+    "corte": "2024-05-30",
+    "tipo": "compilación propia no oficial de Lex Studium",
+    "nota": "Incorpora las reformas publicadas hasta el Tercer Suplemento n.º 568 (30-V-2024). El PDF oficial histórico de la Asamblea Nacional (reformas de 7-V-2011) sigue disponible por separado.",
+    "desactualizado": false
    },
    "discrepancias": [],
    "fuentes": [
@@ -67,12 +82,13 @@
      "url": "https://www.registroficial.gob.ec/suplemento-al-registro-oficial-no-181-7/"
     }
    ],
-   "verificado": "2026-12-14",
+   "verificado": "2026-12-17",
    "corte_comparado": "2011-05-07",
    "estado_ficha": {
-    "estado": "act",
-    "motivo": "Hay 2 reformas o sentencias publicadas después del texto enlazado."
-   }
+    "estado": "pend",
+    "motivo": "Compilación propia no oficial actualizada hasta la última reforma incorporada (30 de mayo de 2024; última búsqueda documental: 17 de diciembre de 2026). La vigencia jurídica no está certificada integralmente."
+   },
+   "ultima_busqueda_documental": "2026-12-17"
   },
   {
    "id": "n2",
