@@ -45,9 +45,11 @@ def comparable(t):
     return ''.join(x for c in unicodedata.normalize('NFC', t) if not c.isspace() for x in c.translate(_TIPO))
 
 
-def _limpiar(paginas, todas=None):
+def _limpiar(paginas, todas=None, extremos=False):
     """Quita las líneas que se repiten en muchas páginas del documento (también si solo cambia un número) y une los
-    cortes de palabra. «todas»: las páginas del documento entero, para reconocer cabeceras aunque se lean solo unas pocas."""
+    cortes de palabra. «todas»: las páginas del documento entero, para reconocer cabeceras aunque se lean solo unas pocas.
+    «extremos»: solo se quitan las repeticiones en las 3 primeras y 3 últimas líneas de cada página (leyes reformatorias,
+    donde «Artículo N.- Sustitúyese el artículo X…» se repite en muchas páginas cambiando solo los números)."""
     sig = lambda l: re.sub(r'\d+', '#', l)
     todas = todas or paginas
     lineas = [sig(l.strip()) for pg in todas for l in set(pg.splitlines()) if l.strip()]
@@ -55,27 +57,44 @@ def _limpiar(paginas, todas=None):
     rep = {l for l, n in Counter(lineas).items() if n >= umbral and len(l) > 3} if len(todas) >= 3 else set()
     out = []
     for pg in paginas:
-        for l in pg.splitlines():
+        ls = [l for l in pg.splitlines() if l.strip()]
+        for i, l in enumerate(ls):
             x = l.strip()
-            if not x or sig(x) in rep or re.fullmatch(r'\d{1,3}|P[áa]gina \d+ de \d+', x) or CABECERA_RO.search(x): continue
+            borde = not extremos or i < 3 or i >= len(ls) - 3
+            if not x or (borde and sig(x) in rep) or re.fullmatch(r'\d{1,3}|P[áa]gina \d+ de \d+', x) or CABECERA_RO.search(x): continue
             out.append(x)
-    t = '\n'.join(out)
+    t = '\n'.join(out).replace('\uf020', ' ')      # espacio de la fuente Symbol en algunos PDF firmados
     t = re.sub(r'([a-záéíóúñü])-\n([a-záéíóúñü])', r'\1\2', t)
     return re.sub(r'\s+', ' ', t)
 
 
-def flujo_pdf(ruta, paginas=None):
+def _sin_marca(pag):
+    """Quita la marca de agua que pdftotext -raw deja al final de la página como una serie de líneas de pocas letras
+    («em», «gún de», «la inha»…). Solo actúa si hay al menos seis líneas cortas seguidas al final."""
+    L = pag.rstrip('\n').split('\n')
+    k = len(L)
+    resto = lambda k: re.sub(r'\s+', ' ', ' '.join(L[:k - 1]))
+    # líneas cortas, o fragmentos que repiten texto de la misma página (la marca superpone una copia parcial)
+    def basura(k):
+        x = re.sub(r'\s+', ' ', L[k - 1].strip()); r = resto(k)
+        return len(x) <= 12 or x in r or (len(x) <= 25 and all(w in r for w in x.split()))
+    while k > 0 and basura(k): k -= 1
+    return '\n'.join(L[:k]) + '\n' if len(L) - k >= 6 else pag
+
+
+def flujo_pdf(ruta, paginas=None, extremos=False, marca=False):
     t = subprocess.run(['pdftotext', '-enc', 'UTF-8', '-raw', str(ruta), '-'], capture_output=True, text=True, encoding='utf-8',
                        errors='replace', check=True).stdout
     todas = t.split('\f')
+    if marca: todas = [_sin_marca(x) for x in todas]
     sel = todas[paginas[0] - 1:paginas[-1]] if paginas else todas
-    return Flujo(_limpiar(sel, todas), str(ruta))
+    return Flujo(_limpiar(sel, todas, extremos), str(ruta))
 
 
-def flujo_ocr(resultado, paginas=None):
+def flujo_ocr(resultado, paginas=None, extremos=False):
     todas = [p.get('texto') or '' for p in resultado['paginas']]
     pags = [p.get('texto') or '' for p in resultado['paginas'] if not paginas or paginas[0] <= p['pagina'] <= paginas[-1]]
-    return Flujo(_limpiar(pags, todas), resultado.get('fuente', {}).get('archivo', 'ocr'))
+    return Flujo(_limpiar(pags, todas, extremos), resultado.get('fuente', {}).get('archivo', 'ocr'))
 
 
 def _anclas(n, S):

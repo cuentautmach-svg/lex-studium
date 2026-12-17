@@ -38,7 +38,7 @@ FECHA = re.compile(r'\d{4}-\d{2}-\d{2}')
 INTERNO = privado().parent
 EVIDENCIA_OCR = 'cotejada con el OCR del facsímil oficial escaneado; falta la confirmación de la revisión jurídica'
 UMBRAL_OCR = 0.97
-ACCION = {'sustituir_articulo': 'sustituido', 'sustituir_parrafos': 'reformado', 'agregar_parrafos': 'agregado',
+ACCION = {'suprimir_parrafos': 'inciso suprimido', 'derogar_articulo': 'derogado', 'sustituir_articulo': 'sustituido', 'sustituir_parrafos': 'reformado', 'agregar_parrafos': 'agregado',
           'agregar_parte': 'incorporado', 'verificar_incorporada': 'reformado', 'verificar_suprimido': 'inciso suprimido'}
 
 
@@ -54,19 +54,21 @@ class Fuentes:
     def flujo(self, pub, paginas=None, metodo=None):
         metodo = metodo or pub.get('texto_por', 'capa_de_texto')
         pags = paginas if paginas is None or isinstance(paginas, list) else [paginas]
-        k = (pub['archivo'], tuple(pags or ()), metodo)
+        ext = bool(pub.get('extremos'))      # leyes reformatorias: solo se quitan repeticiones al inicio y al final de página
+        mc = bool(pub.get('marca'))          # quitar la marca de agua que -raw deja al final de página
+        k = (pub['archivo'], tuple(pags or ()), metodo, ext, mc)
         if k in self.cache: return self.cache[k]
         ruta = INTERNO / 'oficiales' / pub['archivo']
         if metodo == 'ocr':
             res = INTERNO / 'ocr' / 'resultados' / ('%s.json' % pub['sha256'])
             if not res.exists(): error('falta el OCR de %s (%s)' % (pub['archivo'], res.name))
-            F = flujo_ocr(leer_json(res), pags)
+            F = flujo_ocr(leer_json(res), pags, ext)
             self.usadas[pub['archivo']] = {'sha256': pub['sha256'], 'ocr': sha256(res)}
         else:
             if not ruta.exists() or ruta.suffix != '.pdf': error('falta el PDF oficial %s' % pub['archivo'])
             h = sha256(ruta)
             if h != pub['sha256']: error('%s no conserva el sha256 registrado' % pub['archivo'])
-            F = flujo_pdf(ruta, pags)
+            F = flujo_pdf(ruta, pags, ext, marca=mc)
             self.usadas[pub['archivo']] = {'sha256': h}
         self.cache[k] = F
         return F
@@ -224,7 +226,7 @@ def principal(norma, fecha):
         pub = publicacion(eventos[o['evento']], o)
         G = FU.flujo(pub, o['pagina'])
         res = []
-        for t in ([o['texto_publicado']] if o.get('texto_publicado') else o['texto']):
+        for t in ([o['texto_publicado']] if o.get('texto_publicado') else o['texto'] or [o.get('instruccion_publicada') or '']):
             r = localizar(t, G, minimo=0.8)
             dif = [d for d in r.get('diferencias', []) if not solo_comillas(d) and comparable(d['oficial']) not in
                    {comparable(x) for x in o.get('ruido_previsto', [])}]
@@ -240,13 +242,21 @@ def principal(norma, fecha):
         texto = list(o['texto'])
         if o['accion'] == 'agregar_parte':
             q = {'tipo': 'art', 'id': pid, 'num': o['nueva_parte']['num'], 'p': texto, 'zona': o['nueva_parte']['zona']}
-            if o['nueva_parte'].get('et'): q['et'] = o['nueva_parte']['et']
+            for k in ('et', 'tit'):
+                if o['nueva_parte'].get(k): q[k] = o['nueva_parte'][k]
             if pid in por_id: error('%s ya existe' % pid)
-            insertar_parte(partes, q); por_id[pid] = q
+            ancla = o['nueva_parte'].get('despues_de')
+            if ancla:                     # a continuación de un artículo concreto (leyes reformatorias del COIP y similares)
+                if ancla not in por_id: error('%s: no existe %s para insertar a continuación' % (pid, ancla))
+                partes.insert(partes.index(por_id[ancla]) + 1, q)
+            else: insertar_parte(partes, q)
+            por_id[pid] = q
         else:
             p = por_id.get(pid) or error('%s no existe en la base' % pid)
             if o['accion'] == 'sustituir_articulo':
                 p['p'] = texto; reg[pid]['parrafos'] = []
+                if o.get('tit'): p['tit'] = o['tit']
+                p.pop('derogado', None)
             elif o['accion'] == 'sustituir_parrafos':
                 ix = o['parrafos']
                 if ix != list(range(ix[0], ix[-1] + 1)) or ix[-1] >= len(p['p']): error('%s: párrafos %s no válidos' % (pid, ix))
@@ -256,6 +266,13 @@ def principal(norma, fecha):
                 k = o['despues_de_parrafo']
                 if k >= len(p['p']): error('%s: no tiene párrafo %d' % (pid, k))
                 p['p'][k + 1:k + 1] = texto
+            elif o['accion'] == 'suprimir_parrafos':
+                ix = o['parrafos']
+                if ix != list(range(ix[0], ix[-1] + 1)) or ix[-1] >= len(p['p']): error('%s: párrafos %s no válidos' % (pid, ix))
+                del p['p'][ix[0]:ix[-1] + 1]
+                reg[pid]['parrafos'] = [f for f in reg[pid]['parrafos'] if not ix[0] <= f['i'] <= ix[-1]]
+            elif o['accion'] == 'derogar_articulo':
+                p['p'] = []; p['derogado'] = True; reg[pid]['parrafos'] = []
             else: error('acción desconocida %s' % o['accion'])
         R(pid)['reformas'].append((o['evento'], ACCION[o['accion']], evid))
         R(pid)['av'] += o.get('advertencias', [])
@@ -296,7 +313,7 @@ def principal(norma, fecha):
         dim = {'texto': texto,
                'reformas': ('coinciden_fuentes' if all(e in ('cotejada', 'cotejada_ocr') for _, _, e in g['reformas']) and not g['pend'] else 'por_cotejar')
                            if reformada else 'sin_reformas_registradas',
-               'vigencia': 'no_comprobada', 'derogacion': 'sin_indicios',
+               'vigencia': 'no_comprobada', 'derogacion': 'posible' if p.get('derogado') else 'sin_indicios',
                'jurisprudencia': 'posible_afectacion' if p['id'] in sent else 'sin_indicios'}
         q = {k: p[k] for k in ('tipo', 'id', 'num', 'tit', 'p', 'zona', 'et', 'pag') if k in p}
         q['d'] = dim; q['tx'] = 'oficial'
@@ -329,7 +346,7 @@ def principal(norma, fecha):
     if rep: error('identificadores repetidos %s' % rep)
     hu = buscar(salida)
     if hu: error('huellas editoriales en el texto: %s' % [(a, b) for a, b, _ in hu[:20]])
-    vacias = [p['id'] for p in salida if p['tipo'] == 'art' and not p['p']]
+    vacias = [p['id'] for p in salida if p['tipo'] == 'art' and not p['p'] and p.get('d', {}).get('derogacion') not in ('posible', 'comprobada')]
     if vacias: error('partes sin texto: %s' % vacias)
 
     # ---- pendientes ----
@@ -419,7 +436,7 @@ def principal(norma, fecha):
                              'resumen': resumen, 'pendientes': len(pend), 'dimensiones': DIMENSIONES, 'evidencia': evid,
                              'metodo': 'edicion_oficial_mas_reformas', 'ultima_reforma_incorporada': ult},
              'partes': salida, 'notas_pie': {}, 'notas_anexo': {}}
-    integ = {'huellas_editoriales': 0, 'identificadores_repetidos': 0, 'numeracion': {'ultimo': max(int(p['num']) for p in salida if p['tipo'] == 'art' and p.get('zona') == 'cuerpo')}}
+    integ = {'huellas_editoriales': 0, 'identificadores_repetidos': 0, 'numeracion': {'ultimo': max(int(str(p['num']).split('.')[0]) for p in salida if p['tipo'] == 'art' and p.get('zona') == 'cuerpo' and str(p['num']).split('.')[0].isdigit())}}
     hist['versiones'].append({'version': version, 'fecha': fecha, 'huella': h, 'archivo': 'texto.json', 'pdf': pdf, 'corte': corte,
                               'resumen': resumen, 'pendientes': len(pend), 'cambios': cambios, 'integridad': integ,
                               'fuentes_sha256': {k: v['sha256'] for k, v in FU.usadas.items()}, 'estado_revision': 'borrador'})

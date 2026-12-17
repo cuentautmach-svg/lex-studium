@@ -1,0 +1,204 @@
+"""Paso previo a aplicar.py para normas con muchas leyes reformatorias (COIP, COGEP, Código Civil…).
+
+Uso:  python3 scripts/compilacion/reformar.py <norma>
+
+Lee   lex-studium-interno/trabajo/reformas-auto/<norma>-leyes.json   la norma (nombre, expresión para reconocerla), su
+                                                                     publicación original y la lista de leyes reformatorias
+                                                                     (archivo oficial, edición, fecha, páginas opcionales)
+      el texto estructurado de la publicación original (biblioteca/textos/<norma>.json)
+Hace  1. lee cada ley (capa de texto; si está escaneada, el OCR ya guardado en lex-studium-interno/ocr/resultados);
+      2. la corta en instrucciones y las convierte en operaciones (instrucciones.py), y descarta las de otras normas;
+      3. las aplica en orden cronológico sobre la publicación original;
+      4. traduce cada cambio a las operaciones de aplicar.py (sustituir_articulo, sustituir_parrafos, agregar_parrafos,
+         suprimir_parrafos, agregar_parte, derogar_articulo), con el texto oficial que cada una debe hallar en su fuente.
+Escribe  lex-studium-interno/trabajo/operaciones/<norma>.json  (lo que lee aplicar.py; se regenera entero)
+         lex-studium-interno/trabajo/reformas-auto/<norma>-registro.json  cada instrucción, cómo se interpretó y su resultado
+Lo que no se pudo interpretar o aplicar NO se adivina: queda en el registro y en los pendientes del informe.
+Las decisiones humanas (trabajo/reformas-auto/<norma>-decisiones.json) se aplican tal como están escritas.
+"""
+import argparse, copy, difflib, json, re, subprocess, sys
+from collections import Counter
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from comun import RAIZ, privado, sha256, leer_json, escribir_json
+from cotejo import flujo_pdf, flujo_ocr
+import instrucciones as I
+
+INTERNO = privado().parent
+CAB_NORMA = re.compile(r'(?:reform\w*\s+(?:al|a\s+la|a\s+los|del|de\s+la|de\s+los|en\s+el|en\s+la)\s+|DISPOSICI[OÓ]N(?:ES)?\s+REFORMATORIAS?\s+(?:(?:AL|A\s+LA|DEL|DE\s+LA)\s+)?(?=(?:C[OÓ]DIGO|LEY)\b))'
+                       r'((?:c[oó]digo|ley)\b[^\.:;]{3,140}?)'
+                       r'(?=\s+(?:Art[ií]culo|Art\.|CAP[IÍ]TULO|SECCI[OÓ]N|Disposici|PRIMER[OA]|[ÚU]NIC[OA]|SEGUND[OA])|\s*[\.:;])', re.I)
+
+
+def paginas(pdf):
+    out = subprocess.run(['pdfinfo', str(pdf)], capture_output=True, text=True).stdout
+    m = re.search(r'Pages:\s+(\d+)', out)
+    return int(m.group(1)) if m else 1
+
+
+def limpiar(T):
+    """Quita pies de página que el limpiador no detecta como repetidos («Página 22 de 47»)."""
+    return re.sub(r'\s*\bP[aá]gina\s+\d{1,3}\s+de\s+\d{1,3}\b\s*', ' ', T)
+
+
+def leer_ley(ley):
+    ruta = INTERNO / 'oficiales' / ley['archivo']
+    if ley.get('ocr_sha256'):           # el PDF no se conserva en el repositorio (solo su capa de texto vacía); se usa su OCR
+        res = leer_json(INTERNO / 'ocr' / 'resultados' / ('%s.json' % ley['ocr_sha256']))
+        return limpiar(flujo_ocr(res, ley.get('paginas'), extremos=True).T), 'ocr', ley.get('paginas') or [1, len(res['paginas'])]
+    if ruta.suffix == '.txt':
+        T = ruta.read_text(encoding='utf-8'); return T, 'capa_de_texto', None
+    pags = ley.get('paginas')
+    F = flujo_pdf(ruta, pags, extremos=True, marca=True)
+    txt = subprocess.run(['pdftotext', '-enc', 'UTF-8', str(ruta), '-'], capture_output=True, text=True, errors='replace').stdout.split('\f')[:-1]
+    sel = txt[pags[0] - 1:pags[-1]] if pags else txt
+    # capa de texto utilizable si al menos el 85 % de las páginas tiene texto (las demás suelen ser firmas o portadas)
+    if sel and sum(len(re.sub(r'\s', '', x)) > 800 for x in sel) >= 0.6 * len(sel):
+        return limpiar(F.T), 'capa_de_texto', pags or [1, len(txt)]
+    ocr = INTERNO / 'ocr' / 'resultados' / ('%s.json' % sha256(ruta))
+    if ocr.exists():
+        res = leer_json(ocr); return limpiar(flujo_ocr(res, pags, extremos=True).T), 'ocr', pags or [1, len(res['paginas'])]
+    return None, 'sin_texto', None
+
+
+def contexto(T, nombre_rx):
+    """Para cada posición del texto, la norma de la sección en curso (encabezados «REFORMAS AL CÓDIGO…»)."""
+    cabs = [(m.start(), bool(re.search(nombre_rx, I.llano(m.group(1))))) for m in CAB_NORMA.finditer(T)]
+    return lambda pos: next((ok for p, ok in reversed(cabs) if p < pos), None)
+
+
+SUELTA = re.compile(r'(?<=[”"\.?:A-ZÁÉÍÓÚ])\s+(?=(?:Agr[eé]gue|A[nñ]ádase|Sustit[uú]y|Incorp[oó]r|Der[oó]gue|Supr[ií]ma|Elim[ií]ne|'
+                    r'En\s+el\s+art[ií]culo|En\s+los\s+art[ií]culos))')
+
+
+def unidades_sueltas(T):
+    """Instrucciones sin numerar (anexos de una consulta popular): una unidad por oración que empieza con un verbo de reforma."""
+    cortes = [m.end() for m in SUELTA.finditer(T)]
+    ini = [0] + cortes
+    return [('s%d' % (k + 1), a, T[a:(ini[k + 1] if k + 1 < len(ini) else len(T))].strip()) for k, a in enumerate(ini)]
+
+
+def unidades_pos(T):
+    ms = list(I.HEAD.finditer(T))
+    return [((m.group(1) or m.group(2) or 'n' + m.group(3)).strip(), m.start(), T[m.end():ms[i + 1].start() if i + 1 < len(ms) else len(T)].strip())
+            for i, m in enumerate(ms)]
+
+
+def cambios(antes, despues):
+    """Bloques distintos entre dos listas de párrafos, de atrás hacia adelante (los índices siguen valiendo al aplicarlos)."""
+    sm = difflib.SequenceMatcher(None, antes, despues, autojunk=False)
+    return [(i1, i2, despues[j1:j2]) for tag, i1, i2, j1, j2 in reversed(sm.get_opcodes()) if tag != 'equal']
+
+
+def principal(norma):
+    cfg = leer_json(INTERNO / 'trabajo' / 'reformas-auto' / ('%s-leyes.json' % norma))
+    dec = leer_json(INTERNO / 'trabajo' / 'reformas-auto' / ('%s-decisiones.json' % norma), {'operaciones': []})
+    base_doc = leer_json(RAIZ / cfg['base']['ruta'])
+    partes = copy.deepcopy(base_doc['partes'])
+    M = I.Motor(partes)
+    zona = {p['id']: p.get('zona') for p in partes}
+    eventos, ops_ap, registro = [], [], []
+    manuales = {}
+    for o in dec['operaciones']: manuales.setdefault((o['ley'], o['etiqueta']), []).append(o)
+    for ley in sorted(cfg['leyes'], key=lambda x: (x['fecha'], x['id'])):
+        T, metodo, pags = leer_ley(ley)
+        ev = {'id': ley['id'], 'fecha': ley['fecha'], 'tipo': ley.get('tipo', 'ley'), 'titulo': ley['titulo'],
+              'publicaciones': [{'archivo': ley['archivo'], 'edicion': ley['edicion'], 'fecha': ley['fecha'], 'url': ley.get('url'),
+                                 'sha256': ley.get('ocr_sha256') or sha256(INTERNO / 'oficiales' / ley['archivo']), 'paginas': pags,
+                                 'contenido': ley['titulo'], 'texto_por': 'ocr' if metodo == 'ocr' else 'capa_de_texto',
+                                 'extremos': True, 'marca': True}]}
+        if ley.get('ocr_sha256'):
+            ev['publicaciones'][0]['nota'] = 'El archivo del repositorio solo conserva la capa de texto (vacía) de la edición escaneada; el OCR corresponde al PDF oficial de sha256 indicado.'
+        if ley.get('vigencia_desde'): ev['vigencia_desde'] = ley['vigencia_desde']
+        eventos.append(ev)
+        reg = {'ley': ley['id'], 'metodo': metodo, 'instrucciones': []}
+        registro.append(reg)
+        if ley.get('sin_efecto'):          # p. ej., ley declarada inconstitucional en su totalidad con efecto retroactivo
+            ev['tipo'] = 'ley_sin_efecto'; ev['nota'] = ley['sin_efecto']['motivo'] + '. Sus reformas no se incorporan.'
+            if ley['sin_efecto'].get('requiere_decision'):
+                ev['nota'] += ' Propuesta pendiente de aprobación humana.'; ev['decision_pendiente'] = True
+            reg['estado'] = 'sin efecto: ' + ley['sin_efecto']['motivo']; continue
+        if T is None: reg['estado'] = 'sin_texto (OCR pendiente)'; continue
+        ctx = contexto(T, cfg['nombre_rx'])
+        todo = ley.get('alcance') == 'toda_la_ley'
+        lista_ok = False
+        for etq, pos, txt in (unidades_sueltas(T) if ley.get('instrucciones_sueltas') else unidades_pos(T)):
+            nucleo = txt[:txt.rfind('”') + 1] if '”' in txt else txt     # sin los encabezados que siguen a la última cita
+            nombra = re.search(cfg['nombre_rx'], I.llano(re.sub(r'“[^”]*”', ' ', nucleo)[:400]))
+            otra = re.search(r'\b(ley|codigo)\s+(organic|de\s|del\s|reformatori|general|para)', I.llano(re.sub(r'“[^”]*”', '', txt[:300])))
+            sec = ctx(pos)
+            disp = not etq.isdigit() and not etq.startswith('n')       # PRIMERA.-, ÚNICA.-: disposiciones (a veces de otras leyes)
+            if ley.get('solo_disposiciones') and not disp:            # la ley reforma otra norma en su articulado y el COIP solo en disposiciones
+                reg['instrucciones'].append({'etiqueta': etq, 'resultado': 'otra_norma', 'instruccion': txt[:160]}); continue
+            if disp and todo and not nombra and not sec: todo_aqui = False
+            else: todo_aqui = todo
+            # «En el Código Orgánico Integral Penal … refórmense las siguientes disposiciones:» seguido de «1.- …», «2.- …»
+            if etq.startswith('n') and lista_ok: nombra = True
+            elif not etq.startswith('n'):
+                lista_ok = bool(nombra) and '“' not in txt and txt.rstrip().endswith(':')
+                if lista_ok:
+                    reg['instrucciones'].append({'etiqueta': etq, 'resultado': 'encabezado', 'instruccion': txt[:160]}); continue
+            if not (todo_aqui or nombra or sec or (sec is None and not otra and ley.get('alcance') == 'secciones_y_sin_encabezado')):
+                reg['instrucciones'].append({'etiqueta': etq, 'resultado': 'otra_norma', 'instruccion': txt[:160]}); continue
+            ops = manuales.get((ley['id'], etq)) or I.operaciones(etq, txt, cfg['nombre_rx'])
+            for o in ops:
+                fila = {'etiqueta': etq, 'accion': o.get('accion'), 'articulo': o.get('articulo'), 'lugar': o.get('lugar'),
+                        'instruccion': o.get('instruccion', '')[:300], **({'decision_humana': True} if (ley['id'], etq) in manuales else {})}
+                if o.get('accion') in ('otra_norma', 'no_reforma'): fila['resultado'] = o['accion']; reg['instrucciones'].append(fila); continue
+                antes = {p['id']: list(p['p']) for p in partes if p['tipo'] == 'art'}
+                tits = {p['id']: p.get('tit') for p in partes if p['tipo'] == 'art'}
+                ok, msg = M.aplicar(o)
+                fila.update(resultado='aplicada' if ok else 'no_aplicada', detalle=msg)
+                reg['instrucciones'].append(fila)
+                if not ok: continue
+                # traducción a operaciones de aplicar.py
+                verif = (o.get('poner') or o.get('buscar')) if o['accion'] in ('sustituir_frase', 'agregar_frase', 'suprimir_frase') else None
+                av = list(o.get('advertencias') or [])
+                if ' · ' in msg: av += [x for x in msg.split(' · ')[1:] if x]
+                if msg.startswith('frase hallada'): av.append(msg.split(' · ')[0] + ': se reemplazaron todas las apariciones')
+                comun_op = {'evento': ley['id'], 'fuente': ley['archivo'], 'pagina': pags, 'instruccion': o.get('instruccion', '')[:300],
+                            **({'advertencias': av} if av else {})}
+                prev = None
+                for p in partes:
+                    if p['tipo'] != 'art': continue
+                    if p['id'] not in antes:              # artículo nuevo
+                        ancla = prev['id'] if prev else None
+                        ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'agregar_parte', 'texto': p['p'],
+                                       'nueva_parte': {'num': p['num'], 'tit': p.get('tit'), 'zona': zona.get(ancla) or 'art',
+                                                       'despues_de': ancla}})
+                        zona[p['id']] = zona.get(ancla) or 'art'
+                    elif p.get('derogado') and antes[p['id']]:
+                        ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'derogar_articulo', 'texto': [],
+                                       'texto_publicado': re.sub(r'\s+', ' ', txt[:160]).strip()})
+                    elif antes[p['id']] != p['p'] or tits[p['id']] != p.get('tit'):
+                        if o['accion'] == 'sustituir' and not o.get('lugar'):
+                            ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'sustituir_articulo', 'texto': p['p'], 'tit': p.get('tit')})
+                        else:
+                            for i1, i2, nuevos in cambios(antes[p['id']], p['p']):
+                                if i1 == i2:
+                                    ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'agregar_parrafos', 'despues_de_parrafo': i1 - 1,
+                                                   'texto': nuevos, **({'texto_publicado': verif} if verif else {})})
+                                elif not nuevos:
+                                    ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'suprimir_parrafos', 'parrafos': list(range(i1, i2)),
+                                                   'texto': [], 'texto_publicado': verif or re.sub(r'\s+', ' ', txt[:160]).strip()})
+                                else:
+                                    ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'sustituir_parrafos', 'parrafos': list(range(i1, i2)),
+                                                   'texto': nuevos, **({'texto_publicado': verif} if verif else {})})
+                    prev = p
+    doc = {'norma': norma, 'titulo': cfg['titulo'], 'nota': 'GENERADO por reformar.py: no editar a mano (las decisiones van en '
+           'trabajo/reformas-auto/%s-decisiones.json).' % norma, 'base': cfg['base'], 'publicacion': cfg['publicacion'],
+           'original': cfg['original'], 'consulta_auxiliar': cfg.get('consulta_auxiliar'), 'busqueda': cfg.get('busqueda'),
+           'eventos': eventos, 'operaciones': ops_ap, 'sentencias': cfg.get('sentencias', [])}
+    escribir_json(INTERNO / 'trabajo' / 'operaciones' / ('%s.json' % norma), doc)
+    escribir_json(INTERNO / 'trabajo' / 'reformas-auto' / ('%s-registro.json' % norma), {'norma': norma, 'leyes': registro})
+    c = Counter(f['resultado'] for r in registro for f in r['instrucciones'])
+    print('%s · %d leyes · instrucciones: %s · operaciones para aplicar.py: %d' % (norma, len(registro), dict(c), len(ops_ap)))
+    sin = [r['ley'] for r in registro if r.get('estado', '').startswith('sin_texto')]
+    if sin: print('sin texto (OCR pendiente):', sin)
+    return partes
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('norma')
+    principal(ap.parse_args().norma)
