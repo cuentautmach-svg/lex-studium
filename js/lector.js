@@ -75,7 +75,7 @@ function f0(d){return d.fuente&&d.fuente.tipo==='compilacion'}
 function compilacion(d){const f=d.fuente,c=d.compilacion||{};
  const doc=f.documento?` (<a href="${esc(f.documento)}" target="_blank" rel="noopener">publicación oficial</a>)`:'';
  $('#src').innerHTML=`Texto: ${esc(f.editor)}, versión ${+c.version||1}${c.fecha?` del ${fechaES(c.fecha)}`:''}. Publicación original: ${esc(f.publicacion)}${doc}. ${esc(f.corte)}.`+
-  `${f.pdf?` <a href="${esc(f.pdf)}" download>Descargar el PDF de la compilación</a>.`:''}${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver página a página la ${esc(f.original_desc||'edición oficial')}</a>. <a href="?n=${id}">Leer el texto de esa edición</a>.`:''}`+
+  `${f.pdf?` <a href="${esc(f.pdf)}" download>Descargar el PDF de la compilación no oficial</a>.`:''}${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver página a página la ${esc(f.original_desc||'edición oficial')}</a>. <a href="?n=${id}">Leer el texto de esa edición</a>.`:''}`+
   `${f.fuentes?` <a href="${esc(f.fuentes)}" target="_blank" rel="noopener">Fuentes y verificación</a>.`:''}`;
  const t=(c.resumen||{}).texto||{},vg=(c.resumen||{}).vigencia||{},m=k=>t[k]||0,vc=vg.comprobada||0,tot=Object.values(vg).reduce((a,b)=>a+b,0);
  const est=[m('original_comprobado')?`${m('original_comprobado')} con el texto original comprobado`:'',m('reformado_comprobado')?`${m('reformado_comprobado')} con reformas comprobadas`:'',m('reformado_coincide')?`${m('reformado_coincide')} coinciden con reformas oficiales, por confirmar`:'',m('pendiente')?`${m('pendiente')} con texto por verificar`:''].filter(Boolean).join(' · ');
