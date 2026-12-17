@@ -45,11 +45,11 @@ def leer_ley(ley):
     ruta = INTERNO / 'oficiales' / ley['archivo']
     if ley.get('ocr_sha256'):           # el PDF no se conserva en el repositorio (solo su capa de texto vacía); se usa su OCR
         res = leer_json(INTERNO / 'ocr' / 'resultados' / ('%s.json' % ley['ocr_sha256']))
-        return limpiar(flujo_ocr(res, ley.get('paginas'), extremos=True).T), 'ocr', ley.get('paginas') or [1, len(res['paginas'])]
+        return limpiar(flujo_ocr(res, ley.get('paginas'), extremos=True, parrafos=True).T), 'ocr', ley.get('paginas') or [1, len(res['paginas'])]
     if ruta.suffix == '.txt':
         T = ruta.read_text(encoding='utf-8'); return T, 'capa_de_texto', None
     pags = ley.get('paginas')
-    F = flujo_pdf(ruta, pags, extremos=True, marca=True)
+    F = flujo_pdf(ruta, pags, extremos=True, marca=True, parrafos=True)
     txt = subprocess.run(['pdftotext', '-enc', 'UTF-8', str(ruta), '-'], capture_output=True, text=True, errors='replace').stdout.split('\f')[:-1]
     sel = txt[pags[0] - 1:pags[-1]] if pags else txt
     # capa de texto utilizable si al menos el 85 % de las páginas tiene texto (las demás suelen ser firmas o portadas)
@@ -57,7 +57,7 @@ def leer_ley(ley):
         return limpiar(F.T), 'capa_de_texto', pags or [1, len(txt)]
     ocr = INTERNO / 'ocr' / 'resultados' / ('%s.json' % sha256(ruta))
     if ocr.exists():
-        res = leer_json(ocr); return limpiar(flujo_ocr(res, pags, extremos=True).T), 'ocr', pags or [1, len(res['paginas'])]
+        res = leer_json(ocr); return limpiar(flujo_ocr(res, pags, extremos=True, parrafos=True).T), 'ocr', pags or [1, len(res['paginas'])]
     return None, 'sin_texto', None
 
 
@@ -130,7 +130,7 @@ def principal(norma):
                             f.update(resultado='no_aplicada', detalle='revertida: otra parte de la misma subinstrucción no se pudo aplicar (%s)' % msg)
                 continue
             # traducción a operaciones de aplicar.py
-            verif = (o.get('poner') or o.get('buscar')) if o['accion'] in ('sustituir_frase', 'agregar_frase', 'suprimir_frase') else None
+            verif = o.get('verificar') or ((o.get('poner') or o.get('buscar')) if o['accion'] in ('sustituir_frase', 'agregar_frase', 'suprimir_frase') else None)
             av = list(o.get('advertencias') or [])
             if ' · ' in msg: av += [x for x in msg.split(' · ')[1:] if x]
             if msg.startswith('frase hallada'): av.append(msg.split(' · ')[0] + ': se reemplazaron todas las apariciones')
@@ -153,6 +153,8 @@ def principal(norma):
                     if o['accion'] == 'sustituir' and not o.get('lugar'):
                         ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'sustituir_articulo', 'texto': p['p'], 'tit': p.get('tit')})
                     else:
+                        if tits[p['id']] != p.get('tit') and p.get('tit'):     # epígrafe nuevo en una reforma parcial
+                            ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'cambiar_epigrafe', 'texto': [p['tit']], 'tit': p['tit']})
                         for i1, i2, nuevos in cambios(antes[p['id']], p['p']):
                             if i1 == i2:
                                 ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'agregar_parrafos', 'despues_de_parrafo': i1 - 1,

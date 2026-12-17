@@ -27,7 +27,7 @@ CABECERA_RO = re.compile(r'^(\d{1,3}\s*[-–—]*\s*)?(\w+\s+)?(Suplemento\s*[-�
 class Flujo:
     def __init__(self, texto, nombre=''):
         self.nombre = nombre
-        self.T = unicodedata.normalize('NFC', texto)
+        self.T = _nfc(texto)
         s, m = [], []
         for i, c in enumerate(self.T):
             if c.isspace(): continue
@@ -41,31 +41,61 @@ class Flujo:
         return re.sub(r'\s+', ' ', self.T[self.m[a]:self.m[b - 1] + 1]).strip()
 
 
+def _nfc(t):
+    """NFC y sin tildes duplicadas: algunas capas de texto del RO traen «será́» (letra con tilde + tilde combinante)."""
+    return _DOBLE.sub('', unicodedata.normalize('NFC', t))
+
+
+_DOBLE = re.compile(r'(?<=[áéíóúÁÉÍÓÚñÑüÜ])[\u0300-\u036f]+')
+
+
 def comparable(t):
-    return ''.join(x for c in unicodedata.normalize('NFC', t) if not c.isspace() for x in c.translate(_TIPO))
+    return ''.join(x for c in _nfc(t) if not c.isspace() for x in c.translate(_TIPO))
 
 
-def _limpiar(paginas, todas=None, extremos=False):
+def _limpiar(paginas, todas=None, extremos=False, huecos=None):
     """Quita las líneas que se repiten en muchas páginas del documento (también si solo cambia un número) y une los
     cortes de palabra. «todas»: las páginas del documento entero, para reconocer cabeceras aunque se lean solo unas pocas.
     «extremos»: solo se quitan las repeticiones en las 3 primeras y 3 últimas líneas de cada página (leyes reformatorias,
-    donde «Artículo N.- Sustitúyese el artículo X…» se repite en muchas páginas cambiando solo los números)."""
+    donde «Artículo N.- Sustitúyese el artículo X…» se repite en muchas páginas cambiando solo los números).
+    «huecos»: por página, las líneas (sin espacios) seguidas de un espacio vertical en la maquetación; si se indica, el
+    texto conserva un salto de línea donde termina un párrafo (ver _fin_parrafo) y solo ahí."""
     sig = lambda l: re.sub(r'\d+', '#', l)
     todas = todas or paginas
     lineas = [sig(l.strip()) for pg in todas for l in set(pg.splitlines()) if l.strip()]
     umbral = max(3, len(todas) // 5)
     rep = {l for l, n in Counter(lineas).items() if n >= umbral and len(l) > 3} if len(todas) >= 3 else set()
     out = []
-    for pg in paginas:
+    for k, pg in enumerate(paginas):
         ls = [l for l in pg.splitlines() if l.strip()]
+        hk = huecos[k] if huecos else set()
         for i, l in enumerate(ls):
             x = l.strip()
             borde = not extremos or i < 3 or i >= len(ls) - 3
             if not x or (borde and sig(x) in rep) or re.fullmatch(r'\d{1,3}|P[áa]gina \d+ de \d+', x) or CABECERA_RO.search(x): continue
-            out.append(x)
-    t = '\n'.join(out).replace('\uf020', ' ')      # espacio de la fuente Symbol en algunos PDF firmados
-    t = re.sub(r'([a-záéíóúñü])-\n([a-záéíóúñü])', r'\1\2', t)
-    return re.sub(r'\s+', ' ', t)
+            out.append([x, re.sub(r'\s', '', x) in hk])
+    if huecos is None:
+        t = '\n'.join(x for x, _ in out).replace('\uf020', ' ')      # espacio de la fuente Symbol en algunos PDF firmados
+        t = re.sub(r'([a-záéíóúñü])-\n([a-záéíóúñü])', r'\1\2', t)
+        return re.sub(r'\s+', ' ', t)
+    t = ''
+    for j, (x, h) in enumerate(out):
+        x = re.sub(r'\s+', ' ', x.replace('\uf020', ' '))
+        if j and t:
+            if re.search(r'[a-záéíóúñü]-$', t) and re.match(r'[a-záéíóúñü]', x): t = t[:-1]
+            else: t += '\n' if (out[j - 1][1] and _fin_parrafo(out[j - 1][0], x)) else ' '
+        t += x
+    return t
+
+
+# Fin de párrafo: la línea va seguida de un espacio vertical y, además, termina en puntuación de cierre o la siguiente
+# empieza un artículo, una división o un numeral. El hueco solo no basta (el OCR separa a veces líneas de un mismo párrafo).
+_CIERRE = re.compile(r'[\.:;][”"»’\)]?\s*$|[”"»]\s*[\.;]?\s*$')
+_INICIO = re.compile(r'^(?:[“"«]\s*)?(?:Art[ií]culo|Art\.|CAP[IÍ]TULO|SECCI[OÓ]N|T[IÍ]TULO|LIBRO|PAR[AÁ]GRAFO|Par[aá]grafo|Disposici[oó]n|DISPOSICI[OÓ]N|\d{1,3}\s*[\.\)]\s|[a-z]\)\s)')
+
+
+def _fin_parrafo(linea, siguiente):
+    return bool(_CIERRE.search(linea) or _INICIO.match(siguiente))
 
 
 def _sin_marca(pag):
@@ -82,19 +112,42 @@ def _sin_marca(pag):
     return '\n'.join(L[:k]) + '\n' if len(L) - k >= 6 else pag
 
 
-def flujo_pdf(ruta, paginas=None, extremos=False, marca=False):
+def flujo_pdf(ruta, paginas=None, extremos=False, marca=False, parrafos=False):
     t = subprocess.run(['pdftotext', '-enc', 'UTF-8', '-raw', str(ruta), '-'], capture_output=True, text=True, encoding='utf-8',
                        errors='replace', check=True).stdout
     todas = t.split('\f')
     if marca: todas = [_sin_marca(x) for x in todas]
     sel = todas[paginas[0] - 1:paginas[-1]] if paginas else todas
-    return Flujo(_limpiar(sel, todas, extremos), str(ruta))
+    huecos = None
+    if parrafos:
+        lay = subprocess.run(['pdftotext', '-enc', 'UTF-8', '-layout', str(ruta), '-'], capture_output=True, text=True,
+                             encoding='utf-8', errors='replace', check=True).stdout.split('\f')
+        lay = lay[paginas[0] - 1:paginas[-1]] if paginas else lay
+        huecos = [_huecos(x) for x in lay] + [set()] * max(0, len(sel) - len(lay))
+    return Flujo(_limpiar(sel, todas, extremos, huecos), str(ruta))
 
 
-def flujo_ocr(resultado, paginas=None, extremos=False):
+def _huecos(pagina, maquetada=True):
+    """Líneas (sin espacios) seguidas de una línea en blanco: en la maquetación, el espacio entre párrafos. La última línea
+    de la página siempre va seguida de espacio (antes del pie): solo cuenta si es corta (no llega al margen derecho), lo que
+    en un texto justificado indica que el párrafo terminó; sin maquetación (OCR) no cuenta."""
+    L = pagina.split('\n'); out = set()
+    llenas = [i for i, x in enumerate(L) if x.strip()]
+    if not llenas: return out
+    margen = max(len(L[i].rstrip()) for i in llenas)
+    cuerpo = [i for i in llenas if not re.fullmatch(r'\s*(\d{1,3}|P[áa]gina \d+ de \d+)\s*', L[i]) and not CABECERA_RO.search(L[i].strip())]
+    ultima = cuerpo[-1] if cuerpo else -1
+    for i in range(len(L) - 1):
+        if not (L[i].strip() and not L[i + 1].strip()): continue
+        if i == ultima and not (maquetada and len(L[i].rstrip()) < 0.8 * margen): continue
+        out.add(re.sub(r'\s', '', L[i]))
+    return out
+
+
+def flujo_ocr(resultado, paginas=None, extremos=False, parrafos=False):
     todas = [p.get('texto') or '' for p in resultado['paginas']]
     pags = [p.get('texto') or '' for p in resultado['paginas'] if not paginas or paginas[0] <= p['pagina'] <= paginas[-1]]
-    return Flujo(_limpiar(pags, todas, extremos), resultado.get('fuente', {}).get('archivo', 'ocr'))
+    return Flujo(_limpiar(pags, todas, extremos, [_huecos(x, False) for x in pags] if parrafos else None), resultado.get('fuente', {}).get('archivo', 'ocr'))
 
 
 def _anclas(n, S):

@@ -294,7 +294,8 @@ def parrafos(texto):
 
 def trozos(texto):
     """Divide una cita que contiene varios artículos («Art. 106.1.- … Art. 106.2.- …») en un trozo por artículo."""
-    return [t for c in texto.split('\n') for t in re.split(r'\s+(?=(?:Art[ií]culo|Art[\.,])\s*\d{1,3}(?:\s*[\.\-]\s*\d{1,2}|\s*-\s*[A-Z])?\s*(?:\.\s*[-–—]|[-–—:]))', c) if t.strip()]
+    # los saltos de línea separan párrafos (o citas distintas): solo una cabecera de artículo abre un trozo nuevo
+    return [t.strip() for t in re.split(r'\s+(?=(?:Art[ií]culo|Art[\.,])\s*\d{1,3}(?:\s*[\.\-]\s*\d{1,2}|\s*-\s*[A-Z])?\s*(?:\.\s*[-–—]|[-–—:]))', texto) if t.strip()]
 
 
 # cabecera sin «Art.»: «78.1. Mecanismos de reparación….- texto» (solo número con decimal y título seguido de «.-»)
@@ -455,13 +456,22 @@ class Motor:
                 self.partes.insert(j + k, x)
             return True, 'incorporado como artículo nuevo'
         if ns and ns[0] and ns[0]['num'] == num and len(ns) == 1 and o['lugar']:
-            o = dict(o, texto=' '.join(ns[0]['p']))      # la cita repite la cabecera del propio artículo
+            o = dict(o, texto='\n'.join(ns[0]['p']))     # la cita repite la cabecera del propio artículo
+            # «Sustitúyese el epígrafe e inciso primero…»: la cabecera citada trae el epígrafe nuevo
+            if ns[0].get('tit') and re.search(r'ep[íi]grafe', o.get('instruccion') or '', re.I): a['tit'] = ns[0]['tit']
         if acc in ('sustituir_frase', 'suprimir_frase', 'agregar_frase'):
             r = self.rango(p, o['lugar']) if o['lugar'] else (0, len(p), None)
             if not r: return False, 'no existe %s en el artículo %s' % (o['lugar'], num)
             ini, fin, aviso = r
             busca = o['buscar'] if acc != 'agregar_frase' else o['ancla']
             tramo = '\n'.join(p[ini:fin])
+            if o.get('al_final') and acc in ('sustituir_frase', 'suprimir_frase'):
+                # «al final del párrafo, elimínese el punto final e incorpórese…»: solo la última aparición, al final del tramo
+                t = tramo.rstrip()
+                if not t.endswith(busca): return False, 'el tramo no termina en «%s»' % busca[:80]
+                tramo = t[:len(t) - len(busca)] + (o['poner'] if acc == 'sustituir_frase' else '')
+                a['p'] = p[:ini] + [x.strip() for x in tramo.split('\n') if x.strip()] + p[fin:]
+                return True, 'ok (al final)' + (' · ' + aviso if aviso else '')
             n = tramo.count(busca)
             if n == 0:
                 bl = busca.strip(' ,.;:')

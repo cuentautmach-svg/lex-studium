@@ -38,7 +38,7 @@ FECHA = re.compile(r'\d{4}-\d{2}-\d{2}')
 INTERNO = privado().parent
 EVIDENCIA_OCR = 'cotejada con el OCR del facsímil oficial escaneado; falta la confirmación de la revisión jurídica'
 UMBRAL_OCR = 0.97
-ACCION = {'suprimir_parrafos': 'inciso suprimido', 'derogar_articulo': 'derogado', 'sustituir_articulo': 'sustituido', 'sustituir_parrafos': 'reformado', 'agregar_parrafos': 'agregado',
+ACCION = {'suprimir_parrafos': 'inciso suprimido', 'derogar_articulo': 'derogado', 'sustituir_articulo': 'sustituido', 'sustituir_parrafos': 'reformado', 'agregar_parrafos': 'agregado', 'cambiar_epigrafe': 'epígrafe sustituido',
           'agregar_parte': 'incorporado', 'verificar_incorporada': 'reformado', 'verificar_suprimido': 'inciso suprimido'}
 
 
@@ -271,6 +271,8 @@ def principal(norma, fecha):
                 if ix != list(range(ix[0], ix[-1] + 1)) or ix[-1] >= len(p['p']): error('%s: párrafos %s no válidos' % (pid, ix))
                 del p['p'][ix[0]:ix[-1] + 1]
                 reg[pid]['parrafos'] = [f for f in reg[pid]['parrafos'] if not ix[0] <= f['i'] <= ix[-1]]
+            elif o['accion'] == 'cambiar_epigrafe':      # el texto verificado es el epígrafe nuevo
+                p['tit'] = o['tit']
             elif o['accion'] == 'derogar_articulo':
                 p['p'] = []; p['derogado'] = True; reg[pid]['parrafos'] = []
             else: error('acción desconocida %s' % o['accion'])
