@@ -100,7 +100,94 @@ def principal(norma):
     eventos, ops_ap, registro = [], [], []
     manuales = {}
     for o in dec['operaciones']: manuales.setdefault((o['ley'], o['etiqueta']), []).append(o)
-    for ley in sorted(cfg['leyes'], key=lambda x: (x['fecha'], x['id'])):
+    def aplicar_ops(ley, etq, txt, ops, reg, pags, manual):
+        """Aplica las operaciones de una unidad (instrucción de una ley o decisión de una sentencia) y las traduce a aplicar.py."""
+        # cada subinstrucción es atómica: si una de sus operaciones no se puede aplicar, se deshacen las demás
+        grupo_act, snap, fallo = object(), None, None
+        for o in ops:
+            if o.get('grupo') != grupo_act:
+                grupo_act, fallo = o.get('grupo'), None
+                snap = (copy.deepcopy(partes), len(ops_ap), dict(zona), len(reg['instrucciones']))
+            elif fallo: 
+                reg['instrucciones'].append({'etiqueta': etq, 'accion': o.get('accion'), 'articulo': o.get('articulo'), 'lugar': o.get('lugar'),
+                                             'instruccion': o.get('instruccion', '')[:300], 'resultado': 'no_aplicada',
+                                             'detalle': 'no se aplica: otra parte de la misma subinstrucción falló (%s)' % fallo}); continue
+            fila = {'etiqueta': etq, 'accion': o.get('accion'), 'articulo': o.get('articulo'), 'lugar': o.get('lugar'),
+                    'instruccion': o.get('instruccion', '')[:300], **({'decision_humana': True} if manual else {})}
+            if o.get('accion') in ('otra_norma', 'no_reforma'): fila['resultado'] = o['accion']; reg['instrucciones'].append(fila); continue
+            antes = {p['id']: list(p['p']) for p in partes if p['tipo'] == 'art'}
+            tits = {p['id']: p.get('tit') for p in partes if p['tipo'] == 'art'}
+            ok, msg = M.aplicar(o)
+            fila.update(resultado='aplicada' if ok else 'no_aplicada', detalle=msg)
+            if o.get('advertencias'): fila['advertencias'] = o['advertencias']
+            reg['instrucciones'].append(fila)
+            if not ok:
+                if o.get('accion') != 'no_interpretada' or o.get('grupo') is not None:
+                    fallo = msg
+                    partes[:] = snap[0]; del ops_ap[snap[1]:]; zona.clear(); zona.update(snap[2])
+                    for f in reg['instrucciones'][snap[3]:-1]:
+                        if f.get('resultado') == 'aplicada':
+                            f.update(resultado='no_aplicada', detalle='revertida: otra parte de la misma subinstrucción no se pudo aplicar (%s)' % msg)
+                continue
+            # traducción a operaciones de aplicar.py
+            verif = (o.get('poner') or o.get('buscar')) if o['accion'] in ('sustituir_frase', 'agregar_frase', 'suprimir_frase') else None
+            av = list(o.get('advertencias') or [])
+            if ' · ' in msg: av += [x for x in msg.split(' · ')[1:] if x]
+            if msg.startswith('frase hallada'): av.append(msg.split(' · ')[0] + ': se reemplazaron todas las apariciones')
+            comun_op = {'evento': ley['id'], 'fuente': ley['archivo'], 'pagina': o.get('pagina') or pags, 'instruccion': o.get('instruccion', '')[:300],
+                        **({'advertencias': av} if av else {}), **({'ruido_previsto': o['ruido_previsto']} if o.get('ruido_previsto') else {}),
+                        **({'nota': o['nota']} if o.get('nota') else {})}
+            prev = None
+            for p in partes:
+                if p['tipo'] != 'art': continue
+                if p['id'] not in antes:              # artículo nuevo
+                    ancla = prev['id'] if prev else None
+                    ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'agregar_parte', 'texto': p['p'],
+                                   'nueva_parte': {'num': p['num'], 'tit': p.get('tit'), 'zona': zona.get(ancla) or 'art',
+                                                   'despues_de': ancla}})
+                    zona[p['id']] = zona.get(ancla) or 'art'
+                elif p.get('derogado') and antes[p['id']]:
+                    ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'derogar_articulo', 'texto': [],
+                                   'texto_publicado': re.sub(r'\s+', ' ', txt[:160]).strip()})
+                elif antes[p['id']] != p['p'] or tits[p['id']] != p.get('tit'):
+                    if o['accion'] == 'sustituir' and not o.get('lugar'):
+                        ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'sustituir_articulo', 'texto': p['p'], 'tit': p.get('tit')})
+                    else:
+                        for i1, i2, nuevos in cambios(antes[p['id']], p['p']):
+                            if i1 == i2:
+                                ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'agregar_parrafos', 'despues_de_parrafo': i1 - 1,
+                                               'texto': nuevos, **({'texto_publicado': verif} if verif else {})})
+                            elif not nuevos:
+                                ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'suprimir_parrafos', 'parrafos': list(range(i1, i2)),
+                                               'texto': [], 'texto_publicado': verif or re.sub(r'\s+', ' ', txt[:160]).strip()})
+                            else:
+                                ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'sustituir_parrafos', 'parrafos': list(range(i1, i2)),
+                                               'texto': nuevos, **({'texto_publicado': verif} if verif else {})})
+                prev = p
+
+    def aplicar_sentencia(s):
+        pb = s['publicacion']
+        ev = {'id': s['id'], 'fecha': s['fecha_efectos'], 'tipo': 'sentencia', 'titulo': 'Sentencia %s de la Corte Constitucional' % s['id'],
+              'publicaciones': [{'archivo': pb['archivo'], 'edicion': pb['edicion'], 'fecha': pb['fecha'], 'url': pb.get('url'),
+                                 'sha256': sha256(INTERNO / 'oficiales' / pb['archivo']), 'paginas': pb.get('paginas'),
+                                 'contenido': 'Sentencia %s (decisión de %s)' % (s['id'], s['fecha']), 'texto_por': 'capa_de_texto'}]}
+        eventos.append(ev)
+        reg = {'ley': s['id'], 'metodo': 'documental', 'clase': 'sentencia', 'instrucciones': []}
+        registro.append(reg)
+        orden = []
+        for o in s['operaciones']:
+            if o['etiqueta'] not in orden: orden.append(o['etiqueta'])
+        for etq in orden:
+            ops = [dict(o, lugar=[tuple(x) for x in o.get('lugar') or []], ancla=[tuple(x) for x in o.get('ancla') or []])
+                   for o in s['operaciones'] if o['etiqueta'] == etq]
+            aplicar_ops({'id': s['id'], 'archivo': pb['archivo']}, etq, ops[0].get('instruccion', ''), ops, reg, pb.get('paginas'), True)
+
+    # sentencias de la Corte Constitucional con efecto en el texto: operaciones documentales, en orden cronológico con las leyes
+    items = [(l['fecha'], l['id'], 'ley', l) for l in cfg['leyes']] + \
+            [(s['fecha_efectos'], s['id'], 'sentencia', s) for s in cfg.get('sentencias', []) if s.get('operaciones')]
+    for _f, _i, clase, ley in sorted(items, key=lambda x: (x[0], x[1])):
+        if clase == 'sentencia':
+            aplicar_sentencia(ley); continue
         T, metodo, pags = leer_ley(ley)
         ev = {'id': ley['id'], 'fecha': ley['fecha'], 'tipo': ley.get('tipo', 'ley'), 'titulo': ley['titulo'],
               'publicaciones': [{'archivo': ley['archivo'], 'edicion': ley['edicion'], 'fecha': ley['fecha'], 'url': ley.get('url'),
@@ -141,67 +228,18 @@ def principal(norma):
             if not (todo_aqui or nombra or sec or (sec is None and not otra and ley.get('alcance') == 'secciones_y_sin_encabezado')):
                 reg['instrucciones'].append({'etiqueta': etq, 'resultado': 'otra_norma', 'instruccion': txt[:160]}); continue
             ops = manuales.get((ley['id'], etq)) or I.operaciones(etq, txt, cfg['nombre_rx'])
-            # cada subinstrucción es atómica: si una de sus operaciones no se puede aplicar, se deshacen las demás
-            grupo_act, snap, fallo = object(), None, None
-            for o in ops:
-                if o.get('grupo') != grupo_act:
-                    grupo_act, fallo = o.get('grupo'), None
-                    snap = (copy.deepcopy(partes), len(ops_ap), dict(zona), len(reg['instrucciones']))
-                elif fallo: 
-                    reg['instrucciones'].append({'etiqueta': etq, 'accion': o.get('accion'), 'articulo': o.get('articulo'), 'lugar': o.get('lugar'),
-                                                 'instruccion': o.get('instruccion', '')[:300], 'resultado': 'no_aplicada',
-                                                 'detalle': 'no se aplica: otra parte de la misma subinstrucción falló (%s)' % fallo}); continue
-                fila = {'etiqueta': etq, 'accion': o.get('accion'), 'articulo': o.get('articulo'), 'lugar': o.get('lugar'),
-                        'instruccion': o.get('instruccion', '')[:300], **({'decision_humana': True} if (ley['id'], etq) in manuales else {})}
-                if o.get('accion') in ('otra_norma', 'no_reforma'): fila['resultado'] = o['accion']; reg['instrucciones'].append(fila); continue
-                antes = {p['id']: list(p['p']) for p in partes if p['tipo'] == 'art'}
-                tits = {p['id']: p.get('tit') for p in partes if p['tipo'] == 'art'}
-                ok, msg = M.aplicar(o)
-                fila.update(resultado='aplicada' if ok else 'no_aplicada', detalle=msg)
-                if o.get('advertencias'): fila['advertencias'] = o['advertencias']
-                reg['instrucciones'].append(fila)
-                if not ok:
-                    if o.get('accion') != 'no_interpretada' or o.get('grupo') is not None:
-                        fallo = msg
-                        partes[:] = snap[0]; del ops_ap[snap[1]:]; zona.clear(); zona.update(snap[2])
-                        for f in reg['instrucciones'][snap[3]:-1]:
-                            if f.get('resultado') == 'aplicada':
-                                f.update(resultado='no_aplicada', detalle='revertida: otra parte de la misma subinstrucción no se pudo aplicar (%s)' % msg)
-                    continue
-                # traducción a operaciones de aplicar.py
-                verif = (o.get('poner') or o.get('buscar')) if o['accion'] in ('sustituir_frase', 'agregar_frase', 'suprimir_frase') else None
-                av = list(o.get('advertencias') or [])
-                if ' · ' in msg: av += [x for x in msg.split(' · ')[1:] if x]
-                if msg.startswith('frase hallada'): av.append(msg.split(' · ')[0] + ': se reemplazaron todas las apariciones')
-                comun_op = {'evento': ley['id'], 'fuente': ley['archivo'], 'pagina': pags, 'instruccion': o.get('instruccion', '')[:300],
-                            **({'advertencias': av} if av else {})}
-                prev = None
-                for p in partes:
-                    if p['tipo'] != 'art': continue
-                    if p['id'] not in antes:              # artículo nuevo
-                        ancla = prev['id'] if prev else None
-                        ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'agregar_parte', 'texto': p['p'],
-                                       'nueva_parte': {'num': p['num'], 'tit': p.get('tit'), 'zona': zona.get(ancla) or 'art',
-                                                       'despues_de': ancla}})
-                        zona[p['id']] = zona.get(ancla) or 'art'
-                    elif p.get('derogado') and antes[p['id']]:
-                        ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'derogar_articulo', 'texto': [],
-                                       'texto_publicado': re.sub(r'\s+', ' ', txt[:160]).strip()})
-                    elif antes[p['id']] != p['p'] or tits[p['id']] != p.get('tit'):
-                        if o['accion'] == 'sustituir' and not o.get('lugar'):
-                            ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'sustituir_articulo', 'texto': p['p'], 'tit': p.get('tit')})
-                        else:
-                            for i1, i2, nuevos in cambios(antes[p['id']], p['p']):
-                                if i1 == i2:
-                                    ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'agregar_parrafos', 'despues_de_parrafo': i1 - 1,
-                                                   'texto': nuevos, **({'texto_publicado': verif} if verif else {})})
-                                elif not nuevos:
-                                    ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'suprimir_parrafos', 'parrafos': list(range(i1, i2)),
-                                                   'texto': [], 'texto_publicado': verif or re.sub(r'\s+', ' ', txt[:160]).strip()})
-                                else:
-                                    ops_ap.append({**comun_op, 'parte': p['id'], 'accion': 'sustituir_parrafos', 'parrafos': list(range(i1, i2)),
-                                                   'texto': nuevos, **({'texto_publicado': verif} if verif else {})})
-                    prev = p
+            aplicar_ops(ley, etq, txt, ops, reg, pags, (ley['id'], etq) in manuales)
+    # una instrucción no aplicada queda superada cuando una ley posterior sustituye o deroga el artículo entero: el texto vigente
+    # ya no depende de ella (sigue en el registro y en el historial). No se usa para instrucciones que crean artículos nuevos.
+    for k, r in enumerate(registro):
+        for f in r['instrucciones']:
+            if f['resultado'] != 'no_aplicada' or not f.get('articulo'): continue
+            if f.get('accion') in (None, 'no_interpretada', 'otra_norma') or (f.get('accion', '').startswith('agregar') and not f.get('lugar')): continue
+            for r2 in registro[k + 1:]:
+                g = next((g for g in r2['instrucciones'] if g.get('resultado') == 'aplicada' and str(g.get('articulo')) == str(f['articulo'])
+                          and g.get('accion') in ('sustituir', 'derogar') and not g.get('lugar')), None)
+                if g:
+                    f['superada_por'] = {'ley': r2['ley'], 'accion': g['accion'], 'instruccion': g.get('instruccion', '')[:200]}; break
     doc = {'norma': norma, 'titulo': cfg['titulo'], 'nota': 'GENERADO por reformar.py: no editar a mano (las decisiones van en '
            'trabajo/reformas-auto/%s-decisiones.json).' % norma, 'base': cfg['base'], 'publicacion': cfg['publicacion'],
            'original': cfg['original'], 'consulta_auxiliar': cfg.get('consulta_auxiliar'), 'busqueda': cfg.get('busqueda'),
@@ -209,7 +247,8 @@ def principal(norma):
            # instrucciones que no se aplicaron: sus artículos quedan pendientes en el borrador (no se presentan como vigentes)
            'no_aplicadas': [{'parte': 'art-' + str(f['articulo']).replace('.', '-').lower(), 'evento': r['ley'],
                              'instruccion': f.get('instruccion', '')[:200], 'detalle': (f.get('detalle') or '')[:160]}
-                            for r in registro for f in r['instrucciones'] if f['resultado'] == 'no_aplicada' and f.get('articulo')]}
+                            for r in registro for f in r['instrucciones'] if f['resultado'] == 'no_aplicada' and f.get('articulo')
+                            and not f.get('superada_por')]}
     escribir_json(INTERNO / 'trabajo' / 'operaciones' / ('%s.json' % norma), doc)
     escribir_json(INTERNO / 'trabajo' / 'reformas-auto' / ('%s-registro.json' % norma), {'norma': norma, 'leyes': registro})
     c = Counter(f['resultado'] for r in registro for f in r['instrucciones'])

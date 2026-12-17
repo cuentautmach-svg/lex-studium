@@ -376,7 +376,11 @@ class Motor:
                 if val and val > 0: k -= 1
                 if not (0 <= k < n): return None
                 hay_num = bool(self.bloques(sub)['num'])
-                if hay_num and ini == 0 and fin == len(p):
+                # «primer inciso» / «inciso final» de un artículo con números: no hay duda cuando ese párrafo extremo no es un número
+                # ni un literal (el encabezado antes de la lista o el párrafo que la cierra); en los demás casos, revisión humana
+                extremo = (val == 1 and k == 0) or (val == -1 and k == n - 1)
+                suelto = not (NUMP.match(sub[k]) or LITP.match(sub[k]))
+                if hay_num and ini == 0 and fin == len(p) and not (extremo and suelto):
                     aviso = 'inciso contado entre todos los párrafos de un artículo con números'; self.ambiguo = True
                 ini, fin = ini + k, ini + k + 1
         return ini, fin, aviso
@@ -464,10 +468,18 @@ class Motor:
                 n = tramo.count(bl); busca = bl
             if n == 0: return False, 'no se halla «%s»' % busca[:80]
             if acc == 'sustituir_frase': tramo = tramo.replace(busca, o['poner'])
-            elif acc == 'suprimir_frase': tramo = re.sub(r'\s{2,}', ' ', tramo.replace(busca, ''))
+            elif acc == 'suprimir_frase': tramo = re.sub(r'[ \t]{2,}', ' ', tramo.replace(busca, ''))
             else: tramo = tramo.replace(busca, (o['poner'] + ' ' + busca) if o.get('antes') else (busca + ' ' + o['poner']).replace(' ,', ','))
-            a['p'] = p[:ini] + [x.strip() for x in tramo.split('\n')] + p[fin:]
+            # un párrafo que queda vacío al suprimir la frase (la frase era el inciso entero) desaparece
+            a['p'] = p[:ini] + [x.strip() for x in tramo.split('\n') if x.strip() or acc != 'suprimir_frase'] + p[fin:]
             return True, ('frase hallada %d veces' % n if n > 1 else 'ok') + (' · ' + aviso if aviso else '')
+        if acc == 'suprimir_parrafo':          # el párrafo que empieza por «inicio» (decisiones documentales: un solo párrafo)
+            r = self.rango(p, o['lugar']) if o.get('lugar') else (0, len(p), None)
+            if not r: return False, 'no existe %s en el artículo %s' % (o['lugar'], num)
+            hall = [i for i in range(r[0], r[1]) if p[i].startswith(o['inicio'])]
+            if len(hall) != 1: return False, 'el párrafo que empieza «%s» aparece %d veces' % (o['inicio'][:60], len(hall))
+            a['p'] = p[:hall[0]] + p[hall[0] + 1:]
+            return True, 'párrafo suprimido'
         nuevos = parrafos(o.get('texto', ''))
         if acc == 'agregar_al_final' and not o['lugar']:
             a['p'] = p + nuevos; return True, 'agregado al final'

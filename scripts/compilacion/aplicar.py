@@ -331,6 +331,7 @@ def principal(norma, fecha):
             rf.append({'a': acc, 't': '%s (%s, %s)' % (ev['titulo'], pb['edicion'], fecha_larga(pb['fecha'])), 'f': ev.get('vigencia_desde') or pb['fecha'],
                        'e': e, **({'u': pb['url']} if pb.get('url') else {})})
         for s in sent.get(p['id'], []):
+            if any(evn == s['id'] for evn, _, _ in g['reformas']): continue      # su efecto en el texto ya figura entre las reformas
             pb = s['publicacion']
             rf.append({'a': 'sentencia o dictamen', 't': 'Corte Constitucional, %s: %s%s' % (s['id'], s['efecto'].rstrip('.'),
                        ' (%s, %s)' % (pb['edicion'], fecha_larga(pb['fecha'])) if pb.get('fecha') else ' (%s)' % pb['edicion']),
