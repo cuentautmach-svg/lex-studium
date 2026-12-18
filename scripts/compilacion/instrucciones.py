@@ -39,6 +39,11 @@ INSTR_DENTRO = re.compile(r'(?:^|[\.:;,]\s+|\n)\s*(?:\d{1,2}\s*\.\s*)?(?:Sustit[
 SUB = re.compile(r'(?:(?<=[\.:;”"»])\s+|^)(\d{1,2}|[a-z])\s*[\.\)](?:\s*-)?\s+(?=' + VERBO + ')')
 
 
+ORDINAL = (r'(?:primer[oa]?|segund[oa]|tercer[oa]?|cuart[oa]|quint[oa]|sext[oa]|septim[oa]|octav[oa]|noven[oa]|decim[oa]\w*|undecim[oa]|'
+           r'duodecim[oa]|unic[oa]|innumerad[oa]|[ivxl]+|\d+)')
+ENCAB = re.compile(r'(libro|titulo|capitulo|seccion|paragrafo)\s+' + ORDINAL + r'(?:\s*[.:-]?\s+[^\s].*)?$', re.I)
+
+
 def llano(s):
     return unicodedata.normalize('NFD', s).encode('ascii', 'ignore').decode().lower()
 
@@ -333,11 +338,15 @@ class Motor:
             ini = [(i, rx.match(x).group(1)) for i, x in enumerate(p) if rx.match(x)]
             for k, (i, n) in enumerate(ini):
                 fin = ini[k + 1][0] if k + 1 < len(ini) else len(p)
-                if clave == 'num' and k + 1 == len(ini):
+                # el último número de una lista (o de una de varias listas: la numeración vuelve a empezar después) tampoco
+                # se extiende a los párrafos sueltos que lo siguen
+                reinicia = clave == 'num' and k + 1 < len(ini) and n.isdigit() and ini[k + 1][1].isdigit() \
+                    and int(ini[k + 1][1]) <= int(n) and fin > i + 1
+                if clave == 'num' and (k + 1 == len(ini) or reinicia):
                     # el último número no se extiende a los párrafos finales del artículo («Si la defraudación…»),
                     # salvo sus literales o continuaciones en minúscula
                     j = i + 1
-                    while j < len(p) and (LITP.match(p[j]) or p[j][:1].islower()): j += 1
+                    while j < fin and (LITP.match(p[j]) or p[j][:1].islower()): j += 1
                     fin = j
                 out[clave].setdefault(n, (i, fin))
         return out
@@ -376,7 +385,8 @@ class Motor:
                 ini, fin = ini + bl[val[0]][0], ini + bl[val[1]][1]
             elif tipo == 'incs':
                 a0, z0 = val
-                if z0 > fin - ini: return None
+                if not z0: z0 = fin - ini                  # [a, 0]: desde el párrafo a hasta el final («a partir del tercer inciso»)
+                if z0 > fin - ini or a0 > z0: return None
                 ini, fin = ini + a0 - 1, ini + z0
             else:
                 n = fin - ini
@@ -463,6 +473,12 @@ class Motor:
             if m and not re.search(r'\bepigrafe\b', cab[:m.start()]):
                 return ('alcance: la instrucción reforma «%s» del artículo y la operación afectaría al artículo entero '
                         '(revisión del alcance)' % m.group(1))
+        if acc and acc.startswith('agregar') or acc == 'sustituir':
+            # caso antimafias 10-11: «agréguese antes del artículo 369 el siguiente texto: “CAPÍTULO OCTAVO …”» no es texto
+            # de un artículo sino un encabezado de la estructura; solo una decisión documental lo incorpora como tal
+            for x in parrafos(o.get('texto') or ''):
+                m = ENCAB.match(llano(x).strip('"“” '))
+                if m: return 'estructura: el texto nuevo contiene un encabezado («%s») y no texto de artículo (revisión de la estructura)' % x[:60]
         if acc and acc.startswith('agregar') and not o.get('lugar') and not o.get('ancla') and not o.get('ancla_articulo'):
             m = re.search(r'\b(a continuacion|despues|luego|antes)\s+del?\s+(?!(?:nuevo\s+)?articulo|presente|codigo|ley\b)(\w+(?:\s+\w+)?)', cab)
             if m and not re.match(r'(texto|frase|palabra|siguiente)', m.group(2)):
@@ -524,6 +540,7 @@ class Motor:
             if n and n['num'] != num: return False, 'el texto sustituto es del artículo %s' % n['num']
             if n: a['p'], a['tit'] = n['p'], n['tit'] or a.get('tit')
             else: a['p'] = parrafos(o['texto'])
+            if o.get('tit'): a['tit'] = o['tit']          # decisión documental: epígrafe que la cita trae sin «.-»
             a.pop('derogado', None)
             if extra and len(extra) == len(ns) - 1:          # la cita sigue con otros artículos completos
                 a['p'] = ns[0]['p']

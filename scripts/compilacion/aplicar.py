@@ -206,6 +206,21 @@ def principal(norma, fecha):
             R(pid)['nl'].append(o['nota'])
             verif_ops.append({'n': n, 'evento': o['evento'], 'parte': pid, 'accion': o['accion'], 'fuente': o.get('fuente'), 'resultado': 'nota'})
             continue
+        if o['accion'] == 'encabezado_de_base':
+            # la extracción de la base dejó un encabezado (capítulo, sección…) como últimos párrafos de un artículo: se
+            # restituye como encabezado si esos párrafos están en la publicación original y tienen forma de rótulo
+            p = por_id[pid]; i0 = o['desde_parrafo']
+            if [comparable(x) for x in p['p'][i0:]] != [comparable(x) for x in o['parrafos']]: error('%s: los párrafos %d… no son el encabezado esperado' % (pid, i0))
+            for x in o['parrafos']:
+                if localizar(x, F0)['estado'] == 'no_hallado': error('%s: «%s» no está en la publicación original' % (pid, x))
+            del p['p'][i0:]
+            reg[pid]['parrafos'] = [f for f in reg[pid]['parrafos'] if f['i'] < i0]
+            q = {'tipo': 'h', 'id': o['nuevo_id'], **o['encabezado']}
+            if q['id'] in por_id: error('%s ya existe' % q['id'])
+            partes.insert(partes.index(p) + 1, q); por_id[q['id']] = q
+            R(pid)['nl'].append(o['nota'])
+            verif_ops.append({'n': n, 'evento': o['evento'], 'parte': pid, 'accion': o['accion'], 'resultado': 'aplicada'})
+            continue
         if o['accion'] == 'retirar_nota_editorial':
             p = por_id[pid]
             for i in sorted(o['parrafos'], reverse=True):

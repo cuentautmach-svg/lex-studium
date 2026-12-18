@@ -95,6 +95,39 @@ def cambios(antes, despues):
     return [(i1, i2, despues[j1:j2]) for tag, i1, i2, j1, j2 in reversed(sm.get_opcodes()) if tag != 'equal']
 
 
+def partir_numerales(texto):
+    """Separa en párrafos los numerales consecutivos que vienen en el mismo renglón («…juicio. 3. El Consejo…»)."""
+    out, ult = [], None
+    for par in texto.split('\n'):
+        m0 = re.match(r'(\d{1,2})\.', par)
+        if m0: ult = int(m0.group(1))
+        elif re.match(r'(Art\.|Artículo)\s', par): ult = None
+        trozos, ini = [], 0
+        for m in re.finditer(r'(?<=[.;:])\s+(?=(\d{1,2})\.-?\s+[A-ZÁÉÍÓÚÑ])', par):
+            n = int(m.group(1))
+            if (ult is None and n == 1) or (ult is not None and n == ult + 1):
+                trozos.append(par[ini:m.start()]); ini = m.end(); ult = n
+        out += trozos + [par[ini:]]
+    return '\n'.join(x.strip() for x in out if x.strip())
+
+
+ROTULO = re.compile(r'^(LIBRO|T[IÍ]TULO|CAP[IÍ]TULO|SECCI[OÓ]N|P[AÁ]R[AÁ]GRAFO)\s+([A-ZÁÉÍÓÚÑ]+|[IVXL]+)$', re.I)
+NIVEL_ROTULO = {'libro': (1, 'Libro'), 'titulo': (2, 'Título'), 'capitulo': (3, 'Capítulo'), 'seccion': (4, 'Sección'), 'paragrafo': (5, 'Parágrafo')}
+
+
+def encabezados_en_texto(partes):
+    """Encabezados de la estructura que la extracción de la base dejó como dos últimos párrafos de un artículo del cuerpo
+    («CAPITULO OCTAVO» / «INFRACCIONES DE TRÁNSITO»). Solo en la zona del cuerpo: en las disposiciones, un encabezado
+    puede ser parte del texto que se cita para reformar otra ley."""
+    for p in partes:
+        if p['tipo'] != 'art' or p.get('zona') != 'cuerpo' or len(p['p']) < 3: continue
+        m = ROTULO.match(p['p'][-2].strip())
+        nombre = p['p'][-1].strip()
+        if m and len(nombre) < 160 and not ROTULO.match(nombre) and not re.match(r'\d', nombre):
+            nivel, rot = NIVEL_ROTULO[I.llano(m.group(1)).lower()]
+            yield p, len(p['p']) - 2, {'nivel': nivel, 'rotulo': '%s %s' % (rot, m.group(2).lower()), 'nombre': nombre}
+
+
 def principal(norma):
     cfg = leer_json(INTERNO / 'trabajo' / 'reformas-auto' / ('%s-leyes.json' % norma))
     dec = leer_json(INTERNO / 'trabajo' / 'reformas-auto' / ('%s-decisiones.json' % norma), {'operaciones': []})
@@ -105,6 +138,16 @@ def principal(norma):
     eventos, ops_ap, registro = [], [], []
     manuales = {}
     for o in dec['operaciones']: manuales.setdefault((o['ley'], o['etiqueta']), []).append(o)
+    estructura = []
+    for p, i0, h in list(encabezados_en_texto(partes)):
+        nid = 'h-b-' + p['id'][4:]
+        sale = p['p'][i0:]; del p['p'][i0:]
+        partes.insert(partes.index(p) + 1, {'tipo': 'h', 'id': nid, **h})
+        nota = ('En la publicación original, «%s» es el encabezado que sigue a este artículo; la extracción de la base lo había '
+                'dejado como párrafos del artículo y se restituye como encabezado.' % ' / '.join(sale))
+        ops_ap.append({'evento': 'base', 'parte': p['id'], 'accion': 'encabezado_de_base', 'desde_parrafo': i0, 'parrafos': sale,
+                       'nuevo_id': nid, 'encabezado': h, 'texto': [], 'nota': nota, 'instruccion': ''})
+        estructura.append({'parte': p['id'], 'encabezado': nid, 'parrafos': sale})
     def aplicar_ops(ley, etq, txt, ops, reg, pags, manual):
         """Aplica las operaciones de una unidad (instrucción de una ley o decisión de una sentencia) y las traduce a aplicar.py."""
         # cada subinstrucción es atómica: si una de sus operaciones no se puede aplicar, se deshacen las demás
@@ -247,8 +290,24 @@ def principal(norma):
             man = [o for o in manuales.get((ley['id'], etq), []) if not o.get('unidad_contiene') or o['unidad_contiene'] in txt]
             # «texto_cita»: n.º de la cita de la unidad («…») que da el texto, tomado de la publicación oficial y no transcrito a mano
             # («quitar»: encabezado que la cita repite y que no forma parte del texto, p. ej. «Disposición General Sexta.-»)
-            cita = lambda o: re.sub(r'^\s*' + r'\s+'.join(map(re.escape, o.get('quitar', '').split())) + r'\s*', '', I.citas(txt)[1][o['texto_cita']])
-            man = [dict(o, texto=cita(o)) if o.get('texto_cita') is not None and 'texto' not in o else o for o in man]
+            def cita(o, k):
+                cs = I.citas(txt)[1]
+                if k >= len(cs): return None
+                return re.sub(r'^\s*' + r'\s+'.join(map(re.escape, o.get('quitar', '').split())) + r'\s*', '', cs[k])
+            man = [(dict(o, texto=cita(o, o['texto_cita'])) if cita(o, o['texto_cita']) is not None else
+                    dict(o, accion='no_interpretada', advertencias=['decisión documental: la unidad no tiene la cita %d' % o['texto_cita']]))
+                   if o.get('texto_cita') is not None and 'texto' not in o else o for o in man]
+            # «texto_cita_poner»: la frase nueva de un sustituir_frase sale de la cita k; «corregir»: lecturas OCR cotejadas
+            # con la imagen de la página ({ocr: imagen}); «partir_numerales»: numerales consecutivos que la capa de texto
+            # dejó en el mismo renglón pasan a párrafos propios (sin tocar el texto)
+            man = [(dict(o, poner=cita(o, o['texto_cita_poner'])) if cita(o, o['texto_cita_poner']) is not None else
+                    dict(o, accion='no_interpretada', advertencias=['decisión documental: la unidad no tiene la cita %d' % o['texto_cita_poner']]))
+                   if o.get('texto_cita_poner') is not None else o for o in man]
+            for o in man:
+                for k in ('texto', 'poner'):
+                    if o.get(k) and o.get('corregir'):
+                        for a, b in o['corregir'].items(): o[k] = re.sub(r'(?<!\w)%s(?!\w)' % re.escape(a), b, o[k])
+                if o.get('texto') and o.get('partir_numerales'): o['texto'] = partir_numerales(o['texto'])
             man = [dict(o, lugar=[tuple(x) for x in o.get('lugar') or []], ancla=[tuple(x) for x in o.get('ancla') or []]) for o in man]
             if man:
                 # «omitir_auto»: la decisión solo corrige parte de la unidad; las demás operaciones automáticas se conservan
@@ -282,7 +341,7 @@ def principal(norma):
                             for r in registro for f in r['instrucciones'] if f['resultado'] == 'no_aplicada' and f.get('articulo')
                             and not f.get('superada_por')]}
     escribir_json(INTERNO / 'trabajo' / 'operaciones' / ('%s.json' % norma), doc)
-    escribir_json(INTERNO / 'trabajo' / 'reformas-auto' / ('%s-registro.json' % norma), {'norma': norma, 'leyes': registro})
+    escribir_json(INTERNO / 'trabajo' / 'reformas-auto' / ('%s-registro.json' % norma), {'norma': norma, 'estructura_base': estructura, 'leyes': registro})
     c = Counter(f['resultado'] for r in registro for f in r['instrucciones'])
     print('%s · %d leyes · instrucciones: %s · operaciones para aplicar.py: %d' % (norma, len(registro), dict(c), len(ops_ap)))
     sin = [r['ley'] for r in registro if r.get('estado', '').startswith('sin_texto')]
