@@ -124,7 +124,7 @@ def principal(norma):
             enc = lambda p: {k: p.get(k) for k in ('nivel', 'rotulo', 'nombre')}
             antes_h = {p['id']: enc(p) for p in partes if p['tipo'] == 'h'}
             tits = {p['id']: p.get('tit') for p in partes if p['tipo'] == 'art'}
-            ok, msg = M.aplicar(o)
+            ok, msg = M.aplicar(o, control=not manual)
             fila.update(resultado='aplicada' if ok else 'no_aplicada', detalle=msg)
             if o.get('advertencias'): fila['advertencias'] = o['advertencias']
             reg['instrucciones'].append(fila)
@@ -247,7 +247,7 @@ def principal(norma):
             man = [o for o in manuales.get((ley['id'], etq), []) if not o.get('unidad_contiene') or o['unidad_contiene'] in txt]
             # «texto_cita»: n.º de la cita de la unidad («…») que da el texto, tomado de la publicación oficial y no transcrito a mano
             # («quitar»: encabezado que la cita repite y que no forma parte del texto, p. ej. «Disposición General Sexta.-»)
-            cita = lambda o: re.sub(r'^\s*' + re.escape(o.get('quitar', '')) + r'\s*', '', I.citas(txt)[1][o['texto_cita']])
+            cita = lambda o: re.sub(r'^\s*' + r'\s+'.join(map(re.escape, o.get('quitar', '').split())) + r'\s*', '', I.citas(txt)[1][o['texto_cita']])
             man = [dict(o, texto=cita(o)) if o.get('texto_cita') is not None and 'texto' not in o else o for o in man]
             man = [dict(o, lugar=[tuple(x) for x in o.get('lugar') or []], ancla=[tuple(x) for x in o.get('ancla') or []]) for o in man]
             if man:

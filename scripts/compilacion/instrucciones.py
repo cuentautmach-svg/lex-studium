@@ -132,6 +132,7 @@ def lugar(s):
     if m:
         ns = [int(x) for x in re.findall(r'\d+', m.group(1))]
         if ns == list(range(ns[0], ns[-1] + 1)): L.append(('nums', (str(ns[0]), str(ns[-1])), m.start()))
+        elif ns == sorted(set(ns)): L.append(('numl', tuple(str(x) for x in ns), m.start()))   # «numerales 2 y 4»
     # «el inciso segundo del numeral 3»: lo más interno se nombra primero → se ordena de externo a interno
     return [(a, b) for a, b, _ in sorted(L, key=lambda x: -x[2])]
 
@@ -357,9 +358,12 @@ class Motor:
         ini, fin, aviso = 0, len(p), None
         for tipo, val in lugar:
             sub = p[ini:fin]
+            if tipo == 'numl': return None
             if tipo in ('num', 'lit'):
                 b = self.bloques(sub)[tipo].get(str(val))
                 if not b: return None
+                rx = NUMP if tipo == 'num' else LITP
+                if sum(1 for x in sub if rx.match(x) and rx.match(x).group(1) == str(val)) > 1: self.duplicado = '%s %s' % (tipo, val)
                 a, z = b
                 bl = self.bloques(sub)[tipo]
                 if tipo == 'num' and a == max(x[0] for x in bl.values()):
@@ -422,15 +426,65 @@ class Motor:
         self.partes.insert(i if o.get('antes') else i + 1, {'tipo': 'h', **{k: nv[k] for k in ('id', 'nivel', 'rotulo', 'nombre') if k in nv}})
         return True, 'encabezado incorporado'
 
-    def aplicar(self, o):
+    def aplicar(self, o, control=True):
         """Las operaciones sin frase que comprobar (sustituir, agregar, derogar un inciso) no se aplican cuando el inciso se
-        cuenta entre los párrafos de un artículo con números: no se sabe si los números cuentan como incisos."""
-        self.ambiguo = False
+        cuenta entre los párrafos de un artículo con números: no se sabe si los números cuentan como incisos.
+        control: además del texto, se comprueban el alcance y la ubicación que la instrucción declara (control_alcance)."""
+        self.ambiguo = False; self.duplicado = None
+        if control:
+            err = self.control_alcance(o)
+            if err: return False, err
+            o = self.ubicar_numero(o)
         ok, msg = self._aplicar(o)
+        if ok and o.get('_aviso_ubicacion'): msg += ' · ' + o['_aviso_ubicacion']
+        if ok and control and self.duplicado and o.get('accion') not in ('sustituir_frase', 'suprimir_frase', 'agregar_frase'):
+            return False, ('ubicación ambigua: el %s aparece más de una vez en el artículo %s (revisión de la ubicación)'
+                           % (self.duplicado.replace('num', 'número').replace('lit', 'literal'), o.get('articulo')))
         if ok and self.ambiguo and o.get('accion') not in ('sustituir_frase', 'suprimir_frase', 'agregar_frase'):
             return False, ('inciso ambiguo: el artículo %s tiene números y no se sabe si se cuentan como incisos '
                            '(revisión humana)' % o.get('articulo'))
         return ok, msg
+
+    @staticmethod
+    def cabecera(o):
+        """Lo que la instrucción dice antes de la primera cita: ahí declara qué parte del artículo reforma y dónde."""
+        return llano((o.get('instruccion') or '').split('“')[0].split('«')[0])
+
+    def control_alcance(self, o):
+        """Una operación no puede tocar más ni otra cosa que la que la instrucción nombra (caso del artículo 474: «sustitúyase
+        los numerales 2 y 4» leído como sustitución del artículo entero). Devuelve el motivo de rechazo o None."""
+        acc, cab = o.get('accion'), self.cabecera(o)
+        if acc in ('sustituir', 'derogar') and not o.get('lugar'):
+            m = re.search(r'\b(numerales|numeral|numeros|numero|incisos|inciso|literales|literal|parrafos|parrafo|frases?|palabras?|signos?|punto final|puntuacion)\b'
+                          r'(?:(?!\bdel?\s+(?:presente\s+)?(?:codigo|ley)\b).)*?\bdel?\s+(?:nuevo\s+)?articulo', cab)
+            if not m:
+                m = re.search(r'\b(?:sustitu|reempla|derog|elimin|suprim)\w*\s+(?:el|la|los|las)\s+(?:\w+\s+){0,2}?'
+                              r'(numerales|numeral|numeros|numero|incisos|inciso|literales|literal|parrafos|parrafo|frases?|palabras?|signos?|punto final)\b', cab)
+            if m and not re.search(r'\bepigrafe\b', cab[:m.start()]):
+                return ('alcance: la instrucción reforma «%s» del artículo y la operación afectaría al artículo entero '
+                        '(revisión del alcance)' % m.group(1))
+        if acc and acc.startswith('agregar') and not o.get('lugar') and not o.get('ancla') and not o.get('ancla_articulo'):
+            m = re.search(r'\b(a continuacion|despues|luego|antes)\s+del?\s+(?!(?:nuevo\s+)?articulo|presente|codigo|ley\b)(\w+(?:\s+\w+)?)', cab)
+            if m and not re.match(r'(texto|frase|palabra|siguiente)', m.group(2)):
+                return 'ubicación: la instrucción ubica el texto («%s») y no se interpretó dónde (revisión de la ubicación)' % m.group(0)
+        return None
+
+    def ubicar_numero(self, o):
+        """«Agréguese el siguiente numeral» sin lugar: el número nuevo va tras el último número del artículo, antes de los
+        párrafos finales que no pertenecen a ese número, solo si su numeración es la siguiente; si no, se deja al final."""
+        if o.get('accion') != 'agregar_al_final' or o.get('lugar') or not o.get('texto'): return o
+        nuevos = parrafos(o['texto'])
+        m = NUMP.match(nuevos[0]) if nuevos else None
+        i, a = self.art(o.get('articulo'))
+        if not m or a is None: return o
+        bl = self.bloques(a['p'])['num']
+        if not bl: return o
+        ult = max(bl, key=lambda k: bl[k][0])
+        if not (ult.isdigit() and int(m.group(1)) == int(ult) + 1): return o
+        fin = bl[ult][1]
+        if fin >= len(a['p']): return o
+        return dict(o, accion='agregar_despues', ancla=[('num', ult)], lugar=[],
+                    _aviso_ubicacion='número nuevo ubicado tras el número %s, antes de los párrafos finales del artículo' % ult)
 
     def _aplicar(self, o):
         acc = o.get('accion')
@@ -539,6 +593,18 @@ class Motor:
             r = self.rango(p, o['lugar'])
             if not r: return False, 'no existe %s' % o['lugar']
             a['p'] = p[:r[0]] + nuevos + p[r[0]:]; return True, 'agregado'
+        if acc in ('sustituir', 'derogar') and len(o['lugar']) == 1 and o['lugar'][0][0] == 'numl':
+            lista, bl = o['lugar'][0][1], self.bloques(p)['num']
+            if any(x not in bl for x in lista): return False, 'no existen los números %s en el artículo %s' % (', '.join(lista), num)
+            nb = self.bloques(nuevos)['num'] if acc == 'sustituir' else {}
+            if acc == 'sustituir' and (sorted(nb) != sorted(lista) or nb[lista[0]][0] != 0):
+                return False, 'el texto nuevo no trae exactamente los números %s' % ', '.join(lista)
+            q = list(p)
+            for x in sorted(lista, key=lambda k: -bl[k][0]):
+                a0, z0 = bl[x]
+                q[a0:z0] = nuevos[nb[x][0]:nb[x][1]] if acc == 'sustituir' else []
+            a['p'] = q
+            return True, ('sustituidos' if acc == 'sustituir' else 'derogados') + ' los números %s' % ', '.join(lista)
         if acc in ('sustituir', 'derogar'):
             r = self.rango(p, o['lugar'])
             if not r: return False, 'no existe %s en el artículo %s' % (o['lugar'], num)
