@@ -146,27 +146,42 @@
     "nota": ""
    },
    "ultima_reforma_conocida": {
-    "registro": "7S 382",
-    "fecha": "2026-10-02",
-    "estado": "ref",
-    "segun": "Defensoría Pública, ítem 3817",
-    "fuente": "https://www.registroficial.gob.ec/septimo-suplemento-no-382/",
-    "nota": "El sumario nombra una ley orgánica reformatoria sobre el reclutamiento de niñas, niños y adolescentes; no nombra el COIP de forma expresa."
+    "registro": "8S 407",
+    "fecha": "2026-11-11",
+    "estado": "ok",
+    "segun": "texto de la ley en la edición oficial del Registro Oficial",
+    "fuente": "https://www.registroficial.gob.ec/octavo-suplemento-no-407/",
+    "nota": "Ley Orgánica Reformatoria a varios Cuerpos Legales para el Fortalecimiento de las Capacidades Institucionales del Estado frente al Crimen Organizado (Ley Antimafias). Su articulado reforma expresamente el COIP (entre otros, agrega el artículo 78.2 y sustituye los artículos 262, 264, 265 y 266); el sumario oficial no nombra el COIP. Comprobado en la publicación oficial el 23-XII-2026."
    },
-   "reformas_posteriores_detectadas": [],
+   "reformas_posteriores_detectadas": [
+    {
+     "fecha": "2026-11-09",
+     "edicion": "Sexto Suplemento del Registro Oficial n.º 405",
+     "url": "https://www.registroficial.gob.ec/sexto-suplemento-no-405/",
+     "tipo": "ley reformatoria",
+     "sumario": "Ley Orgánica Reformatoria a la Ley Orgánica contra la Trata de Personas y el Tráfico Ilícito de Migrantes: sus disposiciones reformatorias sustituyen el artículo 91 y los numerales 1 a 4 del artículo 92 del COIP y agregan un artículo a continuación del 163.1 (comprobado en el texto oficial; el sumario no nombra el COIP)"
+    },
+    {
+     "fecha": "2026-11-11",
+     "edicion": "Octavo Suplemento del Registro Oficial n.º 407",
+     "url": "https://www.registroficial.gob.ec/octavo-suplemento-no-407/",
+     "tipo": "ley reformatoria",
+     "sumario": "Ley Orgánica Reformatoria a varios Cuerpos Legales para el Fortalecimiento de las Capacidades Institucionales del Estado frente al Crimen Organizado, Ley Antimafias: reforma numerosos artículos del COIP (comprobado en el texto oficial; el sumario no nombra el COIP)"
+    }
+   ],
    "vigencia": {
     "estado": "ref",
-    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14). Esto no confirma la vigencia de todo el articulado."
+    "texto": "No se detectó derogación expresa en los sumarios del Registro Oficial revisados (ediciones de 2021-01-01 a 2026-12-14) ni en las leyes reformatorias cotejadas hasta el 11-XI-2026. Esto no confirma la vigencia de todo el articulado."
    },
    "texto_disponible": {
     "url": "https://biblioteca.defensoria.gob.ec/handle/37000/3817",
     "corte": "2026-10-02",
     "tipo": "compilación no oficial (Ediciones Legales) alojada en un portal oficial",
-    "nota": ""
+    "nota": "El texto enlazado tiene corte al 2-X-2026: no incluye las reformas de noviembre de 2026."
    },
    "discrepancias": [],
    "fuentes": [],
-   "verificado": "2026-12-14",
+   "verificado": "2026-12-23",
    "corte_comparado": "2026-10-02",
    "sentencias_detectadas": [
     {
@@ -192,8 +207,8 @@
     }
    ],
    "estado_ficha": {
-    "estado": "ok",
-    "motivo": "Publicación confirmada en el Registro Oficial y sin reformas posteriores detectadas en los sumarios de 2021 a 2026."
+    "estado": "act",
+    "motivo": "Hay 2 reformas publicadas después del texto enlazado (9-XI-2026 y 11-XI-2026). Los sumarios oficiales de esas ediciones no nombran el COIP; las reformas se comprobaron leyendo el texto oficial de cada ley."
    }
   },
   {
