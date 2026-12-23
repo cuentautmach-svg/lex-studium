@@ -420,7 +420,12 @@ def cola(a):
         x['prioridad'] = 1; x['forzar_ocr'] = bool(m.get('forzar_ocr'))
         for norma, r, e in todas.get(m['sha256'], []): add(e, 1, m['motivo'], norma, r)
         if m['motivo'] not in x['motivos']: x['motivos'].append(m['motivo'])
-    lista = sorted(docs.values(), key=lambda x: (x['prioridad'], x['edicion']['fecha'] or '', x['sha256']))
+    # las ediciones que añade la vigilancia por texto completo (vigilancia/texto_completo.py) no salen de trabajo/ro:
+    # se conservan tal como estaban para no perder su prioridad ni su rastro
+    for x in previa.get('documentos', []):
+        if x.get('sha256') and x['sha256'] not in docs and any(str(m).startswith('Vigilancia') for m in x.get('motivos', [])):
+            docs[x['sha256']] = x
+    lista =sorted(docs.values(), key=lambda x: (x['prioridad'], x['edicion']['fecha'] or '', x['sha256']))
     paginas = sum(npag(x) for x in lista)
     guardar(d / 'cola.json', {
         'nota': 'Ediciones oficiales escaneadas que necesitan OCR para localizar o cotejar reformas. Prioridad 1: sin '
