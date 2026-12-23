@@ -219,11 +219,10 @@ def main():
         except Exception as x:  # noqa: BLE001 — un fallo de una edición no detiene las demás; se reintenta
             reg.update(estado='error', detalle=str(x)[:300])
         nuevos.append(reg)
+        with open(SAL / ('%s.jsonl' % reg['fecha'][:7]), 'a', encoding='utf-8') as f:   # se guarda al momento: una interrupción no pierde lo leído
+            f.write(json.dumps(reg, ensure_ascii=False) + '\n')
         ind = [h['norma'] for h in reg.get('hallazgos', []) if h['clase'] == 'indicio_reforma']
         print('%s %s n.º %s: %s%s' % (reg['fecha'], reg['tipo'] or 'RO', reg['numero'], reg['estado'], (' · indicios: ' + ', '.join(ind)) if ind else ''))
-    for r in nuevos:
-        ruta = SAL / ('%s.jsonl' % r['fecha'][:7])
-        with open(ruta, 'a', encoding='utf-8') as f: f.write(json.dumps(r, ensure_ascii=False) + '\n')
     n = encolar_ocr(interno, nuevos)
     if n: print('Ediciones escaneadas añadidas a la cola de OCR (prioridad 3, sin procesar): %d' % n)
     informe(SAL, a.desde)
