@@ -375,7 +375,9 @@ class Motor:
         self.idx = lambda: {p.get('num'): i for i, p in enumerate(self.partes) if p['tipo'] == 'art'}
 
     def art(self, num):
-        i = self.idx().get(num)
+        ii = [k for k, p in enumerate(self.partes) if p['tipo'] == 'art' and p.get('num') == num]
+        if len(ii) > 1: return None, None     # número repetido por dos leyes distintas: solo se alcanza por su identificador
+        i = ii[0] if ii else None
         if i is None:     # disposiciones (decisiones documentales): por su identificador, p. ej. «dg-1» o «dr-12»
             i = next((k for k, p in enumerate(self.partes) if p['tipo'] == 'art' and p['id'] == num), None)
         return (i, self.partes[i]) if i is not None else (None, None)
@@ -580,8 +582,17 @@ class Motor:
             if i is None: return False, 'no existe el artículo %s' % num
             j = i + 1
             while j < len(self.partes) and self.partes[j]['tipo'] == 'art' and self.partes[j]['num'].startswith(num + '.'): j += 1
+            if o.get('tras_id'):          # decisión documental: ubicación explícita (p. ej., tras el artículo de igual número de otra ley)
+                j = next((k + 1 for k, q in enumerate(self.partes) if q['id'] == o['tras_id']), None)
+                if j is None: return False, 'no existe la parte %s' % o['tras_id']
+            existe = lambda n: any(q['tipo'] == 'art' and q.get('num') == n for q in self.partes)
             for k, a in enumerate(nuevos):
-                if self.art(a['num'])[0] is not None: return False, 'ya existe el artículo %s' % a['num']
+                if existe(a['num']):
+                    # dos leyes vigentes asignan el mismo número: solo por decisión documental, con identificador interno propio;
+                    # el número oficial no se cambia
+                    if not o.get('numero_duplicado'): return False, 'ya existe el artículo %s' % a['num']
+                    a['id'] += '--' + o['numero_duplicado']; a['numero_duplicado'] = True
+                    if any(q['id'] == a['id'] for q in self.partes): return False, 'ya existe %s' % a['id']
                 self.partes.insert(j + k, a)
             return True, 'incorporado'
         i, a = self.art(num)

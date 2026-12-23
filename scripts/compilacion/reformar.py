@@ -138,7 +138,7 @@ def principal(norma):
     eventos, ops_ap, registro = [], [], []
     manuales = {}
     for o in dec['operaciones']:
-        if o.get('accion') != 'espaciado_de_base': manuales.setdefault((o['ley'], o['etiqueta']), []).append(o)
+        if o.get('accion') not in ('espaciado_de_base', 'nota_editorial'): manuales.setdefault((o['ley'], o['etiqueta']), []).append(o)
     estructura = []
     for p, i0, h in list(encabezados_en_texto(partes)):
         nid = 'h-b-' + p['id'][4:]
@@ -338,7 +338,8 @@ def principal(norma):
                     if o.get(k) and o.get('corregir'):
                         for a, b in o['corregir'].items(): o[k] = re.sub(r'(?<!\w)%s(?!\w)' % re.escape(a), b, o[k])
                 if o.get('texto') and o.get('partir_numerales'): o['texto'] = partir_numerales(o['texto'])
-            man = [dict(o, lugar=[tuple(x) for x in o.get('lugar') or []], ancla=[tuple(x) for x in o.get('ancla') or []]) for o in man]
+            man = [dict(o, lugar=[tuple(x) for x in o.get('lugar') or []],
+                        ancla=o['ancla'] if isinstance(o.get('ancla'), str) else [tuple(x) for x in o.get('ancla') or []]) for o in man]   # agregar_frase: el ancla es una frase
             if man:
                 # «omitir_auto»: la decisión solo corrige parte de la unidad; las demás operaciones automáticas se conservan
                 omit = [o['omitir_auto'] for o in man if o.get('omitir_auto')]
@@ -350,6 +351,24 @@ def principal(norma):
             if not (todo_aqui or nombra or sec or (sec is None and not otra and ley.get('alcance') == 'secciones_y_sin_encabezado')):
                 reg['instrucciones'].append({'etiqueta': etq, 'resultado': 'otra_norma', 'instruccion': txt[:160]}); continue
             aplicar_ops(ley, etq, txt, I.operaciones(etq, txt, cfg['nombre_rx']), reg, pags, False)
+    # notas editoriales (decisión documental aprobada): no cambian el texto; advierten de una anomalía de la publicación oficial
+    # (errata, signo, repetición) o de un efecto que se anota sin aplicarlo. «texto_presente» debe seguir en la parte, para que
+    # la nota no quede huérfana si una reforma posterior cambia el pasaje.
+    notas_ed = {'ley': 'notas-editoriales', 'metodo': 'documental', 'instrucciones': []}
+    for o in [o for o in dec['operaciones'] if o.get('accion') == 'nota_editorial']:
+        cand = [q for q in partes if q.get('tipo') == 'art' and (q['id'] == o.get('parte') or (not o.get('parte') and q['num'] == o.get('articulo')))]
+        fila = {'etiqueta': o.get('clave', ''), 'accion': 'nota_editorial', 'articulo': o.get('articulo') or o.get('parte'), 'lugar': [],
+                'instruccion': o['nota'][:300], 'decision_humana': True}
+        if len(cand) != 1:
+            fila.update(resultado='no_aplicada', detalle='parte hallada %d veces' % len(cand))
+        elif o.get('texto_presente') and not any(o['texto_presente'] in x for x in cand[0]['p']):
+            fila.update(resultado='no_aplicada', detalle='«%s» ya no está en la parte: revisar la nota' % o['texto_presente'])
+        else:
+            fila.update(resultado='aplicada', detalle='nota editorial')
+            ops_ap.append({'evento': o.get('evento') or 'notas-editoriales', 'parte': cand[0]['id'], 'accion': 'nota_informativa',
+                           'texto': [], 'instruccion': '', 'nota': o['nota'], **({'fuente': o['fuente']} if o.get('fuente') else {})})
+        notas_ed['instrucciones'].append(fila)
+    if notas_ed['instrucciones']: registro.append(notas_ed)
     # una instrucción no aplicada queda superada cuando una ley posterior sustituye o deroga el artículo entero: el texto vigente
     # ya no depende de ella (sigue en el registro y en el historial). No se usa para instrucciones que crean artículos nuevos.
     for k, r in enumerate(registro):
