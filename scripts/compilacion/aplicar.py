@@ -221,6 +221,16 @@ def principal(norma, fecha):
             R(pid)['nl'].append(o['nota'])
             verif_ops.append({'n': n, 'evento': o['evento'], 'parte': pid, 'accion': o['accion'], 'resultado': 'aplicada'})
             continue
+        if o['accion'] == 'espaciado_de_base':
+            # palabras unidas en la capa de texto de la publicación original («necesariala»): solo se restituyen espacios
+            p = por_id[pid]; i = o['parrafo']
+            if comparable(o['buscar']) != comparable(o['poner']) or o['buscar'].replace(' ', '') != o['poner'].replace(' ', ''):
+                error('%s: la corrección de espaciado cambia el texto' % pid)
+            if p['p'][i].count(o['buscar']) != 1: error('%s: «%s» no aparece una sola vez en el párrafo %d' % (pid, o['buscar'], i + 1))
+            p['p'][i] = p['p'][i].replace(o['buscar'], o['poner'])
+            R(pid)['nl'].append(o['nota'])
+            verif_ops.append({'n': n, 'evento': o['evento'], 'parte': pid, 'accion': o['accion'], 'resultado': 'aplicada'})
+            continue
         if o['accion'] == 'retirar_nota_editorial':
             p = por_id[pid]
             for i in sorted(o['parrafos'], reverse=True):

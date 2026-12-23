@@ -25,7 +25,7 @@ from cotejo import flujo_pdf, flujo_ocr
 import instrucciones as I
 
 INTERNO = privado().parent
-CAB_NORMA = re.compile(r'(?:reform\w*\s+(?:al|a\s+la|a\s+los|del|de\s+la|de\s+los|en\s+el|en\s+la)\s+|DISPOSICI[OÓ]N(?:ES)?\s+REFORMATORIAS?\s+(?:(?:AL|A\s+LA|DEL|DE\s+LA)\s+)?(?=(?:C[OÓ]DIGO|LEY)\b))'
+CAB_NORMA = re.compile(r'(?:reform\w*\s+(?:al|a\s+la|a\s+los|del|de\s+la|de\s+los|en\s+el|en\s+la)\s+|(?-i:(?<=\s)(?:AL|A\s+LA|A\s+LOS)\s+(?=(?:C[OÓ]DIGO|LEY)\s+[A-ZÁÉÍÓÚÑ]{3,}\b))|DISPOSICI[OÓ]N(?:ES)?\s+REFORMATORIAS?\s+(?:(?:AL|A\s+LA|DEL|DE\s+LA)\s+)?(?=(?:C[OÓ]DIGO|LEY)\b))'
                        r'((?:c[oó]digo|ley)\b[^\.:;]{3,140}?)'
                        r'(?=\s+(?:Art[ií]culo|Art\.|CAP[IÍ]TULO|SECCI[OÓ]N|Disposici|PRIMER[OA]|[ÚU]NIC[OA]|SEGUND[OA])|\s*[\.:;])', re.I)
 
@@ -137,7 +137,8 @@ def principal(norma):
     zona = {p['id']: p.get('zona') for p in partes}
     eventos, ops_ap, registro = [], [], []
     manuales = {}
-    for o in dec['operaciones']: manuales.setdefault((o['ley'], o['etiqueta']), []).append(o)
+    for o in dec['operaciones']:
+        if o.get('accion') != 'espaciado_de_base': manuales.setdefault((o['ley'], o['etiqueta']), []).append(o)
     estructura = []
     for p, i0, h in list(encabezados_en_texto(partes)):
         nid = 'h-b-' + p['id'][4:]
@@ -148,6 +149,16 @@ def principal(norma):
         ops_ap.append({'evento': 'base', 'parte': p['id'], 'accion': 'encabezado_de_base', 'desde_parrafo': i0, 'parrafos': sale,
                        'nuevo_id': nid, 'encabezado': h, 'texto': [], 'nota': nota, 'instruccion': ''})
         estructura.append({'parte': p['id'], 'encabezado': nid, 'parrafos': sale})
+    # espacios perdidos en la capa de texto de la publicación original (decisión documental cotejada con la imagen)
+    for o in [o for o in dec['operaciones'] if o.get('accion') == 'espaciado_de_base']:
+        p = next(q for q in partes if q.get('tipo') == 'art' and q['num'] == o['articulo'])
+        ii = [i for i, x in enumerate(p['p']) if o['buscar'] in x]
+        if len(ii) != 1 or p['p'][ii[0]].count(o['buscar']) != 1 or o['buscar'].replace(' ', '') != o['poner'].replace(' ', ''):
+            raise SystemExit('espaciado_de_base: «%s» no es único en el artículo %s o la corrección cambia el texto' % (o['buscar'], o['articulo']))
+        p['p'][ii[0]] = p['p'][ii[0]].replace(o['buscar'], o['poner'])
+        ops_ap.append({'evento': 'base', 'parte': p['id'], 'accion': 'espaciado_de_base', 'parrafo': ii[0], 'buscar': o['buscar'],
+                       'poner': o['poner'], 'texto': [], 'instruccion': '', 'nota': o['nota']})
+        estructura.append({'parte': p['id'], 'espaciado': [o['buscar'], o['poner']], 'evidencia': o.get('evidencia')})
     def aplicar_ops(ley, etq, txt, ops, reg, pags, manual):
         """Aplica las operaciones de una unidad (instrucción de una ley o decisión de una sentencia) y las traduce a aplicar.py."""
         # cada subinstrucción es atómica: si una de sus operaciones no se puede aplicar, se deshacen las demás
@@ -287,7 +298,26 @@ def principal(norma):
                     reg['instrucciones'].append({'etiqueta': etq, 'resultado': 'encabezado', 'instruccion': txt[:160]}); continue
             # decisión documental para esta unidad: se aplica aunque la detección la haya tomado por otra norma
             # («unidad_contiene» distingue unidades con la misma etiqueta, p. ej. PRIMERA de disposiciones distintas)
-            man = [o for o in manuales.get((ley['id'], etq), []) if not o.get('unidad_contiene') or o['unidad_contiene'] in txt]
+            # (la comparación no distingue espacios de saltos de línea: un corte de párrafo detectado después no cambia la unidad)
+            esp = lambda x: re.sub(r'\s+', ' ', x)
+            man = [o for o in manuales.get((ley['id'], etq), []) if not o.get('unidad_contiene') or esp(o['unidad_contiene']) in esp(txt)]
+            # «corregir_lectura»: lecturas del OCR (o de la capa de texto) cotejadas con la imagen de la página ({leído: imagen});
+            # corrigen el texto de la unidad antes de interpretarla y las operaciones automáticas siguen sujetas a los controles.
+            # Cada lectura debe aparecer exactamente una vez; si no, la unidad no se aplica. Si la lectura ya no aparece porque el
+            # flujo trae exactamente una vez el texto de la imagen (p. ej., un corte de párrafo que ahora se detecta por la
+            # geometría), la corrección ya está hecha y se da por cumplida.
+            lect = [o for o in man if o.get('accion') == 'corregir_lectura']
+            man = [o for o in man if o.get('accion') != 'corregir_lectura']
+            fallo = None
+            for o in lect:
+                for a, b in o['corregir'].items():
+                    if txt.count(a) == 0 and a not in b and txt.count(b) == 1: continue
+                    if txt.count(a) != 1: fallo = 'decisión documental: la lectura «%s» aparece %d veces en la unidad' % (a, txt.count(a)); break
+                    txt = txt.replace(a, b)
+                reg.setdefault('lecturas_corregidas', []).append({'etiqueta': etq, 'pagina': o.get('pagina'), 'corregir': o['corregir'],
+                                                                   'evidencia': o.get('evidencia', ''), 'error': fallo})
+            if fallo:
+                reg['instrucciones'].append({'etiqueta': etq, 'resultado': 'no_aplicada', 'instruccion': txt[:160], 'motivo': fallo}); continue
             # «texto_cita»: n.º de la cita de la unidad («…») que da el texto, tomado de la publicación oficial y no transcrito a mano
             # («quitar»: encabezado que la cita repite y que no forma parte del texto, p. ej. «Disposición General Sexta.-»)
             def cita(o, k):

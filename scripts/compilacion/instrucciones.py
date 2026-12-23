@@ -9,13 +9,14 @@ Lo usan reformar.py (y cualquier norma: COIP, COGEP, Código Civil…). No decid
   · Motor(partes).aplicar(op)  aplica una operación y devuelve si se pudo; si el lugar no existe o es ambiguo, no toca nada
                                y lo informa. El texto nuevo es siempre el que imprime la publicación oficial.
 """
+import difflib
 import re, unicodedata
 
 ORD = {'primer': 1, 'primero': 1, 'primera': 1, 'segundo': 2, 'segunda': 2, 'tercer': 3, 'tercero': 3, 'tercera': 3, 'cuarto': 4,
        'cuarta': 4, 'quinto': 5, 'quinta': 5, 'sexto': 6, 'sexta': 6, 'séptimo': 7, 'septimo': 7, 'séptima': 7, 'octavo': 8,
        'octava': 8, 'noveno': 9, 'novena': 9, 'décimo': 10, 'decimo': 10, 'décima': 10, 'undécimo': 11, 'duodécimo': 12}
 VERBO = (r'(?:Sustit[uú]y|Sustit[uú]ir|Reempl[aá]c|Agr[eé]g|Incorp[oó]r|A[nñ]ád|Ins[eé]rt|Der[oó]g|Supr[ií]m|Elim[ií]n|Incl[uú]y|'
-         r'Ref[oó]rm|Modif[ií](?:c|qu)|Renumer|Efect[uú]|Realic|En\s+el|En\s+la|En\s+los|En\s+las|Al\s+final|A\s+continuaci[oó]n|'
+         r'Ref[oó]rm|Modif[ií](?:c|qu)|Renumer|Efect[uú]|Real[ií]c|En\s+el|En\s+la|En\s+los|En\s+las|Al\s+final|A\s+continuaci[oó]n|'
          r'Luego\s+de|Despu[eé]s\s+de|Antes\s+de|C[aá]mbi|P[oó]n|Ub[ií]qu)')
 ORDINALES = (r'(?:(?:D[EÉ]CIMA|VIG[EÉ]SIMA|TRIG[EÉ]SIMA|CUADRAG[EÉ]SIMA)\s*)?(?:PRIMERA|SEGUNDA|TERCERA|CUARTA|QUINTA|SEXTA|S[EÉ]PTIMA|OCTAVA|NOVENA)'
              r'|D[EÉ]CIMA|UND[EÉ]CIMA|DUOD[EÉ]CIMA|VIG[EÉ]SIMA|TRIG[EÉ]SIMA|[ÚU]NICA')
@@ -150,6 +151,9 @@ def operaciones(etq, texto, norma_rx=None):
     """Una instrucción → lista de operaciones. norma_rx: si la instrucción nombra otra norma, se descarta."""
     ins, cs = citas(texto)
     citas_rep = citas.reparadas
+    # rótulo de la estructura de la ley reformatoria que sigue a la última cita («… ”. CAPÍTULO II DE LAS REFORMAS AL CÓDIGO
+    # ORGÁNICO DE LAS ENTIDADES…»): no forma parte de la instrucción (si se leyera, la unidad pasaría por reforma de otra norma)
+    ins = re.sub(r'(«\d+»\s*[.;]?)\s+(?:CAP[IÍ]TULO|T[IÍ]TULO|SECCI[OÓ]N|LIBRO|DISPOSICIONES|REFORMAS\s+A(?:L|\s+L[AO]S?)\b|(?:AL|A\s+LAS?|A\s+LOS)\s+(?:C[OÓ]DIGO|LEY)\s+[A-ZÁÉÍÓÚÑ]{3,})\b[^«»]*$', r'\1', ins)
     partes = [p for p in SUB.split(ins)]
     # subinstrucciones «1. Sustitúyese… 2. Agrégase…» dentro de «En el artículo N efectúense las siguientes reformas»
     cab, subs = ins, []
@@ -273,6 +277,15 @@ def operaciones(etq, texto, norma_rx=None):
                 elif ante: o.update(accion='agregar_antes', texto='\n'.join(c))
                 else: o.update(accion='agregar_al_final', texto='\n'.join(c), supuesto='sin lugar expreso: al final')
         else: o['accion'] = 'no_interpretada'
+        # «agrégase al final del número 4 el siguiente texto»: el texto se añade al final del mismo párrafo (no es un inciso
+        # nuevo); como párrafo suelto quedaría fuera del número y una reforma posterior podría separarlo de él
+        if o['accion'] == 'agregar_al_final' and o['lugar'] and not o.get('como') and len(c) == 1 and '\n' not in c[0].strip() \
+                and o['lugar'][-1][0] in ('num', 'lit', 'inc') \
+                and re.search(r'(?:al\s+final\s+del?|en\s+el)\s+(?:numero|numeral|literal|inciso|parrafo)', s_llano) \
+                and re.search(r'(?:siguiente|el)\s+(?:texto|frase|oracion)|\blo\s+siguiente', s_llano) \
+                and not re.search(r'(?:siguientes?|un|una|nuevos?|nuevas?)\s+(?:incisos?|parrafos?|numeros?|numerales?|literal)', s_llano) \
+                and not NUMP.match(c[0].strip()) and not LITP.match(c[0].strip()):
+            o['en_linea'] = True
         if o['accion'] == 'no_interpretada' and hereda and ops and ops[-1].get('accion') == 'sustituir_frase' and frase and len(c) >= 2:
             o.update(accion='sustituir_frase', buscar=c[0], poner=c[1])
         ops.append(o)
@@ -290,8 +303,11 @@ def operaciones(etq, texto, norma_rx=None):
 # ---------------------------------------------------------------- motor
 NUMP = re.compile(r'^(\d{1,2})\s*[\.\)]\s*')
 LITP = re.compile(r'^([a-z])\)\s*')
-CAB_ART = re.compile(r'^(?:Art[ií]culo|Art[\.,]?)\s*(\d{1,3}(?:\s*[\.\-]\s*\d{1,2}|\s*-\s*[A-Z](?![a-záéíóúñ]))?)\s*(?:\(\d+\))?\s*(?:\.\s*[-–—]+|[-–—]+|:|\.)\s*'
-                     r'(?:([^\.:]{2,160}?)\s*(?:\.\s*[-–—]+|:\s*[-–—]*|\.(?=\s+[A-ZÁÉÍÓÚÑ¿«“"]))\s*)?(.*)$', re.S)
+NUM_ART = r'\d{1,3}(?:\s*[\.\-]\s*\d{1,2}|\s*-\s*[A-Z](?![a-záéíóúñ])|\s+[A-Z](?=\s*[\.\-]))?'      # 106 · 106.1 · 106-A · 208 A
+# epígrafe: corto (hasta 160) cerrado por «.-», «:» o un punto seguido de mayúscula; largo (hasta 320) solo con «.-» o «, -»
+CAB_ART = re.compile(r'^[“"]?(?:Art[ií]culo\.?|Art[\.,]?)\s*(' + NUM_ART + r')\s*(?:\(\d+\))?\s*(?:\.\s*[-–—]+|[-–—]+|:|\.)\s*'
+                     r'(?:(?P<t1>[^\.:]{2,320}?)\s*(?:\.{1,2}\s*[-–—]+|,\s*[-–—]+)\s*|(?P<t2>[^\.:]{2,160}?)\s*(?::\s*[-–—]*|\.(?=\s+[A-ZÁÉÍÓÚÑ¿«“"]))\s*)?'
+                     r'(?P<r>.*)$', re.S)
 
 
 def parrafos(texto):
@@ -303,7 +319,38 @@ def parrafos(texto):
 def trozos(texto):
     """Divide una cita que contiene varios artículos («Art. 106.1.- … Art. 106.2.- …») en un trozo por artículo."""
     # los saltos de línea separan párrafos (o citas distintas): solo una cabecera de artículo abre un trozo nuevo
-    return [t.strip() for t in re.split(r'\s+(?=(?:Art[ií]culo|Art[\.,])\s*\d{1,3}(?:\s*[\.\-]\s*\d{1,2}|\s*-\s*[A-Z])?\s*(?:\.\s*[-–—]|[-–—:]))', texto) if t.strip()]
+    ts = [t.strip() for t in re.split(r'\s+(?=[“"]?(?:Art[ií]culo\.?|Art[\.,])\s*' + NUM_ART + r'\s*(?:\.\s*[-–—]|[-–—:]))', texto) if t.strip()]
+    return [comillas_sueltas(t) for t in ts] if len(ts) > 1 else ts
+
+
+def comillas_sueltas(t):
+    """Quita la comilla que abre o cierra la cita de cada artículo cuando la cita contiene varios («“Art. 1.- … ”. “Art. 2.- …»)."""
+    m = re.search(r'”\s*\.?\s*$', t)
+    if t.startswith('“') and m and t.count('“') == t.count('”'): return t[1:m.start()].rstrip()
+    if t.startswith('“') and t.count('“') > t.count('”'): t = t[1:]
+    m = re.search(r'”\s*\.?\s*$', t)
+    if m and t.count('”') > t.count('“'): t = t[:m.start()].rstrip()
+    return t
+
+
+def ruido_tipografico(t):
+    """Señales de que el OCR (o la capa de texto) alteró la cita: una comilla espuria desplaza el cierre de la cita (art. 266
+    de la ley antimafias: «“sus derivados, ¡productos…»; art. 685: «con “el apoyo…»), signos sin pareja («a] .», «[...)»).
+    No corrige nada: devuelve el motivo para que la operación pase a revisión. None si no hay señal."""
+    if not t: return None
+    t = t.strip()
+    if t.count('“') != t.count('”'): return 'comillas desbalanceadas en el texto citado'
+    m = re.search(r'”\s*\.?$', t)
+    if m:
+        a = t.rfind('“')
+        if a < 0 or '\n' in t[a:m.start()] or m.start() - a > 200:
+            return 'el texto citado termina con una comilla de cierre sin apertura cercana (cita mal delimitada)'
+    for x in parrafos(t):
+        if re.search(r'¡\w', x) and '!' not in x: return 'signo «¡» sin cierre («%s»)' % x[max(0, x.find('¡') - 20):x.find('¡') + 20]
+        if x.count('[') != x.count(']'):
+            return 'corchetes o paréntesis sin pareja («%s»)' % x[:50]
+        if re.search(r'(?:^|\s)[|]\s', x): return 'carácter «|» aislado'
+    return None
 
 
 # cabecera sin «Art.»: «78.1. Mecanismos de reparación….- texto» (solo número con decimal y título seguido de «.-»)
@@ -311,12 +358,15 @@ CAB_NUM = re.compile(r'^(\d{1,3}\.\d{1,2})\s*\.\s*([^\.:]{2,160}?)\s*\.\s*[-–�
 
 
 def articulo_nuevo(cita):
-    m = CAB_ART.match(cita.strip()) or CAB_NUM.match(cita.strip())
-    if not m: return None
+    m = CAB_ART.match(cita.strip())
+    if m: tit, resto = m.group('t1') or m.group('t2'), m.group('r')
+    else:
+        m = CAB_NUM.match(cita.strip())
+        if not m: return None
+        tit, resto = m.group(2), m.group(3)
     num = re.sub(r'\s', '', m.group(1))
     num = num if re.search(r'-[A-Z]$', num) else num.replace('-', '.')
-    return dict(tipo='art', id='art-' + num.replace('.', '-').lower(), num=num, tit=(m.group(2) or '').strip() or None,
-                p=parrafos(m.group(3)))
+    return dict(tipo='art', id='art-' + num.replace('.', '-').lower(), num=num, tit=(tit or '').strip() or None, p=parrafos(resto))
 
 
 class Motor:
@@ -473,12 +523,25 @@ class Motor:
             if m and not re.search(r'\bepigrafe\b', cab[:m.start()]):
                 return ('alcance: la instrucción reforma «%s» del artículo y la operación afectaría al artículo entero '
                         '(revisión del alcance)' % m.group(1))
+        if acc in ('sustituir', 'agregar_despues', 'agregar_al_final') and o.get('lugar') and o.get('texto'):
+            # caso del artículo 49 (anticorrupción 2021): «sustitúyase el primer párrafo» seguido del artículo completo
+            n = articulo_nuevo(trozos(o['texto'])[0])
+            _, a = self.art(str(o.get('articulo')))
+            r = self.rango(a['p'], o['lugar']) if (n and a and n['num'] == str(o.get('articulo'))) else None
+            # la cita repite la cabecera «Art. X.- Título.-» (práctica habitual) y además párrafos del artículo que la
+            # instrucción no reforma: aplicarla en esa parte los duplicaría
+            fuera = [llano(x) for k, x in enumerate(a['p']) if not (r[0] <= k < r[1])] if r else []
+            if r and any(difflib.SequenceMatcher(None, llano(x), y).ratio() > 0.85 for x in n['p'][1:] for y in fuera):
+                return ('alcance: la instrucción reforma una parte del artículo %s pero el texto publicado es el artículo completo '
+                        '(«Art. %s.-»); aplicarlo en esa parte duplicaría párrafos (revisión del alcance)' % (n['num'], n['num']))
         if acc and acc.startswith('agregar') or acc == 'sustituir':
             # caso antimafias 10-11: «agréguese antes del artículo 369 el siguiente texto: “CAPÍTULO OCTAVO …”» no es texto
             # de un artículo sino un encabezado de la estructura; solo una decisión documental lo incorpora como tal
             for x in parrafos(o.get('texto') or ''):
                 m = ENCAB.match(llano(x).strip('"“” '))
                 if m: return 'estructura: el texto nuevo contiene un encabezado («%s») y no texto de artículo (revisión de la estructura)' % x[:60]
+        err = ruido_tipografico(o.get('texto') or '') or ruido_tipografico(o.get('poner') or '')
+        if err: return 'ruido: %s (cotejo con la imagen de la página)' % err
         if acc and acc.startswith('agregar') and not o.get('lugar') and not o.get('ancla') and not o.get('ancla_articulo'):
             m = re.search(r'\b(a continuacion|despues|luego|antes)\s+del?\s+(?!(?:nuevo\s+)?articulo|presente|codigo|ley\b)(\w+(?:\s+\w+)?)', cab)
             if m and not re.match(r'(texto|frase|palabra|siguiente)', m.group(2)):
@@ -601,6 +664,9 @@ class Motor:
             # «incorpórese como tercer inciso»: el nuevo pasa a ser el tercero (va tras el segundo)
             r = (self.rango_nuevo(p, o['lugar']) if o.get('como') else None) or self.rango(p, o['lugar']) or self.rango_nuevo(p, o['lugar'])
             if not r: return False, 'no existe %s' % o['lugar']
+            if o.get('en_linea') and len(nuevos) == 1 and r[1] > r[0] and not o.get('como'):
+                q = list(p); q[r[1] - 1] = q[r[1] - 1].rstrip() + ' ' + nuevos[0].strip()
+                a['p'] = q; return True, 'texto agregado al final del mismo párrafo' + (' · ' + r[2] if r[2] else '')
             a['p'] = p[:r[1]] + nuevos + p[r[1]:]; return True, 'agregado' + (' · ' + r[2] if r[2] else '')
         if acc == 'agregar_despues':
             r = self.rango(p, o['ancla'] or o['lugar']) or (None if o['ancla'] else self.rango_nuevo(p, o['lugar']))
@@ -616,6 +682,12 @@ class Motor:
             nb = self.bloques(nuevos)['num'] if acc == 'sustituir' else {}
             if acc == 'sustituir' and (sorted(nb) != sorted(lista) or nb[lista[0]][0] != 0):
                 return False, 'el texto nuevo no trae exactamente los números %s' % ', '.join(lista)
+            if acc == 'sustituir':
+                # todo el texto nuevo pertenece a los números sustituidos: el último se extiende hasta el final de la cita
+                # (sin esto, un segundo párrafo del último número —474, n.º 4, «El acta incluirá…»— se perdía)
+                ult = max(lista, key=lambda k: nb[k][0]); nb[ult] = (nb[ult][0], len(nuevos))
+                if sum(z - a0 for a0, z in nb.values()) != len(nuevos):
+                    return False, 'el texto nuevo tiene párrafos fuera de los números %s' % ', '.join(lista)
             q = list(p)
             for x in sorted(lista, key=lambda k: -bl[k][0]):
                 a0, z0 = bl[x]
@@ -625,6 +697,19 @@ class Motor:
         if acc in ('sustituir', 'derogar'):
             r = self.rango(p, o['lugar'])
             if not r: return False, 'no existe %s en el artículo %s' % (o['lugar'], num)
+            # «sustitúyase el numeral 4 por el siguiente texto: “Las infracciones…”»: la cita trae solo el contenido; el numeral
+            # sigue siendo el 4 (se conserva su ordinal tal como estaba)
+            if acc == 'sustituir' and nuevos and o['lugar'][-1][0] in ('num', 'lit') and r[1] > r[0]:
+                rx = NUMP if o['lugar'][-1][0] == 'num' else LITP
+                m0 = rx.match(p[r[0]])
+                # si la cita empieza por el mismo número seguido de otro signo («3, El ente…»: lectura dudosa del punto),
+                # no se antepone otro ordinal: la lectura se corrige con una decisión documental cotejada con la imagen
+                mismo = re.match(r'^%s\s*[,;:]\s' % re.escape(str(o['lugar'][-1][1])), nuevos[0])
+                if mismo: return False, 'la cita empieza por «%s» (¿ordinal mal leído?): cotejar con la imagen oficial' % mismo.group(0).strip()
+                if m0 and m0.group(1) == str(o['lugar'][-1][1]) and not NUMP.match(nuevos[0]) and not LITP.match(nuevos[0]):
+                    nuevos = [m0.group(0) + nuevos[0]] + nuevos[1:]
+                    a['p'] = p[:r[0]] + nuevos + p[r[1]:]
+                    return True, 'sustituido (se conserva el ordinal «%s»)' % m0.group(0).strip() + (' · ' + r[2] if r[2] else '')
             a['p'] = p[:r[0]] + (nuevos if acc == 'sustituir' else []) + p[r[1]:]
             return True, ('sustituido' if acc == 'sustituir' else 'derogado') + (' · ' + r[2] if r[2] else '')
         return False, 'acción sin aplicar: %s' % acc
