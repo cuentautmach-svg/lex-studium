@@ -44,8 +44,17 @@ import ro_pdf  # noqa: E402
 VERBOS = re.compile(r'\b(?:SUSTITUY|AGREG|ANAD|REFORM|ELIMIN|SUPRIM|DEROG|INCORPOR|INCLUY|INTERCAL|REEMPLAC|MODIFIQU|ENMIEND)'
                     r'U?(?:ASE|ESE|ANSE|ENSE)\b')            # «Agréguese», «Deróguese» llevan «u»
 # declaratoria de inconstitucionalidad: se clasifica aparte (sentencia que la declara, demanda que la pide o mención)
-DECLARA = re.compile(r'\b(DECLAR\w*)\s+(?:LA\s+)?INCONSTITUCIONALIDAD\b')
+# «declarar la inconstitucionalidad», «declarar inconstitucional la frase…», «inconstitucionalidad sustitutiva», «declarar la
+# constitucionalidad aditiva/condicionada…» (cambian el texto o su lectura); «inEonstitucionalidad»: errata de capa de texto
+DECLARA = re.compile(r'\b(DECLAR\w*)\s+(?:LA\s+)?(?:IN[CE]ONSTITUCIONALIDAD|INCONSTITUCIONAL(?:ES)?|'
+                     r'CONSTITUCIONALIDAD\s+(?:ADITIVA|SUSTITUTIVA|CONDICIONADA|CONDICIONAL|REDUCTORA))\b')
 DESPUES = re.compile(r'\b(?:(?:EFECTU|REALIC|INTRODUZC|SUSTITUY|AGREG|REFORM|ELIMIN|SUPRIM|DEROG|INCORPOR)U?(?:ASE|ESE|ANSE|ENSE)|LAS SIGUIENTES REFORMAS)\b')
+OTRO_NOMBRE = (r'(?!\s+DEL?\s+(?!(?:LA|LAS|LOS|EL|LO|SU|SUS|UN|UNA|ESTE|ESTA|ESTOS|ESTAS|DICHO|DICHA|CONFORMIDAD|ACUERDO|FECHA|'
+               r'MANERA|FORMA|MODO|IGUAL|REFERENCIA|SIGUIENTE)\b|\d)[A-Z]{3,})')
+# título de una ley reformatoria que nombra la norma («Ley Orgánica Reformatoria a la Ley de Seguridad Social»): sus artículos
+# suelen no repetir el nombre («En el artículo 6, después del literal i), insertar…»)
+TITULO = re.compile(r'\bLEY\s+(?:ORGANICA\s+)?(?:REFORMATORIA|DE\s+REFORMAS?|QUE\s+REFORMA)S?\s+(?:A|AL|DE|DEL|A\s+LOS|A\s+LAS)\s+(?:LA\s+|LOS\s+|EL\s+)?'
+                    r'(?:CODIFICACION\s+DE\s+(?:LA\s+)?)?$')
 ENCABEZADO = re.compile(r'(?:REFORMA[S]?|REFORMATORIA[S]?|MODIFICACIONES)\s+(?:AL|DEL|A LA|DE LA|A EL)\s*$|(?:^|[”".:]\s*)AL\s*$')
 INFINITIVO = re.compile(r'\b(?:ANADIR|AGREGAR|SUSTITUIR|SUPRIMIR|ELIMINAR|DEROGAR|INCORPORAR|REFORMAR|INCLUIR|INTERCALAR|REEMPLAZAR)\b')
 # encabezado o inicio de otra cláusula entre el verbo y la norma: el verbo pertenece a otra instrucción o a un
@@ -61,8 +70,8 @@ REMISION = re.compile(r'(?:\b(?:ESTABLECID|PREVIST|DISPUEST|DETERMINAD|SENALAD|C
                       r'\bEN CONCORDANCIA CON\b|\bCON SUJECION A\b|\bCON (?:BASE|FUNDAMENTO) EN\b|\bEN LOS TERMINOS DE\b|\bEN VIRTUD DE\b|'
                       r'\bTAL COMO\b)[^.;:]{0,90}$')
 # instrucción que nombra primero el lugar y la norma: «En el artículo 45 del Código…, sustitúyase…»
-UBICACION = re.compile(r'(?:\b(?:EN|AL FINAL DE|A CONTINUACION DE|ANTES DE|LUEGO DE|DESPUES DE)\s+(?:EL|LA|LOS|LAS|TODO EL|TODA LA)?\s*'
-                       r'(?:ARTICULOS?|ARTS?\.|NUMERAL(?:ES)?|INCISOS?|LITERAL(?:ES)?|DISPOSICION(?:ES)?|PARRAFOS?|TEXTO|ARTICULADO|'
+UBICACION = re.compile(r'(?:\b(?:EN|AL FINAL DE|A CONTINUACION DE|ANTES DE|LUEGO DE|DESPUES DE)L?\s+(?:EL|LA|LOS|LAS|TODO EL|TODA LA)?\s*'
+                       r'(?:(?:PRIMER|SEGUND|TERCER|CUART|QUINT|SEXT|SEPTIM|OCTAV|NOVEN|DECIM|ULTIM|PENULTIM)[OA]?S?\s+)?(?:ARTICULOS?|ARTS?\.|NUMERAL(?:ES)?|INCISOS?|LITERAL(?:ES)?|DISPOSICION(?:ES)?|PARRAFOS?|TEXTO|ARTICULADO|'
                        r'CAPITULO|TITULO|LIBRO|SECCION)\b[^;:“"«]{0,80}\b(?:DEL|DE LA|DE)|(?:^|[.;:\-]\s*)EN (?:EL|LA))\s*$')
 # último inicio de cláusula antes de la norma: si es un considerando («QUE, la Disposición Reformatoria… de la Ley…»),
 # la norma se cita en la motivación, no se reforma
@@ -77,9 +86,10 @@ GENERAL = re.compile(_TODAS + r'[^.;]{0,60}?(?:VIGENTES?|LEGALES|REGLAMENTARIAS|
 SIN_TEXTO = 300            # caracteres por página por debajo de los cuales se considera escaneada
 MAX_BYTES = 400 << 20       # no se descargan PDF de más de 400 MB
 VENTANA = 220               # caracteres antes del nombre de la norma en los que se busca el verbo
+COLA = 700                  # caracteres de la página anterior que se usan como contexto
 VENTANA_CORTE = 420         # para la declaratoria de inconstitucionalidad (la frase impugnada suele ir entre comillas)
 INTENTOS = 6                # localización o descarga fallida: se reintenta a 1, 2, 4, 8 y 16 días
-DETECTOR = '2026-12-23'     # versión de las reglas (permite volver a analizar con --reanalizar)
+DETECTOR = '2026-12-23.2'    # versión de las reglas (permite volver a analizar con --reanalizar)
 MAX_FRAGMENTOS = 8          # páginas en imagen guardadas por edición con indicios
 
 
@@ -106,14 +116,29 @@ def leer_jsonl(ruta):
 def normas(publico):
     """Patrones de búsqueda: los de biblioteca/verificacion.json (los mismos que usa la vigilancia diaria)."""
     v = json.loads((publico / 'biblioteca/verificacion.json').read_text(encoding='utf-8'))
-    out = []
+    out = []; catalogo = []
+    def patron(p): return re.compile(r'\b' + r'[\s\-/]*'.join(map(re.escape, p.split(' '))) + r'\b' + OTRO_NOMBRE)
     for n in v.get('normas', []):
         pats = [N(p) for p in (n.get('patrones') or []) if len(N(p)) >= 4]
         # variante sin «ORGÁNICO»/«ORGÁNICA», frecuente en las instrucciones («Código Integral Penal»)
         pats += [q for q in (re.sub(r' ORGANIC[OA] ', ' ', ' %s ' % p).strip() for p in pats) if q not in pats and len(q.split()) >= 3]
         if not pats: continue
+        # leyes que reformaron la norma, según el inventario privado (si está disponible): una sentencia que las declara
+        # inconstitucionales puede afectar a la norma aunque no la nombre (p. ej., 52-25-IN/25 sobre la LOIP y el COIP)
+        leyes = []
+        inv = Path(os.environ['LEX_INTERNO']) / 'trabajo' / 'reformas-auto' / ('%s-leyes.json' % n['id']) if os.environ.get('LEX_INTERNO') else None
+        if inv and inv.exists():
+            for l in json.loads(inv.read_text(encoding='utf-8')).get('leyes', []):
+                q = N(l.get('titulo') or '')
+                if q.startswith('LEY ') and len(q.split()) >= 4 and q not in leyes: leyes.append(q)
+        catalogo.extend(pats)
+        out.append(dict(id=n['id'], titulo=n.get('titulo', ''), leyes=leyes))
         # cada espacio admite saltos de línea o guiones de partición: «CODIGO ORGANICO INTEGRAL\nPENAL»
-        out.append(dict(id=n['id'], titulo=n.get('titulo', ''), re=[re.compile(r'\b' + r'[\s\-/]*'.join(map(re.escape, p.split(' '))) + r'\b') for p in pats]))
+        # el nombre no debe seguir con «de/del + sustantivo»: «Ley Orgánica del Servicio Público de Energía Eléctrica» es otra
+        # ley, no la del Servicio Público (se admiten «de la», «de conformidad», «de 2014»…)
+        out[-1]['re'] = [patron(p) for p in pats]
+    for n in out:   # una ley del inventario que es a su vez norma del catálogo (COGEP, COMYF…) ya tiene sus propios patrones
+        n['re_leyes'] = [patron(q) for q in n.pop('leyes') if q not in catalogo]
     return out
 
 
@@ -139,8 +164,22 @@ def clasificar(t, m):
     # declaratoria de inconstitucionalidad (Corte Constitucional)
     for d in reversed(list(DECLARA.finditer(antes))):
         medio = antes[d.end():]
-        if INFERIOR.search(medio) or CORTE.search(re.sub(r'\bQUE,\s', ' ', medio)): continue
+        # «…de la Resolución de 24 de febrero de 2010 … y del artículo 581 del Código…»: cuenta el último objeto enumerado
+        if INFERIOR.search(re.split(r'\bY\s*(?=DEL?\b)|;', medio)[-1]) or CORTE.search(re.sub(r'\bQUE,\s', ' ', medio)): continue
         pre = antes[:d.start()][-300:]; verbo = d.group(1)
+        # resolutivo de otra sentencia transcrito entre comillas («QUE la sentencia 22-18-IN/21 … decidió: "(…) 2. Declarar
+        # la inconstitucionalidad…»): antecedente, no la decisión publicada en esta edición
+        if comilla_abierta(antes[:d.start()][-1500:]) and re.search(r'\b(?:DECIDIO|RESOLVIO|DISPUSO|SENTENCIA|DICTAMEN)\b[^“"«]{0,200}[“"«][^”"»]*$', antes[:d.start()][-1500:]):
+            return 'mencion', 'resolutivo de otra sentencia transcrito'
+        admision = re.search(r'RESUMEN DE LA CAUSA|SALA DE ADMISION|ADMIT\w+ A TRAMITE', t)
+        # numeral de la parte resolutiva («RESUELVE: 1. Aceptar parcialmente la pretensión… 2. Declarar…»): la palabra
+        # «pretensión» del numeral anterior no la convierte en demanda
+        if not admision and verbo == 'DECLARAR' and re.search(r'\b(?:RESUELVE|DECIDE|DISPONE)\s*:', pre) \
+                and re.search(r'(?:^|\s)\d{1,2}\.\s*(?:[^.]{0,250}\bY\s+)?$', pre):
+            return 'sentencia', ''
+        # resumen que encabeza la sentencia publicada («Resumen: La Corte Constitucional declara la inconstitucionalidad…»)
+        if not admision and verbo == 'DECLARA' and re.search(r'\bRESUMEN\W{0,3}(?:LA|ESTA)\s+CORTE(?:\s+CONSTITUCIONAL)?\s*$', pre):
+            return 'sentencia', ''
         if (re.search(r'\b(?:SOLICIT|PRETENSION|PIDE|PIDIO|DEMAND|ACCIONANTE|IMPUGN|LEGITIMAD)', pre[-250:])
                 or re.search(r'\bQUE\s+(?:LA CORTE\s+)?(?:SE\s+)?$', pre) or re.search(r'RESUMEN DE LA CAUSA|SALA DE ADMISION|ADMIT\w+ A TRAMITE', t)):
             return 'demanda', 'pretensión de una demanda o resumen de admisión'
@@ -152,6 +191,17 @@ def clasificar(t, m):
         return 'mencion', 'declaratoria narrada (antecedente)'
     marcas = list(MARCAS.finditer(antes))
     if marcas and marcas[-1].group().startswith(('QUE', 'CONSIDERANDO')): return 'mencion', 'considerando'
+    tm = TITULO.search(cerca)
+    if tm:
+        previo = cerca[:tm.start()]
+        if re.search(r'\bPROYECTO\s+DE\s*$', previo): return 'mencion', 'proyecto de ley (no publicado como ley)'
+        # «la Ley Orgánica Reformatoria al … para …» como sujeto de una exposición de motivos o una narración; el
+        # encabezado de la propia ley dice «expide la siguiente:» y el sumario lo enumera sin artículo
+        if re.search(r'\b(?:LA|ESTA|DICHA|MENCIONADA|REFERIDA|CITADA|NUEVA|RECIENTE|AQUELLA)\s*$', previo) and not re.search(r'\bSIGUIENTE\W*$', previo):
+            return 'mencion', 'ley reformatoria citada en una narración'
+        if re.match(r'\W{0,3}(?:PUBLICAD|EXPEDID|APROBAD|PROMULGAD|VIGENTE|EN SU\b)', despues) or REMISION.search(previo + ' X'):
+            return 'mencion', 'ley reformatoria anterior citada'
+        return 'titulo', ''
     if REMISION.search(cerca): return 'mencion', 'remisión (la norma se cita como fundamento)'
     motivo = ''
     for x in reversed(list(VERBOS.finditer(cerca))):
@@ -183,17 +233,28 @@ def analizar(paginas, NOR):
     """Por norma: páginas con indicio de reforma (instrucción o sentencia), con demanda de inconstitucionalidad, con
     mención y con descartes motivados. Los descartes se conservan para revisar la sensibilidad."""
     hall = {}
+    cola = ''
     for k, pg in enumerate(paginas, 1):
-        t = N(pg)
-        if not t: continue
+        tp = N(pg)
+        if not tp: continue
+        # el final de la página anterior sirve de contexto (un «RESUELVE:» al pie y el numeral en la página siguiente); solo
+        # se clasifican las apariciones de esta página
+        off = len(cola) + 1 if cola else 0
+        t = (cola + ' ' + tp) if cola else tp
+        cola = tp[-COLA:]
         for n in NOR:
-            for rx in n['re']:
-                for m in rx.finditer(t):
+            for rx in n['re'] + n.get('re_leyes', []):
+                ley = rx not in n['re']
+                for m in rx.finditer(t, off):
                     clase, motivo = clasificar(t, m)
+                    # ley reformatoria de la norma (inventario privado): solo cuenta su declaratoria de inconstitucionalidad
+                    if ley:
+                        if clase != 'sentencia': continue
+                        clase = 'sentencia_ley_reformatoria'
                     h = hall.setdefault(n['id'], dict(norma=n['id'], titulo=n['titulo'], paginas_reforma=[], paginas_demanda=[],
                                                       paginas_mencion=[], extracto='', tipos=[], descartes={}))
                     ext = t[max(0, m.start() - 160):m.end() + 60][:240]
-                    if clase in ('instruccion', 'sentencia'):
+                    if clase in ('instruccion', 'sentencia', 'titulo', 'sentencia_ley_reformatoria'):
                         if k not in h['paginas_reforma']: h['paginas_reforma'].append(k)
                         if clase not in h['tipos']: h['tipos'].append(clase)
                         if not h['extracto'] or h.get('_ext') != 'r': h['extracto'] = ext; h['_ext'] = 'r'
@@ -205,7 +266,7 @@ def analizar(paginas, NOR):
                         if motivo:
                             d = h['descartes'].setdefault(motivo, [])
                             if k not in d and len(d) < 10: d.append(k)
-        for m in GENERAL.finditer(t):
+        for m in GENERAL.finditer(t, off):
             marcas = list(MARCAS.finditer(t[max(0, m.start() - 400):m.start()]))
             if marcas and marcas[-1].group().startswith(('QUE', 'CONSIDERANDO')): continue
             h = hall.setdefault('*', dict(norma='*', titulo='Sustitución general («en todas las disposiciones vigentes»)', paginas_reforma=[],
@@ -440,7 +501,8 @@ def informe(SAL, desde):
     cuenta = {}
     for r in rs: cuenta[r['estado']] = cuenta.get(r['estado'], 0) + 1
     ed = lambda r: '%s n.º %s' % (r['tipo'] or 'RO', r['numero'])
-    TIPO = {'instruccion': 'instrucción de reforma', 'sentencia': 'sentencia (resolutivo)', 'sustitucion_general': 'sustitución general'}
+    TIPO = {'instruccion': 'instrucción de reforma', 'sentencia': 'sentencia (resolutivo)', 'sustitucion_general': 'sustitución general',
+            'titulo': 'título de ley reformatoria', 'sentencia_ley_reformatoria': 'sentencia sobre una ley reformatoria'}
     L = ['# Vigilancia por texto completo · indicios de reforma', '',
          'Actualizado: %s. Ediciones desde %s: %s.' % (ahora(), desde, ', '.join('%s %d' % kv for kv in sorted(cuenta.items()))), '',
          '**Un indicio no es una reforma comprobada.** Cada uno se comprueba visualmente en la página oficial (imágenes en '
