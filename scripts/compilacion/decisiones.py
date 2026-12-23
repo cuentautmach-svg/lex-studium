@@ -87,16 +87,29 @@ def principal(norma):
                               'explicacion': se['motivo'] + '.', 'propuesta': se.get('propuesta')})
 
     # 2. sentencias registradas (verificadas) y sentencias que cita la edición auxiliar (sin verificar)
+    # (las sentencias registradas usan «id»; las que ya tienen su efecto aplicado se listan aparte, y solo las que dejan una
+    #  decisión pendiente pasan a decisiones jurídicas)
+    aplicadas = []
     for s in cfg.get('sentencias', []):
-        juridicas.append({'tipo': 'sentencia', **s})
+        sid = s.get('id') or s.get('sentencia')
+        pub = s.get('publicacion') or {}
+        if s.get('decision_pendiente'):
+            juridicas.append({'tipo': 'sentencia', 'sentencia': sid, 'edicion': pub.get('edicion', ''), 'fuente': pub.get('archivo'),
+                              'pagina': pub.get('pagina_pdf'), 'texto': (s.get('efecto') or '')[:400],
+                              'explicacion': s['decision_pendiente'], 'propuesta': s.get('nota', '')})
+        else:
+            aplicadas.append({'sentencia': sid, 'partes': s.get('partes', []), 'efecto': s.get('efecto', '')})
     cand = INTERNO / 'trabajo' / 'candidatos' / ('%s.json' % norma)
     citadas = defaultdict(set)
     if cand.exists():
         for p in leer_json(cand)['partes']:
             for m in re.finditer(r'\b(\d{1,4}-\d{2}-(?:IN|CN|SIN-CC|SCN-CC|SEP-CC)(?:/\d{2})?)', json.dumps(p, ensure_ascii=False)):
                 citadas[m.group(1)].add(p.get('id'))
-    ya = {s.get('sentencia') for s in cfg.get('sentencias', [])} | {
+    ya = {s.get('id') or s.get('sentencia') for s in cfg.get('sentencias', [])} | {
         m.group(1) for l in cfg['leyes'] if l.get('sin_efecto') for m in [re.search(r'(\d{1,3}-\d{2}-IN/\d{2})', l['sin_efecto']['motivo'])] if m}
+    cls = INTERNO / 'trabajo' / 'cc' / ('%s-sentencias-clasificacion.json' % norma)
+    if cls.exists():
+        ya |= {x['sentencia'] for x in leer_json(cls).get('sentencias', [])}
     pend_sent = sorted(k for k in citadas if k not in ya)
 
     # 3. instrucciones no aplicadas
@@ -134,6 +147,8 @@ def principal(norma):
               '- Fuente: %s, página %s del PDF (`%s`)' % (d.get('edicion', ''), d.get('pagina') or '¿?', d.get('fuente')),
               '- Texto: «%s»' % d.get('texto', ''), '- Explicación: %s' % d.get('explicacion', ''),
               '- Propuesta (no aplicada como decisión: requiere aprobación): %s' % d.get('propuesta', ''), '']
+    L += ['## A bis. Sentencias con efecto ya aplicado al texto (%d)' % len(aplicadas), '']
+    L += ['- **%s** (%s): %s' % (x['sentencia'], ', '.join(x['partes'][:6]), x['efecto'][:220]) for x in aplicadas] + ['']
     L += ['## B. Sentencias de la Corte Constitucional por verificar (%d)' % len(pend_sent), '',
           'La edición auxiliar de consulta cita estas sentencias. Ninguna se ha aplicado: hay que localizar cada una en la Edición '
           'Constitucional del Registro Oficial, leer su decisión y determinar qué texto del COIP expulsa, modula o interpreta. '
