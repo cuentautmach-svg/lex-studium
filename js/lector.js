@@ -6,18 +6,20 @@
    Mi espacio (index.html) muestra, exporta e importa las mismas claves. */
 import {$,$$,esc,norm,obj,hoy,fechaES,toast,enReposo,store} from './nucleo/util.js';
 import {cuerpo,lab,corto,enCita} from './nucleo/etiquetas.js';
+import {PRINCIPAL} from './nucleo/datos.js';
 const root=document.documentElement;
 if(store.get('motion','')==='reduce')root.dataset.motion='reduce';
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches||root.dataset.motion==='reduce';
 const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const movil=matchMedia('(max-width:720px)');
 
-const Q=new URLSearchParams(location.search),ED=Q.get('ed')==='lex';
-const id=Q.get('n')||'n1';
+const Q=new URLSearchParams(location.search),id=Q.get('n')||'n1',PRIN=PRINCIPAL.has(id);
+/* con compilación aprobada (PRINCIPAL) se abre la compilación salvo ?ed=fuente; en las demás normas, solo con ?ed=lex */
+const ED=Q.get('ed')==='lex'||(PRIN&&Q.get('ed')!=='fuente');
 const valido=ED?/^(n\d{1,3}|t-[a-z0-9]{2,12})$/.test(id):/^n\d{1,3}$/.test(id);
 /* ?ed=lex: compilación no oficial de Lex Studium (biblioteca/compilaciones/<id>). Su texto no es el del facsímil, así que
    la lectura, los marcadores, los subrayados y las notas se guardan aparte, con la clave «<id>@lex» */
-const CLAVE=ED?`${id}@lex`:id,QS=`?n=${id}${ED?'&ed=lex':''}`;
+const CLAVE=ED?`${id}@lex`:id,QS=`?n=${id}${ED?(PRIN?'':'&ed=lex'):(PRIN?'&ed=fuente':'')}`;
 $('#volver').href=valido&&/^n/.test(id)?`./#ficha-${id}`:'./';
 
 /* alturas reales de las barras fijas (cambian con el ancho y el tamaño de letra) */
@@ -61,9 +63,9 @@ function init(d,ver){
  document.title=`${d.titulo} · ${f0(d)?'Compilación no oficial':'Lector'} · Lex Studium`;
  $('#tit').textContent=d.titulo;$('#doc').textContent=d.titulo;
  const f=d.fuente;
- $('#chip').textContent=f.tipo==='compilacion'?'Compilación no oficial de Lex Studium':f.tipo==='facsimil'?'Facsímil del Registro Oficial':'Edición oficial';$('#chip').hidden=false;
- if(f.tipo==='compilacion')compilacion(d);else $('#src').innerHTML=`Fuente del texto: ${esc(f.editor)} (<a href="${esc(f.documento)}" target="_blank" rel="noopener">documento en el portal oficial</a>). ${esc(f.publicacion)}. ${esc(f.corte)}.${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver el original página a página</a>.`:''}${f.compilacion?` <a href="?n=${id}&amp;ed=lex">Consultar la compilación actualizada (no oficial) de Lex Studium</a>.`:''}`;
- if(f.aviso&&f.tipo!=='compilacion'){$('#aviso').innerHTML=`<b>Texto no actualizado.</b> ${esc(f.aviso)}`;$('#aviso').hidden=false}
+ $('#chip').textContent=f.tipo==='compilacion'?'Compilación no oficial de Lex Studium':PRIN?'Fuente documental histórica':f.tipo==='facsimil'?'Facsímil del Registro Oficial':'Edición oficial';$('#chip').hidden=false;
+ if(f.tipo==='compilacion')compilacion(d);else $('#src').innerHTML=`Fuente del texto: ${esc(f.editor)} (<a href="${esc(f.documento)}" target="_blank" rel="noopener">documento en el portal oficial</a>). ${esc(f.publicacion)}. ${esc(f.corte)}.${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver el original página a página</a>.`:''}${f.compilacion?` <a href="?n=${id}${PRIN?'':'&amp;ed=lex'}">${PRIN?'Volver a la compilación actualizada (no oficial) de Lex Studium, vista principal':'Consultar la compilación actualizada (no oficial) de Lex Studium'}</a>.`:''}`;
+ if(f.aviso&&f.tipo!=='compilacion'){$('#aviso').innerHTML=`<b>${PRIN?`Fuente documental: texto histórico de ${esc(f.editor)}, no actualizado.`:'Texto no actualizado.'}</b> ${esc(f.aviso)}`;$('#aviso').hidden=false}
  if(ORIG){$('#pDesc').href=ORIG;if(f.tipo==='compilacion'){const t=`Descargar el PDF de la ${f.original_desc||'edición oficial'}`;$('#pDesc').setAttribute('aria-label',t);$('#pDesc').title=t}}else $('#vorig').hidden=true;
  indexar();render(BLK[decodeURIComponent(location.hash.slice(1))]||0);toc();favInit();estado(ver);watch();prog();
  if(new URLSearchParams(location.search).get('vista')==='original'&&ORIG)setVista('original',true);else restore();
@@ -75,12 +77,12 @@ function f0(d){return d.fuente&&d.fuente.tipo==='compilacion'}
 function compilacion(d){const f=d.fuente,c=d.compilacion||{};
  const doc=f.documento?` (<a href="${esc(f.documento)}" target="_blank" rel="noopener">publicación oficial</a>)`:'';
  $('#src').innerHTML=`Texto: ${esc(f.editor)}, versión ${+c.version||1}${c.fecha?` del ${fechaES(c.fecha)}`:''}. Publicación original: ${esc(f.publicacion)}${doc}. ${esc(f.corte)}.`+
-  `${f.pdf?` <a href="${esc(f.pdf)}" download>Descargar el PDF de la compilación no oficial</a>.`:''}${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver página a página la ${esc(f.original_desc||'edición oficial')}</a>. <a href="?n=${id}">Leer el texto de esa edición</a>.`:''}`+
+  `${f.pdf?` <a href="${esc(f.pdf)}" download>Descargar el PDF de la compilación no oficial</a>.`:''}${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver página a página la ${esc(f.original_desc||'edición oficial')}</a>. <a href="?n=${id}${PRIN?'&amp;ed=fuente':''}">Leer el texto de esa edición (fuente documental histórica)</a>.`:''}`+
   `${f.fuentes?` <a href="${esc(f.fuentes)}" target="_blank" rel="noopener">Fuentes y verificación</a>.`:''}`;
  const t=(c.resumen||{}).texto||{},vg=(c.resumen||{}).vigencia||{},m=k=>t[k]||0,vc=vg.comprobada||0,tot=Object.values(vg).reduce((a,b)=>a+b,0);
  const est=[m('original_comprobado')?`${m('original_comprobado')} con el texto original comprobado`:'',m('reformado_comprobado')?`${m('reformado_comprobado')} con reformas comprobadas`:'',m('reformado_coincide')?`${m('reformado_coincide')} coinciden con reformas oficiales, por confirmar`:'',m('pendiente')?`${m('pendiente')} con texto por verificar`:''].filter(Boolean).join(' · ');
  const vig=tot&&vc===tot&&c.vigencia_corte?`Vigencia comprobada al ${fechaES(c.vigencia_corte)}.`:vc?`Vigencia comprobada en ${vc} de ${tot} partes${c.vigencia_corte?` al ${fechaES(c.vigencia_corte)}`:''}.`:'Vigencia no comprobada.';
- $('#aviso').innerHTML=`<b>${esc(f.aviso_titulo||'Compilación no oficial.')}</b> ${esc(f.aviso||'')}${c.estado_revision==='aprobada'?'':' Revisión jurídica en curso.'} <b>${vig}</b>${est?`<br><small>Partes: ${est}.</small>`:''}`;$('#aviso').hidden=false}
+ $('#aviso').innerHTML=`<b>${esc(f.aviso_titulo||'Compilación no oficial.')}</b> ${esc(f.aviso||'')}${c.estado_revision==='aprobada'?'':' Revisión editorial en curso.'} <b>${vig}</b>${est?`<br><small>Partes: ${est}.</small>`:''}`;$('#aviso').hidden=false}
 /* cada parte de una compilación lleva cinco dimensiones separadas (texto, reformas, vigencia, derogación y jurisprudencia):
    nunca se presenta lo pendiente como comprobado, ni la coincidencia con el original como prueba de vigencia */
 const TXC={original_comprobado:['ok','Texto original'],reformado_comprobado:['ok','Reforma comprobada'],reformado_coincide:['ref','Coincide con la reforma oficial'],pendiente:['pend','Texto por verificar'],en_conflicto:['alerta','Texto en conflicto']};

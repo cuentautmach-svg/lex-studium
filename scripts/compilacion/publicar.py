@@ -85,8 +85,8 @@ def publicar(norma):
 
     dest = RAIZ / 'biblioteca/compilaciones' / norma
     hp = leer_json(dest / 'historial.json', {'norma': norma, 'versiones': [], 'eventos': []})
-    hp['nota'] = ('Versiones de esta compilación no oficial aprobadas por la revisión jurídica de Lex Studium. «vigente» es la que está en uso '
-                  '(texto.json); las demás se conservan en v/<versión>.json.')
+    hp['nota'] = ('Versiones de esta compilación no oficial aprobadas por la revisión editorial de Lex Studium (no es una revisión jurídica '
+                  'profesional ni una certificación). «vigente» es la que está en uso (texto.json); las demás se conservan en v/<versión>.json.')
     if any(v['version'] == vig['version'] for v in hp['versiones']):
         sys.exit('La versión %d de %s ya se publicó; para volver a ella usa --restaurar %d.' % (vig['version'], norma, vig['version']))
     hoy = datetime.date.today().isoformat()
@@ -99,8 +99,8 @@ def publicar(norma):
         for p in T2['partes']: p.pop('ri', None)          # las instrucciones de reforma son una ayuda interna de la revisión
         c.update({'estado_revision': 'aprobada', 'revisado_por': apro['revisado_por'], 'aprobado_el': apro['aprobado_el'], 'publicado_el': hoy})
         T2['fuente']['aviso_titulo'] = 'Compilación no oficial de Lex Studium.'
-        T2['fuente']['aviso'] = ('Texto reconstruido por Lex Studium y aprobado por su revisión jurídica el %s. No sustituye al Registro Oficial ni a '
-                                 'las publicaciones oficiales. Cada artículo indica por separado la autenticidad de su texto, sus reformas, su '
+        T2['fuente']['aviso'] = ('Texto reconstruido por Lex Studium y aprobado en su revisión editorial el %s. Esa aprobación no es una revisión '
+                                 'jurídica profesional ni una certificación. No sustituye al Registro Oficial ni a las publicaciones oficiales. Cada artículo indica por separado la autenticidad de su texto, sus reformas, su '
                                  'vigencia, posibles derogaciones y posibles afectaciones por jurisprudencia.' % fecha_larga(apro['aprobado_el']))
         I = leer_json(B / 'informe.json'); I.pop('aviso', None)
         I.update({'estado_revision': 'aprobada', 'revisado_por': apro['revisado_por'], 'aprobado_el': apro['aprobado_el']})

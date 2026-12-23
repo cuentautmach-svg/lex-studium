@@ -42,6 +42,6 @@
    "version": 2
   }
  ],
- "nota": "Versiones de esta compilación no oficial aprobadas por la revisión jurídica de Lex Studium. «vigente» es la que está en uso (texto.json); las demás se conservan en v/<versión>.json.",
+ "nota": "Versiones de esta compilación no oficial aprobadas por la revisión editorial de Lex Studium (no es una revisión jurídica profesional ni una certificación). «vigente» es la que está en uso (texto.json); las demás se conservan en v/<versión>.json.",
  "vigente": 2
 }

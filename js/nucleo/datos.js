@@ -32,6 +32,9 @@ const clean={
 function porNorma(v,f){if(!v||typeof v!=='object'||Array.isArray(v))return undefined;const r={};Object.entries(v).slice(0,300).forEach(([k,x])=>{if(/^(n\d{1,3}|t-[a-z0-9]{1,24})(@lex)?$/.test(k)){const c=f(x);if(c!==undefined)r[k]=c}});return r}
 const cleanEntry=(k,v)=>{if(Object.hasOwn(clean,k))return clean[k](v);const m=/^note\.(.+)$/.exec(k);if(m&&ID_RE.test(m[1])&&typeof v==='string')return v.slice(0,200000);return undefined};
 export {PID,ID_RE,str,safeImg,idList,clean,porNorma,cleanEntry};
+/* normas cuya compilación propia de Lex Studium, aprobada y publicada, es la vista principal del lector (?n=<id>); el texto
+   de la fuente documental (p. ej., la edición de 2011 de la Asamblea Nacional) queda en ?n=<id>&ed=fuente */
+export const PRINCIPAL=new Set(['n1']);
 /* normas con texto propio en el lector: las declara biblioteca/textos/indice.json, sin tocar el código para añadir una */
 let textos=null;
 export const cargarTextos=()=>textos||(textos=fetch('biblioteca/textos/indice.json').then(r=>r.ok?r.json():{textos:[]}).then(j=>(j.textos||[]).map(t=>t.id).filter(id=>/^n\d{1,3}$/.test(id))).catch(()=>[]));

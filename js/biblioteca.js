@@ -1,7 +1,7 @@
 /* Lex Studium · biblioteca: estantería, escenario del libro, catálogo, ficha y Mi espacio (módulo; sin scripts en línea por la CSP).
    Comparte con el lector el núcleo de js/nucleo: utilidades, datos personales y nombres de las partes de una norma. */
 import {$,$$,esc,norm,toast} from './nucleo/util.js';
-import {store,PID,ID_RE,str,safeImg,idList,clean,cleanEntry,cargarTextos} from './nucleo/datos.js';
+import {store,PID,ID_RE,str,safeImg,idList,clean,cleanEntry,cargarTextos,PRINCIPAL} from './nucleo/datos.js';
 import {etiquetaId} from './nucleo/etiquetas.js';
 /* normas con texto en el lector: se leen de biblioteca/textos/indice.json al arrancar */
 let TEXTOS=[];
@@ -423,11 +423,12 @@ $('#orgs').addEventListener('focusout',()=>globo?.resaltar(null));
 const pidLab=etiquetaId;
 function renderLector(){const o=k=>{const v=store.get(k,{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
  const lec=o('lectura'),pag=o('lecturapag'),bm=o('marcadores'),sb=o('subrayados'),na=o('notasart');
- const ids=TEXTOS.filter(id=>byId[id]&&(lec[id]||pag[id]||(bm[id]||[]).length||(sb[id]||[]).length||Object.keys(na[id]||{}).length));
+ const claves=TEXTOS.flatMap(id=>PRINCIPAL.has(id)?[id+'@lex',id]:[id]);
+ const ids=claves.filter(id=>byId[id.replace('@lex','')]&&(lec[id]||pag[id]||(bm[id]||[]).length||(sb[id]||[]).length||Object.keys(na[id]||{}).length));
  const n=(x,a,b)=>x?`${x} ${x===1?a:b}`:'';
- $('#enlector').innerHTML=ids.length?ids.map(id=>{const d=byId[id],k=new Set((sb[id]||[]).map(h=>h&&h.k)).size,det=[n((bm[id]||[]).length,'marcador','marcadores'),n(k,'subrayado','subrayados'),n(Object.keys(na[id]||{}).length,'nota','notas')].filter(Boolean).join(' · ');
+ $('#enlector').innerHTML=ids.length?ids.map(id=>{const n0=id.replace('@lex',''),d=byId[n0],ed=PRINCIPAL.has(n0)?(id===n0?'&ed=fuente':''):'',k=new Set((sb[id]||[]).map(h=>h&&h.k)).size,det=[n((bm[id]||[]).length,'marcador','marcadores'),n(k,'subrayado','subrayados'),n(Object.keys(na[id]||{}).length,'nota','notas')].filter(Boolean).join(' · ');
   const p=typeof lec[id]==='string'&&PID.test(lec[id])?lec[id]:'';
-  return `<div class="nt">${cvr(d)}<div><b>${esc(d.t)}</b><p>${p?`Ibas en ${esc(pidLab(p))}`:pag[id]?`Ibas en la página ${+pag[id]} del original`:'Sin lectura en curso'}${det?` · ${det}`:''}</p></div><a class="btn" href="lector.html?n=${id}${p?'#'+p:pag[id]?'&vista=original#pagina-'+(+pag[id]):''}">Continuar</a></div>`}).join(''):`<div class="empty">Lo que leas, marques, subrayes o anotes en el lector aparecerá aquí. Ya puedes leer ${TEXTOS.filter(id=>byId[id]).map(id=>`<a href="lector.html?n=${id}">${esc(byId[id].ab||byId[id].t)}</a>`).join(', ')}.</div>`}
+  return `<div class="nt">${cvr(d)}<div><b>${esc(d.t)}</b>${PRINCIPAL.has(n0)&&id===n0?' <small>(fuente documental histórica)</small>':''}<p>${p?`Ibas en ${esc(pidLab(p))}`:pag[id]?`Ibas en la página ${+pag[id]} del original`:'Sin lectura en curso'}${det?` · ${det}`:''}</p></div><a class="btn" href="lector.html?n=${n0}${ed}${p?'#'+p:pag[id]?'&vista=original#pagina-'+(+pag[id]):''}">Continuar</a></div>`}).join(''):`<div class="empty">Lo que leas, marques, subrayes o anotes en el lector aparecerá aquí. Ya puedes leer ${TEXTOS.filter(id=>byId[id]).map(id=>`<a href="lector.html?n=${id}">${esc(byId[id].ab||byId[id].t)}</a>`).join(', ')}.</div>`}
 function renderReads(){renderLector();const rec=recent.filter(id=>byId[id]);const show=rec.length?rec:['n1','n3','n4'];
  $('#rtitle').textContent=rec.length?'Consultados recientemente':'Para empezar';$('#recent').innerHTML=show.map(id=>card(byId[id])).join('');
  $('#favs').innerHTML=favs.size?[...favs].filter(id=>byId[id]).map(id=>card(byId[id])).join(''):'<div class="empty" style="flex:1">Guarda una norma desde su ficha y aparecerá aquí.</div>';
