@@ -465,7 +465,9 @@ def informe(SAL, desde):
         L += ['', '## Ediciones no leídas por completo', '', '| Fecha | Edición | Estado | Detalle | Intentos | Próximo intento |', '|---|---|---|---|---|---|']
         for r in otros:
             det = (r.get('detalle') or '%s de %s páginas sin texto (en la cola de OCR)' % (r.get('paginas_sin_texto'), r.get('paginas'))).replace('|', '/')
-            prox = r.get('proximo_intento') or ('agotados: revisión manual' if r['estado'] in ('error', 'no_localizado') else '–')
+            if r['estado'] not in ('error', 'no_localizado'): prox = '–'
+            elif r.get('intentos', 0) >= INTENTOS: prox = 'agotados: revisión manual'
+            else: prox = r.get('proximo_intento') or 'en la próxima ejecución'
             L.append('| %s | %s | %s | %s | %s | %s |' % (r['fecha'], ed(r), r['estado'], det, r.get('intentos', ''), prox))
     desc = {}
     for r in rs:
