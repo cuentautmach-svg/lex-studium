@@ -710,7 +710,9 @@ class Motor:
             if not r: return False, 'no existe %s en el artículo %s' % (o['lugar'], num)
             # «sustitúyase el numeral 4 por el siguiente texto: “Las infracciones…”»: la cita trae solo el contenido; el numeral
             # sigue siendo el 4 (se conserva su ordinal tal como estaba)
-            if acc == 'sustituir' and nuevos and o['lugar'][-1][0] in ('num', 'lit') and r[1] > r[0]:
+            # «sin_ordinal» (decisión documental): el texto nuevo no ocupa el numeral, sino que se agrega como párrafo sin número
+            # («suprímase el numeral 4 y a continuación del numeral 3 agréguese el siguiente párrafo»)
+            if acc == 'sustituir' and nuevos and o['lugar'][-1][0] in ('num', 'lit') and r[1] > r[0] and not o.get('sin_ordinal'):
                 rx = NUMP if o['lugar'][-1][0] == 'num' else LITP
                 m0 = rx.match(p[r[0]])
                 # si la cita empieza por el mismo número seguido de otro signo («3, El ente…»: lectura dudosa del punto),
