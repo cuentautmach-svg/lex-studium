@@ -111,7 +111,10 @@ def es_artefacto_oficial(d, i1, i2, n):
 CLASES_CC = {'interpretacion': 'Interpretación constitucional',
              'inconstitucionalidad_total': 'Inconstitucionalidad total', 'inconstitucionalidad_parcial': 'Inconstitucionalidad parcial',
              'inconstitucionalidad_por_omision': 'Inconstitucionalidad por omisión',
-             'constitucionalidad_condicionada': 'Constitucionalidad condicionada', 'constitucionalidad_aditiva': 'Constitucionalidad aditiva'}
+             'constitucionalidad_condicionada': 'Constitucionalidad condicionada', 'constitucionalidad_aditiva': 'Constitucionalidad aditiva',
+             'regla_jurisprudencial': 'Regla jurisprudencial (precedente constitucional)',
+             'dictamen_reforma': 'Dictamen sobre un procedimiento de reforma constitucional',
+             'inconstitucionalidad_reforma': 'Inconstitucionalidad de una reforma constitucional'}
 CLASES_CNJ = {'resolucion_obligatoria': 'Resolución general obligatoria de la Corte Nacional de Justicia (art. 180.6 del COFJ)',
               'precedente_obligatorio': 'Precedente jurisprudencial obligatorio de la Corte Nacional de Justicia (art. 185 de la Constitución; art. 182 del COFJ)'}
 
