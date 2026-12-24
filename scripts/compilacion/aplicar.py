@@ -277,6 +277,17 @@ def principal(norma, fecha):
             R(pid)['nl'].append(o['nota'])
             verif_ops.append({'n': n, 'evento': o['evento'], 'parte': pid, 'accion': o['accion'], 'resultado': 'aplicada'})
             continue
+        if o['accion'] == 'nombre_de_base':
+            # la extracción de la base dejó incompleto o alterado el nombre de un encabezado (solo la primera línea de un
+            # nombre impreso en dos, o una errata de la edición base): se restituye el que imprime la publicación original
+            q = por_id.get(pid) or error('%s no existe en la base' % pid)
+            if q['tipo'] != 'h': error('%s no es un encabezado' % pid)
+            if q.get('nombre') != o['base']: error('%s: el nombre de la base ya no es «%s»' % (pid, o['base']))
+            if localizar('%s %s' % (q['rotulo'], o['nombre']), F0)['estado'] != 'literal':
+                error('%s: «%s %s» no está en la publicación original' % (pid, q['rotulo'], o['nombre']))
+            q['nombre'] = o['nombre']
+            verif_ops.append({'n': n, 'evento': o['evento'], 'parte': pid, 'accion': o['accion'], 'resultado': 'aplicada', 'nota': o['nota']})
+            continue
         if o['accion'] == 'retirar_nota_editorial':
             p = por_id[pid]
             for i in sorted(o['parrafos'], reverse=True):
@@ -403,7 +414,7 @@ def principal(norma, fecha):
     salida, por = [], {d: {} for d in DIMENSIONES}
     for p in partes:
         if p['tipo'] == 'h':
-            salida.append({k: p[k] for k in ('tipo', 'id', 'nivel', 'rotulo', 'nombre') if k in p}); continue
+            salida.append({k: p[k] for k in ('tipo', 'id', 'nivel', 'rotulo', 'nombre', 'editorial') if k in p}); continue
         g = reg.get(p['id'], {'parrafos': [], 'reformas': [], 'av': [], 'nl': [], 'pend': False})
         reformada = bool(g['reformas'])
         if g['pend'] or any(f['estado'] in ('no_hallado', 'lectura_oficial_por_confirmar') for f in g['parrafos']): texto = 'pendiente'
@@ -565,17 +576,18 @@ def principal(norma, fecha):
 
 
 def insertar_parte(partes, q):
-    """Disposiciones generales: antes de las transitorias, con su encabezado. Otras zonas nuevas: al final, con encabezado propio."""
+    """Disposiciones generales: antes de las transitorias, con su encabezado. Otras zonas nuevas: al final, con encabezado propio.
+    Esos encabezados los redacta Lex Studium (no figuran en ninguna publicación oficial): llevan la marca «editorial»."""
     z = q['zona']
     ult = max((i for i, p in enumerate(partes) if p.get('zona') == z), default=None)
     if ult is not None: partes.insert(ult + 1, q); return
     if z == 'dg':
         i = next(i for i, p in enumerate(partes) if p.get('zona') == 'dt')
         while i > 0 and partes[i - 1]['tipo'] == 'h': i -= 1
-        partes[i:i] = [{'tipo': 'h', 'id': 'h-dg', 'nivel': 1, 'rotulo': 'Disposiciones generales', 'nombre': ''}, q]
+        partes[i:i] = [{'tipo': 'h', 'id': 'h-dg', 'nivel': 1, 'rotulo': 'Disposiciones generales', 'nombre': '', 'editorial': True}, q]
     else:
         partes += [{'tipo': 'h', 'id': 'h-%s' % z, 'nivel': 1, 'rotulo': 'Disposiciones de la reforma parcial de 2024 (artículo 158)',
-                    'nombre': ''}, q]
+                    'nombre': '', 'editorial': True}, q]
 
 
 def comparar_consulta(partes, cand):
