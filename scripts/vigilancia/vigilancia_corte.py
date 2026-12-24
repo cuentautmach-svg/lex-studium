@@ -7,11 +7,12 @@ que usa su página web, sin credenciales ni costes:
 
 - por cada norma del catálogo, las sentencias de acción pública de inconstitucionalidad (IN) y de consulta de norma (CN)
   cuyo texto menciona su nombre, de la más reciente a la más antigua;
-- para la Constitución, cuyo nombre aparece en casi todas las sentencias, las de reforma constitucional (RC).
+- para la Constitución, cuyo nombre aparece en casi todas las sentencias, las de reforma constitucional (RC) y las de
+  interpretación constitucional (IC) e inconstitucionalidad por omisión (IO), sin filtro de texto.
 
 Registra cada sentencia nueva (número, causa, tipo de acción, fechas de decisión y notificación, decisión resumida y
 enlace oficial al documento) en vigilancia/corte/sentencias.jsonl y la marca «conocida» si ya figura en los registros
-de jurisprudencia de Lex Studium (trabajo/cc). No guarda nombres de jueces ni de partes, ni el resumen de la Corte. Una
+de jurisprudencia de Lex Studium (trabajo/cc y trabajo/constitucion). No guarda nombres de jueces ni de partes, ni el resumen de la Corte. Una
 sentencia nueva NO es una afectación comprobada: hay que leer su parte resolutiva (decisión humana). Cero sentencias
 nuevas no prueba que no las haya: el buscador depende de cómo la Corte indexa sus documentos (véase el informe).
 
@@ -41,7 +42,7 @@ UA = 'Mozilla/5.0 (lector academico)'
 PAUSA = 2.0                 # segundos entre peticiones al buscador
 DIAS_ENTRE = 6              # días mínimos entre dos vigilancias completas
 VENTANA = 60                # días hacia atrás desde la última consulta que se vuelven a repasar
-ACCIONES = {'IN': 13, 'CN': 2, 'RC': 23}   # identificadores del buscador (comprobados el 24-XII-2026)
+ACCIONES = {'IN': 13, 'CN': 2, 'RC': 23, 'IC': 12, 'IO': 14}   # identificadores del buscador (comprobados el 24-XII-2026)
 FILTRO = {"numSentencia": "", "numeroCausa": "", "textoSentencia": "", "motivo": "", "metadata": "", "subBusqueda": "",
           "tipoLegitimado": 0, "legitimados": "", "tipoAcciones": [], "materias": [], "intereses": [], "decisiones": [],
           "jueces": [], "derechoDemandado": [], "derechosTratado": [], "derechosVulnerado": [], "temaEspecificos": [],
@@ -120,7 +121,9 @@ def consultas(publico):
     out = []
     for n in tc.normas(publico):
         nombre = re.sub(r'\s*\([^)]*\)\s*$', '', n['titulo']).strip()
-        if n['id'] == 'n1': out.append((n['id'], n['id'], '', [ACCIONES['RC']])); continue       # reforma constitucional
+        if n['id'] == 'n1':                      # reforma constitucional; interpretación y omisión constitucional
+            out.append((n['id'], n['id'], '', [ACCIONES['RC']]))
+            out.append((n['id'] + ':IC-IO', n['id'], '', [ACCIONES['IC'], ACCIONES['IO']])); continue
         out.append((n['id'], n['id'], nombre, [ACCIONES['IN'], ACCIONES['CN']]))
         ab = re.search(r'\(([A-ZÁÉÍÓÚ]{3,})\)\s*$', n['titulo'])
         if ab: out.append((n['id'] + ':' + ab.group(1), n['id'], ab.group(1), [ACCIONES['IN'], ACCIONES['CN']]))
@@ -166,8 +169,13 @@ def main():
                     if (f['fecha_decision'] or '9999') < desde: antiguas += 1; continue
                     if (f['numero'], nid) in vistas: continue
                     f.update(conocida=clave(f['numero']) in cono, registrada=ahora().isoformat(timespec='seconds'))
-                    f['relevancia'] = ('tramite_reforma' if nid == 'n1' else
-                                       'no_altera' if f['decision'] and all(NO_ALTERA.match(d or '') for d in f['decision']) else 'puede_afectar')
+                    neg = bool(f['decision']) and all(NO_ALTERA.match(d or '') for d in f['decision'])
+                    cod = {c.get('codigo') for c in f['causas']}
+                    if nid == 'n1':
+                        f['relevancia'] = ('tramite_reforma' if 'RC' in cod or not cod & {'IC', 'IO'} else
+                                           'no_altera' if neg else 'interpretacion_constitucional')
+                    else:
+                        f['relevancia'] = 'no_altera' if neg else 'puede_afectar'
                     if f['relevancia'] == 'puede_afectar':      # ¿nombra la parte resolutiva esta norma?
                         leida, ext = decisorio(f['numero'], NOR.get(nid)); time.sleep(PAUSA)
                         f.update(decisorio_leido=leida, norma_en_decisorio=bool(ext), extracto_decisorio=ext)
@@ -186,7 +194,7 @@ def main():
     est_f.write_text(json.dumps(est, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     informe(SAL)
     sin = [f for f in nuevas if not f['conocida']]
-    clave_ = [f for f in sin if f.get('norma_en_decisorio') or f.get('relevancia') == 'tramite_reforma']
+    clave_ = [f for f in sin if f.get('norma_en_decisorio') or f.get('relevancia') in ('tramite_reforma', 'interpretacion_constitucional')]
     print('Sentencias nuevas: %d (sin registrar en Lex Studium: %d; de ellas, con la norma en la parte resolutiva o de reforma '
           'constitucional: %d) · errores %d' % (len(nuevas), len(sin), len(clave_), len(errores)))
     if os.environ.get('GITHUB_OUTPUT'):
@@ -196,17 +204,19 @@ def main():
 
 def informe(SAL):
     rs = tc.leer_jsonl(SAL / 'sentencias.jsonl') if (SAL / 'sentencias.jsonl').exists() else []
-    rs = sorted(rs, key=lambda r: (not r.get('norma_en_decisorio'), r.get('relevancia') != 'puede_afectar', r.get('conocida', False),
+    rs = sorted(rs, key=lambda r: (not r.get('norma_en_decisorio'), r.get('relevancia') not in ('puede_afectar', 'interpretacion_constitucional'),
+                                    r.get('conocida', False),
                                     ''.join(chr(255 - ord(c)) for c in (r.get('fecha_decision') or ''))))
     L = ['# Vigilancia de la Corte Constitucional (buscador oficial)', '',
-         'Sentencias de inconstitucionalidad (IN), consultas de norma (CN) y reformas constitucionales (RC) que mencionan una norma '
-         'del catálogo, halladas en el buscador público de la Corte. **Una sentencia hallada no es una afectación comprobada**: '
+         'Sentencias de inconstitucionalidad (IN) y consultas de norma (CN) que mencionan una norma del catálogo, y, para la '
+         'Constitución, reformas (RC), interpretaciones (IC) y omisiones (IO), halladas en el buscador público de la Corte. **Una sentencia hallada no es una afectación comprobada**: '
          'hay que leer su parte resolutiva. «Sin registrar» = no figura en los registros de jurisprudencia de Lex Studium.', '',
          'Orden: primero las que nombran la norma en su parte resolutiva (ficha oficial), después las que pueden alterar el '
          'ordenamiento (no desestiman ni rechazan) y al final las que no lo alteran.', '',
          '| Decisión | Sentencia | Norma | Acción | Decisión resumida | ¿En la parte resolutiva? | Registro | Documento |',
          '|---|---|---|---|---|---|---|---|']
-    REL = {'puede_afectar': 'puede afectar', 'no_altera': 'no altera', 'tramite_reforma': 'trámite de reforma'}
+    REL = {'puede_afectar': 'puede afectar', 'no_altera': 'no altera', 'tramite_reforma': 'trámite de reforma',
+           'interpretacion_constitucional': 'interpretación u omisión constitucional'}
     for r in rs[:400]:
         L.append('| %s | %s | %s | %s | %s | %s | %s | %s |' % (r.get('fecha_decision') or '–', r['numero'], r['norma'],
                  ', '.join(c['codigo'] or '' for c in r['causas']), ('; '.join(r['decision'])[:70] + ' (' + REL.get(r.get('relevancia'), '–') + ')').replace('|', '/'),
