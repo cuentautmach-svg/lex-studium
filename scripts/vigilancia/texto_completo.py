@@ -89,7 +89,7 @@ VENTANA = 220               # caracteres antes del nombre de la norma en los que
 COLA = 700                  # caracteres de la página anterior que se usan como contexto
 VENTANA_CORTE = 420         # para la declaratoria de inconstitucionalidad (la frase impugnada suele ir entre comillas)
 INTENTOS = 6                # localización o descarga fallida: se reintenta a 1, 2, 4, 8 y 16 días
-DETECTOR = '2026-12-23.2'    # versión de las reglas (permite volver a analizar con --reanalizar)
+DETECTOR = '2026-12-24.1'    # versión de las reglas (permite volver a analizar con --reanalizar)
 MAX_FRAGMENTOS = 8          # páginas en imagen guardadas por edición con indicios
 
 
@@ -128,9 +128,20 @@ def normas(publico):
         leyes = []
         inv = Path(os.environ['LEX_INTERNO']) / 'trabajo' / 'reformas-auto' / ('%s-leyes.json' % n['id']) if os.environ.get('LEX_INTERNO') else None
         if inv and inv.exists():
-            for l in json.loads(inv.read_text(encoding='utf-8')).get('leyes', []):
-                q = N(l.get('titulo') or '')
+            titulos = [N(l.get('titulo') or '') for l in json.loads(inv.read_text(encoding='utf-8')).get('leyes', [])]
+            for q in titulos:
                 if q.startswith('LEY ') and len(q.split()) >= 4 and q not in leyes: leyes.append(q)
+            # título largo: también su comienzo, porque en el resolutivo una nota al pie puede cortar el nombre
+            # (94-24-IN/25: «…COMBATE AL LAVADO DE» + notas + página siguiente). El comienzo tiene al menos 10 palabras,
+            # distingue la ley de las demás del inventario y no termina antes de «de/del» (otra denominación)
+            for q in titulos:
+                w = q.split()
+                if not q.startswith('LEY ') or len(w) < 12: continue
+                for k in range(10, len(w) - 1):
+                    pre = ' '.join(w[:k])
+                    if w[k] in ('DE', 'DEL') or sum(1 for t in titulos if t.startswith(pre + ' ') or t == pre) > 1: continue
+                    if pre not in leyes: leyes.append(pre)
+                    break
         catalogo.extend(pats)
         out.append(dict(id=n['id'], titulo=n.get('titulo', ''), leyes=leyes))
         # cada espacio admite saltos de línea o guiones de partición: «CODIGO ORGANICO INTEGRAL\nPENAL»
@@ -171,7 +182,10 @@ def clasificar(t, m):
         # la inconstitucionalidad…»): antecedente, no la decisión publicada en esta edición
         if comilla_abierta(antes[:d.start()][-1500:]) and re.search(r'\b(?:DECIDIO|RESOLVIO|DISPUSO|SENTENCIA|DICTAMEN)\b[^“"«]{0,200}[“"«][^”"»]*$', antes[:d.start()][-1500:]):
             return 'mencion', 'resolutivo de otra sentencia transcrito'
-        admision = re.search(r'RESUMEN DE LA CAUSA|SALA DE ADMISION|ADMIT\w+ A TRAMITE', t)
+        # marcas de un auto o resumen de admisión; en una sentencia, las que preceden a su «RESUELVE:» son parte de la
+        # motivación («al admitir a trámite la causa, adoptó como medida cautelar…», 94-24-IN/25) y no la convierten en demanda
+        hdr = list(re.finditer(r'\b(?:RESUELVE|DECIDE|DISPONE)\s*:', t[:m.start()]))
+        admision = re.search(r'RESUMEN DE LA CAUSA|SALA DE ADMISION|ADMIT\w+ A TRAMITE', t[hdr[-1].end():m.start()] if hdr else t)
         # numeral de la parte resolutiva («RESUELVE: 1. Aceptar parcialmente la pretensión… 2. Declarar…»): la palabra
         # «pretensión» del numeral anterior no la convierte en demanda
         if not admision and verbo == 'DECLARAR' and re.search(r'\b(?:RESUELVE|DECIDE|DISPONE)\s*:', pre) \
