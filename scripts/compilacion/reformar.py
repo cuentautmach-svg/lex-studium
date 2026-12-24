@@ -384,6 +384,7 @@ def principal(norma):
            'trabajo/reformas-auto/%s-decisiones.json).' % norma, 'base': cfg['base'], 'publicacion': cfg['publicacion'],
            'original': cfg['original'], 'consulta_auxiliar': cfg.get('consulta_auxiliar'), 'busqueda': cfg.get('busqueda'),
            'eventos': eventos, 'operaciones': ops_ap, 'sentencias': cfg.get('sentencias', []),
+           'resoluciones_cnj': cfg.get('resoluciones_cnj', []),
            # instrucciones que no se aplicaron: sus artículos quedan pendientes en el borrador (no se presentan como vigentes)
            'no_aplicadas': [{'parte': 'art-' + str(f['articulo']).replace('.', '-').lower(), 'evento': r['ley'],
                              'instruccion': f.get('instruccion', '')[:200], 'detalle': (f.get('detalle') or '')[:160]}

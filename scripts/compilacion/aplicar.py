@@ -108,6 +108,49 @@ def es_artefacto_oficial(d, i1, i2, n):
     return False
 
 
+CLASES_CC = {'interpretacion': 'Interpretación constitucional',
+             'inconstitucionalidad_total': 'Inconstitucionalidad total', 'inconstitucionalidad_parcial': 'Inconstitucionalidad parcial',
+             'inconstitucionalidad_por_omision': 'Inconstitucionalidad por omisión',
+             'constitucionalidad_condicionada': 'Constitucionalidad condicionada', 'constitucionalidad_aditiva': 'Constitucionalidad aditiva'}
+CLASES_CNJ = {'resolucion_obligatoria': 'Resolución general obligatoria de la Corte Nacional de Justicia (art. 180.6 del COFJ)',
+              'precedente_obligatorio': 'Precedente jurisprudencial obligatorio de la Corte Nacional de Justicia (art. 185 de la Constitución; art. 182 del COFJ)'}
+
+
+def _fuente(pb):
+    pg = pb.get('paginas')
+    return pb['edicion'] + (', págs. %s-%s' % (pg[0], pg[-1]) if pg and pg[0] != pg[-1] else ', pág. %s' % pg[0] if pg else '')
+
+
+def anotaciones_cc(pid, sentencias):
+    """Anotaciones de la Corte Constitucional para una parte: sentencia, fecha, causa, fuente, disposición, alcance y enlace."""
+    out = []
+    for s in sentencias:
+        pb = s['publicacion']
+        for a in s.get('anotaciones', []):
+            if a['k'] not in CLASES_CC: error('%s: clase de anotación desconocida «%s»' % (s['id'], a['k']))
+            disp = a['disp'].get(pid) if isinstance(a['disp'], dict) else a['disp']
+            if not disp: continue
+            x = {'s': s['id'], 'f': s['fecha'], 'c': s.get('causa'), 'k': a['k'], 'kn': CLASES_CC[a['k']], 'tc': a.get('tc'),
+                 'disp': disp, 'al': a.get('al') or s['efecto'], 'as': a.get('as'), 'et': a.get('et'), 'tx': a.get('tx'),
+                 'dec': a.get('dec'), 'fu': _fuente(pb), 'u': pb.get('url')}
+            falta = [k for k in ('s', 'f', 'c', 'disp', 'al', 'as', 'et', 'fu', 'u') if not x.get(k)]
+            if falta: error('%s (%s): anotación sin %s' % (s['id'], pid, ', '.join(falta)))
+            out.append({k: v for k, v in x.items() if v})
+    return out
+
+
+def anotacion_cnj(r, pid):
+    """Resolución o precedente de la Corte Nacional de Justicia: diferenciado del texto legal y de las sentencias constitucionales."""
+    if r['k'] not in CLASES_CNJ: error('%s: clase desconocida «%s»' % (r['id'], r['k']))
+    disp = r['disp'].get(pid) if isinstance(r['disp'], dict) else r['disp']
+    x = {'r': r['id'], 'f': r['fecha'], 'k': r['k'], 'kn': CLASES_CNJ[r['k']], 'disp': disp, 'al': r['alcance'],
+         'ob': r['obligatoriedad'], 'ap': r['aplicabilidad'], 'mod': r.get('modificaciones'), 'fu': _fuente(r['publicacion']),
+         'u': r['publicacion'].get('url')}
+    falta = [k for k in ('r', 'f', 'disp', 'al', 'ob', 'ap', 'fu', 'u') if not x.get(k)]
+    if falta: error('%s (%s): resolución sin %s' % (r['id'], pid, ', '.join(falta)))
+    return {k: v for k, v in x.items() if v}
+
+
 def principal(norma, fecha):
     ops_doc = leer_json(privado() / 'operaciones' / ('%s.json' % norma))
     base_doc = leer_json(RAIZ / ops_doc['base']['ruta'])
@@ -351,6 +394,9 @@ def principal(norma, fecha):
     sent = {}
     for s in ops_doc.get('sentencias', []):
         for pid in s['partes']: sent.setdefault(pid, []).append(s)
+    cnj = {}
+    for r in ops_doc.get('resoluciones_cnj', []):
+        for pid in r['partes']: cnj.setdefault(pid, []).append(r)
     salida, por = [], {d: {} for d in DIMENSIONES}
     for p in partes:
         if p['tipo'] == 'h':
@@ -364,7 +410,7 @@ def principal(norma, fecha):
                'reformas': ('coinciden_fuentes' if all(e in ('cotejada', 'cotejada_ocr') for _, _, e in g['reformas']) and not g['pend'] else 'por_cotejar')
                            if reformada else ('por_cotejar' if g.get('noap') else 'sin_reformas_registradas'),
                'vigencia': 'no_comprobada', 'derogacion': 'posible' if p.get('derogado') else 'sin_indicios',
-               'jurisprudencia': 'posible_afectacion' if p['id'] in sent else 'sin_indicios'}
+               'jurisprudencia': 'posible_afectacion' if p['id'] in sent or p['id'] in cnj else 'sin_indicios'}
         q = {k: p[k] for k in ('tipo', 'id', 'num', 'tit', 'p', 'zona', 'et', 'pag') if k in p}
         q['d'] = dim; q['tx'] = 'oficial'
         rf = []
@@ -379,6 +425,12 @@ def principal(norma, fecha):
                        ' (%s, %s)' % (pb['edicion'], fecha_larga(pb['fecha'])) if pb.get('fecha') else ' (%s)' % pb['edicion']),
                        'e': 'edicion_localizada' if pb.get('sha256') else 'sin_verificar', **({'u': pb['url']} if pb.get('url') else {})})
         if rf: q['rf'] = rf
+        # anotaciones jurisprudenciales (Corte Constitucional) y resoluciones de la Corte Nacional: separadas del texto
+        # normativo («p») y de las notas editoriales («nl»); no cambian la letra
+        jp = anotaciones_cc(p['id'], sent.get(p['id'], []))
+        if jp: q['jp'] = jp
+        cn = [anotacion_cnj(r, p['id']) for r in cnj.get(p['id'], [])]
+        if cn: q['cnj'] = cn
         av = list(g['av'])
         if reformada and p.get('pag') and any(e != 'ref-2011' for e, _, _ in g['reformas']):
             av.append('La vista Original muestra la %s, anterior a esta reforma'
@@ -563,6 +615,18 @@ def escribir_md(ruta, T, inf, fu, cot):
         L += ['', '## Comparación con la edición de consulta (privada)', '', '- Resumen: %s' % c['resumen'],
               '- Partes sin par en la consulta: %s' % (', '.join(c['sin_par_en_consulta']) or 'ninguna'),
               '- Diferencias sustantivas: %s' % (', '.join(c['sustantivas']) or 'ninguna')]
+    anot = [(q, a) for q in T['partes'] for a in q.get('jp', [])]
+    if anot:
+        L += ['', '## Anotaciones de la Corte Constitucional (separadas del texto normativo)', '',
+              '| Parte | Sentencia | Causa | Clase | Disposición | Alcance subjetivo | Efectos en el tiempo |', '|---|---|---|---|---|---|---|']
+        for q, a in anot:
+            L.append('| %s | %s (%s) | %s | %s | %s | %s | %s |' % (q['id'], a['s'], a['f'], a.get('c', ''), a['kn'], a['disp'], a.get('as', ''), a.get('et', '')))
+    anot = [(q, a) for q in T['partes'] for a in q.get('cnj', [])]
+    if anot:
+        L += ['', '## Resoluciones y precedentes de la Corte Nacional de Justicia (separados del texto legal)', '',
+              '| Parte | Resolución | Clase | Disposición | Aplicabilidad actual |', '|---|---|---|---|---|']
+        for q, a in anot:
+            L.append('| %s | %s (%s) | %s | %s | %s |' % (q['id'], a['r'], a['f'], a['kn'], a['disp'], a['ap']))
     L += ['', '## Pendiente de verificación', '']
     for x in inf['pendientes']:
         ps = x.get('partes') or ([x['parte']] if x.get('parte') else [])
