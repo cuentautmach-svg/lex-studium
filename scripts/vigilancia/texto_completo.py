@@ -89,7 +89,7 @@ VENTANA = 220               # caracteres antes del nombre de la norma en los que
 COLA = 700                  # caracteres de la página anterior que se usan como contexto
 VENTANA_CORTE = 420         # para la declaratoria de inconstitucionalidad (la frase impugnada suele ir entre comillas)
 INTENTOS = 6                # localización o descarga fallida: se reintenta a 1, 2, 4, 8 y 16 días
-DETECTOR = '2026-12-24.1'    # versión de las reglas (permite volver a analizar con --reanalizar)
+DETECTOR = '2026-12-24.2'    # versión de las reglas (permite volver a analizar con --reanalizar)
 MAX_FRAGMENTOS = 8          # páginas en imagen guardadas por edición con indicios
 
 
@@ -181,6 +181,13 @@ def clasificar(t, m):
         # resolutivo de otra sentencia transcrito entre comillas («QUE la sentencia 22-18-IN/21 … decidió: "(…) 2. Declarar
         # la inconstitucionalidad…»): antecedente, no la decisión publicada en esta edición
         if comilla_abierta(antes[:d.start()][-1500:]) and re.search(r'\b(?:DECIDIO|RESOLVIO|DISPUSO|SENTENCIA|DICTAMEN)\b[^“"«]{0,200}[“"«][^”"»]*$', antes[:d.start()][-1500:]):
+            return 'mencion', 'resolutivo de otra sentencia transcrito'
+        # el mismo antecedente sin comillas, introducido en pasado («La sentencia 012-17-SIN-CC … decidió: 1. Aceptar…
+        # 5. Declarar…», en una sentencia de incumplimiento): ningún «RESUELVE:» o «DECIDE:» propio entre ambos
+        d_abs = max(0, m.start() - VENTANA_CORTE) + d.start(); previo_largo = t[max(0, d_abs - 3000):d_abs]
+        pas = list(re.finditer(r'\b(?:DECIDIO|RESOLVIO|DISPUSO)\s*:', previo_largo))
+        pres = list(re.finditer(r'\b(?:RESUELVE|DECIDE|DISPONE)\s*:', previo_largo))
+        if pas and (not pres or pres[-1].start() < pas[-1].start()):
             return 'mencion', 'resolutivo de otra sentencia transcrito'
         # marcas de un auto o resumen de admisión; en una sentencia, las que preceden a su «RESUELVE:» son parte de la
         # motivación («al admitir a trámite la causa, adoptó como medida cautelar…», 94-24-IN/25) y no la convierten en demanda
