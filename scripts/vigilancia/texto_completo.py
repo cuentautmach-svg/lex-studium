@@ -25,6 +25,13 @@ haya reformas: las ediciones sin capa de texto se marcan «requiere_ocr» y se a
 sumario anuncia leyes, decretos-ley o sentencias; 3 en otro caso). Las no localizadas se reintentan a 1, 2, 4, 8 y
 16 días.
 
+Ediciones mixtas (autorizado el 24-XII-2026): las leídas por su capa de texto que tienen algunas páginas sin capa
+(menos de SIN_TEXTO caracteres) se añaden a la cola de OCR con «solo_paginas_sin_capa», una prioridad por debajo de las
+escaneadas enteras; ocr_ro.py reconoce solo esas páginas. Al terminar, se analizan las páginas reconocidas: si no
+contienen ninguna norma del catálogo y ninguna página siguiente tiene hallazgos, el resultado no cambia y no se descarga
+nada; si no, se descarga otra vez el PDF (con su sha256), se añade el OCR a esas páginas y se analiza la edición entera
+(estado «leido_mixto»). Las fusiones sin descarga no cuentan para --max; las ediciones nuevas se leen antes que ellas.
+
 Uso (LEX_INTERNO apunta al repositorio privado):
   python3 -I scripts/vigilancia/texto_completo.py [--desde AAAA-MM-DD] [--max N] [--minutos M] [--publico RUTA] [--reanalizar]
 """
@@ -84,6 +91,7 @@ _TODAS = r'(?:EN|DE) TOD[AO]S? (?:LAS? |LOS |EL )?(?:DISPOSICIONES|NORMAS|NORMAT
 GENERAL = re.compile(_TODAS + r'[^.;]{0,60}?(?:VIGENTES?|LEGALES|REGLAMENTARIAS|JURIDICO)[^.;]{0,120}?\b(?:SUSTITUY|REEMPLAC|ENTIEND)\w*'
                      r'|\b(?:SUSTITUY|REEMPLAC)\w*SE\b[^.;]{0,80}' + _TODAS + r'[^.;]{0,40}?(?:VIGENTES?|LEGALES|REGLAMENTARIAS|JURIDICO)')
 SIN_TEXTO = 300            # caracteres por página por debajo de los cuales se considera escaneada
+PAUSA_SUMARIO = 1.0        # segundos entre consultas a los sumarios oficiales al encolar ediciones para OCR
 MAX_BYTES = 400 << 20       # no se descargan PDF de más de 400 MB
 VENTANA = 220               # caracteres antes del nombre de la norma en los que se busca el verbo
 COLA = 700                  # caracteres de la página anterior que se usan como contexto
@@ -329,6 +337,56 @@ def paginas_ocr(interno, sha):
     return [p.get('texto') or '' for p in sorted(r.get('paginas') or [], key=lambda p: p.get('pagina', 0))]
 
 
+def ocr_mixto(interno, sha):
+    """Páginas reconocidas por OCR de una edición mixta ({página: texto}) si su OCR por páginas terminó, o None."""
+    if not sha: return None
+    f = interno / 'ocr' / 'resultados' / (sha + '.json')
+    if not f.exists(): return None
+    r = json.loads(f.read_text(encoding='utf-8'))
+    if (r.get('procesamiento') or {}).get('estado') != 'completo': return None
+    return {p['pagina']: p.get('texto') or '' for p in r.get('paginas') or [] if p.get('metodo') == 'ocr'}
+
+
+def mixta(r):
+    """Edición leída por su capa de texto que tiene algunas páginas sin capa (escaneadas): su OCR se pide por páginas."""
+    return r.get('estado') == 'leido' and (r.get('paginas_sin_texto') or 0) > 0
+
+
+def paginas_de(h):
+    return set(h['paginas_reforma'] + h['paginas_demanda'] + h['paginas_mencion'] + [p for v in h['descartes'].values() for p in v])
+
+
+def fusionar_mixta(reg, previo, ocrp, NOR, interno, forzar=False):
+    """Edición mixta cuyo OCR por páginas terminó. El análisis de cada página solo usa su texto y el final de la anterior:
+    si las páginas reconocidas no contienen ninguna norma del catálogo ni una sustitución general, y ninguna página que
+    sigue a una reconocida tiene hallazgos, el resultado no cambia y no hace falta volver a descargar el PDF. En otro caso
+    se descarga de nuevo (comprobando su sha256), se sustituye el texto de las páginas reconocidas y se analiza entera."""
+    reg.update({k: previo[k] for k in ('pdf_url', 'sha256_pdf', 'bytes', 'paginas', 'paginas_sin_texto') if k in previo})
+    solo = [''] * max(previo.get('paginas') or 0, max(ocrp or [0]))
+    for k, t in ocrp.items(): solo[k - 1] = t
+    vecinas = {k + 1 for k in ocrp}
+    saturada = any(len(h['paginas_mencion']) >= 30 or any(len(v) >= 10 for v in h['descartes'].values()) for h in previo.get('hallazgos', []))
+    afecta = forzar or (bool(ocrp) and (saturada or bool(analizar(solo, NOR)) or any(vecinas & paginas_de(h) for h in previo.get('hallazgos', []))))
+    reg['ocr_paginas'] = sorted(ocrp)
+    if not afecta:
+        reg.update(estado='leido_mixto', hallazgos=previo.get('hallazgos', []),
+                   fuente_texto='capa de texto; %d página(s) sin capa reconocidas por OCR (no verificado), sin apariciones de normas '
+                                'del catálogo' % len(ocrp))
+        return False                               # sin descarga
+    with tempfile.TemporaryDirectory() as td:
+        pdf = Path(td) / 'e.pdf'; sha, _ = descargar(previo['pdf_url'], pdf)
+        if sha != previo.get('sha256_pdf'):        # se vuelve a leer desde el principio en el próximo intento
+            reg.update(estado='error', detalle='el PDF oficial cambió desde la primera lectura (sha256 %s)' % sha[:12]); return True
+        pags = texto_pdf(pdf)
+        pags = pags[:-1] if pags and not pags[-1].strip() else pags
+        for k, t in ocrp.items():               # la poca capa de texto de la página se conserva delante del OCR
+            if 1 <= k <= len(pags): pags[k - 1] = (pags[k - 1].strip() + '\n' + t) if pags[k - 1].strip() else t
+        reg.update(estado='leido_mixto', hallazgos=analizar(pags, NOR),
+                   fuente_texto='capa de texto y, en las páginas %s, OCR (no verificado)' % ', '.join(map(str, sorted(ocrp)[:40])))
+        if con_indicios(reg): guardar_fragmentos(interno, reg, pdf)
+    return True
+
+
 LEGISLATIVO = re.compile(r'FUNCION LEGISLATIVA|ASAMBLEA NACIONAL|DECRETO.LEY|CORTE CONSTITUCIONAL|SENTENCIA|DICTAMEN|(?<!LA )\bLEY\b|\bCODIGO\b')
 
 
@@ -359,19 +417,27 @@ def encolar_ocr(interno, recs):
     if not ruta.exists(): return 0
     c = json.loads(ruta.read_text(encoding='utf-8')); ya = {x['sha256'] for x in c.get('documentos', [])}; n = 0
     for r in recs:
-        if r.get('estado') != 'requiere_ocr' or not r.get('sha256_pdf') or r['sha256_pdf'] in ya: continue
+        if not (r.get('estado') == 'requiere_ocr' or mixta(r)) or not r.get('sha256_pdf') or r['sha256_pdf'] in ya: continue
         if (interno / 'ocr' / 'resultados' / (r['sha256_pdf'] + '.json')).exists(): continue
+        if n: time.sleep(PAUSA_SUMARIO)            # una consulta al sumario oficial por edición, con pausa
         pr, motivo = prioridad_ocr(r['url'], r.get('tipo'))
-        c['documentos'].append(dict(sha256=r['sha256_pdf'], url=r['pdf_url'], uuid=None, origen='vigilancia',
-                                    edicion=dict(titulo=r.get('titulo'), numero=r.get('numero'), fecha=r.get('fecha'), paginas=str(r.get('paginas') or '')),
-                                    referencia_oficial='%s, %s' % (r.get('titulo') or 'Registro Oficial', r.get('fecha')),
-                                    en_catalogo=False, prioridad=pr, citas=[],
-                                    motivos=['Vigilancia por texto completo: edición nueva escaneada; el OCR permite buscar reformas que el sumario no menciona.',
-                                             'Prioridad %d: %s.' % (pr, motivo)]))
+        doc = dict(sha256=r['sha256_pdf'], url=r['pdf_url'], uuid=None, origen='vigilancia',
+                   edicion=dict(titulo=r.get('titulo'), numero=r.get('numero'), fecha=r.get('fecha'), paginas=str(r.get('paginas') or '')),
+                   referencia_oficial='%s, %s' % (r.get('titulo') or 'Registro Oficial', r.get('fecha')),
+                   en_catalogo=False, prioridad=pr, citas=[],
+                   motivos=['Vigilancia por texto completo: edición nueva escaneada; el OCR permite buscar reformas que el sumario no menciona.',
+                            'Prioridad %d: %s.' % (pr, motivo)])
+        if mixta(r):        # autorizado el 24-XII-2026: OCR de las páginas escaneadas de las ediciones mixtas
+            doc.update(prioridad=pr + 1, solo_paginas_sin_capa=True, umbral_capa=SIN_TEXTO, paginas_estimadas=r['paginas_sin_texto'],
+                       motivos=['Vigilancia por texto completo: edición mixta con %d de %d páginas sin capa de texto; solo se reconocen '
+                                'esas páginas (las demás ya se leyeron).' % (r['paginas_sin_texto'], r.get('paginas') or 0),
+                                'Prioridad %d: %s; una por debajo de las ediciones escaneadas enteras.' % (pr + 1, motivo)])
+        c['documentos'].append(doc)
         ya.add(r['sha256_pdf']); n += 1
     if n:
         c['documentos_total'] = len(c['documentos'])
-        c['paginas_total'] = sum(int(str((x.get('edicion') or {}).get('paginas') or 0).split()[0] or 0) for x in c['documentos'])
+        c['paginas_total'] = sum(int(x['paginas_estimadas']) if x.get('paginas_estimadas') is not None else
+                                 int(str((x.get('edicion') or {}).get('paginas') or 0).split()[0] or 0) for x in c['documentos'])
         ruta.write_text(json.dumps(c, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     return n
 
@@ -445,22 +511,33 @@ def main():
             if r and r['estado'] == 'requiere_ocr':
                 if paginas_ocr(interno, r.get('sha256_pdf')): pend[e['url']] = (e, r)    # su OCR ya terminó
                 continue
-            if r and r['estado'] in ('leido', 'leido_ocr'):
+            if r and mixta(r) and ocr_mixto(interno, r.get('sha256_pdf')) is not None:
+                pend[e['url']] = (e, r); continue          # edición mixta cuyo OCR por páginas ya terminó
+            if r and r['estado'] in ('leido', 'leido_ocr', 'leido_mixto'):
                 if a.reanalizar and r.get('detector') != DETECTOR: pend[e['url']] = (e, r)
                 continue
             if r and not toca_reintentar(r): continue
             pend[e['url']] = (e, r)
-    pend = sorted(pend.values(), key=lambda x: x[0]['fecha'])
-    print('Ediciones pendientes: %d (se leen hasta %d)' % (len(pend), a.max))
-    t0 = time.time(); nuevos = []
-    for e, previo in pend[:a.max]:
+    fusion = lambda r: bool(r) and (mixta(r) or r.get('estado') == 'leido_mixto')
+    # primero las ediciones nuevas o por reintentar; después las mixtas cuyo OCR por páginas terminó. Solo cuentan para
+    # «--max» las que descargan un PDF: la mayoría de las fusiones se resuelven sin descarga
+    pend = sorted(pend.values(), key=lambda x: (fusion(x[1]), x[0]['fecha']))
+    print('Ediciones pendientes: %d, de ellas %d mixtas con OCR por páginas terminado (se descargan hasta %d PDF)' % (
+        len(pend), sum(1 for _, r in pend if fusion(r)), a.max))
+    t0 = time.time(); nuevos = []; descargas = 0
+    for e, previo in pend:
+        if descargas >= a.max: break
         if time.time() - t0 > a.minutos * 60: print('Tiempo agotado: el resto queda para la próxima ejecución.'); break
         reg = dict(url=e['url'], tipo=e.get('tipo', ''), numero=e['numero'], fecha=e['fecha'], titulo=e.get('titulo', ''),
                    intentos=(previo or {}).get('intentos', 0) + 1, procesado=ahora(), detector=DETECTOR)
         try:
             sha_prev = (previo or {}).get('sha256_pdf')
             ocr = paginas_ocr(interno, sha_prev) if (previo or {}).get('estado') in ('requiere_ocr', 'leido_ocr') else None
-            if ocr:                                # edición escaneada cuyo OCR ya terminó: se analiza el texto reconocido
+            ocrp = ocr_mixto(interno, sha_prev) if previo and (mixta(previo) or previo.get('estado') == 'leido_mixto') else None
+            cuesta = True
+            if ocrp is not None:                   # edición mixta: capa de texto y OCR de sus páginas escaneadas
+                cuesta = fusionar_mixta(reg, previo, ocrp, NOR, interno, forzar=previo.get('estado') == 'leido_mixto')
+            elif ocr:                                # edición escaneada cuyo OCR ya terminó: se analiza el texto reconocido
                 reg.update({k: previo[k] for k in ('pdf_url', 'sha256_pdf', 'bytes', 'paginas', 'paginas_sin_texto') if k in previo})
                 reg.update(estado='leido_ocr', fuente_texto='ocr (no verificado)', hallazgos=analizar(ocr, NOR))
                 if con_indicios(reg):              # imágenes de las páginas: se vuelve a descargar el PDF y se comprueba su huella
@@ -489,7 +566,8 @@ def main():
                         if ocr: reg.update(estado='leido_ocr', fuente_texto='ocr (no verificado)', hallazgos=analizar(ocr, NOR))
                         if con_indicios(reg): guardar_fragmentos(interno, reg, pdf)
         except Exception as x:  # noqa: BLE001 — un fallo de una edición no detiene las demás; se reintenta
-            reg.update(estado='error', detalle=str(x)[:300])
+            reg.update(estado='error', detalle=str(x)[:300]); cuesta = True
+        descargas += 1 if cuesta else 0
         if reg['estado'] in ('error', 'no_localizado'):
             reg['proximo_intento'] = ((datetime.now(timezone.utc) + timedelta(hours=espera(reg['intentos']))).isoformat(timespec='minutes')
                                       if reg['intentos'] < INTENTOS else None)
@@ -500,7 +578,8 @@ def main():
         dem = [h['norma'] for h in reg.get('hallazgos', []) if h['clase'] == 'demanda_inconstitucionalidad']
         print('%s %s n.º %s: %s%s%s' % (reg['fecha'], reg['tipo'] or 'RO', reg['numero'], reg['estado'],
                                          (' · indicios: ' + ', '.join(ind)) if ind else '', (' · demandas: ' + ', '.join(dem)) if dem else ''))
-    n = encolar_ocr(interno, nuevos)
+    for r in nuevos: hechos[r['url']] = r
+    n = encolar_ocr(interno, [r for r in hechos.values() if (r.get('fecha') or '') >= a.desde])   # último estado de cada edición
     if n: print('Ediciones escaneadas añadidas a la cola de OCR: %d' % n)
     informe(SAL, a.desde)
     indicios = sum(1 for r in nuevos for h in r.get('hallazgos', []) if h['clase'] == 'indicio_reforma')
@@ -543,7 +622,7 @@ def informe(SAL, desde):
               '| Fecha | Edición | Norma del catálogo | Páginas | Extracto |', '|---|---|---|---|---|']
         L += ['| %s | %s | %s | %s | %s |' % (r['fecha'], ed(r), h['titulo'] or h['norma'], ', '.join(map(str, h['paginas_demanda'][:12])),
               h['extracto'][:160].replace('|', '/')) for r, h in dem]
-    otros = [r for r in rs if r['estado'] not in ('leido', 'leido_ocr')]
+    otros = [r for r in rs if r['estado'] not in ('leido', 'leido_ocr', 'leido_mixto')]
     if otros:
         L += ['', '## Ediciones no leídas por completo', '', '| Fecha | Edición | Estado | Detalle | Intentos | Próximo intento |', '|---|---|---|---|---|---|']
         for r in otros:
@@ -552,6 +631,13 @@ def informe(SAL, desde):
             elif r.get('intentos', 0) >= INTENTOS: prox = 'agotados: revisión manual'
             else: prox = r.get('proximo_intento') or 'en la próxima ejecución'
             L.append('| %s | %s | %s | %s | %s | %s |' % (r['fecha'], ed(r), r['estado'], det, r.get('intentos', ''), prox))
+    mix = [r for r in rs if mixta(r)]
+    if mix:
+        L += ['', '## Ediciones mixtas: páginas escaneadas pendientes de OCR', '',
+              'Leídas por su capa de texto; sus páginas sin capa están en la cola de OCR (solo esas páginas) y se analizarán al '
+              'terminar. Hasta entonces, esas páginas no se han revisado.', '',
+              '| Fecha | Edición | Páginas sin capa |', '|---|---|---|']
+        L += ['| %s | %s | %s de %s |' % (r['fecha'], ed(r), r.get('paginas_sin_texto'), r.get('paginas')) for r in mix]
     desc = {}
     for r in rs:
         for h in r.get('hallazgos', []):

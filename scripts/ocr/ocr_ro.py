@@ -30,7 +30,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI.parent / 'compilacion'))
+# comun.py: el de este mismo árbol (scripts/compilacion) o, si se ejecuta la copia del repositorio privado
+# (.github/scripts/ocr_ro.py), el del clon de las herramientas públicas indicado en LEX_HERRAMIENTAS
+for _d in [AQUI.parent / 'compilacion'] + ([Path(os.environ['LEX_HERRAMIENTAS']) / 'scripts' / 'compilacion']
+                                          if os.environ.get('LEX_HERRAMIENTAS') else []):
+    if (_d / 'comun.py').exists(): sys.path.insert(0, str(_d)); break
 from comun import interno, leer_json, escribir_json  # noqa: E402
 
 AVISO_OCR = 'TEXTO OBTENIDO POR OCR · NO VERIFICADO · NO ACREDITA VIGENCIA · NO DIFUNDIR'
@@ -48,6 +52,9 @@ MAX_ADVERTENCIAS = 80            # por página; el resto se cuenta
 MAX_INTENTOS = 3                 # descargas o procesamientos fallidos antes de dejar un documento para revisión humana
 CAPA_MIN = 200                   # caracteres de la capa de texto por debajo de los cuales la página se reconoce por OCR
 IMAGEN_MIN = 0.30                # fracción de la página cubierta por imágenes a partir de la cual se reconoce por OCR
+# Ediciones mixtas (casi todo con capa de texto y algunas páginas escaneadas), añadidas por la vigilancia con
+# «solo_paginas_sin_capa»: se reconocen solo las páginas cuya capa de texto (pdftotext sin -layout, como la vigilancia)
+# tiene menos de «umbral_capa» caracteres; el resto ya lo leyó la vigilancia y no se guarda aquí.
 NOMBRES_MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre',
                'noviembre', 'diciembre']
 MESES = set(NOMBRES_MES) | {'setiembre'}
@@ -195,6 +202,13 @@ def cobertura_imagenes(pdf, area):
         try: cob[int(c[0])] += (int(c[3]) / max(1, int(c[12]))) * (int(c[4]) / max(1, int(c[13])))
         except ValueError: continue
     return Counter({k: min(1.0, v / area) for k, v in cob.items()})
+
+
+def capa_simple(pdf):
+    """Capa de texto por página sin -layout: el mismo criterio que la vigilancia por texto completo."""
+    try: t = ejecutar(['pdftotext', '-enc', 'UTF-8', str(pdf), '-'], timeout=900).stdout.decode('utf-8', 'replace')
+    except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired): return []
+    return t.split('\f')
 
 
 def capa_de_texto(pdf):
@@ -441,6 +455,7 @@ def cola(a):
 
 
 def npag(x):
+    if x.get('paginas_estimadas') is not None: return int(x['paginas_estimadas'])     # edición mixta: solo sus páginas sin capa
     try: return int(str(x['edicion'].get('paginas') or 0).split()[0])
     except ValueError: return 0
 
@@ -581,12 +596,23 @@ def documento(x, d, hilos, max_pag, limite, lex, ver, tessdata):
                                                     'imagen_minima': IMAGEN_MIN, 'modelo_alternativo': tessdata},
                                      'herramientas': ver, 'ejecuciones': []},
                    'paginas': []}
-        faltan = [i for i in range(1, paginas + 1) if i not in hechas][:max_pag]
+        objetivo = None
+        if x.get('solo_paginas_sin_capa'):     # edición mixta: solo las páginas sin capa de texto
+            objetivo = res['procesamiento'].get('paginas_objetivo')
+            if objetivo is None:
+                simple = capa_simple(pdf); umbral = int(x.get('umbral_capa') or CAPA_MIN)
+                objetivo = [i for i in range(1, paginas + 1) if len((simple[i - 1] if i - 1 < len(simple) else '').strip()) < umbral]
+                res['procesamiento']['paginas_objetivo'] = objetivo
+                res['fuente']['modo'] = 'paginas_sin_capa'
+                res['fuente']['nota_modo'] = ('Edición mixta: solo se reconocen las %d páginas cuya capa de texto tiene menos de %d '
+                                              'caracteres; las demás se leen de la capa de texto del PDF oficial y no se guardan aquí.'
+                                              % (len(objetivo), umbral))
+        faltan = [i for i in (objetivo if objetivo is not None else range(1, paginas + 1)) if i not in hechas][:max_pag]
         nuevas = []; tr = to = 0.0
         def una(i):
             texto_capa = capa[i - 1] if i - 1 < len(capa) else ''
             ncapa = len(texto_capa.strip())
-            if not x.get('forzar_ocr') and ncapa >= CAPA_MIN and cob.get(i, 0) < IMAGEN_MIN:
+            if objetivo is None and not x.get('forzar_ocr') and ncapa >= CAPA_MIN and cob.get(i, 0) < IMAGEN_MIN:
                 return {'pagina': i, 'metodo': 'capa_de_texto', 'caracteres_capa': ncapa,
                         'cobertura_imagen': round(cob.get(i, 0), 2), 'texto': texto_capa.rstrip(),
                         'advertencias': [], 'metricas': {}}, 0, 0
@@ -641,7 +667,8 @@ def cerrar(res, paginas):
         'paginas_casi_vacias': [p['pagina'] for p in pg if any(x.startswith('pagina_casi') for x in p.get('avisos_pagina', []))],
         'advertencias': sum(tipos.values()) + sum(p.get('advertencias_omitidas', 0) for p in pg),
         'advertencias_por_tipo': dict(sorted(tipos.items()))}
-    completo = len(pg) >= paginas
+    objetivo = res['procesamiento'].get('paginas_objetivo')
+    completo = set(objetivo) <= {p['pagina'] for p in pg} if objetivo is not None else len(pg) >= paginas
     res['procesamiento']['estado'] = 'completo' if completo else 'parcial'
     if completo: res['procesamiento']['fin'] = AHORA()
 
