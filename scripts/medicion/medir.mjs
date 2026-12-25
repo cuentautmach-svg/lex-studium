@@ -95,7 +95,7 @@ const OBSERVADORES = () => {
   new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.interactionId) m.eventos.push([e.name, e.interactionId, e.duration]); }).observe({ type: 'event', durationThreshold: 16, buffered: true });
 };
 const PAGINAS = [
-  { nombre: 'sala', ruta: 'index.html', interaccion: async p => { await p.locator('[data-open="n1"]:visible').first().click(); await esperar(1200); await p.keyboard.press('Escape'); await esperar(800); await p.click('a[href="#catalogo"]'); await esperar(900); await p.fill('#cq', 'penal'); await esperar(700); } },
+  { nombre: 'sala', ruta: 'index.html', interaccion: async p => { await p.locator('[data-open="n1"]:visible').first().click(); await esperar(1200); await p.keyboard.press('Escape'); await esperar(800); await p.locator('a[href="#catalogo"]:visible').first().click(); await esperar(900); await p.fill('#cq', 'penal'); await esperar(700); } },
   { nombre: 'tratados', ruta: 'index.html#tratados', interaccion: async p => { await p.click('#orgs [data-org="OIT"]'); await esperar(900); await p.click('#orgs [data-org="all"]'); await esperar(900); } },
   { nombre: 'lector-texto', ruta: 'lector.html?n=n1', interaccion: async p => { await p.click('[data-vista="original"]'); await esperar(2500); await p.click('[data-vista="texto"]'); await esperar(1200); } },
   { nombre: 'lector-original', ruta: 'lector.html?n=n1&vista=original', interaccion: async p => { await p.click('#pNext'); await esperar(1200); await p.click('#zMas'); await esperar(1200); } }];

@@ -15,6 +15,7 @@
     "test:compilaciones": "node scripts/compilacion/verificar.mjs",
     "build:catalog": "node scripts/extract-catalog.mjs",
     "test:cabecera": "node scripts/cabecera.mjs --comprobar",
+    "test:csp": "node scripts/comprobar-csp.mjs",
     "test:usuario": "node scripts/pruebas-usuario.mjs"
   },
   "devDependencies": {

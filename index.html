@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lex Studium · Biblioteca jurídica del Ecuador</title>
 <meta name="description" content="Biblioteca jurídica digital para estudiantes de Derecho del Ecuador: la Constitución, códigos, leyes y tratados, cada uno con su ficha, sus fechas y su fuente.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2dJpDa8eZKrKB8DLatHqX9DEwLyJQ03Wc+FbCMt6Yus='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2dJpDa8eZKrKB8DLatHqX9DEwLyJQ03Wc+FbCMt6Yus='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; frame-src 'self' https://biblioteca.defensoria.gob.ec https://defensacomercial.produccion.gob.ec https://www.ambiente.gob.ec https://www.asambleanacional.gob.ec https://www.cne.gob.ec https://www.educacionsuperior.gob.ec https://www.funcionjudicial.gob.ec https://www.gob.ec https://www.produccion.gob.ec https://www.sri.gob.ec https://www.telecomunicaciones.gob.ec; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <link rel="modulepreload" href="js/biblioteca.js"><link rel="modulepreload" href="js/nucleo/util.js"><link rel="modulepreload" href="js/nucleo/datos.js"><link rel="modulepreload" href="js/nucleo/etiquetas.js">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://cuentautmach-svg.github.io/lex-studium/">
@@ -47,10 +47,13 @@ if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComp
 })();</script>
 <meta name="claude:search" content="Biblioteca jurídica digital del Ecuador con una estantería iluminada de libros en 3D, portadas editoriales ilustradas por materia, catálogo con vistas de estantería, portadas y lista, sala internacional de tratados con un globo y fichas documentales con cronología. Se parece a una app de lectura o a la sala de una biblioteca universitaria.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fuentes/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Fuentes alojadas en el propio sitio (licencia OFL; procedencia en assets/fuentes/LEEME.md): sin peticiones a terceros */
+@font-face{font-family:Archivo;src:url(assets/fuentes/archivo.woff2) format("woff2");font-style:normal;font-weight:400 800;font-stretch:62% 100%;font-display:swap}
+@font-face{font-family:Newsreader;src:url(assets/fuentes/newsreader.woff2) format("woff2");font-style:normal;font-weight:400 700;font-display:swap}
+@font-face{font-family:Newsreader;src:url(assets/fuentes/newsreader-italic.woff2) format("woff2");font-style:italic;font-weight:400;font-display:swap}
 /* Respaldos con métricas ajustadas mientras llegan Newsreader y Archivo: el texto ocupa casi lo mismo con una u otra fuente y no
    salta de línea al cambiar (size-adjust medido con el texto del sitio; Times New Roman y Arial, o Noto Serif y Roboto en Android) */
 @font-face{font-family:"Newsreader respaldo";unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Tinos");font-weight:400;size-adjust:99.6%;ascent-override:73.8%;descent-override:26.6%;line-gap-override:0%}
