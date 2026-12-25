@@ -16,7 +16,8 @@
     "build:catalog": "node scripts/extract-catalog.mjs",
     "test:cabecera": "node scripts/cabecera.mjs --comprobar",
     "test:csp": "node scripts/comprobar-csp.mjs",
-    "test:usuario": "node scripts/pruebas-usuario.mjs"
+    "test:usuario": "node scripts/pruebas-usuario.mjs",
+    "test:estres": "node scripts/pruebas-estres.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

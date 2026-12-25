@@ -113,7 +113,7 @@ function estado(v){
 /* copia en memoria de lo guardado: se lee una vez por clave y se renueva si otra pestaña lo cambia */
 const MEM=new Map();
 const mio=k=>{if(!MEM.has(k))MEM.set(k,obj(store.get(k,{})));return MEM.get(k)};
-const guardar=(k,o)=>{MEM.set(k,o);store.set(k,o)};
+const guardar=(k,o)=>{MEM.set(k,o);return store.set(k,o)};
 addEventListener('storage',e=>{if(!e.key)MEM.clear();else if(e.key.startsWith('lexv2.'))MEM.delete(e.key.slice(6))});
 const SUB=()=>{const a=mio('subrayados')[CLAVE];return Array.isArray(a)?a.filter(h=>h&&BY[h.a]&&Number.isInteger(h.i)&&Number.isInteger(h.s)&&Number.isInteger(h.e)):[]};
 const setSUB=a=>{const o=mio('subrayados');if(a.length)o[CLAVE]=a;else delete o[CLAVE];guardar('subrayados',o)};

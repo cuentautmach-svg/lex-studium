@@ -70,7 +70,7 @@ const CRE=[
  {k:'re',l:'Enmiendas de la Asamblea Nacional',d:'2015-12-21',t:'Registro Oficial, Suplemento N.º 653',s:'ref'},
  {k:'re',l:'Referéndum y consulta popular',d:'2018-02-04',t:'Enmiendas aprobadas en las urnas; su publicación está pendiente de verificación',s:'pend'},
  {k:'cc',l:'Control constitucional',d:'2018-08-01',t:'Sentencia N.º 018-18-SIN-CC: inconstitucionalidad por la forma de las enmiendas de 2015',s:'ref'}];
-const KC={ap:'var(--ink)',rf:'#3d5bd8',pu:'var(--acc)',vi:'var(--ok)',re:'var(--ref)',cc:'#8a63e0'};
+const KC={ap:'var(--ink)',rf:'var(--rfc)',pu:'var(--acc)',vi:'var(--ok)',re:'var(--ref)',cc:'var(--cc)'};
 
 /* ---------- cómo citar y reportar errores ---------- */
 const SITE='https://cuentautmach-svg.github.io/lex-studium/',REPO='cuentautmach-svg/lex-studium';
@@ -386,7 +386,10 @@ $('#onlyfav').addEventListener('click',()=>{S.fav=!S.fav;catalogo()});
    perdían: una segunda pestaña tocada enseguida o un cambio de opinión a mitad del círculo del tema. Ahora el toque termina la
    transición en el acto y se entrega al control que hay debajo; si entretanto llega un toque más nuevo, gana el más nuevo. */
 let vtActiva=null,repTok=0;
-function transicion(fn){const vt=document.startViewTransition(fn);vtActiva=vt;vt.finished.finally(()=>{if(vtActiva===vt)vtActiva=null});return vt}
+/* «ready» se rechaza cuando una transición más nueva salta la anterior (cambios de vista seguidos): es lo previsto y no un
+   error, así que se atiende aquí; los fallos reales del cambio siguen apareciendo por «updateCallbackDone». */
+const sinAviso=vt=>{vt.ready.catch(()=>{});return vt};
+function transicion(fn){const vt=sinAviso(document.startViewTransition(fn));vtActiva=vt;vt.finished.finally(()=>{if(vtActiva===vt)vtActiva=null});return vt}
 document.addEventListener('click',e=>{
  if(!vtActiva||e.target!==document.documentElement){if(e.isTrusted)repTok++;return}
  e.preventDefault();e.stopPropagation();const x=e.clientX,y=e.clientY,t=++repTok,vt=vtActiva;vt.skipTransition();
@@ -506,13 +509,13 @@ function renderFicha(id){const d=byId[id],p=pal(d),sp=split(d);
  $('#favb').onclick=e=>{const b=e.currentTarget,on=!favs.has(id);on?favs.add(id):favs.delete(id);store.set('favs',[...favs]);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Guardado':'Guardar';b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');toast(on?'Guardado en favoritos':'Quitado de favoritos');renderReads();if(hechas.has('catalogo'))renderCatalog()};
  $('#addcol').onchange=e=>{const c=ucols.find(x=>x.id===e.target.value);if(!c)return;if(!c.ids.includes(id))c.ids.push(id);store.set('ucols',ucols);toast(`Añadido a «${c.n}»`);renderReads();e.target.value=''};
  const vp=$('#viewpdf');if(vp)vp.onclick=()=>{$('#viewer').innerHTML=`<div class="viewer"><iframe src="${esc(d.pdf)}" title="PDF: ${esc(d.t)}" loading="lazy"></iframe><p>Si el visor queda en blanco, el portal no permite mostrar su archivo aquí: usa «Abrir PDF». Zoom, búsqueda y páginas son los del visor de tu navegador.</p></div>`;vp.remove()};
- let nt;$('#notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{store.set('note.'+id,e.target.value);$('#saved').textContent='Guardado en este navegador'},400)};
+ let nt;$('#notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{$('#saved').textContent=store.set('note.'+id,e.target.value)?'Guardado en este navegador':'No se pudo guardar: el navegador no tiene espacio o lo bloquea'},400)};
  $$('#ficha .toc a,#ficha .fa a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$('#ficha '+a.getAttribute('href'));t&&t.scrollIntoView({behavior:reduce?'auto':'smooth'})})}
 function openFicha(id,src,push=true){if(!byId[id])return;if($('#ficha').hidden||preId===id)fichaReturn=openFicha.ret||document.activeElement;openFicha.ret=null;$('#sugg').hidden=true;recent=[id,...recent.filter(x=>x!==id)].slice(0,12);store.set('recent',recent);
  if(push)history.pushState({f:id},'','#ficha-'+id);
  const go=()=>{const f=$('#ficha');if(preId!==id)renderFicha(id);preId=null;f.style.removeProperty('opacity');f.style.removeProperty('will-change');f.inert=false;f.hidden=false;f.scrollTop=0;document.body.style.overflow='hidden';syncInertSoon(420);const h=$('#ficha h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
  const sv=src&&src.querySelector('svg');
- if(document.startViewTransition&&!reduce&&sv){sv.style.viewTransitionName='book';const vt=document.startViewTransition(()=>{sv.style.viewTransitionName='';go();const f=$('#fcover svg');if(f)f.style.viewTransitionName='book'});vt.finished.finally(()=>{const f=$('#fcover svg');if(f)f.style.viewTransitionName=''})}
+ if(document.startViewTransition&&!reduce&&sv){sv.style.viewTransitionName='book';const vt=sinAviso(document.startViewTransition(()=>{sv.style.viewTransitionName='';go();const f=$('#fcover svg');if(f)f.style.viewTransitionName='book'}));vt.finished.finally(()=>{const f=$('#fcover svg');if(f)f.style.viewTransitionName=''})}
  else{go();$('#ficha').classList.remove('enter');void $('#ficha').offsetWidth;$('#ficha').classList.add('enter')}}
 /* Ficha preparada de antemano (desde el escenario): se construye invisible e inerte mientras el libro se abre, y go() solo la muestra */
 let preId=null;
@@ -671,7 +674,14 @@ $('#dimp').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
  try{const o=JSON.parse(await f.text());if(!o||o.app!=='Lex Studium'||!o.datos||typeof o.datos!=='object'||Array.isArray(o.datos))throw 0;
   /* Solo se aceptan claves conocidas y valores con la forma esperada; todo lo demás se descarta sin ejecutarse ni guardarse. */
   const ok=[];let skip=0;for(const [k,raw] of Object.entries(o.datos)){let v;try{v=typeof raw==='string'?JSON.parse(raw):undefined}catch(_){v=undefined}const c=v===undefined?undefined:cleanEntry(k,v);if(c===undefined){skip++;continue}ok.push(['lexv2.'+k,JSON.stringify(c)])}
-  if(!ok.length)throw 0;ok.forEach(([k,v])=>localStorage.setItem(k,v));
+  if(!ok.length)throw 0;
+  /* reemplaza solo con permiso: lo que ya hay en este navegador y la copia cambiaría */
+  const cambia=ok.filter(([k,v])=>{const a=localStorage.getItem(k);return a!==null&&a!==v}).length;
+  if(cambia&&!confirm(`La copia reemplazará ${cambia} ${cambia===1?'dato que ya tienes':'datos que ya tienes'} en este navegador (por ejemplo, notas o favoritos). Si quieres conservarlos, cancela y exporta antes una copia. ¿Importar de todos modos?`)){toast('Importación cancelada: no se cambió nada');return}
+  /* todo o nada: si el navegador se queda sin espacio a mitad, se restaura lo que había */
+  const antes=ok.map(([k])=>[k,localStorage.getItem(k)]);
+  try{ok.forEach(([k,v])=>localStorage.setItem(k,v))}
+  catch(_){antes.forEach(([k,v])=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}});toast('No se pudo importar: el navegador no tiene espacio suficiente o bloquea el almacenamiento. No se cambió nada.',7000);return}
   toast(`Copia importada: ${ok.length} ${ok.length===1?'dato':'datos'}${skip?`, ${skip} descartados por no ser válidos`:''}`);setTimeout(()=>location.reload(),1400)}
  catch(_){toast('Ese archivo no es una copia válida de Lex Studium')}});
 const sure=(b,fn)=>{if(b.dataset.sure){fn();delete b.dataset.sure;b.textContent=b.dataset.t}else{b.dataset.t=b.textContent;b.dataset.sure=1;b.textContent='¿Seguro?';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=b.dataset.t}},4000)}};
@@ -723,11 +733,12 @@ async function drenar(){if(drenando)return;drenando=true;while(cola.size){const 
 const secIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)cola.add(e.target.id)});drenar()},{rootMargin:'900px 0px'});
 const catalogo=()=>hechas.has('catalogo')?renderCatalog():asegurar('catalogo');
 function diferir(){['colecciones','materias'].forEach(k=>{if(!hechas.has(k))secIO.observe($('#'+k))})}
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf'&&hechas.has('catalogo')&&porFila()!==ultPer)renderCatalog()},150)});
+/* sin datos no se redibuja: taparía el aviso de que el catálogo no cargó (el celular emite un resize al arrancar) */
+let rt;addEventListener('resize',()=>{if(!listo)return;clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf'&&hechas.has('catalogo')&&porFila()!==ultPer)renderCatalog()},150)});
 /* la vista de la dirección se fija antes de que lleguen los datos: un enlace a otra vista no enseña antes la Sala */
 aplicar(vista=vistaDe(hashDe(location.hash))||'sala');
 Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos()]).then(async([cat,ver,tx])=>{TEXTOS=tx;build(cat,ver);migrate();renderHall();renderDesk();renderAvatar();listo=true;root.classList.add('datos');construir(vista);
  const h=hashDe(location.hash),an=anclaDe(h),y=posVista[vista];
  /* tras el primer fotograma, con las secciones ya medidas: la sección pedida o el punto donde se dejó la vista */
  if(an||y)requestAnimationFrame(()=>requestAnimationFrame(()=>{const t=an&&document.getElementById(an);if(t){asegurar(an);t.scrollIntoView({block:'start',behavior:'instant'})}else scrollTo({top:y,behavior:'instant'})}));
- await pausa();diferir();if(h.startsWith('ficha-')||ROOMS[h])route()}).catch(err=>{root.classList.add('datos');$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Abre la página desde un servidor local.</p>`});
+ await pausa();diferir();if(h.startsWith('ficha-')||ROOMS[h])route()}).catch(err=>{root.classList.add('datos');$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Comprueba la conexión y <a href="" style="color:inherit;text-decoration:underline">vuelve a intentarlo</a>. Lo guardado en Mi espacio sigue en este navegador.</p>`});

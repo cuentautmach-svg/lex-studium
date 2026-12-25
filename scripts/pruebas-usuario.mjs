@@ -196,6 +196,8 @@ for (const [n, o] of [['celular', MOVIL], ['escritorio', ESCRITORIO]]) {
   check('si el catálogo no carga, Mi espacio no queda oculto', await q.evaluate(() => document.documentElement.classList.contains('datos') && getComputedStyle(document.querySelector('#r-espacio .fm')).visibility === 'visible'));
   await q.goto(base + '#inicio', { waitUntil: 'load' }); await esperar(q, 1000);
   check('y la Sala lo explica', /No se pudo cargar el catálogo/.test(await q.textContent('#bayL')));
+  await q.evaluate(() => dispatchEvent(new Event('resize'))); await esperar(q, 400);
+  check('y un cambio de tamaño no tapa el aviso con estantes vacíos', /No se pudo cargar el catálogo/.test(await q.textContent('#bayL')));
   await q.context().close();
 
   const r = await pagina({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true }, () => localStorage.setItem('lexv2.profile', JSON.stringify({ name: 'María de los Ángeles Villavicencio Arteaga de la Torre', inst: 'Universidad Técnica de Machala, Facultad de Ciencias Sociales', sem: '10.º semestre', interest: 'Derecho Constitucional y Derechos Humanos' })));
