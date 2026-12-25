@@ -4,7 +4,7 @@ Guía completa para instalar, usar, administrar, actualizar y recuperar Lex Stud
 servicio de pago**. Vale para Windows y Linux. Última revisión: 16 de diciembre de 2026.
 
 > Principio que no cambia: **ninguna modificación jurídica se aplica ni se publica sin la aprobación expresa de la persona
-> responsable de la revisión jurídica.** El sistema detecta, compara y prepara; usted decide.
+> responsable de Lex Studium (revisión editorial).** El sistema detecta, compara y prepara; usted decide.
 
 ## Índice
 
@@ -243,7 +243,7 @@ y mes; los archivos los sirve el repositorio documental de la Corte Constitucion
 Solo las localizaciones *exacta* y *por_contenido* se registran como fuentes de reforma. Las ediciones descargadas
 para comprobar y no usadas se borran, pero su dirección y su sha256 quedan en `oficiales/catalogo.json → descartados`.
 Un PDF de más de 80 MB (límite de GitHub) se guarda como texto extraído, con el sha256 del PDF. Localizar una edición
-no prueba la reforma: el cotejo literal es el paso 4 y la decisión es siempre de la revisión jurídica.
+no prueba la reforma: el cotejo literal es el paso 4 y la decisión es siempre de la persona responsable (revisión editorial).
 
 Si la edición tiene un formato que el extractor no reconoce, hace falta añadir un «perfil» en `extraer.py`. Es la única
 tarea que requiere programar (consulte `docs/compilaciones/sistema.md`).

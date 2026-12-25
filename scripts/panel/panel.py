@@ -40,7 +40,7 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' 
 CLASES = ['constitucion', 'codigo', 'ley', 'reglamento', 'tratado', 'otra']
 FORMATOS = ['facsimil-pdf', 'texto-pdf', 'html']
 ESTADOS_PROPUESTA = ['pendiente', 'en_estudio', 'aceptada', 'descartada', 'informativa']
-NOTA_DECISIONES = ('Decisiones de la revisión jurídica, registradas desde el panel local (python scripts/lex.py panel). Por norma: '
+NOTA_DECISIONES = ('Decisiones de la persona responsable (revisión editorial), registradas desde el panel local (python scripts/lex.py panel). Por norma: '
                    '«partes».<id> = {texto: oficial|consulta|revisado, p (si revisado), dimensiones, nota, fuente, revisado_por, fecha}; '
                    '«vigencia_corte» (AAAA-MM-DD) y «aprobacion» = {version, huella, revisado_por, aprobado_el}. '
                    'El sistema nunca rellena estas decisiones por su cuenta.')
@@ -421,7 +421,8 @@ def api_aprobar(b):
         raise Aviso('Quedan %d partes en conflicto (%s…). Decida cada una y vuelva a compilar antes de aprobar.' % (len(conflictos), ', '.join(conflictos[:5])))
     por = revisor_obligatorio()
     D = decisiones(); D['nota'] = NOTA_DECISIONES; nn = D['normas'].setdefault(n, {})
-    nn['aprobacion'] = {'version': c['version'], 'huella': c['huella'], 'revisado_por': por, 'aprobado_el': hoy()}
+    nn['aprobacion'] = {'version': c['version'], 'huella': c['huella'], 'revisado_por': por, 'aprobado_el': hoy(),
+                         'tipo': 'aprobacion_editorial', 'nivel': 'A'}  # no es una revisión jurídica profesional (nivel B)
     escribir(INT / 'datos' / 'decisiones.json', D)
     registrar('aprobacion', norma=n, version=c['version'], huella=c['huella'])
     return {'ok': True, 'mensaje': 'Versión %s de %s aprobada por %s. Ya puede publicarse.' % (c['version'], n, por)}
@@ -523,7 +524,7 @@ def guardar_interno(mensaje):
 
 def api_sincronizar(b):
     out = [git(INT, 'pull', '-q', '--rebase', '--autostash')]
-    if b.get('guardar'): out.append(guardar_interno('Panel: revisión jurídica y propuestas (%s)' % hoy()))
+    if b.get('guardar'): out.append(guardar_interno('Panel: revisión editorial y propuestas (%s)' % hoy()))
     out.append(git(PUB, 'pull', '-q', '--ff-only'))
     ok = all(o['ok'] for o in out)
     return {'ok': ok, 'salida': '\n'.join(o['salida'] for o in out if o['salida']) or 'Sincronizado con GitHub.'}

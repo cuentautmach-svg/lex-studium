@@ -2,7 +2,7 @@
 
 Las usan extraer.py (informe del candidato) y verificar.mjs (comprobación antes de publicar; misma lista en JSON:
 scripts/compilacion/huellas.json). Si una huella aparece en el texto normativo, la compilación no se publica
-hasta que la persona responsable de la revisión jurídica confirme que es texto oficial.
+hasta que la persona responsable de la revisión editorial confirme que es texto oficial.
 """
 import json, re
 from pathlib import Path

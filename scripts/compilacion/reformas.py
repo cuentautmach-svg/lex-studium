@@ -13,7 +13,7 @@ Escribe trabajo/reformas/<norma>.json, por cada parte reformada o agregada:
                  citados («…») aparecen en el texto de consulta: ayuda para la revisión; nunca se aplican solos
 También señala las partes que coinciden con el original aunque una reforma oficial las nombra.
 Una coincidencia literal no es una comprobación: compilar.py la marca «reformado_coincide» / «coinciden_fuentes» y la
-revisión jurídica decide. No se usa el texto original para resolver nada.
+revisión editorial decide. No se usa el texto original para resolver nada.
 """
 import re, subprocess, sys, unicodedata
 from collections import Counter
@@ -202,7 +202,7 @@ def principal(norma):
             pila.append((p['nivel'], p.get('pistas', [])))
         else: heredadas[p['id']] = [x for _, ps in pila for x in ps]
 
-    # instrucciones oficiales de reforma que nombran cada artículo (ayuda para la revisión jurídica; no se aplican)
+    # instrucciones oficiales de reforma que nombran cada artículo (ayuda para la revisión editorial; no se aplican)
     ids = [p['id'] for p in cand['partes'] if p['tipo'] == 'art']
     por_parte = {}
     for fid, lista in instr.items():

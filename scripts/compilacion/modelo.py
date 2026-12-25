@@ -1,7 +1,7 @@
 """Modelo de verificación de Lex Studium: dimensiones separadas por artículo y formato de las referencias oficiales.
 
 Ninguna dimensión pasa a «comprobada» de forma automática: lo automático solo llega a «coincide con las fuentes
-oficiales»; la comprobación la declara la revisión jurídica (decisiones.json, normalmente desde el panel).
+oficiales»; la comprobación la declara la persona responsable de Lex Studium (revisión editorial, nivel A) (decisiones.json, normalmente desde el panel).
 """
 import hashlib, json, re
 
@@ -10,33 +10,33 @@ AVISO_BORRADOR = 'BORRADOR DE COMPILACIÓN · VIGENCIA NO VERIFICADA · NO DIFUN
 TEXTO = {
     'original_comprobado': 'Texto original comprobado: coincide literalmente con la publicación oficial original.',
     'reformado_coincide': 'Texto reformado que coincide literalmente con las fuentes oficiales disponibles (original y reformas); '
-                          'falta la confirmación de la revisión jurídica.',
-    'reformado_comprobado': 'Texto reformado comprobado por la revisión jurídica con las publicaciones oficiales de sus reformas.',
+                          'falta la confirmación de la persona responsable de Lex Studium.',
+    'reformado_comprobado': 'Texto reformado comprobado por la persona responsable de Lex Studium con las publicaciones oficiales de sus reformas.',
     'pendiente': 'Texto pendiente de verificación: proviene de una fuente no oficial o aún no se ha cotejado.',
     'en_conflicto': 'Texto en conflicto: el original oficial y la fuente de consulta difieren sin una reforma conocida. '
-                    'No se elige ninguno hasta la revisión jurídica.',
+                    'No se elige ninguno hasta la decisión de la persona responsable de Lex Studium.',
 }
 REFORMAS = {
     'sin_reformas_registradas': 'Ninguna reforma registrada en las fuentes consultadas (no excluye reformas no detectadas).',
     'por_cotejar': 'Tiene reformas registradas que aún no se han cotejado con su publicación oficial.',
-    'coinciden_fuentes': 'Su texto coincide con la publicación oficial de las reformas registradas; falta la confirmación de la revisión jurídica.',
-    'comprobadas': 'Reformas comprobadas por la revisión jurídica.',
+    'coinciden_fuentes': 'Su texto coincide con la publicación oficial de las reformas registradas; falta la confirmación de la persona responsable de Lex Studium.',
+    'comprobadas': 'Reformas comprobadas por la persona responsable de Lex Studium.',
 }
 VIGENCIA = {
     'no_comprobada': 'Vigencia no comprobada.',
-    'comprobada': 'Vigencia comprobada por la revisión jurídica a la fecha de corte indicada.',
+    'comprobada': 'Vigencia comprobada por la persona responsable de Lex Studium a la fecha de corte indicada.',
 }
 DEROGACION = {
     'sin_indicios': 'Sin indicios de derogación en las fuentes consultadas.',
     'posible': 'Posible derogación según las reformas registradas: falta comprobarla con el texto oficial derogatorio.',
-    'comprobada': 'Derogación comprobada por la revisión jurídica.',
-    'descartada': 'Indicio de derogación descartado por la revisión jurídica.',
+    'comprobada': 'Derogación comprobada por la persona responsable de Lex Studium.',
+    'descartada': 'Indicio de derogación descartado por la persona responsable de Lex Studium.',
 }
 JURISPRUDENCIA = {
     'sin_indicios': 'Sin referencias a sentencias o resoluciones en las fuentes consultadas.',
     'posible_afectacion': 'Posible afectación por sentencias constitucionales o resoluciones citadas: falta comprobarla.',
-    'afectacion_comprobada': 'Afectación comprobada por la revisión jurídica.',
-    'descartada': 'Posible afectación descartada por la revisión jurídica.',
+    'afectacion_comprobada': 'Afectación comprobada por la persona responsable de Lex Studium.',
+    'descartada': 'Posible afectación descartada por la persona responsable de Lex Studium.',
 }
 DIMENSIONES = {'texto': TEXTO, 'reformas': REFORMAS, 'vigencia': VIGENCIA, 'derogacion': DEROGACION, 'jurisprudencia': JURISPRUDENCIA}
 # lo que solo puede fijar una persona desde decisiones.json

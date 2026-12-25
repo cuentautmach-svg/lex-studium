@@ -12,7 +12,7 @@ busca el tramo más parecido y clasifica cada diferencia. No decide nada jurídi
   clase(dif)              tipo de cada diferencia: mayusculas · tildes · i_l (confusión I/l/i del reconocimiento) ·
                           guion · puntuacion · letras (1-2 letras dentro de una palabra) · palabra_corta · texto
 
-Una similitud alta no es una comprobación: las diferencias quedan en el informe para la revisión jurídica.
+Una similitud alta no es una comprobación: las diferencias quedan en el informe para la revisión editorial.
 """
 import difflib, re, subprocess, unicodedata
 from collections import Counter

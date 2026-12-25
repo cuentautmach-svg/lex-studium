@@ -12,8 +12,8 @@ coincidir. Estado de cada artículo o disposición:
   reformado_pendiente difiere del original y la edición de consulta anota una reforma: falta el texto oficial de la reforma
   nuevo_pendiente     no está en el original y la edición anota que se agregó: falta el texto oficial de la reforma
   derogado_pendiente  la edición lo da por derogado: falta comprobarlo en el Registro Oficial
-  discrepancia        difiere del original sin reforma anotada: revisión jurídica obligatoria
-  sin_correspondencia no aparece en el original y no hay reforma anotada: revisión jurídica obligatoria
+  discrepancia        difiere del original sin reforma anotada: revisión editorial obligatoria
+  sin_correspondencia no aparece en el original y no hay reforma anotada: revisión editorial obligatoria
   sin_fuente_oficial  no hay texto oficial disponible para esta norma
 Marcas adicionales: «reforma_sin_cambio» (anota reforma pero el texto es igual al original), «sentencia» (la edición
 cita una sentencia o resolución que lo afecta), «fuera_de_orden» (un párrafo se halló lejos de su lugar).
@@ -52,7 +52,7 @@ def flujo_facsimil(ruta):
 def estructura_texto_pdf(ruta, paginas):
     """Partes (preámbulo, artículos, cierre) de un tratado leídas de la capa de texto de un PDF oficial, con la página de
     cada una. Pensado para las copias certificadas de la ONU, cuya capa de texto es OCR: no se corrige nada; las diferencias
-    con la edición de consulta quedan para la revisión jurídica, que las compara con la imagen de la página."""
+    con la edición de consulta quedan para la revisión editorial, que las compara con la imagen de la página."""
     a, b = [int(x) for x in paginas.split('-')]
     lineas = []
     for pg in range(a, b + 1):

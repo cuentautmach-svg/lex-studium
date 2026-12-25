@@ -153,7 +153,7 @@ function tarjetaPropuesta(p) {
 VISTAS.normas = async () => {
   if (!S.norma) {
     const r = await get('/api/resumen');
-    return [h('h1', {}, 'Normas y revisión jurídica'), h('p', { class: 'ayuda' }, 'Elija una norma para revisar sus partes, decidir los conflictos, compilar y aprobar.'), tablaNormas(r.normas)];
+    return [h('h1', {}, 'Normas y revisión editorial'), h('p', { class: 'ayuda' }, 'Elija una norma para revisar sus partes, decidir los conflictos, compilar y aprobar.'), tablaNormas(r.normas)];
   }
   const r = await get('/api/norma' + q({ n: S.norma, filtro: S.filtro }));
   const c = r.compilacion, res = c.resumen || {};
@@ -188,7 +188,7 @@ VISTAS.normas = async () => {
     h('h2', {}, 'Procesar y compilar'), procesar(r),
     h('h2', {}, 'Fecha de corte de la vigencia'), formVigencia(r),
     h('h2', {}, 'Registrar una reforma oficial'), formFuente(r),
-    h('h2', {}, 'Aprobación jurídica'), formAprobar(r)];
+    h('h2', {}, 'Aprobación editorial (nivel A)'), formAprobar(r)];
 };
 
 async function verParte(cont) {
@@ -251,7 +251,7 @@ function formDecision(r, dec) {
   const fuente = h('input', { type: 'text', id: 'd-fuente', value: dec.fuente || '', placeholder: 'p. ej., Suplemento del Registro Oficial n.º 517, 13-03-2024, art. 5' });
   const nota = h('textarea', { id: 'd-nota', rows: 3 }); nota.value = dec.nota || '';
   return h('div', { class: 'tarjeta formulario' },
-    h('h3', {}, 'Decisión de la revisión jurídica'),
+    h('h3', {}, 'Decisión de la persona responsable'),
     h('p', { class: 'ayuda' }, 'Nada se resuelve automáticamente. Su decisión se guarda con su nombre y la fecha, y se aplica al volver a compilar.'),
     h('label', { for: 'd-texto' }, 'Texto que debe usarse'), texto, zonaRev,
     h('h3', {}, 'Dimensiones comprobadas'),
@@ -309,7 +309,7 @@ function formFuente(r) {
 function formAprobar(r) {
   const conf = h('input', { type: 'text', 'aria-label': 'Frase de confirmación', autocomplete: 'off' });
   return h('div', { class: 'tarjeta formulario' },
-    h('p', {}, 'Aprobar significa que usted revisó jurídicamente esta versión completa del borrador y autoriza su publicación como compilación no oficial de Lex Studium. Las partes que sigan pendientes se publicarán señaladas como pendientes.'),
+    h('p', {}, 'Aprobar significa que usted, como persona responsable de Lex Studium, aprueba editorialmente esta versión completa del borrador (nivel A: compilación documental verificada por Lex Studium) y autoriza su publicación como compilación no oficial. No equivale a una revisión jurídica profesional (nivel B) ni a una certificación oficial (nivel C). Las partes que sigan pendientes se publicarán señaladas como pendientes.'),
     h('p', { class: 'ayuda' }, 'Para aprobar, escriba exactamente: ', h('b', {}, r.frase_aprobar)),
     conf,
     h('div', { class: 'acciones' },
@@ -428,7 +428,7 @@ VISTAS.configuracion = async () => {
   const nombre = h('input', { type: 'text', id: 'c-revisor', value: c.revisor || '', autocomplete: 'name' });
   return [h('h1', {}, 'Configuración'),
     h('div', { class: 'tarjeta formulario' },
-      h('label', { for: 'c-revisor' }, 'Nombre de la persona responsable de la revisión jurídica'), nombre,
+      h('label', { for: 'c-revisor' }, 'Nombre de la persona responsable de la revisión editorial'), nombre,
       h('p', { class: 'ayuda' }, 'Se registra como «revisado por» en cada decisión y aprobación. Se guarda solo en el repositorio privado.'),
       h('div', { class: 'acciones' }, h('button', { type: 'button', class: 'pri', onclick: e => accion(e.currentTarget, () => post('/api/configuracion', { revisor: nombre.value }), () => pintar()) }, 'Guardar'))),
     h('h2', {}, 'Carpetas'),

@@ -48,7 +48,7 @@ def borradores():
 
 
 def datos(nombre):
-    """registro.json (normas y fuentes oficiales) y decisiones.json (revisión jurídica) en lex-studium-interno/datos."""
+    """registro.json (normas y fuentes oficiales) y decisiones.json (revisión editorial) en lex-studium-interno/datos."""
     return _sub('datos') / nombre
 
 

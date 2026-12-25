@@ -195,7 +195,10 @@ def principal(norma):
                                              'instruccion': o.get('instruccion', '')[:300], 'resultado': 'no_aplicada',
                                              'detalle': 'no se aplica: otra parte de la misma subinstrucción falló (%s)' % fallo}); continue
             fila = {'etiqueta': etq, 'accion': o.get('accion'), 'articulo': o.get('articulo'), 'lugar': o.get('lugar'),
-                    'instruccion': o.get('instruccion', '')[:300], **({'decision_humana': True} if manual else {})}
+                    'instruccion': o.get('instruccion', '')[:300],
+                    # operación registrada en <norma>-decisiones.json (no deducida por el analizador). No significa revisión humana:
+                    # quién la decidió y cómo se comprobó constan en su campo «origen» (25-XII-2026; antes «decision_humana»).
+                    **({'decision_documental': True, 'origen': o.get('origen') or 'sin_clasificar'} if manual else {})}
             if o.get('accion') in ('otra_norma', 'no_reforma'): fila['resultado'] = o['accion']; reg['instrucciones'].append(fila); continue
             antes = {p['id']: list(p['p']) for p in partes if p['tipo'] == 'art'}
             enc = lambda p: {k: p.get(k) for k in ('nivel', 'rotulo', 'nombre')}
@@ -381,7 +384,7 @@ def principal(norma):
     for o in [o for o in dec['operaciones'] if o.get('accion') == 'nota_editorial']:
         cand = [q for q in partes if q.get('tipo') == 'art' and (q['id'] == o.get('parte') or (not o.get('parte') and q['num'] == o.get('articulo')))]
         fila = {'etiqueta': o.get('clave', ''), 'accion': 'nota_editorial', 'articulo': o.get('articulo') or o.get('parte'), 'lugar': [],
-                'instruccion': o['nota'][:300], 'decision_humana': True}
+                'instruccion': o['nota'][:300], 'decision_documental': True, 'origen': o.get('origen') or 'sin_clasificar'}
         if len(cand) != 1:
             fila.update(resultado='no_aplicada', detalle='parte hallada %d veces' % len(cand))
         elif o.get('texto_presente') and not any(o['texto_presente'] in x for x in cand[0]['p']):

@@ -1,12 +1,12 @@
 /* Comprobación antes de publicar las compilaciones de Lex Studium (npm run test:compilaciones).
 
    Para cada biblioteca/compilaciones/<id>/ comprueba:
-     · solo versiones APROBADAS por la revisión jurídica (revisor y fecha); los borradores van a lex-studium-interno;
+     · solo versiones APROBADAS por la revisión editorial de la persona responsable (revisor y fecha); los borradores van a lex-studium-interno;
      · archivos completos (texto, fuentes, historial, informe, PDF de la versión vigente) e historial coherente
        (versiones crecientes, cada versión anterior conservada en v/<n>.json);
      · texto: identificadores únicos y válidos; en cada parte, las cinco dimensiones (texto, reformas, vigencia,
        derogación, jurisprudencia) con valores conocidos; ningún conflicto sin resolver; lo «comprobado» solo con
-       revisión jurídica registrada (revisor y fecha); aviso «no oficial» y nada de la advertencia de borrador;
+       revisión editorial registrada (revisor y fecha); aviso «no oficial» y nada de la advertencia de borrador;
      · literalidad: las partes que declaran texto «oficial» coinciden con el texto oficial del repositorio cuando lo hay
        (biblioteca/textos/<id>.json) y el facsímil original enlazado conserva el sha256 registrado;
      · ninguna huella de aportaciones editoriales (scripts/compilacion/huellas.json) en el texto ni en sus versiones;
@@ -77,9 +77,9 @@ for (const n of normas) {
   if (f.tipo !== 'compilacion') mal(n, 'fuente.tipo debe ser «compilacion»');
   if (!/no oficial/i.test(f.aviso_titulo || '') || !/No sustituye al Registro Oficial/.test(f.aviso || '')) mal(n, 'falta el aviso de compilación no oficial');
   if (BORRADOR.test(JSON.stringify(f) + JSON.stringify(T.compilacion || {}))) mal(n, 'lleva la advertencia de borrador: no puede publicarse');
-  /* en el repositorio público solo puede estar una versión aprobada por la revisión jurídica; los borradores van a lex-studium-interno */
+  /* en el repositorio público solo puede estar una versión aprobada por la revisión editorial; los borradores van a lex-studium-interno */
   if (T.compilacion?.estado_revision !== 'aprobada' || !T.compilacion?.revisado_por || !T.compilacion?.aprobado_el || !ult?.revisado_por || !ult?.aprobado_el)
-    mal(n, 'borrador sin aprobación jurídica registrada (revisor y fecha): no puede estar en el repositorio público');
+    mal(n, 'borrador sin aprobación editorial registrada (revisor y fecha): no puede estar en el repositorio público');
   if ((I.pendientes || []).length !== T.compilacion?.pendientes) mal(n, 'el número de pendientes del texto no coincide con el informe');
   // partes
   const ids = new Set();
@@ -95,7 +95,7 @@ for (const n of normas) {
     const d = p.d || {};
     for (const [k, vals] of Object.entries(DIM)) {
       if (!vals.includes(d[k])) mal(n, `${p.id}: dimensión ${k} desconocida «${d[k]}»`);
-      else if (SOLO_REVISION.has(`${k}:${d[k]}`) && !(p.rev?.por && /^\d{4}-\d{2}-\d{2}$/.test(p.rev?.fecha || ''))) mal(n, `${p.id}: ${k}=${d[k]} sin revisión jurídica registrada`);
+      else if (SOLO_REVISION.has(`${k}:${d[k]}`) && !(p.rev?.por && /^\d{4}-\d{2}-\d{2}$/.test(p.rev?.fecha || ''))) mal(n, `${p.id}: ${k}=${d[k]} sin revisión edrídica registrada`);
     }
     if (d.texto === 'en_conflicto' || p.alt) mal(n, `${p.id}: conflicto de texto sin resolver`);
     if (d.vigencia === 'comprobada' && !/^\d{4}-\d{2}-\d{2}$/.test(T.compilacion?.vigencia_corte || '')) mal(n, `${p.id}: vigencia comprobada sin fecha de corte`);

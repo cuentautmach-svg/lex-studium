@@ -5,7 +5,7 @@ Uso:  python3 scripts/compilacion/publicar.py <norma>                 publica la
       python3 scripts/compilacion/publicar.py <norma> --retirar        la quita del sitio (se guarda en lex-studium-interno)
 Requisitos para publicar (si falta uno, no se escribe nada):
   · lex-studium-interno/datos/decisiones.json → normas.<norma>.aprobacion = {version, huella, revisado_por, aprobado_el},
-    escrita por la persona responsable de la revisión jurídica (el panel lo hace con un formulario). Este script no aprueba.
+    escrita por la persona responsable de la revisión editorial (el panel lo hace con un formulario). Este script no aprueba.
   · la aprobación corresponde a la versión VIGENTE del borrador (misma versión y misma huella);
   · ninguna parte con texto «en_conflicto»; lo «comprobado» solo con revisión registrada; ninguna huella editorial.
 Escribe biblioteca/compilaciones/<norma>/ (texto, fuentes, informe, historial, v/ y el PDF público con pdf.mjs --publico)
@@ -60,7 +60,7 @@ def con_respaldo(dest, operacion):
 
 def publicar(norma):
     apro = (leer_json(datos('decisiones.json'), {'normas': {}})['normas'].get(norma) or {}).get('aprobacion')
-    if not apro: sys.exit('%s no tiene aprobación jurídica registrada en datos/decisiones.json: no se publica.' % norma)
+    if not apro: sys.exit('%s no tiene aprobación editorial registrada en datos/decisiones.json: no se publica.' % norma)
     if not apro.get('revisado_por') or not FECHA.fullmatch(apro.get('aprobado_el') or '') or not apro.get('huella'):
         sys.exit('La aprobación de %s necesita «revisado_por», «aprobado_el» (AAAA-MM-DD), «version» y «huella».' % norma)
     B = borradores() / norma
@@ -85,7 +85,7 @@ def publicar(norma):
 
     dest = RAIZ / 'biblioteca/compilaciones' / norma
     hp = leer_json(dest / 'historial.json', {'norma': norma, 'versiones': [], 'eventos': []})
-    hp['nota'] = ('Versiones de esta compilación no oficial aprobadas por la revisión jurídica de Lex Studium. «vigente» es la que está en uso '
+    hp['nota'] = ('Versiones de esta compilación no oficial aprobadas editorialmente por la persona responsable de Lex Studium (nivel A; no es una revisión jurídica profesional). «vigente» es la que está en uso '
                   '(texto.json); las demás se conservan en v/<versión>.json.')
     if any(v['version'] == vig['version'] for v in hp['versiones']):
         sys.exit('La versión %d de %s ya se publicó; para volver a ella usa --restaurar %d.' % (vig['version'], norma, vig['version']))
@@ -99,7 +99,7 @@ def publicar(norma):
         for p in T2['partes']: p.pop('ri', None)          # las instrucciones de reforma son una ayuda interna de la revisión
         c.update({'estado_revision': 'aprobada', 'revisado_por': apro['revisado_por'], 'aprobado_el': apro['aprobado_el'], 'publicado_el': hoy})
         T2['fuente']['aviso_titulo'] = 'Compilación no oficial de Lex Studium.'
-        T2['fuente']['aviso'] = ('Texto reconstruido por Lex Studium y aprobado por su revisión jurídica el %s. No sustituye al Registro Oficial ni a '
+        T2['fuente']['aviso'] = ('Texto reconstruido por Lex Studium y aprobado editorialmente por su persona responsable el %s (compilación documental verificada por Lex Studium; no es una revisión jurídica profesional ni una publicación oficial). No sustituye al Registro Oficial ni a '
                                  'las publicaciones oficiales. Cada artículo indica por separado la autenticidad de su texto, sus reformas, su '
                                  'vigencia, posibles derogaciones y posibles afectaciones por jurisprudencia.' % fecha_larga(apro['aprobado_el']))
         I = leer_json(B / 'informe.json'); I.pop('aviso', None)

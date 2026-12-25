@@ -85,7 +85,7 @@ function parte(p) {
   let h = `<section class="art"><p class="an"><b>${esc(corto(p))}${cuerpo(p) || p.zona === 'rt' ? '.' : ''}</b>${p.tit ? ` <i>${esc(p.tit)}</i>` : ''}${insignias(d)}</p>`;
   h += (p.p || []).map((t, i) => `<p${esLi(t) ? ' class="li"' : ''}>${esc(t)}${(p.dp || []).includes(i) ? ' <span class="nl">[Derogado según las reformas registradas; por comprobar.]</span>' : ''}</p>`).join('');
   if (p.alt) {   /* conflicto sin resolver (solo en borradores): las dos versiones, ninguna elegida */
-    h += `<div class="alt"><p class="altt">Texto en conflicto: se muestran las dos versiones; la revisión jurídica decide.</p>` +
+    h += `<div class="alt"><p class="altt">Texto en conflicto: se muestran las dos versiones; la persona responsable decide.</p>` +
       (p.alt.diferencias?.length ? `<p class="altn">Diferencias (oficial → consulta): ${p.alt.diferencias.map(x => `«${esc(x.oficial)}» → «${esc(x.consulta)}»`).join(' · ')}</p>` : '') +
       Object.entries(p.alt).filter(([k]) => k !== 'diferencias').map(([k, v]) => `<div class="altv"><p class="altn">${k === 'oficial' ? `Original oficial${v.pagina_oficial ? ` (página ${v.pagina_oficial} del documento oficial)` : ''}` : 'Fuente de consulta'}</p>${v.tit ? `<p><i>${esc(v.tit)}</i></p>` : ''}${(v.p || []).map(t => `<p>${esc(t)}</p>`).join('')}</div>`).join('') + '</div>';
   }
@@ -96,14 +96,14 @@ function parte(p) {
   (p.av || []).forEach(a => notas.push(a.charAt(0).toUpperCase() + a.slice(1) + '.'));
   if (p.nl) notas.push(p.nl);
   if (p.rf?.length) notas.push('Referencias registradas: ' + p.rf.map(r => `${r.a ? r.a + ', ' : ''}${r.t} (${EV[r.e] || 'sin verificar'})`).join('; ') + '.');
-  if (p.rev) notas.push(`Revisión jurídica: ${p.rev.por}, ${fecha(p.rev.fecha)}.`);
+  if (p.rev) notas.push(`Revisión de la persona responsable: ${p.rev.por}, ${fecha(p.rev.fecha)}.`);
   if (notas.length) h += `<p class="nota"><span>Lex Studium</span> ${esc(notas.join(' '))}</p>`;
   return h + '</section>';
 }
 
 const filas = Object.entries(C.resumen).map(([k, vs]) => Object.entries(vs).map(([v, n]) =>
   `<tr><td><b>${esc(k)}</b> · ${esc(dimTxt(k, v))}</td><td>${n}</td></tr>`).join('')).join('');
-const revision = APROBADA ? `Aprobada por ${esc(C.revisado_por)} el ${fecha(C.aprobado_el)}` : 'Borrador: sin aprobación jurídica';
+const revision = APROBADA ? `Aprobada por ${esc(C.revisado_por)} el ${fecha(C.aprobado_el)}` : 'Borrador: sin aprobación editorial';
 const portada = `<section class="portada">
  <div class="marca"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="6" height="21" rx="1.2" fill="#c99a3a"/><rect x="10" y="3" width="5" height="24" rx="1.2" fill="#1B2A6B"/><rect x="16.5" y="7" width="5" height="20" rx="1.2" fill="#8E2150" transform="rotate(-9 19 27)"/><rect x="2" y="27" width="28" height="2.6" fill="#14161c"/></svg><span>Lex Studium</span></div>
  <p class="sello">${BORRADOR ? esc(AVISO) : 'Compilación no oficial de Lex Studium'}</p>
@@ -112,7 +112,7 @@ const portada = `<section class="portada">
   <dt>Publicación original</dt><dd>${esc(T.fuente.publicacion)}</dd>
   <dt>Corte</dt><dd>${esc(T.fuente.corte)}</dd>
   <dt>Versión</dt><dd>${version} · ${fecha(C.fecha)}</dd>
-  <dt>Revisión jurídica</dt><dd>${revision}</dd>
+  <dt>Aprobación editorial</dt><dd>${revision}</dd>
   ${C.vigencia_corte ? `<dt>Vigencia comprobada a</dt><dd>${fecha(C.vigencia_corte)} (solo en los artículos que lo indican)</dd>` : ''}
  </dl>
  <div class="aviso"><b>${BORRADOR ? 'Borrador interno: no difundir.' : 'Compilación no oficial.'}</b> ${C.metodo === 'edicion_oficial_mas_reformas'

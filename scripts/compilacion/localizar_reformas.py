@@ -266,7 +266,7 @@ def registrar(norma):
         if datos_f['naturaleza'] == 'edicion_constitucional':
             datos_f['nota_naturaleza'] = ('Edición Constitucional: publica sentencias y dictámenes de la Corte Constitucional, no leyes '
                                           'reformatorias; su efecto sobre el texto (p. ej. inconstitucionalidad) es una cuestión de la '
-                                          'dimensión «jurisprudencia» y lo decide la revisión jurídica.')
+                                          'dimensión «jurisprudencia» y lo decide la revisión editorial.')
         if r['localizacion'] == 'por_contenido':
             datos_f['nota_localizacion'] = ('La fuente de consulta cita «%s %s»; el listado oficial tiene varias ediciones con ese número y fecha '
                                             'y la que nombra la norma es el %s.' % (r.get('tipo') or 'RO', r['numero'], x['titulo']))

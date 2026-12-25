@@ -267,7 +267,7 @@ def markdown(h):
         if a.get('instrucciones_oficiales'): mods += '<br>instrucción oficial: ' + ', '.join('%s %s' % (i['reforma'], i['articulo']) for i in a['instrucciones_oficiales'])
         L.append('| %s %s | %s | %s | %s | %s | %s |' % (pid, ('(%s)' % a['tit'].replace('|', '/')) if a.get('tit') else '', d.get('texto', '—'),
                                                        d.get('reformas', '—'), d.get('derogacion', '—'), d.get('jurisprudencia', '—'), mods))
-    L += ['', '## Pendientes para la revisión jurídica', ''] + ['- ' + x for x in h['pendientes']] + ['']
+    L += ['', '## Pendientes para la revisión editorial', ''] + ['- ' + x for x in h['pendientes']] + ['']
     return '\n'.join(L)
 
 

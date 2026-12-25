@@ -22,8 +22,8 @@ Pasos, todos automáticos y todos informados:
      con el OCR de las páginas escaneadas.
   4. Compara el resultado, parte por parte, con la edición de consulta y clasifica cada diferencia (solo informe privado).
   5. Asigna las cinco dimensiones (texto, reformas, vigencia, derogación, jurisprudencia) sin dar nada por comprobado:
-     la vigencia queda siempre «no_comprobada» y la confirmación es de la revisión jurídica (decisiones.json).
-Nada se publica: publicar.py exige la aprobación jurídica de esta versión y de su huella.
+     la vigencia queda siempre «no_comprobada» y la confirmación es de la persona responsable (decisiones.json).
+Nada se publica: publicar.py exige la aprobación editorial de esta versión y de su huella.
 """
 import argparse, datetime, json, re, shutil, sys
 from collections import Counter
@@ -36,7 +36,7 @@ from modelo import AVISO_BORRADOR, DIMENSIONES, EVIDENCIA, fecha_larga, huella
 
 FECHA = re.compile(r'\d{4}-\d{2}-\d{2}')
 INTERNO = privado().parent
-EVIDENCIA_OCR = 'cotejada con el OCR del facsímil oficial escaneado; falta la confirmación de la revisión jurídica'
+EVIDENCIA_OCR = 'cotejada con el OCR del facsímil oficial escaneado; falta la confirmación de la persona responsable de Lex Studium'
 UMBRAL_OCR = 0.97
 ACCION = {'suprimir_parrafos': 'inciso suprimido', 'derogar_articulo': 'derogado', 'sustituir_articulo': 'sustituido', 'sustituir_parrafos': 'reformado', 'agregar_parrafos': 'agregado', 'cambiar_epigrafe': 'epígrafe sustituido',
           'agregar_parte': 'incorporado', 'agregar_encabezado': 'encabezado incorporado', 'cambiar_encabezado': 'encabezado sustituido', 'verificar_incorporada': 'reformado', 'verificar_suprimido': 'inciso suprimido'}
@@ -495,7 +495,7 @@ def principal(norma, fecha):
     # ---- pendientes ----
     pend = []
     for dimn, valor, txt in [('texto', 'pendiente', 'Texto por confirmar: lecturas distintas entre la edición base y el Registro Oficial, notas retiradas, reformas con advertencias o reformas conocidas que no se aplicaron'),
-                             ('texto', 'reformado_coincide', 'Coinciden con el texto oficial de sus reformas: confirmar en la revisión jurídica'),
+                             ('texto', 'reformado_coincide', 'Coinciden con el texto oficial de sus reformas: confirmar en la revisión editorial'),
                              ('reformas', 'por_cotejar', 'Reformas con advertencias o sin cotejo completo'),
                              ('jurisprudencia', 'posible_afectacion', 'Sentencias o dictámenes constitucionales relacionados: comprobar su efecto en el texto'),
                              ('vigencia', 'no_comprobada', 'Vigencia no comprobada')]:
@@ -526,7 +526,7 @@ def principal(norma, fecha):
     fuente = {'tipo': 'compilacion', 'editor': 'Lex Studium (compilación no oficial)', 'documento': orig['url'],
               'publicacion': '%s, %s' % (pubi['registro'], fecha_larga(pubi['fecha'])), 'corte': corte,
               'aviso_titulo': AVISO_BORRADOR,
-              'aviso': 'Borrador interno de Lex Studium para la revisión jurídica. Texto de la publicación original y de las reformas '
+              'aviso': 'Borrador interno de Lex Studium para la revisión editorial. Texto de la publicación original y de las reformas '
                        'publicadas en el Registro Oficial; no sustituye al Registro Oficial. La vista Original muestra la %s. '
                        'Cada artículo indica por separado la autenticidad de su texto, sus reformas, su vigencia y las sentencias relacionadas.'
                        % ('edición oficial de la Asamblea Nacional de 2011 (sin las reformas posteriores)' if norma == 'n1'
@@ -557,7 +557,7 @@ def principal(norma, fecha):
     dest = borradores() / norma
     hist = leer_json(dest / 'historial.json', {'norma': norma, 'versiones': []})
     hist['nota'] = ('Cada versión del borrador se conserva: la última en texto.json; las anteriores en v/<versión>.json. '
-                    'La aprobación jurídica se registra en datos/decisiones.json (revisado_por, aprobado_el, versión y huella).')
+                    'La aprobación editorial de la persona responsable (nivel A) se registra en datos/decisiones.json (revisado_por, aprobado_el, versión y huella); no equivale a una revisión jurídica profesional.')
     previa = hist['versiones'][-1] if hist['versiones'] else None
     cot = {'norma': norma, 'fecha': fecha, 'resumen_cotejo_base': dict(resumen_cotejo), 'comprobaciones_2011': comprob, 'operaciones': verif_ops,
            'base_por_parte': {k: v['parrafos'] for k, v in reg.items() if any(f['estado'] != 'literal' for f in v['parrafos'])},
@@ -637,7 +637,7 @@ def comparar_consulta(partes, cand):
 
 def escribir_md(ruta, T, inf, fu, cot):
     L = ['# %s · borrador de compilación de Lex Studium' % T['titulo'], '', '**%s**' % AVISO_BORRADOR, '',
-         '> Generado por `scripts/compilacion/aplicar.py`. Versión %d, %s. Huella `%s`. Estado de la revisión jurídica: **borrador**.'
+         '> Generado por `scripts/compilacion/aplicar.py`. Versión %d, %s. Huella `%s`. Estado de la revisión editorial: **borrador**.'
          % (inf['version'], inf['fecha'], inf['huella'][:16]), '',
          '- Publicación: %s' % T['fuente']['publicacion'], '- Corte: %s' % T['fuente']['corte'], '',
          '## Cotejo de la edición base con el Registro Oficial', '']

@@ -8,7 +8,7 @@ El código está en `scripts/compilacion/`. El manual completo de instalación y
 
 | Lugar | Contenido |
 |---|---|
-| Repositorio público `lex-studium` | El sitio y estas herramientas. Solo recibe versiones **aprobadas** por la revisión jurídica. |
+| Repositorio público `lex-studium` | El sitio y estas herramientas. Solo recibe versiones **aprobadas** por la revisión editorial de la persona responsable. |
 | Repositorio privado `lex-studium-interno` (`LEX_INTERNO`, por defecto la carpeta hermana `../lex-studium-interno`) | Borradores, cotejos, documentos oficiales descargados (con sha256), `datos/registro.json`, `datos/decisiones.json`, registro de publicaciones y vigilancia. |
 | Carpeta de consulta `LEX_CONSULTA` (por defecto `~/lex-studium-consulta`) | Los PDF de las ediciones comerciales. **Nunca** van en un repositorio; los scripts se niegan a leerlos si están dentro de uno. |
 
@@ -17,7 +17,7 @@ El código está en `scripts/compilacion/`. El manual completo de instalación y
 - Las ediciones comerciales (Lexis, Ediciones Legales, etc.) son solo **fuentes de consulta y contraste**. Nunca se
   guardan sus notas, concordancias, anotaciones o paginación, ni el nombre del editor: solo texto normativo y la huella sha256.
 - **Lo automático nunca llega a «comprobado».** Si un artículo difiere del original oficial sin una reforma conocida, queda
-  **en conflicto**, sin texto elegido, con las dos versiones a la vista, hasta que decida la revisión jurídica.
+  **en conflicto**, sin texto elegido, con las dos versiones a la vista, hasta que decida la persona responsable.
 - Encontrar una edición del Registro Oficial, o que su sumario mencione la norma, no equivale a cotejar el contenido de la reforma.
 - Que un artículo coincida con el original no acredita que esté vigente: la vigencia es una dimensión aparte.
 - Los borradores llevan en cada página: **BORRADOR DE COMPILACIÓN · VIGENCIA NO VERIFICADA · NO DIFUNDIR**.
@@ -27,7 +27,7 @@ El código está en `scripts/compilacion/`. El manual completo de instalación y
 
 Cada artículo o disposición tiene cinco dimensiones independientes (`d` en `texto.json`):
 
-| Dimensión | Qué indica | Valores automáticos | Valores que solo fija la revisión jurídica |
+| Dimensión | Qué indica | Valores automáticos | Valores que solo fija la persona responsable (revisión editorial) |
 |---|---|---|---|
 | `texto` | Autenticidad del texto | `original_comprobado`: coincide literalmente con el original oficial. `reformado_coincide`: cada párrafo nuevo está literalmente en el texto oficial de una reforma. `pendiente`. `en_conflicto` | `reformado_comprobado` |
 | `reformas` | Comprobación de reformas | `sin_reformas_registradas`, `por_cotejar`, `coinciden_fuentes` | `comprobadas` |
@@ -37,6 +37,31 @@ Cada artículo o disposición tiene cinco dimensiones independientes (`d` en `te
 
 Cada referencia a una reforma (`rf`) lleva su nivel de evidencia (`e`): `no_hallada`, `edicion_localizada`,
 `sumario_menciona`, `texto_obtenido` o `cotejada`. Las sentencias y resoluciones llevan `sin_verificar`.
+
+### Niveles de comprobación (25-XII-2026)
+
+Hay cuatro niveles de comprobación. Ninguno sustituye a otro ni se registra como si fuera otro.
+
+1. **Cotejo automatizado.** Lo hacen los scripts: comparación literal, similitud con la capa de texto o con el OCR, firmas
+   y controles de puntuación. Fija los valores automáticos de la tabla anterior. Si el OCR que sirvió para reconstruir un
+   texto coincide consigo mismo, eso no cuenta como comprobación independiente.
+2. **Cotejo visual asistido por IA.** Un asistente de inteligencia artificial lee la imagen de la página oficial y la
+   compara con el texto. Queda registrado con ese nombre en los controles y en el campo `origen` de las operaciones
+   documentales. **No es una revisión humana.**
+3. **Aprobación editorial de la persona responsable de Lex Studium** (nivel A). Es la única que fija los valores «que
+   solo fija la persona responsable», las decisiones y la aprobación de una versión (`revisado_por`, `aprobado_el`,
+   `tipo: aprobacion_editorial`). Se registra desde el panel, nunca la escribe un script ni un asistente.
+4. **Revisión jurídica profesional** (nivel B). La hace una persona profesional del Derecho, identificada, sobre un
+   alcance definido. Hoy no hay ninguna registrada. La certificación por una autoridad competente es el nivel C.
+
+En `<norma>-decisiones.json`, cada operación indica su `origen`:
+
+- `decision_del_responsable`: decisión expresa de la persona responsable sobre ese pasaje.
+- `criterio_del_responsable_aplicado_con_ia`: un criterio general aprobado por la persona responsable, aplicado al pasaje
+  por la IA.
+- `lectura_documental_con_ia`: transcripción o lectura hecha por la IA desde la publicación oficial.
+
+El registro de reformas copia ese campo y marca estas operaciones con `decision_documental`, no como decisiones humanas.
 
 ## Pasos
 
@@ -54,7 +79,7 @@ python3 scripts/compilacion/reformas.py   <norma>                               
 python3 scripts/compilacion/compilar.py   <norma>                                 # 5. borrador y versión (privado)
 python3 scripts/compilacion/historial_legislativo.py <norma>                      #    historial y modificaciones por artículo (privado)
 node scripts/compilacion/pdf.mjs <norma>                                          # 6. PDF del borrador (privado)
-#    revisión jurídica y aprobación: desde el panel (datos/decisiones.json, nunca a mano)
+#    revisión editorial y aprobación: desde el panel (datos/decisiones.json, nunca a mano)
 python3 scripts/compilacion/publicar.py   <norma>                                 # 7. copia la versión aprobada al sitio
 npm run test:compilaciones                                                        # 8. integridad y privacidad
 ```
@@ -111,5 +136,5 @@ La lectura, los marcadores, los subrayados y las notas de una compilación se gu
 
 1. Registrar en `datos/registro.json` su publicación y sus fuentes oficiales, con su estado (`disponible`, `no_accesible`,
    `pendiente`). Un documento oficial se registra con su URL y su sha256 (`oficiales/catalogo.json`).
-2. Ejecutar los pasos 1 a 5 y someter el borrador a la revisión jurídica. Si la edición de consulta tiene otra maquetación,
+2. Ejecutar los pasos 1 a 5 y someter el borrador a la revisión editorial. Si la edición de consulta tiene otra maquetación,
    añadir un perfil en `extraer.py`.

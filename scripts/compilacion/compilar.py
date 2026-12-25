@@ -2,22 +2,22 @@
 
 Uso:  python3 scripts/compilacion/compilar.py <norma> [--fecha AAAA-MM-DD]
 Lee   lex-studium-interno/trabajo/candidatos · contraste · ro · reformas/<norma>.json   (pasos 1 a 3)
-      lex-studium-interno/datos/registro.json (fuentes oficiales) y decisiones.json (revisión jurídica)
+      lex-studium-interno/datos/registro.json (fuentes oficiales) y decisiones.json (revisión editorial)
       el texto oficial estructurado: el del lector (biblioteca/textos/…) o el facsímil analizado (oficiales/)
 Escribe lex-studium-interno/borradores/<norma>/
       texto.json  fuentes.json  historial.json  informe.json  informe.md  v/<n>.json (versiones anteriores)
-Nada de esto pasa al repositorio público: solo publicar.py copia una versión APROBADA por la revisión jurídica.
+Nada de esto pasa al repositorio público: solo publicar.py copia una versión APROBADA por la revisión editorial (persona responsable).
 
 Modelo de verificación (modelo.py): cada artículo o disposición lleva cinco dimensiones separadas,
   texto · reformas · vigencia · derogación · jurisprudencia,
 y cada referencia a una reforma su nivel de evidencia. Lo automático nunca llega a «comprobado»:
   · coincide con el original oficial       → texto «original_comprobado» (la vigencia sigue sin comprobar)
   · difiere del original sin reforma       → texto «en_conflicto»: se guardan las dos versiones en «alt» y el
-                                              artículo queda SIN texto elegido hasta la revisión jurídica
+                                              artículo queda SIN texto elegido hasta la revisión editorial
   · reformado o agregado                    → «reformado_coincide» solo si cada párrafo nuevo está literalmente en
                                               el texto oficial de una reforma (reformas.py); si no, «pendiente»
   · sin texto oficial                       → «pendiente»
-La revisión jurídica (decisiones.json, normalmente desde el panel) elige el texto de un conflicto y fija las
+La revisión editorial (decisiones.json, normalmente desde el panel) elige el texto de un conflicto y fija las
 dimensiones «comprobadas», siempre con nombre de quien revisa y fecha.
 De la edición de consulta no se guarda nada que no sea texto normativo; si aparece una huella editorial
 (huellas.json) o un identificador repetido, no se escribe nada.
@@ -149,7 +149,7 @@ def compilar(norma, fecha):
         if est == 'conforme_original' and o is None:     # hallado en el texto oficial continuo, sin la parte estructurada
             texto, tx = 'pendiente', 'consulta'
             avisos.setdefault(pid, []).append('sus párrafos están literalmente en el texto oficial, pero el análisis del facsímil no '
-                                              'separa esta parte: confirmar en la revisión jurídica')
+                                              'separa esta parte: confirmar en la revisión editorial')
         elif est == 'conforme_original': texto, tx = 'original_comprobado', 'oficial'
         elif est in ('reformado_pendiente', 'nuevo_pendiente'):
             texto, tx = ('reformado_coincide' if rc.get('coincide') else 'pendiente'), 'consulta'
@@ -169,7 +169,7 @@ def compilar(norma, fecha):
                                            any(m['tipo'] in ('derogado', 'derogado_despues') for m in p.get('marcas', []))) else 'sin_indicios',
                'jurisprudencia': 'posible_afectacion' if ('sentencia' in c['marcas'] or acciones & CON_SENTENCIA or
                                                           any(x['e'] == 'sin_verificar' for x in rf)) else 'sin_indicios'}
-        # revisión jurídica (decisiones.json)
+        # revisión editorial (decisiones.json)
         dp = dec.get('partes', {}).get(pid)
         if dp:
             if dp.get('texto') == 'oficial' and o is None: errores.append('%s: la decisión elige el texto oficial y no hay texto oficial' % pid)
@@ -224,9 +224,9 @@ def compilar(norma, fecha):
 
     # ---- pendientes, por dimensión ----
     for dimn, valor, txt in [
-            ('texto', 'en_conflicto', 'Difieren del original oficial sin reforma conocida: no se eligió ningún texto; decidir en la revisión jurídica'),
+            ('texto', 'en_conflicto', 'Difieren del original oficial sin reforma conocida: no se eligió ningún texto; decidir en la revisión editorial'),
             ('texto', 'pendiente', 'Texto sin cotejo literal con una publicación oficial'),
-            ('texto', 'reformado_coincide', 'Coinciden con el texto oficial de sus reformas: confirmar en la revisión jurídica'),
+            ('texto', 'reformado_coincide', 'Coinciden con el texto oficial de sus reformas: confirmar en la revisión editorial'),
             ('reformas', 'por_cotejar', 'Reformas registradas sin cotejar con su publicación oficial'),
             ('reformas_original', None, 'Una reforma oficial nombra estas partes, pero su texto coincide con el original: comprobar si la reforma se aplicó'),
             ('derogacion', 'posible', 'Posible derogación: comprobar con el texto oficial derogatorio'),
@@ -281,7 +281,7 @@ def compilar(norma, fecha):
     fuente = {'tipo': 'compilacion', 'editor': 'Lex Studium (compilación no oficial)',
               'documento': orig['url'] if orig else '', 'publicacion': publicacion, 'corte': txt_corte,
               'aviso_titulo': AVISO_BORRADOR,
-              'aviso': 'Borrador interno de Lex Studium para la revisión jurídica. No sustituye al Registro Oficial ni a las '
+              'aviso': 'Borrador interno de Lex Studium para la revisión editorial. No sustituye al Registro Oficial ni a las '
                        'publicaciones oficiales. Cada artículo indica por separado la autenticidad de su texto, sus reformas, su '
                        'vigencia, posibles derogaciones y posibles afectaciones por jurisprudencia.',
               'original': original_pdf, 'fuentes': base + 'fuentes.json', 'informe': base + 'informe.json'}
@@ -308,7 +308,7 @@ def compilar(norma, fecha):
     dest = borradores() / norma
     hist = leer_json(dest / 'historial.json', {'norma': norma, 'versiones': []})
     hist['nota'] = ('Cada versión del borrador se conserva: la última en texto.json; las anteriores en v/<versión>.json. '
-                    'La aprobación jurídica se registra en datos/decisiones.json (revisado_por, aprobado_el, versión y huella).')
+                    'La aprobación editorial de la persona responsable (nivel A) se registra en datos/decisiones.json (revisado_por, aprobado_el, versión y huella); no equivale a una revisión jurídica profesional.')
     previa = hist['versiones'][-1] if hist['versiones'] else None
     if previa and previa['huella'] == h:
         print('%s · sin cambios respecto de la versión %s' % (norma, previa['version'])); return
@@ -348,7 +348,7 @@ def compilar(norma, fecha):
 
 def escribir_md(ruta, norma, reg, texto, inf, fu):
     L = ['# %s · borrador de compilación de Lex Studium' % reg['titulo'], '', '**%s**' % AVISO_BORRADOR, '',
-         '> Generado por `scripts/compilacion/compilar.py`. Versión %d, %s. Huella `%s`. Estado de la revisión jurídica: **%s**.'
+         '> Generado por `scripts/compilacion/compilar.py`. Versión %d, %s. Huella `%s`. Estado de la revisión editorial: **%s**.'
          % (inf['version'], inf['fecha'], inf['huella'][:16], inf['estado_revision']), '',
          '- PDF del borrador: `%s`' % texto['fuente']['pdf'].rsplit('/', 1)[-1],
          '- Publicación: %s' % texto['fuente']['publicacion'], '- Corte: %s' % texto['fuente']['corte'], '',
