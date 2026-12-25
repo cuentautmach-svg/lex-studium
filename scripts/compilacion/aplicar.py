@@ -277,6 +277,31 @@ def principal(norma, fecha):
             R(pid)['nl'].append(o['nota'])
             verif_ops.append({'n': n, 'evento': o['evento'], 'parte': pid, 'accion': o['accion'], 'resultado': 'aplicada'})
             continue
+        if o['accion'] == 'union_de_base':
+            # párrafo partido por la extracción de la base («…al equivalente a» / «10.000 UVCs.»): se unen los dos párrafos si
+            # el texto unido está literalmente en la publicación original; ninguna palabra cambia
+            p = por_id[pid]; i = o['parrafo']
+            if i + 1 >= len(p['p']) or not (p['p'][i].endswith(o['primero']) and p['p'][i + 1].startswith(o['segundo'])):
+                error('%s: los párrafos %d y %d no son los esperados' % (pid, i + 1, i + 2))
+            unido = p['p'][i] + ' ' + p['p'][i + 1]
+            if localizar(unido, F0)['estado'] != 'literal': error('%s: el párrafo unido no está literalmente en la publicación original' % pid)
+            p['p'][i:i + 2] = [unido]
+            reg[pid]['parrafos'] = [dict(f, i=f['i'] - 1) if f['i'] > i + 1 else f for f in reg[pid]['parrafos'] if f['i'] != i + 1]
+            R(pid)['nl'].append(o['nota'])
+            verif_ops.append({'n': n, 'evento': o['evento'], 'parte': pid, 'accion': o['accion'], 'resultado': 'aplicada'})
+            continue
+        if o['accion'] == 'guion_de_base':
+            # palabra cortada a fin de línea («PRIVA-» / «TIVAS») que la extracción de la base dejó como «PRIVA- TIVAS»: se retira
+            # el guion de corte si la forma cortada está literalmente en la publicación original; ninguna letra cambia
+            p = por_id[pid]; i = o['parrafo']
+            if (o['buscar'].count('- ') != 1 or o['buscar'].replace('- ', '') != o['poner']
+                    or not re.search(r'[^\W\d_]- [^\W\d_]', o['buscar'])): error('%s: la corrección del guion cambia el texto' % pid)
+            if p['p'][i].count(o['buscar']) != 1: error('%s: «%s» no aparece una sola vez en el párrafo %d' % (pid, o['buscar'], i + 1))
+            if localizar(p['p'][i], F0)['estado'] != 'literal': error('%s: el párrafo %d no está literalmente en la publicación original' % (pid, i + 1))
+            p['p'][i] = p['p'][i].replace(o['buscar'], o['poner'])
+            R(pid)['nl'].append(o['nota'])
+            verif_ops.append({'n': n, 'evento': o['evento'], 'parte': pid, 'accion': o['accion'], 'resultado': 'aplicada'})
+            continue
         if o['accion'] == 'nombre_de_base':
             # la extracción de la base dejó incompleto o alterado el nombre de un encabezado (solo la primera línea de un
             # nombre impreso en dos, o una errata de la edición base): se restituye el que imprime la publicación original

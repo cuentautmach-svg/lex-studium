@@ -138,7 +138,8 @@ def principal(norma):
     eventos, ops_ap, registro = [], [], []
     manuales = {}
     for o in dec['operaciones']:
-        if o.get('accion') not in ('espaciado_de_base', 'nota_editorial'): manuales.setdefault((o['ley'], o['etiqueta']), []).append(o)
+        if o.get('accion') not in ('espaciado_de_base', 'union_de_base', 'guion_de_base', 'nota_editorial'):
+            manuales.setdefault((o['ley'], o['etiqueta']), []).append(o)
     estructura = []
     for p, i0, h in list(encabezados_en_texto(partes)):
         nid = 'h-b-' + p['id'][4:]
@@ -159,6 +160,28 @@ def principal(norma):
         ops_ap.append({'evento': 'base', 'parte': p['id'], 'accion': 'espaciado_de_base', 'parrafo': ii[0], 'buscar': o['buscar'],
                        'poner': o['poner'], 'texto': [], 'instruccion': '', 'nota': o['nota']})
         estructura.append({'parte': p['id'], 'espaciado': [o['buscar'], o['poner']], 'evidencia': o.get('evidencia')})
+    # párrafo partido o palabra cortada a fin de línea en la capa de texto de la publicación original (decisión documental
+    # cotejada con la imagen): se unen los dos párrafos o se retira el guion de corte; ninguna letra cambia
+    for o in [o for o in dec['operaciones'] if o.get('accion') in ('union_de_base', 'guion_de_base')]:
+        p = next((q for q in partes if q['id'] == o['parte']), None)
+        if p is None: raise SystemExit('%s: no existe la parte %s' % (o['accion'], o['parte']))
+        if o['accion'] == 'union_de_base':
+            ii = [i for i in range(len(p['p']) - 1) if p['p'][i].endswith(o['primero']) and p['p'][i + 1].startswith(o['segundo'])]
+            if len(ii) != 1: raise SystemExit('union_de_base: «%s» / «%s» no aparece una sola vez en %s' % (o['primero'], o['segundo'], p['id']))
+            i = ii[0]; p['p'][i:i + 2] = [p['p'][i] + ' ' + p['p'][i + 1]]
+            ops_ap.append({'evento': 'base', 'parte': p['id'], 'accion': 'union_de_base', 'parrafo': i, 'primero': o['primero'],
+                           'segundo': o['segundo'], 'texto': [], 'instruccion': '', 'nota': o['nota']})
+            estructura.append({'parte': p['id'], 'union': [o['primero'], o['segundo']], 'evidencia': o.get('evidencia')})
+        else:
+            b, q = o['buscar'], o['poner']
+            ii = [i for i, x in enumerate(p['p']) if b in x]
+            if (len(ii) != 1 or p['p'][ii[0]].count(b) != 1 or b.count('- ') != 1 or b.replace('- ', '') != q
+                    or not re.search(r'[^\W\d_]- [^\W\d_]', b)):
+                raise SystemExit('guion_de_base: «%s» no es único en %s o la corrección cambia algo más que el guion de corte' % (b, p['id']))
+            p['p'][ii[0]] = p['p'][ii[0]].replace(b, q)
+            ops_ap.append({'evento': 'base', 'parte': p['id'], 'accion': 'guion_de_base', 'parrafo': ii[0], 'buscar': b, 'poner': q,
+                           'texto': [], 'instruccion': '', 'nota': o['nota']})
+            estructura.append({'parte': p['id'], 'guion': [b, q], 'evidencia': o.get('evidencia')})
     def aplicar_ops(ley, etq, txt, ops, reg, pags, manual):
         """Aplica las operaciones de una unidad (instrucción de una ley o decisión de una sentencia) y las traduce a aplicar.py."""
         # cada subinstrucción es atómica: si una de sus operaciones no se puede aplicar, se deshacen las demás
