@@ -88,6 +88,8 @@ button{cursor:pointer}
 a{color:inherit}
 h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.02em;line-height:1.05;margin:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+/* títulos que reciben el foco al abrir una ficha o una sala (para orientar a los lectores de pantalla): no son controles, sin recuadro */
+h1[tabindex="-1"]:focus{outline:none}
 /* Secciones inferiores: no se pintan hasta acercarse a la pantalla. La banda internacional (fondo oscuro propio) queda fuera para que las auditorías de contraste lean su fondo real. */
 main>.band:not(.intl){content-visibility:auto;contain-intrinsic-size:auto 900px}
 .band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
