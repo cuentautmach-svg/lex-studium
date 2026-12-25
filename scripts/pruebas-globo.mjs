@@ -17,16 +17,18 @@ const lienzo = p => p.evaluate(() => {
   const c = document.querySelector('#globe canvas'); if (!c || !c.width) return null;
   const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, k = c.width / c.clientWidth;
   /* tolerancias estrechas: el arco de la OIT tiene un tono cercano al de su sede */
-  const P = { quito: [230, 197, 122, 14], oit: [195, 135, 106, 5] }, S = {}; let color = 0;
+  /* Quito: punto marfil; Ecuador: territorio dorado */
+  const P = { quito: [255, 244, 214, 12], oit: [195, 135, 106, 5] }, S = {}; let color = 0, oro = 0;
   for (const q in P) S[q] = [[], []];
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3], j = i / 4;
     for (const q in P) if (a > 250 && Math.abs(r - P[q][0]) < P[q][3] && Math.abs(g - P[q][1]) < P[q][3] && Math.abs(b - P[q][2]) < P[q][3]) { S[q][0].push(j % c.width); S[q][1].push(Math.floor(j / c.width)); }
     if (Math.max(r, g, b) - Math.min(r, g, b) > 45 && Math.max(r, g, b) > 120) color++;
+    if (a > 250 && Math.abs(r - 230) < 10 && Math.abs(g - 197) < 10 && Math.abs(b - 122) < 10) oro++;
   }
   /* mediana: algún píxel suelto del brillo de Quito puede caer en el tono de la OIT */
   const med = v => v.sort((a, b) => a - b)[v.length >> 1] / k, centro = ([x, y]) => x.length > 8 ? [med(x), med(y)] : null;
-  return { quito: centro(S.quito), oit: centro(S.oit), color };
+  return { quito: centro(S.quito), oit: centro(S.oit), color, oro };
 });
 const anim = p => p.$eval('#globe', g => g.dataset.anim || '');
 const tab = h => `nav.tabs a[href="${h}"], header.top a[href="${h}"]`;
@@ -73,6 +75,40 @@ const visibleTab = async (p, h) => { for (const el of await p.$$(tab(h))) if (aw
   await p.waitForTimeout(150);
   check('el organismo elegido en el filtro queda iluminado', (await p.$eval('#globe', g => g.dataset.resaltado)) === 'ONU');
   await pulsar(p, '#orgs [data-org="all"]');
+  await p.mouse.move(5, 5);
+  await p.waitForTimeout(1600);
+  /* mapa: continentes, costas y Ecuador con las Galápagos en dorado */
+  const m0 = await lienzo(p);
+  check('el mapa se dibuja: Ecuador destacado en dorado', (await p.$eval('#globe', g => g.dataset.geo)) === '1' && m0?.oro > 15, m0);
+  /* elegir un organismo encuadra su conexión con Quito: el globo gira y Quito cambia de sitio */
+  await pulsar(p, '#orgs [data-org="OIT"]'); await p.mouse.move(5, 5); await p.waitForTimeout(1900);
+  const m1 = await lienzo(p);
+  check('elegir un organismo encuadra su conexión', m0?.quito && m1?.quito && Math.hypot(m1.quito[0] - m0.quito[0], m1.quito[1] - m0.quito[1]) > 20, { antes: m0?.quito, despues: m1?.quito });
+  /* tocar una sede en el globo elige su organismo (y tocarla otra vez lo quita) */
+  /* la caja del globo se mide justo antes de cada gesto: pulsar un filtro puede desplazar la página */
+  const cajaGlobo = async () => { const g = await p.$('#globe'); await g.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await p.waitForTimeout(150); return g.boundingBox(); };
+  await pulsar(p, '#orgs [data-org="all"]'); await p.mouse.move(5, 5); await p.waitForTimeout(1900);
+  let gc = await cajaGlobo(); await p.mouse.move(5, 5); await p.waitForTimeout(300);
+  const m2 = await lienzo(p);
+  if (m2?.oit) await p.mouse.click(gc.x + m2.oit[0], gc.y + m2.oit[1]);
+  await p.waitForTimeout(300);
+  check('tocar una sede elige su organismo', (await p.$eval('#orgs [data-org="OIT"]', b => b.getAttribute('aria-pressed'))) === 'true', m2?.oit);
+  await pulsar(p, '#orgs [data-org="all"]'); await p.mouse.move(5, 5); await p.waitForTimeout(1900);
+  /* arrastrar gira el globo; el límite elástico mantiene Ecuador en la cara visible */
+  gc = await cajaGlobo(); await p.mouse.move(5, 5); await p.waitForTimeout(300);
+  const m3 = await lienzo(p);
+  await p.mouse.move(gc.x + gc.width / 2, gc.y + gc.height / 2); await p.mouse.down();
+  for (let k = 1; k <= 12; k++) await p.mouse.move(gc.x + gc.width / 2 + k * 45, gc.y + gc.height / 2 + k * 6);
+  await p.waitForTimeout(120);
+  const m4 = await lienzo(p);
+  await p.mouse.up(); await p.mouse.move(5, 5); await p.waitForTimeout(900);
+  const m5 = await lienzo(p);
+  check('arrastrar gira el globo', m3?.quito && m4?.quito && Math.hypot(m4.quito[0] - m3.quito[0], m4.quito[1] - m3.quito[1]) > 25, { antes: m3?.quito, arrastrando: m4?.quito });
+  check('Ecuador no sale de la cara visible al arrastrar', !!m4?.quito && !!m5?.quito, { arrastrando: m4?.quito, soltado: m5?.quito });
+  check('el botón «Centrar en Ecuador» aparece al apartar la vista', await p.$eval('.globo-centrar', b => !b.hidden));
+  await pulsar(p, '.globo-centrar'); await p.mouse.move(5, 5); await p.waitForTimeout(2200);
+  const m6 = await lienzo(p);
+  check('«Centrar en Ecuador» devuelve el globo a su encuadre', m3?.quito && m6?.quito && Math.hypot(m6.quito[0] - m3.quito[0], m6.quito[1] - m3.quito[1]) < 3 && await p.$eval('.globo-centrar', b => b.hidden), { inicio: m3?.quito, final: m6?.quito });
   /* fuera de la vista: ni cuadros ni animación */
   await p.evaluate(() => scrollTo({ top: document.querySelector('#tgrid').getBoundingClientRect().bottom + scrollY, behavior: 'instant' }));
   await p.waitForTimeout(400);
@@ -105,12 +141,56 @@ const visibleTab = async (p, h) => { for (const el of await p.$$(tab(h))) if (aw
   const p = await pagina(MOVIL, contarCuadros);
   await p.goto(base + '#tratados', { waitUntil: 'load' });
   await p.waitForSelector('#globe canvas');
+  await p.waitForSelector('#globe[data-geo="1"]');
   await p.waitForTimeout(3500);
   const a = await lienzo(p);
   check('se dibuja y se anima', a && a.quito && a.color > 400 && (await anim(p)) === '1', a);
   await pulsar(p, '#orgs [data-org="CAN"]');
   await p.waitForTimeout(150);
   check('el filtro ilumina su organismo', (await p.$eval('#globe', g => g.dataset.resaltado)) === 'CAN');
+  check('sin errores de JavaScript', p.errores.length === 0, p.errores);
+  await p.context().close();
+}
+
+{
+  grupo('globo · reposo');
+  const p = await pagina(ESCRITORIO, contarCuadros);
+  await p.goto(base, { waitUntil: 'load' });
+  await p.evaluate(() => { document.querySelector('#globe').dataset.reposo = '4'; });
+  await pulsar(p, await visibleTab(p, '#tratados'));
+  await p.waitForSelector('#globe canvas'); await p.mouse.move(5, 5);
+  await p.waitForTimeout(3000);
+  const antes = await anim(p);
+  await p.waitForTimeout(6500);
+  await p.evaluate(() => { window.__globo = 0; }); await p.waitForTimeout(1000);
+  check('sin interacción, el movimiento ambiental se apaga y no hay cuadros', antes === '1' && (await anim(p)) === '0' && (await p.evaluate(() => window.__globo)) === 0, { antes, cuadros: await p.evaluate(() => window.__globo) });
+  const g = await (await p.$('#globe')).boundingBox();
+  await p.mouse.move(g.x + g.width / 2, g.y + g.height / 2, { steps: 4 }); await p.waitForTimeout(1500);
+  check('al volver el cursor, se reanuda', (await anim(p)) === '1');
+  check('sin errores de JavaScript', p.errores.length === 0, p.errores);
+  await p.context().close();
+}
+
+{
+  grupo('globo · sin <canvas>');
+  const p = await pagina(ESCRITORIO, () => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await p.goto(base + '#tratados', { waitUntil: 'load' });
+  await p.waitForSelector('#globe .globo-texto li', { timeout: 8000 }).catch(() => {});
+  const items = await p.$$eval('#globe .globo-texto li', l => l.map(x => x.textContent));
+  check('se muestra la relación de conexiones en texto', items.length === 5 && items.every(t => /Quito → .+ km/.test(t)), items);
+  check('sin errores de JavaScript', p.errores.length === 0, p.errores);
+  await p.context().close();
+}
+
+{
+  grupo('globo · el mapa no carga');
+  const p = await pagina(ESCRITORIO);
+  await p.route(/assets\/geo\/mundo\.json/, r => r.fulfill({ status: 503, body: '' }));
+  await p.goto(base + '#tratados', { waitUntil: 'load' });
+  await p.waitForSelector('#globe[data-geo="0"]', { timeout: 8000 }).catch(() => {});
+  await p.waitForTimeout(3500);
+  const a = await lienzo(p);
+  check('el globo sigue con su retícula, los arcos y Quito', (await p.$eval('#globe', g => g.dataset.geo)) === '0' && a?.quito && a.color > 400, a);
   check('sin errores de JavaScript', p.errores.length === 0, p.errores);
   await p.context().close();
 }
@@ -122,9 +202,10 @@ for (const [nombre, opciones, init] of [
   const p = await pagina(opciones, init);
   await p.goto(base + '#tratados', { waitUntil: 'load' });
   await p.waitForSelector('#globe canvas');
+  await p.waitForSelector('#globe[data-geo="1"]');
   await p.waitForTimeout(400);
   const a = await lienzo(p);
-  check('el globo se ve completo desde el principio', a && a.quito && a.color > 400, a);
+  check('el globo se ve completo desde el principio', a && a.quito && a.color > 400 && a.oro > 15, a);
   await p.waitForTimeout(1200);
   const b = await lienzo(p);
   check('no hay animación', (await anim(p)) !== '1' && JSON.stringify(a) === JSON.stringify(b));

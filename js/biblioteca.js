@@ -10,10 +10,11 @@ const sysReduce=reduce;
 const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /* grain texture shared by spines and covers */
-{const c=document.createElement('canvas');c.width=c.height=110;const x=c.getContext('2d'),im=x.createImageData(110,110);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=34}x.putImageData(im,0,0);
+/* textura decorativa: si el navegador no ofrece <canvas> 2D (bloqueo de privacidad, memoria agotada), se omite sin detener la página */
+{const c=document.createElement('canvas');c.width=c.height=110;const x=c.getContext('2d');if(x){const im=x.createImageData(110,110);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=34}x.putImageData(im,0,0);
  /* Se publica como URL blob: corta. Una URL data: de ~22 KB en una variable CSS triplicaba el tiempo de cada recálculo de estilo. */
  const set=u=>document.documentElement.style.setProperty('--noise',`url(${u})`);
- if(c.toBlob&&window.URL&&URL.createObjectURL)c.toBlob(b=>set(b?URL.createObjectURL(b):c.toDataURL()));else set(c.toDataURL())}
+ if(c.toBlob&&window.URL&&URL.createObjectURL)c.toBlob(b=>set(b?URL.createObjectURL(b):c.toDataURL()));else set(c.toDataURL())}}
 
 /* ---------- materias: cloth colour, cover art, call-number code ---------- */
 const AREA={
@@ -410,7 +411,7 @@ let globo=null,globoP=null;
 const orgGlobo=()=>T.org==='all'?null:T.org;
 function cargarGlobo(){if(globoP)return globoP;
  const colores=Object.fromEntries(Object.entries(ORGC).map(([k,c])=>[k,{arco:c==='#3B4060'?'#9aa3d6':mix(c,'#fff',.25),punto:mix(c,'#fff',.3)}]));
- return globoP=import('./biblioteca/globo.js').then(m=>{globo=m.montarGlobo($('#globe'),{colores,reducido:()=>reduce,fino:fine});globo?.fijar(orgGlobo());return globo}).catch(()=>null)}
+ return globoP=import('./biblioteca/globo.js').then(m=>{globo=m.montarGlobo($('#globe'),{colores,reducido:()=>reduce,fino:fine,elegir:o=>$(`#orgs [data-org="${CSS.escape(o)}"]`)?.click()});globo?.fijar(orgGlobo());return globo}).catch(()=>null)}
 /* señalar un organismo en los filtros lo ilumina en el globo; el elegido queda resaltado */
 const orgSenalado=e=>{const b=e.target.closest&&e.target.closest('[data-org]');return b&&b.dataset.org!=='all'?b.dataset.org:null};
 $('#orgs').addEventListener('pointerover',e=>globo?.resaltar(orgSenalado(e)));
