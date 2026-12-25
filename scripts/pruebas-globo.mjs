@@ -109,6 +109,22 @@ const visibleTab = async (p, h) => { for (const el of await p.$$(tab(h))) if (aw
   await pulsar(p, '.globo-centrar'); await p.mouse.move(5, 5); await p.waitForTimeout(2200);
   const m6 = await lienzo(p);
   check('«Centrar en Ecuador» devuelve el globo a su encuadre', m3?.quito && m6?.quito && Math.hypot(m6.quito[0] - m3.quito[0], m6.quito[1] - m3.quito[1]) < 3 && await p.$eval('.globo-centrar', b => b.hidden), { inicio: m3?.quito, final: m6?.quito });
+  /* soltar fuera del globo un botón pulsado sobre él (sin capturar todavía el puntero) no deja el arrastre colgado */
+  gc = await cajaGlobo();
+  await p.mouse.move(gc.x + gc.width / 2, gc.y + gc.height / 2); await p.mouse.down();
+  await p.mouse.move(gc.x + gc.width + 400, 5, { steps: 1 }); await p.mouse.up(); await p.waitForTimeout(200);
+  /* el cursor sobre una sede del propio globo (no sobre su botón de filtro) debe volver a iluminarla */
+  gc = await cajaGlobo(); const m7 = await lienzo(p);
+  if (m7?.oit) await p.mouse.move(gc.x + m7.oit[0], gc.y + m7.oit[1], { steps: 4 }); await p.waitForTimeout(250);
+  check('tras soltar el botón fuera del globo, el cursor vuelve a iluminar las sedes', (await p.$eval('#globe', g => g.dataset.resaltado)) === 'OIT', m7?.oit);
+  await p.mouse.move(5, 5); await p.waitForTimeout(300);
+  /* arrastrar, quedarse quieto y soltar: el globo no sale disparado */
+  gc = await cajaGlobo();
+  await p.mouse.move(gc.x + gc.width / 2, gc.y + gc.height / 2); await p.mouse.down();
+  for (let k = 1; k <= 6; k++) await p.mouse.move(gc.x + gc.width / 2 + k * 20, gc.y + gc.height / 2);
+  await p.waitForTimeout(400); const q1 = await lienzo(p); await p.mouse.up(); await p.waitForTimeout(250); const q2 = await lienzo(p);
+  check('soltar tras quedarse quieto no lanza el globo con inercia', q1?.quito && q2?.quito && Math.hypot(q2.quito[0] - q1.quito[0], q2.quito[1] - q1.quito[1]) < 6, { quieto: q1?.quito, soltado: q2?.quito });
+  await pulsar(p, '.globo-centrar').catch(() => {}); await p.mouse.move(5, 5); await p.waitForTimeout(1500);
   /* fuera de la vista: ni cuadros ni animación */
   await p.evaluate(() => scrollTo({ top: document.querySelector('#tgrid').getBoundingClientRect().bottom + scrollY, behavior: 'instant' }));
   await p.waitForTimeout(400);
@@ -178,6 +194,7 @@ const visibleTab = async (p, h) => { for (const el of await p.$$(tab(h))) if (aw
   await p.waitForSelector('#globe .globo-texto li', { timeout: 8000 }).catch(() => {});
   const items = await p.$$eval('#globe .globo-texto li', l => l.map(x => x.textContent));
   check('se muestra la relación de conexiones en texto', items.length === 5 && items.every(t => /Quito → .+ km/.test(t)), items);
+  check('la relación no queda oculta dentro de una imagen para los lectores de pantalla', await p.$eval('#globe', g => !g.hasAttribute('role') && !g.hasAttribute('aria-label')));
   check('sin errores de JavaScript', p.errores.length === 0, p.errores);
   await p.context().close();
 }

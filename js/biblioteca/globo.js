@@ -101,6 +101,8 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
   const ctx = cv.getContext('2d'), fxc = fx.getContext('2d');
   if (!ctx || !fxc) {
     box.classList.add('sin-lienzo');
+    /* sin lienzo no hay imagen: la lista debe ser legible para los lectores de pantalla */
+    box.removeAttribute('role'); box.removeAttribute('aria-label');
     box.innerHTML = `<ul class="globo-texto">${conexiones().map(c => `<li><b>Quito → ${c.ciudad}</b> (${c.org}): ${c.km.toLocaleString('es-EC')} km</li>`).join('')}</ul>`;
     return null;
   }
@@ -388,11 +390,13 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
     giro += (giroObj - giro) * kc; cabeceo += (cabeceoObj - cabeceo) * kc; if (Math.abs(giroObj - giro) + Math.abs(cabeceoObj - cabeceo) > .01) quietos = false;
     const vistaCambia = avanzarVista(dt) || !!arrastre;
     const entrando = ent0 !== null && reloj - ent0 < FIN_ENTRADA, ambVivo = ambiente > 0 || amb0 > 0;
+    /* con solo el movimiento ambiental, el mapa se redibuja a 10 cuadros por segundo: el vaivén mueve el borde menos de
+       0,5 px por cuadro (imperceptible) y así se ahorra en torno al 20 % de CPU; gestos y transiciones van a ritmo completo */
     impar = !impar; const t0 = performance.now();
-    if (!mov || forzar || !quietos || entrando || vistaCambia || (ambVivo && reloj - ultBase >= (ligero ? .1 : 1 / 15))) dibujarBase();
+    if (!mov || forzar || !quietos || entrando || vistaCambia || (ambVivo && reloj - ultBase >= .1)) dibujarBase();
     if (!(ligero && impar)) dibujarFx();
-    /* si el equipo no da abasto (más de 6 ms de dibujo o menos de unos 45 cuadros por segundo, de media), la base pasa a
-       10 cuadros por segundo y los efectos a 30 */
+    /* si el equipo no da abasto (más de 6 ms de dibujo o menos de unos 45 cuadros por segundo, de media), los efectos
+       pasan a 30 cuadros por segundo y las estelas se acortan */
     const c = performance.now() - t0; costo = costo ? costo * .95 + c * .05 : c; lento = lento ? lento * .95 + dt * 50 : dt * 1000;
     if (++cuadros > 90 && !ligero && (costo > 6 || lento > 22)) ligero = true;
     /* tras un arrastre, el bucle sigue hasta que llega la vuelta al encuadre (o hasta que el cursor deja el globo) */
@@ -444,10 +448,12 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
       const r = box.getBoundingClientRect(), s = sedeEn(e.clientX - r.left, e.clientY - r.top); if (s && elegir && e.type === 'pointerup') elegir(s === fijado ? 'all' : s); return; }
     const fuera = angulo(unit(...centro), VQ) > LIMITE_QUITO;
     if (fuera) { irA(limitar(centro, false)); objetivo = objetivoBase(); }
-    else if (!quieto() && Math.abs(a.vx) + Math.abs(a.vy) > 8) inercia = { vx: acotar(a.vx, -160, 160), vy: acotar(a.vy, -160, 160) };
+    /* sin inercia si el puntero llevaba quieto un momento antes de soltar */
+    else if (!quieto() && performance.now() - a.t < 80 && Math.abs(a.vx) + Math.abs(a.vy) > 8) inercia = { vx: acotar(a.vx, -160, 160), vy: acotar(a.vy, -160, 160) };
     forzar = true; pedir();
   };
-  box.addEventListener('pointerup', soltar); box.addEventListener('pointercancel', soltar);
+  /* en la ventana: un botón soltado fuera del globo (antes de capturar el puntero) también termina el arrastre */
+  addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar);
   const objetivoBase = () => fijado && ENCUADRE[fijado] ? ENCUADRE[fijado] : INICIO;
   centrar.addEventListener('click', () => { ultToque = -1e9; irA(objetivoBase()); actividad(); });
 

@@ -2,7 +2,8 @@
    - ninguna fuente, hoja de estilo ni script de terceros (las fuentes están en assets/fuentes);
    - object-src 'none', base-uri 'self' y form-action 'self' en todas;
    - en index.html, frame-src admite solo el propio sitio y los portales oficiales cuyos PDF se pueden mostrar en la ficha
-     (campo «pdf» de biblioteca/catalogo.json): si se añade una norma de otro portal, esta prueba avisa.
+     (campo «pdf» de biblioteca/catalogo.json, más los destinos de sus redirecciones conocidas): si se añade una norma de
+     otro portal, esta prueba avisa.
    Uso: node scripts/comprobar-csp.mjs (npm run test:csp) */
 import { readFile } from 'node:fs/promises';
 const raiz = new URL('../', import.meta.url);
@@ -20,7 +21,10 @@ for (const pagina of ['index.html', 'lector.html', 'metodologia.html']) {
   if (pagina === 'index.html') {
     const cat = JSON.parse(await readFile(new URL('biblioteca/catalogo.json', raiz), 'utf8'));
     const lista = Array.isArray(cat) ? cat : Object.values(cat).find(Array.isArray);
-    const usados = [...new Set(lista.map(x => x && x.pdf).filter(u => /^https?:/.test(u || '')).map(u => new URL(u).origin))].sort();
+    /* destinos de redirecciones comprobadas (curl -L, 25-XII-2026): la CSP se aplica también al destino de una redirección */
+    const REDIRIGE_A = { 'https://www.educacionsuperior.gob.ec': ['https://educacion.gob.ec'] };
+    const iniciales = [...new Set(lista.map(x => x && x.pdf).filter(u => /^https?:/.test(u || '')).map(u => new URL(u).origin))];
+    const usados = [...new Set(iniciales.flatMap(o => [o, ...(REDIRIGE_A[o] || [])]))].sort();
     const fs = p['frame-src'] || [];
     ok(usados.every(o => fs.includes(o)), 'index.html: frame-src incluye cada portal oficial con PDF embebible', usados.filter(o => !fs.includes(o)).join(' '));
     ok(fs.every(v => v === "'self'" || usados.includes(v)), 'index.html: frame-src no admite orígenes que no se usan', fs.filter(v => v !== "'self'" && !usados.includes(v)).join(' '));
