@@ -176,4 +176,29 @@ for (const [nombre, opciones, init] of [
   await p.context().close();
 }
 
+/* lomos: con la fuente real cargada, ningún título se recorta ni se trunca con «…», y a 1440 px los estantes caben enteros */
+for (const [nombre, opciones, enteros] of [['lomos · 1440', { viewport: { width: 1440, height: 900 } }, true], ['lomos · celular', MOVIL, false]]) {
+  grupo(nombre);
+  const p = await pagina(opciones);
+  await p.goto(base, { waitUntil: 'load' });
+  await listo(p);
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForFunction(() => document.querySelector('#inicio.asentado'), null, { timeout: 8000 }).catch(() => {});
+  const r = await p.evaluate(() => {
+    const mal = [];
+    for (const t of document.querySelectorAll('.hall .sp .tt')) {
+      const txt = t.textContent.trim();
+      if (txt.includes('…') || t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1) mal.push(t.closest('.sp').dataset.id + ': ' + txt);
+    }
+    const desbordan = [...document.querySelectorAll('.hall .shelf')].filter(s => s.scrollWidth > s.clientWidth + 1).map(s => s.scrollWidth - s.clientWidth);
+    return { lomos: document.querySelectorAll('.hall .sp').length, mal, desbordan, asentado: document.querySelector('#inicio').classList.contains('asentado') };
+  });
+  check('hay lomos en la Sala', r.lomos > 30, r.lomos);
+  check('ningún título de lomo recortado ni truncado', r.mal.length === 0, r.mal);
+  if (enteros) check('los estantes caben enteros, sin desplazamiento', r.desbordan.length === 0, r.desbordan);
+  check('terminada la entrada, la Sala se asienta (sin animación pendiente)', r.asentado);
+  check('sin errores de JavaScript', p.errores.length === 0, p.errores);
+  await p.context().close();
+}
+
 await fin();

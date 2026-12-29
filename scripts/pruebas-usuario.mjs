@@ -92,12 +92,12 @@ for (const [n, o] of [['celular', MOVIL], ['escritorio', ESCRITORIO]]) {
   check('sin elección, «Sistema» marcado', await p.$eval('#pth [data-v=""]', b => b.getAttribute('aria-pressed') === 'true'));
   await pulsar(p, '#pth [data-v=dark]'); await esperar(p, 900);
   check('Oscuro aplica el tema y lo guarda', await p.evaluate(() => document.documentElement.dataset.theme === 'dark' && localStorage.getItem('lexv2.theme') === '"dark"'));
-  check('la barra del navegador toma el color oscuro', await p.evaluate(() => [...document.querySelectorAll('meta[name=theme-color]')].every(m => m.content === '#0a0b0f')));
+  check('la barra del navegador toma el color oscuro', await p.evaluate(() => [...document.querySelectorAll('meta[name=theme-color]')].every(m => m.content === '#0f0e0c')));
   check('sin clase de transición pegada', await p.evaluate(() => !document.documentElement.classList.contains('tvt')));
   /* recarga: el primer fotograma ya es oscuro (sin destello) */
   await p.context().addInitScript(() => requestAnimationFrame(() => { window.__f0 = getComputedStyle(document.body).backgroundColor }));
   await p.reload({ waitUntil: 'load' }); await esperar(p, 800);
-  check('al recargar, el primer fotograma ya es oscuro', await p.evaluate(() => window.__f0 === 'rgb(10, 11, 15)'), await p.evaluate(() => window.__f0));
+  check('al recargar, el primer fotograma ya es oscuro', await p.evaluate(() => window.__f0 === 'rgb(15, 14, 12)'), await p.evaluate(() => window.__f0));
   await p.goto(base + 'lector.html?n=n1', { waitUntil: 'load' }); await esperar(p, 1500);
   check('el lector respeta el tema elegido', await p.evaluate(() => document.documentElement.dataset.theme === 'dark'));
   await p.goto(base + '#e-pref', { waitUntil: 'load' }); await esperar(p, 1200);
@@ -105,7 +105,7 @@ for (const [n, o] of [['celular', MOVIL], ['escritorio', ESCRITORIO]]) {
   await pulsar(p, '#pth [data-v=light]'); await esperar(p, 120); await pulsar(p, '#pth [data-v=""]'); await esperar(p, 1000);
   check('interrumpido: gana la última elección (Sistema)', await p.evaluate(() => !document.documentElement.dataset.theme && localStorage.getItem('lexv2.theme') === null && document.querySelector('#pth [data-v=""]').getAttribute('aria-pressed') === 'true'));
   check('interrumpido: sin transición pegada', await p.evaluate(() => !document.documentElement.classList.contains('tvt') && !document.documentElement.dataset.nav));
-  check('«Sistema» devuelve el color de barra de cada esquema', await p.evaluate(() => [...document.querySelectorAll('meta[name=theme-color]')].map(m => m.content).join() === '#0a0b0f,#eceef2'));
+  check('«Sistema» devuelve el color de barra de cada esquema', await p.evaluate(() => [...document.querySelectorAll('meta[name=theme-color]')].map(m => m.content).join() === '#0f0e0c,#f3f0e9'));
   check('sin errores de JavaScript', p.errores.length === 0, p.errores);
   await p.context().close();
 }

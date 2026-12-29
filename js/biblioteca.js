@@ -117,7 +117,7 @@ function build(cat,ver){
  /* posición dentro de su materia u organismo: da a cada libro una variante propia de tela y de ilustración */
  const cnt={};ALL.forEach(d=>{const k=d.org?'o:'+d.org:d.area;d.ai=cnt[k]=(cnt[k]??-1)+1});
 }
-const pal=d=>{const c0=d.org?ORGC[d.org]:AREA[d.area].c,c=d.ai?mix(c0,d.ai%2?'#000':'#fff',d.ai%2?.12:.07):c0,light=lum(c)>120,[r,g,b]=rgb(c),rojo=r>g*1.5&&r>b*1.3;
+const pal=d=>{const c0=d.org?ORGC[d.org]:AREA[d.area].c,c=d.ai?mix(c0,d.ai%2?'#000':'#fff',d.ai%2?.12:.07):c0,light=lum(c)>100,[r,g,b]=rgb(c),rojo=r>g*1.5&&r>b*1.3;
  /* piel clara (becerro, arena): título estampado en tinta; piel oscura: dorado. Tejuelo negro sobre piel roja y granate sobre el resto */
  return{c,dk:mix(c,'#000',.45),dk2:mix(c,'#000',.7),lt:mix(c,'#fff',.25),lt2:mix(c,'#fff',.5),fg:light?'#1b150d':'#f5eedd',gold:light?'#1b150d':'#e6c57a',foil:light?'#2a1d10':'#dcc07e',lab:rojo||light?'#1d1714':'#5a1a1f'}};
 
@@ -126,90 +126,33 @@ function split(d){if(d.org)return{k:d.ty,n:d.t};const m=d.t.match(/^(Constituci�
  if(m&&m[2])return{k:m[1],n:m[2].charAt(0).toUpperCase()+m[2].slice(1)};return{k:d.ty,n:d.t.charAt(0).toUpperCase()+d.t.slice(1)}}
 const wrap=(s,max)=>{const out=[];let l='';for(const w of s.split(' ')){if((l+' '+w).trim().length>max&&l){out.push(l);l=w}else l=(l+' '+w).trim()}if(l)out.push(l);return out};
 
-/* ---------- cover illustrations (each draws inside box b) ---------- */
-const ART={
-estado(b,R,p,id){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#g${id})"/>`;const sx=x+w*.64,sy=y+h*.3,sr=w*.13;
- for(let i=6;i>0;i--)g+=`<circle cx="${sx}" cy="${sy}" r="${sr+i*7}" fill="none" stroke="${p.gold}" stroke-opacity="${(.05*i).toFixed(2)}"/>`;
- g+=`<circle cx="${sx}" cy="${sy}" r="${sr}" fill="${p.gold}"/>`;
- [[.52,p.lt,.2],[.62,p.c,.14],[.74,p.dk,.1]].forEach(([yy,col,amp],j)=>{let pts=`${x},${y+h} `;const n=5+j*2;for(let i=0;i<=n;i++){const px=x+i*w/n,py=y+h*yy-(i%2?R()*h*amp:R()*h*amp*.35)-(j===0&&i===2?h*.12:0);pts+=`${px.toFixed(1)},${py.toFixed(1)} `}g+=`<polygon points="${pts}${x+w},${y+h}" fill="${col}"/>`;if(j===0){}});
- const cx=x+w/2,cy=y+h+4;for(let r=0;r<5;r++){const rr=w*.18+r*9,n=9+r*3;for(let i=0;i<=n;i++){const a=Math.PI+Math.PI*i/n;g+=`<circle cx="${(cx+Math.cos(a)*rr).toFixed(1)}" cy="${(cy+Math.sin(a)*rr*.62).toFixed(1)}" r="2.1" fill="${r===0?p.gold:p.fg}" opacity="${r===0?1:.75}"/>`}}return g},
-red(b,R,p){const{x,y,w,h}=b;let g=`<path d="M${x+w*.12} ${y+h*.42}L${x+w/2} ${y+h*.06}L${x+w*.88} ${y+h*.42}" fill="none" stroke="${p.gold}" stroke-width="2.4"/>`;
- const L=[[.38,.32],[.62,.32],[.28,.56],[.5,.56],[.72,.56],[.18,.82],[.38,.82],[.62,.82],[.82,.82]],E=[[0,1],[0,3],[1,3],[3,2],[3,4],[2,5],[2,6],[4,7],[4,8]];
- E.forEach(([a,c])=>g+=`<path d="M${x+w*L[a][0]} ${y+h*L[a][1]}L${x+w*L[c][0]} ${y+h*L[c][1]}" stroke="${p.fg}" stroke-opacity=".55" stroke-width="1.3"/>`);
- L.forEach(([a,c],i)=>g+=`<circle cx="${x+w*a}" cy="${y+h*c}" r="${i<2?11:i<5?9:7}" fill="${i<2?p.gold:i%2?p.lt:p.fg}" ${i>=5?`fill-opacity=".9"`:''}/>`);
- g+=`<circle cx="${x+w*.5}" cy="${y+h*.32}" r="26" fill="none" stroke="${p.fg}" stroke-opacity=".35"/>`;return g},
-umbral(b,R,p,id){const{x,y,w,h}=b;const ax=x+w*.5,aw=w*.46,top=y+h*.12,bot=y+h*.9;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.dk}"/>`;
- g+=`<path d="M${ax-aw/2} ${bot}V${top+aw/2}A${aw/2} ${aw/2} 0 0 1 ${ax+aw/2} ${top+aw/2}V${bot}Z" fill="${p.dk2}"/>`;
- g+=`<polygon points="${ax-aw*.36},${top+aw*.3} ${ax+aw*.1},${top+aw*.2} ${x+w*.98},${y+h} ${x+w*.12},${y+h}" fill="url(#g${id})"/>`;
- for(let i=0;i<7;i++){const bx=ax-aw/2+aw*(i+1)/8;g+=`<path d="M${bx.toFixed(1)} ${top+(Math.abs(i-3)<2?0:8)}V${bot}" stroke="${p.fg}" stroke-opacity=".7" stroke-width="2.2"/>`}
- g+=`<path d="M${ax-aw/2} ${top+aw/2}H${ax+aw/2}" stroke="${p.fg}" stroke-opacity=".5" stroke-width="1.5"/><circle cx="${ax}" cy="${y+h*.62}" r="${w*.09}" fill="none" stroke="${p.gold}" stroke-width="2.4"/><path d="M${ax} ${y+h*.62-w*.05}v${w*.1}M${ax-w*.05} ${y+h*.62}h${w*.1}" stroke="${p.gold}" stroke-width="2"/>`;return g},
-escala(b,R,p){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.dk}"/>`;const cx=x+w/2;
- for(let i=0;i<9;i++){const t=i/9,ww=w*(.95-t*.6),yy=y+h*(.98-t*.5);g+=`<rect x="${(cx-ww/2).toFixed(1)}" y="${yy.toFixed(1)}" width="${ww.toFixed(1)}" height="${(h*.055).toFixed(1)}" fill="${mix(p.c,'#fff',.08+t*.35)}"/>`}
- const ty=y+h*.2,tw=w*.36;g+=`<polygon points="${cx-tw/2-6},${ty+8} ${cx},${ty-14} ${cx+tw/2+6},${ty+8}" fill="${p.lt2}"/>`;for(let i=0;i<5;i++)g+=`<rect x="${(cx-tw/2+i*tw/4.2).toFixed(1)}" y="${ty+10}" width="5" height="${h*.22}" fill="${p.lt2}"/>`;
- g+=`<rect x="${cx-7}" y="${ty+h*.1}" width="14" height="${h*.12}" fill="${p.gold}"/>`;return g},
-cometa(b,R,p){const{x,y,w,h}=b;let g=`<circle cx="${x+w*.8}" cy="${y+h*.16}" r="${w*.1}" fill="${p.lt2}" fill-opacity=".7"/>`;const kx=x+w*.6,ky=y+h*.28,k=w*.17;
- g+=`<polygon points="${kx},${ky-k} ${kx+k*.75},${ky} ${kx},${ky+k*1.2} ${kx-k*.75},${ky}" fill="${p.fg}"/><path d="M${kx} ${ky-k}V${ky+k*1.2}M${kx-k*.75} ${ky}H${kx+k*.75}" stroke="${p.c}" stroke-width="1.4"/>`;
- g+=`<path d="M${kx} ${ky+k*1.2}C${kx-20} ${ky+k*2},${kx+16} ${ky+k*2.6},${kx-12} ${y+h*.8}" fill="none" stroke="${p.fg}" stroke-width="1.4" stroke-dasharray="3 3"/>`;
- [[.3,.88,13,24],[.46,.92,8,15]].forEach(([fx,fy,hr,bh])=>{const X=x+w*fx,Y=y+h*fy;g+=`<circle cx="${X}" cy="${Y-bh-hr}" r="${hr}" fill="${p.gold}"/><path d="M${X-hr} ${Y}V${Y-bh+hr/2}A${hr} ${hr} 0 0 1 ${X+hr} ${Y-bh+hr/2}V${Y}Z" fill="${p.fg}"/>`});
- g+=`<path d="M${x+w*.47} ${y+h*.8}L${kx-12} ${y+h*.8}" stroke="${p.fg}" stroke-width="1.2"/>`;for(let i=0;i<14;i++)g+=`<circle cx="${(x+R()*w).toFixed(1)}" cy="${(y+R()*h*.55).toFixed(1)}" r="${(1+R()*1.8).toFixed(1)}" fill="${p.fg}" opacity=".5"/>`;return g},
-obra(b,R,p){const{x,y,w,h}=b;let g='';const gx=x+w*.82,gy=y+h*.3,gr=w*.32;
- for(let i=0;i<14;i++){const a=i/14*Math.PI*2;g+=`<rect x="${gx-5}" y="${gy-gr-9}" width="10" height="16" fill="${p.dk2}" transform="rotate(${(a*180/Math.PI).toFixed(1)} ${gx} ${gy})"/>`}
- g+=`<circle cx="${gx}" cy="${gy}" r="${gr}" fill="${p.dk2}"/><circle cx="${gx}" cy="${gy}" r="${gr*.4}" fill="${p.c}"/>`;
- g+=`<polygon points="${x},${y+h*.7} ${x+w},${y+h*.38} ${x+w},${y+h*.5} ${x},${y+h*.82}" fill="${p.fg}"/>`;
- for(let i=0;i<6;i++){const X=x+w*(.1+i*.15),Y=y+h*.97;g+=`<circle cx="${X}" cy="${Y-38}" r="6" fill="${p.dk2}"/><path d="M${X-7} ${Y}V${Y-24}A7 7 0 0 1 ${X+7} ${Y-24}V${Y}Z" fill="${p.dk2}"/><path d="M${X+6} ${Y-26}L${X+14} ${Y-40}" stroke="${p.dk2}" stroke-width="3"/>`}return g},
-columnas(b,R,p){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.dk}"/>`;const top=y+h*.16;
- g+=`<polygon points="${x+w*.06},${top+18} ${x+w/2},${top-14} ${x+w*.94},${top+18}" fill="${p.lt2}"/><rect x="${x+w*.06}" y="${top+20}" width="${w*.88}" height="8" fill="${p.lt}"/>`;
- const n=6;for(let i=0;i<n;i++){const cx=x+w*.14+i*(w*.72/(n-1)),cw=w*.075;g+=`<rect x="${(cx-cw/2).toFixed(1)}" y="${top+30}" width="${cw.toFixed(1)}" height="${(h*.56).toFixed(1)}" fill="url(#col${b.id})"/>`}
- for(let i=0;i<3;i++)g+=`<rect x="${x+w*(.04-i*.02)}" y="${top+30+h*.56+i*7}" width="${w*(.92+i*.04)}" height="7" fill="${mix(p.c,'#fff',.35-i*.08)}"/>`;return g},
-barras(b,R,p){const{x,y,w,h}=b;let g='';for(let i=0;i<9;i++)g+=`<path d="M${x} ${y+h*(.1+i*.1)}H${x+w}" stroke="${p.fg}" stroke-opacity=".18"/>`;
- const n=5;for(let i=0;i<n;i++){const cx=x+w*(.16+i*.17),coins=3+Math.round(i*1.6+R()*2);for(let k=0;k<coins;k++){const cy=y+h*.94-k*9;g+=`<ellipse cx="${cx}" cy="${cy+3}" rx="${w*.07}" ry="4" fill="${p.dk}"/><ellipse cx="${cx}" cy="${cy}" rx="${w*.07}" ry="4" fill="${k===coins-1?p.gold:p.lt}"/>`}}
- g+=`<path d="M${x+w*.1} ${y+h*.62}L${x+w*.4} ${y+h*.48}L${x+w*.58} ${y+h*.52}L${x+w*.88} ${y+h*.2}" fill="none" stroke="${p.gold}" stroke-width="2.4"/><path d="M${x+w*.88} ${y+h*.2}l-12 2M${x+w*.88} ${y+h*.2}l-3 11" stroke="${p.gold}" stroke-width="2.4"/>`;return g},
-puerto(b,R,p,id){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h*.6}" fill="url(#g${id})"/><rect x="${x}" y="${y+h*.6}" width="${w}" height="${h*.4}" fill="${p.dk}"/>`;
- for(let i=0;i<6;i++)g+=`<path d="M${x} ${y+h*(.64+i*.06)}h${w}" stroke="${p.lt}" stroke-opacity="${.35-i*.05}"/>`;
- const cols=[p.gold,p.lt2,p.fg,p.lt,p.dk2];for(let r=0;r<3;r++)for(let c=0;c<5-r;c++)g+=`<rect x="${x+w*.18+c*w*.13+r*w*.06}" y="${y+h*.52-r*h*.075}" width="${w*.12}" height="${h*.07}" fill="${cols[(r*2+c)%5]}" stroke="${p.dk2}" stroke-width=".8"/>`;
- g+=`<path d="M${x+w*.1} ${y+h*.6}L${x+w*.9} ${y+h*.6}L${x+w*.8} ${y+h*.68}L${x+w*.16} ${y+h*.68}Z" fill="${p.dk2}"/><path d="M${x+w*.86} ${y+h*.6}V${y+h*.12}H${x+w*.5}M${x+w*.86} ${y+h*.2}L${x+w*.6} ${y+h*.12}" stroke="${p.fg}" stroke-width="2" fill="none"/>`;return g},
-paisaje(b,R,p,id){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#g${id})"/><circle cx="${x+w*.3}" cy="${y+h*.22}" r="${w*.09}" fill="${p.lt2}"/>`;
- for(let j=0;j<4;j++){let d=`M${x} ${y+h}`;for(let i=0;i<=10;i++){const px=x+i*w/10,py=y+h*(.36+j*.12)+Math.sin(i*.9+j*1.7)*h*.05;d+=`L${px.toFixed(1)} ${py.toFixed(1)}`}g+=`<path d="${d}L${x+w} ${y+h}Z" fill="${mix(p.c,'#000',j*.14)}"/>`}
- g+=`<path d="M${x+w*.36} ${y+h}C${x+w*.42} ${y+h*.8},${x+w*.7} ${y+h*.78},${x+w*.62} ${y+h*.58}" fill="none" stroke="${p.lt2}" stroke-width="5" stroke-opacity=".7" stroke-linecap="round"/>`;
- const lx=x+w*.8,ly=y+h*.85;g+=`<path d="M${lx} ${ly}C${lx-30} ${ly-24},${lx-14} ${ly-62},${lx+10} ${ly-70}C${lx+18} ${ly-40},${lx+16} ${ly-14},${lx} ${ly}Z" fill="${p.gold}"/><path d="M${lx} ${ly}L${lx+6} ${ly-62}" stroke="${p.dk}" stroke-width="1.4"/>`;
- for(let i=1;i<5;i++)g+=`<path d="M${lx+1+i*1.2} ${ly-i*13}l${i%2?-9:9} -7" stroke="${p.dk}" stroke-width="1"/>`;return g},
-circuito(b,R,p){const{x,y,w,h}=b;let g='';const cx=x+w/2,cy=y+h/2;for(let i=0;i<16;i++){const sx=cx+(R()-.5)*w*.2,sy=cy+(R()-.5)*h*.2,ex=x+R()*w,ey=y+R()*h,mx=R()<.5;g+=`<path d="M${sx.toFixed(1)} ${sy.toFixed(1)}${mx?`H${ex.toFixed(1)}V${ey.toFixed(1)}`:`V${ey.toFixed(1)}H${ex.toFixed(1)}`}" fill="none" stroke="#5fd0d8" stroke-opacity=".55" stroke-width="1.3"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3" fill="none" stroke="#5fd0d8" stroke-width="1.3"/>`}
- g+=`<rect x="${cx-w*.16}" y="${cy-w*.16}" width="${w*.32}" height="${w*.32}" rx="5" fill="${p.lt}" stroke="#5fd0d8" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${w*.06}" fill="#5fd0d8"/>`;return g},
-urna(b,R,p){const{x,y,w,h}=b;let g='';const bx=x+w*.22,by=y+h*.5,bw=w*.56,bh=h*.42;
- for(let i=0;i<4;i++){const px=x+w*(.28+i*.13),py=y+h*(.05+i*.07)+R()*10,a=(R()-.5)*30;g+=`<g transform="rotate(${a.toFixed(1)} ${px} ${py})"><rect x="${px-16}" y="${py-11}" width="32" height="22" fill="${p.fg}"/><path d="M${px-8} ${py}l5 5l11-11" fill="none" stroke="${p.c}" stroke-width="2.4"/></g>`}
- g+=`<polygon points="${bx},${by} ${bx+bw},${by} ${bx+bw-8},${by+bh} ${bx+8},${by+bh}" fill="${p.dk2}"/><polygon points="${bx-6},${by-14} ${bx+bw+6},${by-14} ${bx+bw},${by} ${bx},${by}" fill="${p.lt}"/><rect x="${bx+bw*.3}" y="${by-9}" width="${bw*.4}" height="4" fill="${p.dk2}"/>`;return g},
-abierto(b,R,p){const{x,y,w,h}=b;let g='';const cx=x+w/2,by=y+h*.82;for(let i=0;i<24;i++){const a=-Math.PI*(i/23);g+=`<path d="M${cx} ${by}L${(cx+Math.cos(a)*w*.6).toFixed(1)} ${(by+Math.sin(a)*h*.75).toFixed(1)}" stroke="${p.gold}" stroke-opacity="${i%3?.18:.45}"/>`}
- for(let s of [-1,1])for(let i=0;i<5;i++)g+=`<path d="M${cx} ${by}C${cx+s*w*.12} ${by-h*(.1+i*.02)},${cx+s*w*.3} ${by-h*(.08+i*.02)},${cx+s*w*(.44-i*.01)} ${by-h*(.02+i*.035)}L${cx+s*w*(.44-i*.01)} ${by+4}C${cx+s*w*.3} ${by-4},${cx+s*w*.12} ${by-2},${cx} ${by+6}Z" fill="${mix('#f5eedd',p.c,i*.12)}" stroke="${p.dk}" stroke-width=".6"/>`;return g},
-mercado(b,R,p){const{x,y,w,h}=b;let g='';const rx=x+w*.18,ry=y+h*.08,rw=w*.4,rh=h*.8;let zig='';for(let i=0;i<=8;i++)zig+=`L${rx+rw-i*rw/8} ${ry+rh+(i%2?6:0)}`;
- g+=`<path d="M${rx} ${ry}H${rx+rw}V${ry+rh}${zig}Z" fill="#f5eedd"/>`;for(let i=0;i<7;i++)g+=`<path d="M${rx+8} ${ry+16+i*15}H${rx+rw-(i%3?14:30)}" stroke="${p.dk}" stroke-width="2" stroke-opacity=".7"/>`;
- const bx=x+w*.52,by=y+h*.42;g+=`<path d="M${bx} ${by}H${bx+w*.36}L${bx+w*.32} ${y+h*.92}H${bx+w*.04}Z" fill="${p.dk2}"/><path d="M${bx+w*.1} ${by}V${by-14}A${w*.08} ${w*.08} 0 0 1 ${bx+w*.26} ${by-14}V${by}" fill="none" stroke="${p.dk2}" stroke-width="3"/>`;return g},
-personas(b,R,p){const{x,y,w,h}=b;const cx=x+w/2,cy=y+h/2,r=Math.min(w,h)*.33;let g=`<circle cx="${cx}" cy="${cy}" r="${r*.55}" fill="${p.gold}"/><circle cx="${cx}" cy="${cy}" r="${r*1.32}" fill="none" stroke="${p.fg}" stroke-opacity=".25"/>`;
- const n=10;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,X=cx+Math.cos(a)*r,Y=cy+Math.sin(a)*r,deg=a*180/Math.PI+90;g+=`<g transform="rotate(${deg.toFixed(1)} ${X.toFixed(1)} ${Y.toFixed(1)})"><circle cx="${X.toFixed(1)}" cy="${(Y-15).toFixed(1)}" r="6" fill="${p.fg}"/><path d="M${(X-7).toFixed(1)} ${(Y+12).toFixed(1)}V${(Y-2).toFixed(1)}A7 7 0 0 1 ${(X+7).toFixed(1)} ${(Y-2).toFixed(1)}V${(Y+12).toFixed(1)}Z" fill="${p.fg}"/></g>`}
- g+=`<circle cx="${cx}" cy="${cy}" r="${r*1.02}" fill="none" stroke="${p.fg}" stroke-width="2" stroke-dasharray="2 9"/>`;return g},
-archivo(b,R,p){const{x,y,w,h}=b;let g='';for(let i=0;i<6;i++){const yy=y+h*(.15+i*.13),off=(i%3)*w*.18;g+=`<rect x="${x+w*.08}" y="${yy}" width="${w*.84}" height="${h*.2}" rx="3" fill="${mix('#efe7d4',p.c,.08*i)}" stroke="${p.dk}" stroke-width=".7"/><rect x="${x+w*.1+off}" y="${yy-8}" width="${w*.26}" height="10" rx="2" fill="${mix('#efe7d4',p.c,.08*i)}" stroke="${p.dk}" stroke-width=".7"/>`;for(let k=0;k<2;k++)g+=`<path d="M${x+w*.14} ${yy+10+k*7}H${x+w*(.6+R()*.25)}" stroke="${p.dk}" stroke-opacity=".5"/>`}return g},
-globo(b,R,p){const{x,y,w,h}=b;const cx=x+w/2,cy=y+h*.5,r=Math.min(w,h)*.38;let g=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${p.dk}" stroke="${p.gold}" stroke-width="1.6"/>`;
- for(let i=1;i<6;i++)g+=`<ellipse cx="${cx}" cy="${cy}" rx="${(r*Math.cos(i*Math.PI/12)).toFixed(1)}" ry="${r}" fill="none" stroke="${p.fg}" stroke-opacity=".3"/>`;
- for(let i=-2;i<=2;i++){const yy=cy+i*r*.36,ww=Math.sqrt(Math.max(0,r*r-(i*r*.36)**2));g+=`<path d="M${(cx-ww).toFixed(1)} ${yy.toFixed(1)}H${(cx+ww).toFixed(1)}" stroke="${p.fg}" stroke-opacity=".3"/>`}
- const pts=[[-.3,.25],[.35,-.3],[.2,.4],[-.15,-.45],[.5,.1]];pts.forEach(([a,c],i)=>{g+=`<path d="M${cx-r*.25} ${cy+r*.15}Q${cx+(a-.1)*r*.6} ${cy+(c-.6)*r} ${cx+a*r} ${cy+c*r}" fill="none" stroke="${p.gold}" stroke-width="1.4"/><circle cx="${cx+a*r}" cy="${cy+c*r}" r="3.2" fill="${p.gold}"/>`});
- g+=`<circle cx="${cx-r*.25}" cy="${cy+r*.15}" r="5" fill="${p.fg}"/>`;return g}};
-const LAY={estado:'full',escala:'full',columnas:'full',puerto:'full',paisaje:'full',umbral:'band',obra:'band',red:'swiss',cometa:'swiss',barras:'swiss',circuito:'swiss',urna:'swiss',abierto:'swiss',mercado:'swiss',personas:'emblem',globo:'emblem',archivo:'swiss'};
-
+/* ---------- portadas: una colección tipográfica de Lex Studium ----------
+   Tela del color de su materia con una trama tono sobre tono propia de la familia de materias, filete dorado, tejuelo con el
+   título y la marca «Representación no oficial». Sin ilustraciones ni símbolos institucionales. */
+const TRAMA={estado:'rombos',escala:'lineas',columnas:'lineas',puerto:'ondas',paisaje:'ondas',umbral:'liso',obra:'puntos',red:'rombos',cometa:'puntos',barras:'lineas',circuito:'reticula',urna:'puntos',abierto:'reticula',mercado:'rombos',personas:'puntos',globo:'meridianos',archivo:'liso'};
+const DIB={
+ rombos:t=>`<path d="M0 6 6 0 12 6 6 12Z" fill="none" stroke="${t}" stroke-width=".7"/>`,
+ lineas:t=>`<path d="M3 0v12M9 0v12" stroke="${t}" stroke-width=".6"/>`,
+ puntos:t=>`<circle cx="3" cy="3" r=".9" fill="${t}"/><circle cx="9" cy="9" r=".9" fill="${t}"/>`,
+ reticula:t=>`<path d="M0 .5h12M.5 0v12" stroke="${t}" stroke-width=".6"/>`,
+ ondas:t=>`<path d="M0 6q3-3.5 6 0t6 0" fill="none" stroke="${t}" stroke-width=".7"/>`,
+ meridianos:t=>`<path d="M6 0q-4 6 0 12M0 6h12" fill="none" stroke="${t}" stroke-width=".6"/>`};
 let uid=0;
 function coverSVG(d){
- const p=pal(d),art=d.org?'globo':AREA[d.area].art,lay=LAY[art],R=rnd(hash(d.id)),id=uid++,sp=split(d);
-  const flip=d.ai%2===1&&!/urna|mercado/.test(art),A=bx=>{const g=ART[art](bx,R,p,id);return flip?`<g transform="matrix(-1 0 0 1 ${2*bx.x+bx.w} 0)">${g}</g>`:g};
- const defs=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${art==='umbral'?p.gold:p.lt}" stop-opacity="${art==='umbral'?.55:1}"/><stop offset="1" stop-color="${art==='umbral'?p.gold:p.c}" stop-opacity="${art==='umbral'?0:1}"/></linearGradient><linearGradient id="col${id}" x1="0" x2="1"><stop offset="0" stop-color="${p.lt}"/><stop offset=".45" stop-color="${p.lt2}"/><stop offset="1" stop-color="${p.c}"/></linearGradient><linearGradient id="sh${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.dk2}" stop-opacity="0"/><stop offset=".45" stop-color="${p.dk2}" stop-opacity=".82"/><stop offset="1" stop-color="${p.dk2}" stop-opacity=".96"/></linearGradient></defs>`;
- const nm=sp.n,len=nm.length,fs=len<=10?30:len<=18?24:len<=30?19:len<=48?15.5:13.5,lines=wrap(nm,Math.floor(168/(fs*.5))).slice(0,5);
- const T=(lx,ly,anchor='start',col=p.fg)=>`<text x="${lx}" y="${ly}" fill="${col}" font-family="Archivo,sans-serif" font-size="9.5" opacity=".85" text-anchor="${anchor}">${esc(sp.k)}</text>`+lines.map((l,i)=>`<text x="${lx}" y="${ly+fs+4+i*(fs*1.08)}" fill="${col}" font-family="Newsreader,Georgia,serif" font-size="${fs}" text-anchor="${anchor}" letter-spacing="-.3">${esc(l)}</text>`).join('');
- const textH=16+lines.length*fs*1.08;
- const ab=d.ab?`<text x="${lay==='emblem'?100:184}" y="${lay==='emblem'?252:30}" fill="${p.gold}" font-family="Archivo,sans-serif" font-weight="800" font-size="${d.ab.length>8?10:12}" text-anchor="${lay==='emblem'?'middle':'end'}" style="font-stretch:70%">${esc(d.ab)}</text>`:'';
- const mark=(col=p.fg)=>`<g fill="${col}" font-family="Archivo,sans-serif"><text x="16" y="30" font-size="8.5" font-weight="700">Lex Studium</text><text x="16" y="290" font-size="6.6" opacity=".75">Representación no oficial</text>${d.n?`<text x="184" y="290" font-size="6.6" opacity=".75" text-anchor="end">${AREA[d.area].code} ${String(d.n).padStart(2,'0')}</text>`:''}</g>`;
- let body='';
- if(lay==='full'){body=`<rect width="200" height="300" fill="${p.c}"/>${A({x:0,y:0,w:200,h:300,id})}<rect y="${290-textH-40}" width="200" height="${textH+50}" fill="url(#sh${id})"/>${T(16,300-textH-30)}${ab}${mark()}`}
- else if(lay==='band'){body=`<rect width="200" height="300" fill="${p.c}"/>${A({x:46,y:40,w:154,h:260,id})}<rect width="46" height="300" fill="${p.dk2}"/><text transform="translate(31 280) rotate(-90)" fill="${p.gold}" font-family="Newsreader,Georgia,serif" font-size="${Math.min(22,240/Math.max(8,nm.length*.48))}">${esc(nm.length>40?nm.slice(0,38)+'…':nm)}</text><text transform="translate(16 280) rotate(-90)" fill="${p.fg}" font-family="Archivo,sans-serif" font-size="8.5" opacity=".8">${esc(sp.k)}</text><g font-family="Archivo,sans-serif" fill="${p.fg}"><text x="58" y="30" font-size="8.5" font-weight="700">Lex Studium</text><text x="58" y="292" font-size="6.6" opacity=".8">Representación no oficial</text>${d.n?`<text x="190" y="292" font-size="6.6" opacity=".8" text-anchor="end">${AREA[d.area].code} ${String(d.n).padStart(2,'0')}</text>`:''}</g>${d.ab?`<text x="190" y="30" fill="${p.gold}" font-family="Archivo,sans-serif" font-weight="800" font-size="13" text-anchor="end" style="font-stretch:70%">${esc(d.ab)}</text>`:''}`}
- else if(lay==='emblem'){body=`<rect width="200" height="300" fill="${p.c}"/><rect x="9" y="9" width="182" height="282" fill="none" stroke="${p.gold}" stroke-width="1.2"/><rect x="13" y="13" width="174" height="274" fill="none" stroke="${p.gold}" stroke-width=".5"/>${A({x:20,y:34,w:160,h:150,id})}${lines.map((l,i)=>`<text x="100" y="${208+i*(Math.min(fs,17)*1.12)}" fill="${p.fg}" font-family="Newsreader,Georgia,serif" font-size="${Math.min(fs,17)}" text-anchor="middle">${esc(l)}</text>`).join('')}<g fill="${p.fg}" font-family="Archivo,sans-serif" text-anchor="middle"><text x="100" y="30" font-size="8.5" font-weight="700">Lex Studium${d.org?' · '+esc(d.org):''}</text><text x="100" y="280" font-size="6.6" opacity=".8">Representación no oficial</text></g>${ab}`}
- else{const ah=300-58-textH-34;body=`<rect width="200" height="300" fill="${p.c}"/>${T(16,50)}${A({x:14,y:300-ah-30,w:172,h:ah,id})}${ab}${mark()}`}
- return `<svg viewBox="0 0 200 300" role="img" aria-label="Portada ilustrada por Lex Studium, representación no oficial: ${esc(d.t)}">${defs}${body}</svg>`}
+ const p=pal(d),id=uid++,sp=split(d),tr=TRAMA[d.org?'globo':AREA[d.area].art]||'liso',light=p.foil!=='#dcc07e',oro='#e3c682',tinta=p.foil;
+ const nm=sp.n,len=nm.length,fs=len<=10?24:len<=16?21:len<=26?18:len<=40?15.5:13.5,lines=wrap(nm,Math.floor(128/(fs*.52))).slice(0,5);
+ const kick=d.org?d.ty:sp.k,lh=fs*1.12,alto=26+lines.length*lh+(d.ab?18:0),y0=Math.round(150-alto/2);
+ const trama=DIB[tr]?`<pattern id="t${id}" width="12" height="12" patternUnits="userSpaceOnUse">${DIB[tr](light?'rgba(40,25,10,.16)':'rgba(255,240,210,.07)')}</pattern>`:'';
+ const cod=d.n?`${AREA[d.area].code} ${String(d.n).padStart(2,'0')}`:esc(d.org||'');
+ return `<svg viewBox="0 0 200 300" role="img" aria-label="Portada de Lex Studium, representación no oficial: ${esc(d.t)}"><defs>${trama}</defs>`
+  +`<rect width="200" height="300" fill="${p.c}"/>${trama?`<rect width="200" height="300" fill="url(#t${id})"/>`:''}`
+  +`<rect x="11" y="11" width="178" height="278" fill="none" stroke="${tinta}" stroke-width=".9" opacity=".75"/><rect x="15" y="15" width="170" height="270" fill="none" stroke="${tinta}" stroke-width=".4" opacity=".6"/>`
+  +`<text x="100" y="42" fill="${tinta}" font-family="Archivo,sans-serif" font-weight="600" font-size="7.5" letter-spacing="2.2" text-anchor="middle">LEX STUDIUM</text>`
+  +`<rect x="26" y="${y0}" width="148" height="${Math.round(alto)}" fill="${p.lab}"/><rect x="29.5" y="${y0+3.5}" width="141" height="${Math.round(alto)-7}" fill="none" stroke="${oro}" stroke-width=".7"/>`
+  +`<text x="100" y="${y0+19}" fill="${oro}" font-family="Archivo,sans-serif" font-weight="600" font-size="6.6" letter-spacing="1.6" text-anchor="middle">${esc(kick.toUpperCase())}</text>`
+  +lines.map((l,i)=>`<text x="100" y="${(y0+24+fs*.92+i*lh).toFixed(1)}" fill="${oro}" font-family="Newsreader,Georgia,serif" font-weight="500" font-size="${fs}" text-anchor="middle">${esc(l)}</text>`).join('')
+  +(d.ab?`<text x="100" y="${(y0+alto-10).toFixed(1)}" fill="${oro}" font-family="Archivo,sans-serif" font-weight="700" font-size="8" letter-spacing="2" text-anchor="middle" opacity=".9">${esc(d.ab)}</text>`:'')
+  +`<g fill="${tinta}" font-family="Archivo,sans-serif" text-anchor="middle"><text x="100" y="262" font-size="7" letter-spacing="1.6" font-weight="600">${cod}</text><text x="100" y="276" font-size="5.6" letter-spacing=".6" opacity=".85">Representación no oficial</text></g></svg>`}
 const cvr=d=>`<div class="cvr" style="--k:${pal(d).c}">${coverSVG(d)}</div>`;
 
 /* ---------- spines ---------- */
@@ -217,33 +160,41 @@ const cvr=d=>`<div class="cvr" style="--k:${pal(d).c}">${coverSVG(d)}</div>`;
    signatura dorada al pie. El ancho crece con el título para que se lea completo; solo un título muy largo se corta en una
    palabra completa con «…». rotulo() reparte las palabras en columnas de «cab» caracteres. */
 const ARTIC=/(?:\s+(?:de|del|la|las|el|los|para))+$/i;
+/* los títulos de los lomos se miden con Newsreader: la estantería espera a la fuente (precargada) como mucho 900 ms; si tarda más,
+   se mide con su respaldo de métricas ajustadas, que ocupa casi lo mismo */
+const fuenteLista=Promise.race([document.fonts&&document.fonts.load?document.fonts.load('500 12px Newsreader').catch(()=>{}):null,new Promise(r=>setTimeout(r,900))]);
 /* ancho real del texto con la fuente del sitio (o su respaldo de métricas ajustadas si aún no llegó): mide una vez cada cadena */
 const MED=document.createElement('canvas').getContext('2d'),ANCHOS=new Map();
 function ancho(t,px,fam='500 #px Newsreader,"Newsreader respaldo",Georgia,serif',extra=0){const k=px+fam+t;let v=ANCHOS.get(k);
  if(v===undefined){if(MED){MED.font=fam.replace('#',px);v=MED.measureText(t).width+extra*t.length}else v=t.length*px*.56;ANCHOS.set(k,v)}return v}
 function columnas(t,alto,px){const out=[];let l='';for(const w of t.split(' ')){const x=l?l+' '+w:w;if(l&&ancho(x,px)>alto){out.push(l);l=w}else l=x}if(l)out.push(l);return out}
-/* reparte el título en columnas (12 px; si no cabe, 10,5 px); si ni así cabe en el ancho máximo, se corta en una palabra completa con «…» */
+/* reparte el título en columnas (12 px; si no cabe, 10,5 o 9,5 px); si ni así cabe en el ancho máximo, se corta en una palabra completa con «…» */
 function rotulo(t,alto,maxCols,chico){alto*=.97;
- for(const[px,pitch,sm]of(chico?[[10.5,11.6,true]]:[[12,13.5,false],[10.5,11.6,true]])){const cols=columnas(t,alto,px);
+ for(const[px,pitch,sm]of(chico?[[10.5,11.6,1],[9.5,10.5,2]]:[[12,13.5,0],[10.5,11.6,1],[9.5,10.5,2]])){const cols=columnas(t,alto,px);
   if(cols.length<=maxCols(pitch)&&cols.every(c=>ancho(c,px)<=alto))return{t,cols:cols.length,pitch,sm}}
  const n=Math.max(1,maxCols(11.6));let out='';
  for(const w of t.split(' ')){const x=out?out+' '+w:w,c=columnas(x+'…',alto,10.5);if(c.length>n||c.some(z=>ancho(z,10.5)>alto))break;out=x}
- return{t:(out||t.slice(0,8)).replace(/(?:[,;:]|\s+(?:y|de|del|la|las|el|los|e|para|por|con))+$/i,'')+'…',cols:n,pitch:11.6,sm:true}}
+ return{t:(out||t.slice(0,8)).replace(/(?:[,;:]|\s+(?:y|de|del|la|las|el|los|e|para|por|con))+$/i,'')+'…',cols:n,pitch:11.6,sm:1}}
 function medidas(d){if(d._lomo)return d._lomo;const R=rnd(hash(d.id+'s')),box=d.kind==='caja',tr=d.kind==='tratado',sp=split(d);
- const r1=R(),r2=R(),r3=R(),r4=R(),h=box?172:Math.round(176+r2*18);
+ const r1=R(),r2=R(),r3=R(),r4=R();let h=box?186:Math.round(176+r2*18);
  const sig=!box&&/^[A-ZÁÉÍÓÚÑ0-9]{2,7}$/.test(d.ab||'')?d.ab:'';
  const kick=!box&&!tr?sp.k.replace(ARTIC,''):'';
- const arriba=box?32:sig?56:30,alto=h-arriba-(box?64:50),t=d.st||sp.n,K=11.5;
+ const arriba=box?32:sig?56:30,t=d.st||sp.n,K=11.5;
+ /* un libro con una palabra muy larga en el título crece en altura (hasta el límite del estante) para no partirla */
+ const larga=Math.max(...t.split(' ').map(x=>ancho(x,tr?9.5:10.5)))/.97;h=Math.min(box?h:198,Math.max(h,Math.ceil(arriba+(box?64:50)+larga)));
+ const alto=h-arriba-(box?64:50);
  let w=box?56:Math.round(tr?27+r1*4:(/Código|Constitución/.test(d.t)?38:29)+r1*7);
  /* hueco para columnas: el lomo menos 9 px (8 de margen del título y 1 de holgura); en las cajas, el de la ficha */
  const hueco=x=>box?x-20:x-9;
  let r=rotulo(t,alto,p=>Math.floor(hueco(w)/p),tr);
- if(r.t!==t||r.cols*r.pitch>hueco(w)){r=rotulo(t,alto,p=>Math.floor(hueco(box?56:54)/p),tr);if(!box)w=Math.max(w,Math.ceil(9+r.cols*r.pitch))}
+ if(r.t!==t||r.cols*r.pitch>hueco(w)){r=rotulo(t,alto,p=>Math.floor(hueco(box?56:58)/p),tr);if(!box)w=Math.max(w,Math.ceil(9+r.cols*r.pitch))}
  const conK=kick&&ancho(kick.toUpperCase(),6.6,'600 #px Archivo,"Archivo respaldo",system-ui,sans-serif',1.06)<=alto&&hueco(w)>=r.cols*r.pitch+K;
- return d._lomo={w,h,box,sig,kick:conK?kick:'',r,arriba,lean:!box&&r3<.06,r4}}
+ /* sigla del tejuelo: del tamaño que quepa entre sus bordes (Archivo estrecha a partir de cinco letras) */
+ const abfs=sig?Math.max(6.5,Math.min(9.5,Math.floor((w-13)/(sig.length*(sig.length>4?.52:.64))*2)/2)):0;
+ return d._lomo={w,h,box,sig,abfs,kick:conK?kick:'',r,arriba,lean:!box&&r3<.06,r4}}
 function spine(d,i){const p=pal(d),L=medidas(d);
  const cn=d.n?AREA[d.area].code+'<br>'+String(d.n).padStart(2,'0'):esc(d.org);
- return `<button class="sp${L.box?' box':''}${L.lean?' lean':''}" data-id="${d.id}" data-spine style="--c:${p.c};--c2:${p.dk2};--f:${p.fg};--foil:${p.foil};--lab:${p.lab};--w:${L.w}px;--h:${L.h}px;--tt:${L.arriba}px;--i:${i}" aria-label="${esc(d.t)}">${L.box?'<span class="win"></span>':''}${L.sig?`<span class="lb"><span class="ab${L.sig.length>4?' l':''}">${esc(L.sig)}</span></span>`:''}<span class="tt${L.r.sm?' sm':''}">${L.kick?`<small>${esc(L.kick)}</small>`:''}${esc(L.r.t)}</span><span class="cn">${cn}</span></button>`}
+ return `<button class="sp${L.box?' box':''}${L.lean?' lean':''}" data-id="${d.id}" data-spine style="--c:${p.c};--c2:${p.dk2};--f:${p.fg};--foil:${p.foil};--lab:${p.lab};--w:${L.w}px;--h:${L.h}px;--tt:${L.arriba}px;--i:${i}" aria-label="${esc(d.t)}">${L.box?'<span class="win"></span>':''}${L.sig?`<span class="lb"><span class="ab${L.sig.length>4?' l':''}" style="font-size:${L.abfs}px">${esc(L.sig)}</span></span>`:''}<span class="tt${['',' sm',' xs'][L.r.sm]}">${L.kick?`<small>${esc(L.kick)}</small>`:''}${esc(L.r.t)}</span><span class="cn">${cn}</span></button>`}
 
 /* ---------- state ---------- */
 let favs=new Set(clean.favs(store.get('favs',[])));
@@ -283,7 +234,9 @@ function renderHall(){
   $('#bayR').innerHTML=sh.slice(3).map(fila).join('')+shelfRow(tr,'Sala internacional',nat.length)}
  else if(mode==='mid'){const per=Math.ceil(nat.length/2);$('#bayL').innerHTML=shelfRow(nat.slice(0,per),lab(nat.slice(0,per)),0)+shelfRow(nat.slice(per),lab(nat.slice(per)),per)+shelfRow(tr,'Sala internacional',nat.length);$('#bayR').innerHTML=''}
  else{$('#bayL').innerHTML=shelfRow(nat,'Normas nacionales',0)+shelfRow(tr,'Sala internacional',nat.length);$('#bayR').innerHTML=''}
- rove($('#inicio'));desliz($('#inicio'))}
+ rove($('#inicio'));desliz($('#inicio'));
+ /* terminada la entrada de los lomos, se retira su animación: deja de mantener una capa por libro y no se repite */
+ const sala=$('#inicio');if(!sala.classList.contains('asentado')){clearTimeout(renderHall.t);renderHall.t=setTimeout(()=>sala.classList.add('asentado'),reduce?0:760+sala.querySelectorAll('.sp').length*9)}}
 /* estantes que se deslizan: marca qué bordes tienen más libros para desvanecerlos (sin sombras que repintar en cada desplazamiento) */
 function bordes(sh){const m=sh.scrollWidth-sh.clientWidth;sh.classList.toggle('mas-d',m>2&&sh.scrollLeft<m-2);sh.classList.toggle('mas-i',m>2&&sh.scrollLeft>2)}
 function desliz(root){root.querySelectorAll('.shelf').forEach(sh=>{bordes(sh);if(!sh.dataset.d){sh.dataset.d=1;sh.addEventListener('scroll',()=>bordes(sh),{passive:true})}})}
@@ -296,7 +249,7 @@ document.addEventListener('keydown',e=>{const s=e.target.closest&&e.target.close
   if(nx){const x=s.getBoundingClientRect().left;t=[...nx.querySelectorAll('.sp')].reduce((a,b)=>Math.abs(b.getBoundingClientRect().left-x)<Math.abs(a.getBoundingClientRect().left-x)?b:a)}}
  if(t){e.preventDefault();s.tabIndex=-1;t.tabIndex=0;t.focus({preventScroll:true});t.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduce?'auto':'smooth'})}});
 function renderDesk(){
- $('#quick').innerHTML=[['n1','Constitución'],['n3','COIP'],['n4','COGEP'],['n6','Código del Trabajo']].map(([id,l])=>`<button class="qk" data-open="${id}">${l}</button>`).join('')+'<button class="qk" data-go="#tratados">Tratados</button>';
+ $('#quick').innerHTML='<span class="qk-t">Acceso directo</span>'+[['n1','Constitución'],['n3','COIP'],['n4','COGEP'],['n6','Código del Trabajo']].map(([id,l])=>`<button class="qk" data-open="${id}">${l}</button>`).join('')+'<button class="qk" data-go="#tratados">Tratados</button>';
  $('#count').innerHTML=`<span><b>${ALL.filter(d=>d.n).length}</b>normas nacionales</span><span><b>${TRE.length}</b>tratados en verificación</span><span><b>${Object.keys(AREA).length-1}</b>materias</span>`;
  const last=recent.find(id=>byId[id]);$('#cont').innerHTML=last?`<button class="cont" data-open="${last}">${cvr(byId[last])}<span>Seguir leyendo<br><b>${esc(byId[last].t)}</b></span></button>`:''}
 
@@ -391,7 +344,7 @@ document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/
 
 /* ---------- collections + drawers ---------- */
 function renderCols(){$('#cols').innerHTML=COL.map(c=>{const k=pal(byId[c.ids[0]]).c;return `<button class="colx" data-col="${c.id}" style="--k:${k}"><div class="fan">${c.ids.slice(0,3).map(id=>cvr(byId[id])).join('')}</div><div><h3>${esc(c.n)}</h3><p>${esc(c.d)}</p></div><span class="n">${c.ids.length} documentos</span></button>`}).join('')}
-function renderCab(){const areas=Object.keys(AREA);$('#cab').innerHTML=areas.map(a=>{const n=ALL.filter(d=>d.area===a).length;return `<button class="dr" data-area="${a}" style="--k:${AREA[a].c}" aria-pressed="${S.area===a}"><span class="card-l">${esc(a==='Internacional'?'Sala internacional':a)}</span><small>${n} ${n===1?'documento':'documentos'} · ${AREA[a].code}</small><span class="handle" aria-hidden="true"></span></button>`}).join('')}
+function renderCab(){const areas=Object.keys(AREA);$('#cab').innerHTML=areas.map(a=>{const n=ALL.filter(d=>d.area===a).length;return `<button class="dr" data-area="${a}" style="--k:${AREA[a].c}" aria-pressed="${S.area===a}"><span class="card-l">${esc(a==='Internacional'?'Sala internacional':a)}</span><small>${n} ${n===1?'documento':'documentos'}</small><abbr class="cod" aria-hidden="true">${AREA[a].code}</abbr></button>`}).join('')}
 
 /* ---------- catalogue ---------- */
 function filtered(){const q=norm(S.q.trim());const cs=S.col?new Set((COL.find(c=>c.id===S.col)||ucols.find(c=>c.id===S.col)||{ids:[]}).ids):null;
@@ -774,7 +727,7 @@ function diferir(){['colecciones','materias'].forEach(k=>{if(!hechas.has(k))secI
 let rt;addEventListener('resize',()=>{if(!listo)return;clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf'&&hechas.has('catalogo')&&porFila()!==ultPer)renderCatalog()},150)});
 /* la vista de la dirección se fija antes de que lleguen los datos: un enlace a otra vista no enseña antes la Sala */
 aplicar(vista=vistaDe(hashDe(location.hash))||'sala');
-Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos()]).then(async([cat,ver,tx])=>{TEXTOS=tx;build(cat,ver);migrate();renderHall();renderDesk();renderAvatar();listo=true;root.classList.add('datos');construir(vista);
+Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos()]).then(async([cat,ver,tx])=>{TEXTOS=tx;build(cat,ver);migrate();await fuenteLista;renderHall();renderDesk();renderAvatar();listo=true;root.classList.add('datos');construir(vista);
  const h=hashDe(location.hash),an=anclaDe(h),y=posVista[vista];
  /* tras el primer fotograma, con las secciones ya medidas: la sección pedida o el punto donde se dejó la vista */
  if(an||y)requestAnimationFrame(()=>requestAnimationFrame(()=>{const t=an&&document.getElementById(an);if(t){asegurar(an);t.scrollIntoView({block:'start',behavior:'instant'})}else scrollTo({top:y,behavior:'instant'})}));
