@@ -4,14 +4,18 @@
    - en index.html, frame-src admite solo el propio sitio y los portales oficiales cuyos PDF se pueden mostrar en la ficha
      (campo «pdf» de biblioteca/catalogo.json, más los destinos de sus redirecciones conocidas): si se añade una norma de
      otro portal, esta prueba avisa.
+   - las páginas propias de las normas (normas/<nombre>/index.html) cumplen las mismas reglas.
    Uso: node scripts/comprobar-csp.mjs (npm run test:csp) */
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 const raiz = new URL('../', import.meta.url);
 let fallos = 0;
 const ok = (c, m, extra = '') => { console.log(`${c ? '✓' : '✗'} ${m}${c || !extra ? '' : ' — ' + extra}`); if (!c) fallos++; };
 const politica = html => { const m = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/); if (!m) return null;
   return Object.fromEntries(m[1].split(';').map(x => x.trim().split(/\s+/)).filter(x => x[0]).map(([k, ...v]) => [k, v])); };
-for (const pagina of ['index.html', 'lector.html', 'metodologia.html']) {
+/* las páginas propias de las normas (normas/<nombre>/, scripts/paginas-normas.mjs) cumplen lo mismo */
+const normas = (await readdir(new URL('normas/', raiz), { withFileTypes: true }).catch(() => [])).filter(e => e.isDirectory()).map(e => `normas/${e.name}/index.html`);
+ok(normas.length > 0, `páginas propias de las normas: ${normas.length}`);
+for (const pagina of ['index.html', 'lector.html', 'metodologia.html', ...normas]) {
   const html = await readFile(new URL(pagina, raiz), 'utf8'), p = politica(html);
   if (!p) { ok(false, `${pagina}: tiene CSP`); continue; }
   for (const d of ['script-src', 'style-src', 'font-src']) ok((p[d] || []).every(v => !/^https?:/.test(v)), `${pagina}: ${d} sin orígenes de terceros`, (p[d] || []).join(' '));

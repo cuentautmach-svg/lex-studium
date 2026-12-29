@@ -214,6 +214,10 @@ export function relacionados(d){if(d.n===1)return['n16','n17','t-cadh','t-pidcp'
  const r=ALL.filter(x=>x.id!==d.id&&(x.area===d.area||(d.org&&x.org===d.org))).slice(0,6);
  if(r.length<3)r.push(...ALL.filter(x=>x.id!==d.id&&!r.includes(x)&&x.ty===d.ty).slice(0,6-r.length));
  return r.map(x=>x.id)}
+/* iconos de la ficha (trazo fino, color del texto) */
+export const IC=(d,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+export const I_ATRAS=IC('<path d="M19 12H5M11 6l-6 6 6 6"/>',2.2),I_MARCA=IC('<path d="M6 3h12v18l-6-4-6 4z"/>'),I_LEER=IC('<path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/>',1.8),
+ I_MAS=IC('<path d="M12 5v14M5 12h14"/>'),I_COMP=IC('<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',1.9);
 /* --- marcado (raiz: prefijo de las rutas del sitio; '' en la biblioteca, '../../' en normas/<nombre>/) --- */
 export const estadoHTML=(d,raiz='')=>d.est&&d.v&&d.v.estado_ficha?`<div class="fest e-${d.est}"><b>${EST[d.est]}</b><p>${esc(d.v.estado_ficha.motivo)}</p><p class="fl"><a href="#s-datos">Ficha técnica</a><a href="${raiz}metodologia.html#verificacion">Cómo verificamos</a></p></div>`:'';
 export function cabeceraHTML(d,acciones,raiz=''){const ey=[signatura(d),d.org||d.area,d.org?d.sub:d.ty].filter(Boolean);

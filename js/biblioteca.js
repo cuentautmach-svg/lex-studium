@@ -4,7 +4,7 @@ import {$,$$,esc,norm,toast,sinConexion} from './nucleo/util.js';
 sinConexion();
 import {store,PID,ID_RE,str,safeImg,idList,clean,cleanEntry,cargarTextos,PRINCIPAL} from './nucleo/datos.js';
 import {etiquetaId} from './nucleo/etiquetas.js';
-import {ALL,AREA,EST,ORGL,ORGN,TRE,build,byId,cabeceraHTML,citasHTML,cvr,fmt,fuentesHTML,hash,host,largo,mix,pal,registroHTML,relacionados,reportUrl,rnd,rows,signatura,split,tecnicaHTML,timeline,urlNorma} from './nucleo/fichas.js';
+import {ALL,AREA,build,byId,cabeceraHTML,citasHTML,cvr,EST,fmt,fuentesHTML,hash,host,I_ATRAS,I_COMP,I_LEER,I_MARCA,I_MAS,IC,largo,mix,ORGL,ORGN,pal,registroHTML,relacionados,reportUrl,rnd,rows,signatura,split,tecnicaHTML,timeline,TRE,urlNorma} from './nucleo/fichas.js';
 /* normas con texto en el lector: se leen de biblioteca/textos/indice.json al arrancar */
 let TEXTOS=[];
 let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -328,9 +328,6 @@ $('#newc').addEventListener('submit',e=>{e.preventDefault();const n=$('#newcn').
 
 /* ---------- ficha ---------- */
 /* iconos de la ficha (trazo, heredan el color del texto) */
-const IC=(d,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const I_ATRAS=IC('<path d="M19 12H5M11 6l-6 6 6 6"/>',2.2),I_MARCA=IC('<path d="M6 3h12v18l-6-4-6 4z"/>'),I_LEER=IC('<path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/>',1.8),
- I_MAS=IC('<path d="M12 5v14M5 12h14"/>'),I_COMP=IC('<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',1.9);
 /* enlace propio de cada norma: biblioteca/enlaces.json (lo escribe scripts/paginas-normas.mjs); sin él, el enlace a la ficha */
 let ENL={};
 const enlaceNorma=d=>urlNorma(d,ENL);
@@ -590,7 +587,7 @@ function diferir(){['colecciones','materias'].forEach(k=>{if(!hechas.has(k))secI
 let rt;addEventListener('resize',()=>{if(!listo)return;clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf'&&hechas.has('catalogo')&&porFila()!==ultPer)renderCatalog()},150)});
 /* la vista de la dirección se fija antes de que lleguen los datos: un enlace a otra vista no enseña antes la Sala */
 aplicar(vista=vistaDe(hashDe(location.hash))||'sala');
-Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos(),fetch('biblioteca/enlaces.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(async([cat,ver,tx,enl])=>{TEXTOS=tx;ENL=Object.fromEntries(Object.entries(enl&&typeof enl==='object'?enl:{}).filter(([k,v])=>ID_RE.test(k)&&typeof v==='string'&&/^[a-z0-9-]{1,60}$/.test(v)));build(cat,ver);migrate();await fuenteLista;renderHall();renderDesk();renderAvatar();listo=true;root.classList.add('datos');construir(vista);
+Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos(),fetch('biblioteca/enlaces.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(async([cat,ver,tx,enl])=>{TEXTOS=tx;ENL=Object.fromEntries(Object.entries(enl&&typeof enl==='object'?enl:{}).filter(([k,v])=>ID_RE.test(k)&&typeof v==='string'&&/^[a-z0-9-]{1,80}$/.test(v)));build(cat,ver);migrate();await fuenteLista;renderHall();renderDesk();renderAvatar();listo=true;root.classList.add('datos');construir(vista);
  const h=hashDe(location.hash),an=anclaDe(h),y=posVista[vista];
  /* tras el primer fotograma, con las secciones ya medidas: la sección pedida o el punto donde se dejó la vista */
  if(an||y)requestAnimationFrame(()=>requestAnimationFrame(()=>{const t=an&&document.getElementById(an);if(t){asegurar(an);t.scrollIntoView({block:'start',behavior:'instant'})}else scrollTo({top:y,behavior:'instant'})}));

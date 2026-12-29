@@ -13,7 +13,7 @@ const raiz = resolve(new URL('..', import.meta.url).pathname), capturas = arg('-
 const MINI = '/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/MiniBrowser';
 if (!existsSync(MINI)) { console.log('WebKitGTK no está instalado (apt-get install webkit2gtk-driver xvfb): prueba omitida.'); process.exit(0); }
 if (capturas) await mkdir(capturas, { recursive: true });
-const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.pdf': 'application/pdf', '.mjs': 'text/javascript' };
+const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.pdf': 'application/pdf', '.mjs': 'text/javascript' };
 const srv = createServer(async (q, r) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = normalize(join(raiz, p)); if (!f.startsWith(raiz)) { r.writeHead(403); return r.end(); } try { const b = await readFile(f); r.writeHead(200, { 'content-type': T[extname(f)] || 'application/octet-stream' }); r.end(b) } catch { r.writeHead(404); r.end() } });
 await new Promise(d => srv.listen(0, '127.0.0.1', d));
 const base = `http://127.0.0.1:${srv.address().port}/`, puerto = 4400 + Math.floor(Math.random() * 500), pantalla = ':' + (90 + Math.floor(Math.random() * 9));

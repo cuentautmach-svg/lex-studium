@@ -27,3 +27,5 @@ jobs:
         run: node scripts/compilacion/verificar.mjs
       - name: Contenido del catálogo
         run: node scripts/verify-content.mjs
+      - name: Páginas propias de las normas al día con el catálogo
+        run: node scripts/paginas-normas.mjs --comprobar

@@ -249,7 +249,11 @@ $('#gToc').addEventListener('click',()=>$('#ib').click());
 $('#gBus').addEventListener('click',()=>{barras(true);const q=$('#q');q.focus({preventScroll:true});q.select()});
 
 /* ---------- cita, copia y enlace ---------- */
-const url=pid=>`${location.origin}${location.pathname}${QS}#${pid}`;
+/* enlace de un artículo: en la edición principal, la página propia de la norma (normas/<nombre>/#art-…), que muestra su
+   título e imagen al compartirla por WhatsApp y abre el artículo aquí; con otra edición, el del lector, que la conserva */
+let pagina='';
+if(valido&&QS===`?n=${id}`)fetch('biblioteca/enlaces.json').then(r=>r.ok?r.json():null).then(j=>{const v=j&&j[id];if(typeof v==='string'&&/^[a-z0-9-]{1,80}$/.test(v))pagina=v}).catch(()=>{});
+const url=pid=>pagina?new URL(`normas/${pagina}/#${pid}`,location.href).href:`${location.origin}${location.pathname}${QS}#${pid}`;
 /* cita para pegar en un trabajo o una diapositiva: sin paréntesis anidados. De una compilación se dicen su versión y fecha y
    sus dos fechas de corte (reformas incorporadas y búsqueda de reformas); el detalle de la última reforma queda en la ficha */
 const sinParentesis=t=>{let o='',d=0;for(const ch of String(t||'')){if(ch==='('){d++;continue}if(ch===')'){d=Math.max(0,d-1);continue}if(!d)o+=ch}return o.replace(/\s+([;,.])/g,'$1').replace(/\s{2,}/g,' ').trim()};

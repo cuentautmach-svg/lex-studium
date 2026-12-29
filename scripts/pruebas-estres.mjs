@@ -206,6 +206,7 @@ for (const [nombre, opciones] of [['escritorio', ESCRITORIO], ['celular', MOVIL]
   const activo = await p.evaluate(() => navigator.serviceWorker.ready.then(r => !!r.active)).catch(() => false);
   await p.reload({ waitUntil: 'load' }); await listo(p);
   check('el trabajador de servicio queda activo y controla la página', activo && await p.evaluate(() => !!navigator.serviceWorker.controller));
+  await p.goto(base + 'normas/coip/', { waitUntil: 'load' }); await espera(400);
   await p.goto(base + 'lector.html?n=n3', { waitUntil: 'load' });
   await p.waitForFunction(() => document.querySelector('#texto .art'), null, { timeout: 15000 });
   await espera(500);
@@ -216,6 +217,11 @@ for (const [nombre, opciones] of [['escritorio', ESCRITORIO], ['celular', MOVIL]
   check('y un aviso dice que no hay conexión', await p.evaluate(() => /Sin conexión/.test(document.querySelector('.sin-red')?.textContent || '')));
   await p.goto(base, { waitUntil: 'load' }).catch(() => {});
   check('sin red, la biblioteca abre con su estantería', await p.waitForFunction(() => document.querySelector('.hall .sp'), null, { timeout: 10000 }).then(() => true).catch(() => false));
+  await p.goto(base + 'normas/coip/', { waitUntil: 'load' }).catch(() => {});
+  check('sin red, la página propia de una norma ya abierta se vuelve a abrir', await p.evaluate(() => /Código Orgánico Integral Penal/.test(document.querySelector('h1')?.textContent || '')).catch(() => false));
+  check('y dice que es la copia guardada y de qué fecha', await p.waitForFunction(() => /copia de esta ficha guardada el \d/.test(document.querySelector('.sin-red')?.textContent || ''), null, { timeout: 4000 }).then(() => true).catch(() => false));
+  await p.goto(base + 'normas/cogep/', { waitUntil: 'load' }).catch(() => {});
+  check('sin red, la página de una norma nunca abierta lleva a su ficha en la biblioteca', await p.waitForFunction(() => /index\.html#ficha-n4$/.test(location.href) && /COGEP|General de Procesos/.test(document.querySelector('#ficha h1')?.textContent || ''), null, { timeout: 10000 }).then(() => true).catch(() => false));
   await p.goto(base + 'lector.html?n=n12', { waitUntil: 'load' }).catch(() => {});
   await espera(2500);
   check('una norma nunca abierta no muestra texto inventado', await p.evaluate(() => !document.querySelector('#texto .art')));

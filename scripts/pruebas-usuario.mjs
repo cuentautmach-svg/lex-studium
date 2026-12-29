@@ -250,4 +250,49 @@ for (const w of [360, 390, 768, 1024, 1440]) {
   check('el foco sigue en el botón tras el cambio', await p.evaluate(() => document.activeElement?.dataset.v === 'dark'));
   await p.context().close();
 }
+/* ---------- 10. Páginas propias de las normas (normas/<nombre>/): lo que muestran WhatsApp y los buscadores ---------- */
+{
+  grupo('páginas propias de las normas');
+  const p = await pagina(MOVIL);
+  const r = await p.goto(base + 'normas/coip/', { waitUntil: 'load' }); await esperar(p, 600);
+  check('la página del COIP responde', r && r.status() === 200);
+  const meta = await p.evaluate(() => {
+    const m = s => document.querySelector(s)?.getAttribute('content') || document.querySelector(s)?.getAttribute('href') || '';
+    let ld = null; try { ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent); } catch {}
+    return { t: document.title, d: m('meta[name=description]'), can: m('link[rel=canonical]'), ogt: m('meta[property="og:title"]'), ogi: m('meta[property="og:image"]'), ogu: m('meta[property="og:url"]'), ld };
+  });
+  check('título propio con el nombre de la norma', /^Código Orgánico Integral Penal \(COIP\) · Lex Studium$/.test(meta.t), meta.t);
+  check('descripción propia, sin fecha del día', meta.d.length > 60 && meta.d.length < 320 && /Ficha de Lex Studium/.test(meta.d), meta.d);
+  check('dirección canónica y og:url de la página', /\/normas\/coip\/$/.test(meta.can) && meta.can === meta.ogu, meta.can);
+  check('imagen propia para compartir (og:image) que existe', /\/assets\/og\/normas\/coip\.jpg$/.test(meta.ogi) && (await p.request.get(base + 'assets/og/normas/coip.jpg')).ok());
+  check('datos estructurados sin fechas ni vigencia', meta.ld?.about?.['@type'] === 'Legislation' && !/\d{4}-\d{2}|vigen|legislationDate|dateModified/i.test(JSON.stringify(meta.ld)), JSON.stringify(meta.ld));
+  check('el botón Compartir aparece con JavaScript', await p.isVisible('#fshare'));
+  check('la cita de Lex Studium lleva la fecha de hoy, no un hueco', await p.evaluate(() => !/\[fecha de consulta\]/.test(document.getElementById('clex')?.textContent || '') && /Recuperado el \d/.test(document.getElementById('clex')?.textContent || '')));
+  check('«Leer el texto» abre el lector', await p.evaluate(() => /lector\.html\?n=n3$/.test(document.querySelector('.fhead a.btn')?.getAttribute('href') || '')));
+  const rel = await p.evaluate(() => [...document.querySelectorAll('.pn-rel a')].map(a => a.href));
+  const malas = []; for (const u of rel) if (!(await p.request.get(u)).ok()) malas.push(u);
+  check(`las fichas relacionadas existen (${rel.length})`, rel.length >= 3 && !malas.length, malas.join(' '));
+  check('sin desborde horizontal en el celular', (await desborde(p)) <= 1);
+  await p.goto(base + 'normas/coip/#art-140', { waitUntil: 'load' }); await p.waitForURL(/lector\.html\?n=n3#art-140$/, { timeout: 8000 }).catch(() => {});
+  check('un enlace a un artículo (…/normas/coip/#art-140) lo abre en el lector', /lector\.html\?n=n3#art-140$/.test(p.url()), p.url());
+  check('y el lector muestra ese artículo', await p.waitForFunction(() => { const a = document.getElementById('art-140'); if (!a) return false; const r = a.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }, null, { timeout: 10000 }).then(() => true).catch(() => false));
+  await p.goto(base + 'normas/coip/', { waitUntil: 'load' }); await esperar(p, 300);
+  await pulsar(p, '.fhead a[href*="#ficha-n3"]');
+  check('«Guardar» lleva a la ficha en la biblioteca', await p.waitForFunction(() => /#ficha-n3$/.test(location.href) && document.querySelector('#ficha #favb'), null, { timeout: 10000 }).then(() => true).catch(() => false));
+  await p.context().close();
+  /* la biblioteca y el lector comparten la página propia, no su dirección interna */
+  const q = await pagina(ESCRITORIO);
+  await q.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await q.goto(base + '#ficha-n4', { waitUntil: 'load' }); await esperar(q, 1200);
+  await q.evaluate(() => { window.__share = navigator.share; navigator.share = undefined; });
+  await pulsar(q, '#fshare'); await esperar(q, 400);
+  const enlace = await q.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+  check('«Compartir» en la ficha copia la página propia de la norma', /\/normas\/cogep\/$/.test(enlace), enlace);
+  await q.goto(base + 'lector.html?n=n3#art-2', { waitUntil: 'load' }); await q.waitForFunction(() => document.getElementById('art-2'), null, { timeout: 15000 }); await esperar(q, 800);
+  await pulsar(q, '[data-menu="art-2"]'); await esperar(q, 200);
+  await pulsar(q, '#menu [data-a="enlace"]'); await esperar(q, 400);
+  const art = await q.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+  check('«Copiar el enlace» de un artículo da la página propia de la norma con el artículo', /\/normas\/coip\/#art-2$/.test(art), art);
+  await q.context().close();
+}
 await fin();
