@@ -51,6 +51,9 @@ try {
   await js(`location.hash='#art-140'`); await espera(2000);
   const t140 = await js(`return Math.round(document.getElementById('art-140').getBoundingClientRect().top)`);
   check('un enlace a #art-140 deja el artículo arriba', t140 >= 0 && t140 < 300, t140);
+  await js(`location.hash='#art-30'; setTimeout(()=>{location.hash='#art-300'},60)`); await espera(2200);
+  const dos = await js(`return Math.round(document.getElementById('art-300').getBoundingClientRect().top)`);
+  check('dos saltos seguidos terminan en el segundo artículo', dos >= 0 && dos < 300, dos);
   await foto('webkit-lector');
   await ir('lector.html?n=n1&vista=original', 7000);
   const ori = await js(`return { paginas: document.querySelectorAll('#pdfv canvas').length }`);

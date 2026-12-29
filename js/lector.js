@@ -207,13 +207,14 @@ let actual=null,vista='texto';
    altura de lo no pintado y, al pintarse, las alturas cambian: Chromium lo compensa con el anclaje del desplazamiento, pero
    WebKit (Safari, iPhone) no lo tiene y el destino se alejaba miles de píxeles. Se reajusta en cada fotograma hasta que la
    posición queda quieta (10 fotogramas), pasan 1,5 s o la persona toca, desplaza o pulsa una tecla. */
-function asentar(el){const put=()=>el.scrollIntoView({block:'start',behavior:'instant'});put();
+let asentando=0;   /* cada salto anula el reajuste del anterior: dos «siguiente» seguidos no deben devolver la vista al primero */
+function asentar(el){const yo=++asentando,put=()=>el.scrollIntoView({block:'start',behavior:'instant'});put();
  let tocado=false,quietos=0,ant=NaN;const fin=performance.now()+1500,off=()=>{tocado=true};
  const ev=['wheel','touchstart','keydown','pointerdown'];ev.forEach(t=>addEventListener(t,off,{once:true,passive:true}));
- const tick=()=>{if(tocado||performance.now()>fin||quietos>=10){ev.forEach(t=>removeEventListener(t,off));return}
+ const tick=()=>{if(tocado||yo!==asentando||performance.now()>fin||quietos>=10){ev.forEach(t=>removeEventListener(t,off));return}
   const y=el.getBoundingClientRect().top;if(Math.abs(y-ant)<1)quietos++;else{quietos=0;put();salto()}ant=el.getBoundingClientRect().top;requestAnimationFrame(tick)};
  requestAnimationFrame(tick);
- if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{if(!tocado)put()})}
+ if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{if(!tocado&&yo===asentando)put()})}
 function go(pid,terms,opts={}){asegurar(pid);const el=document.getElementById(pid);if(!el)return false;
  $$('.art.on').forEach(a=>{a.classList.remove('on');if(a._terms){a._terms=null;repintar(a.id)}});
  if(BY[pid]&&terms&&terms.length){el._terms=terms;el.innerHTML=artHTML(BY[pid],terms);el.classList.add('on')}

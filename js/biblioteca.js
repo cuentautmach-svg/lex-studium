@@ -167,9 +167,9 @@ const ARTIC=/(?:\s+(?:de|del|la|las|el|los|para))+$/i;
    se mide con su respaldo de métricas ajustadas, que ocupa casi lo mismo */
 const fuenteLista=Promise.race([document.fonts&&document.fonts.load?document.fonts.load('500 12px Newsreader').catch(()=>{}):null,new Promise(r=>setTimeout(r,900))]);
 /* ancho real del texto con la fuente del sitio (o su respaldo de métricas ajustadas si aún no llegó): mide una vez cada cadena */
-const MED=document.createElement('canvas').getContext('2d'),ANCHOS=new Map();
+const MED=document.createElement('canvas').getContext('2d'),ANCHOS=new Map();let medFuente='';
 function ancho(t,px,fam='500 #px Newsreader,"Newsreader respaldo",Georgia,serif',extra=0){const k=px+fam+t;let v=ANCHOS.get(k);
- if(v===undefined){if(MED){MED.font=fam.replace('#',px);v=MED.measureText(t).width+extra*t.length}else v=t.length*px*.56;ANCHOS.set(k,v)}return v}
+ if(v===undefined){if(MED){const f=fam.replace('#',px);if(f!==medFuente){MED.font=f;medFuente=f}v=MED.measureText(t).width+extra*t.length}else v=t.length*px*.56;ANCHOS.set(k,v)}return v}
 function columnas(t,alto,px){const out=[];let l='';for(const w of t.split(' ')){const x=l?l+' '+w:w;if(l&&ancho(x,px)>alto){out.push(l);l=w}else l=x}if(l)out.push(l);return out}
 /* reparte el título en columnas (12 px; si no cabe, 10,5 o 9,5 px); si ni así cabe en el ancho máximo, se corta en una palabra completa con «…» */
 function rotulo(t,alto,maxCols,chico){alto*=.97;
@@ -237,12 +237,19 @@ function renderHall(){
   $('#bayR').innerHTML=sh.slice(3).map(fila).join('')+shelfRow(tr,'Sala internacional',nat.length)}
  else if(mode==='mid'){const per=Math.ceil(nat.length/2);$('#bayL').innerHTML=shelfRow(nat.slice(0,per),lab(nat.slice(0,per)),0)+shelfRow(nat.slice(per),lab(nat.slice(per)),per)+shelfRow(tr,'Sala internacional',nat.length);$('#bayR').innerHTML=''}
  else{$('#bayL').innerHTML=shelfRow(nat,'Normas nacionales',0)+shelfRow(tr,'Sala internacional',nat.length);$('#bayR').innerHTML=''}
- rove($('#inicio'));desliz($('#inicio'));
+ rove($('#inicio'));
+ /* el desvanecido de los bordes (solo una máscara, no mueve nada) se decide en el fotograma siguiente: medir aquí obligaba a
+    maquetar la Sala entera antes de terminar de construirla */
+ requestAnimationFrame(()=>desliz($('#inicio')));
  /* terminada la entrada de los lomos, se retira su animación: deja de mantener una capa por libro y no se repite */
  const sala=$('#inicio');if(!sala.classList.contains('asentado')){clearTimeout(renderHall.t);renderHall.t=setTimeout(()=>sala.classList.add('asentado'),reduce?0:760+Math.min(80,sala.querySelectorAll('.sp').length)*9)}}
 /* estantes que se deslizan: marca qué bordes tienen más libros para desvanecerlos (sin sombras que repintar en cada desplazamiento) */
-function bordes(sh){const m=sh.scrollWidth-sh.clientWidth;sh.classList.toggle('mas-d',m>2&&sh.scrollLeft<m-2);sh.classList.toggle('mas-i',m>2&&sh.scrollLeft>2)}
-function desliz(root){root.querySelectorAll('.shelf').forEach(sh=>{bordes(sh);if(!sh.dataset.d){sh.dataset.d=1;sh.addEventListener('scroll',()=>bordes(sh),{passive:true})}})}
+const marcar=(sh,m,x)=>{sh.classList.toggle('mas-d',m>2&&x<m-2);sh.classList.toggle('mas-i',m>2&&x>2)};
+function bordes(sh){marcar(sh,sh.scrollWidth-sh.clientWidth,sh.scrollLeft)}
+/* primero se miden todos los estantes y después se marcan: medir y marcar uno a uno obligaba a recalcular la página entera por
+   cada estante (unos 260 ms en un celular lento) */
+function desliz(root){const shs=[...root.querySelectorAll('.shelf')],m=shs.map(sh=>[sh.scrollWidth-sh.clientWidth,sh.scrollLeft]);
+ shs.forEach((sh,i)=>{marcar(sh,...m[i]);if(!sh.dataset.d){sh.dataset.d=1;sh.addEventListener('scroll',()=>bordes(sh),{passive:true})}})}
 /* Teclado en los estantes: una sola parada de tabulación por estante; flechas, Inicio y Fin recorren los libros */
 function rove(root){root.querySelectorAll('.shelf').forEach(sh=>sh.querySelectorAll('.sp').forEach((b,i)=>b.tabIndex=i?-1:0))}
 document.addEventListener('keydown',e=>{const s=e.target.closest&&e.target.closest('.shelf .sp');if(!s||e.altKey||e.ctrlKey||e.metaKey)return;

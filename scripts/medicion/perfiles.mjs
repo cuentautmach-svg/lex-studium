@@ -88,7 +88,7 @@ const visibleCerca = (p, id) => p.waitForFunction(i => { const e = document.getE
   await p.tocar('#art-76 button[aria-haspopup], #art-76 button[aria-label*="Acciones" i]').catch(() => obs.push('No se encontró el menú «…» del artículo'));
   await p.tocar('[data-a=nota]').catch(() => obs.push('El menú no ofrece «Añadir una nota»'));
   await p.waitForTimeout(400);
-  const ta = await p.$('textarea:visible'); if (ta) { await ta.fill('Repasar para el examen'); await p.keyboard.press('Tab'); const g = await p.$('button:has-text("Guardar"):visible'); if (g) await p.tocar(g); } else obs.push('No se abrió el cuadro de la nota');
+  const ta = await p.$('textarea:visible'); if (ta) { await ta.fill('Repasar para el examen'); await p.keyboard.press('Tab'); const g = await p.$('#nd #ndok:visible');   /* el «Guardar» del cuadro, no «Guardar en favoritos» */ if (g) await p.tocar(g); } else obs.push('No se abrió el cuadro de la nota');
   await p.waitForTimeout(600);
   await p.goto(base + '#mi-espacio', { waitUntil: 'load' }); await p.waitForTimeout(1500);
   const me = await p.evaluate(() => { const t = document.querySelector('#mi-espacio, [data-vista=espacio], #espacio')?.textContent || document.body.textContent; return { nota: /Repasar para el examen/.test(t), art76: /Art(\.|ículo) 76/.test(t) }; });

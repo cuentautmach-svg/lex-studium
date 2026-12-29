@@ -233,6 +233,10 @@ for (const [nombre, opciones, enteros] of [['lomos · 1440', { viewport: { width
   check('al volver, ofrece continuar en el artículo donde se dejó, en la primera pantalla', /Art\. 14[01]/.test(c) && enVista, { c, enVista });
   await pulsar(p, '#cont [data-cont]'); await p.waitForTimeout(700);
   check('«Continuar» lleva a ese artículo', await p.evaluate(() => { const a = document.querySelector('.art.actual') || document.querySelector('#art-140'); const r = a.getBoundingClientRect(); return r.top > -40 && r.top < innerHeight / 2 }));
+  /* dos saltos seguidos: el reajuste del primero no debe devolver la vista a él */
+  await p.evaluate(() => { location.hash = '#art-30'; setTimeout(() => { location.hash = '#art-300'; }, 60); }); await p.waitForTimeout(1800);
+  const dos = await p.evaluate(() => ({ a300: Math.round(document.querySelector('#art-300').getBoundingClientRect().top), a30: Math.round(document.querySelector('#art-30').getBoundingClientRect().top) }));
+  check('dos saltos seguidos terminan en el segundo artículo', dos.a300 > -40 && dos.a300 < 400, dos);
   /* un aviso largo (compilación propia) se pliega con sus dos advertencias a la vista y se despliega entero con un toque */
   await p.goto(base + 'lector.html?n=n1', { waitUntil: 'load' });
   await p.waitForFunction(() => document.querySelector('#texto .art'), null, { timeout: 15000 });
