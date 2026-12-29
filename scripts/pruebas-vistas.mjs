@@ -245,4 +245,22 @@ for (const [nombre, opciones, enteros] of [['lomos · 1440', { viewport: { width
   await p.context().close();
 }
 
+/* Mi espacio · Mis apuntes: las notas y los subrayados guardados en el lector se listan por norma, en el orden del texto,
+   con enlace a su artículo; un texto con marcas HTML se muestra como texto */
+{
+  grupo('mi espacio · apuntes');
+  const p = await pagina(MOVIL, () => { try { if (!localStorage.getItem('lexv2.subrayados')) {
+    localStorage.setItem('lexv2.notasart', JSON.stringify({ 'n1@lex': { 'art-76': { t: 'Repasar <b>debido proceso</b>' } } }));
+    localStorage.setItem('lexv2.subrayados', JSON.stringify({ 'n1@lex': [{ a: 'art-11', i: 0, s: 0, e: 20, c: 've', k: 'h1', t: 'El ejercicio de los derechos' }] })); } } catch {} });
+  await p.goto(base + '#mi-espacio', { waitUntil: 'load' });
+  await p.waitForSelector('.apuntes summary', { timeout: 15000 }).catch(() => {});
+  const a = await p.evaluate(() => { const d = document.querySelector('.apuntes'); if (!d) return null; const li = [...d.querySelectorAll('li')];
+    return { titulo: d.querySelector('summary').textContent, orden: li.map(x => x.querySelector('a').textContent), enlace: li[0]?.querySelector('a').getAttribute('href'), escapado: !d.querySelector('li b') && /<b>/.test(d.textContent) }; });
+  check('lista los apuntes de la norma', a && /Mis apuntes \(2\)/.test(a.titulo), a);
+  check('en el orden del texto y con enlace a su artículo', a && a.orden.join() === 'Art. 11,Art. 76' && /lector\.html\?n=n1#art-11$/.test(a.enlace), a);
+  check('el texto guardado se muestra como texto, sin interpretar HTML', a && a.escapado, a);
+  check('sin errores de JavaScript', p.errores.length === 0, p.errores);
+  await p.context().close();
+}
+
 await fin();

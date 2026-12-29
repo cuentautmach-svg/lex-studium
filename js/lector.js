@@ -69,7 +69,7 @@ function init(d,ver){
  if(f.aviso&&f.tipo!=='compilacion'){$('#aviso').innerHTML=`<b>${PRIN?`Fuente documental: texto histórico de ${esc(f.editor)}, no actualizado.`:'Texto no actualizado.'}</b> ${esc(f.aviso)}`;$('#aviso').hidden=false}
  if(ORIG){$('#pDesc').href=ORIG;if(f.tipo==='compilacion'){const t=`Descargar el PDF de la ${f.original_desc||'edición oficial'}`;$('#pDesc').setAttribute('aria-label',t);$('#pDesc').title=t}}else $('#vorig').hidden=true;
  indexar();render(BLK[decodeURIComponent(location.hash.slice(1))]||0);toc();favInit();estado(ver);watch();prog();
- plegarAviso();
+ $('#proc').hidden=!$('#src').innerHTML.trim();plegarAviso();
  if(new URLSearchParams(location.search).get('vista')==='original'&&ORIG)setVista('original',true);else restore();
  listo();resto();
 }
@@ -203,15 +203,23 @@ function abrirRuta(hid){const a=toc$.querySelector(`[data-h="${hid}"]`);if(!a)re
 
 /* ---------- navegación ---------- */
 let actual=null,vista='texto';
+/* lleva un elemento al principio de la vista y lo mantiene ahí mientras se pinta lo que lo rodea. content-visibility estima la
+   altura de lo no pintado y, al pintarse, las alturas cambian: Chromium lo compensa con el anclaje del desplazamiento, pero
+   WebKit (Safari, iPhone) no lo tiene y el destino se alejaba miles de píxeles. Se reajusta en cada fotograma hasta que la
+   posición queda quieta (10 fotogramas), pasan 1,5 s o la persona toca, desplaza o pulsa una tecla. */
+function asentar(el){const put=()=>el.scrollIntoView({block:'start',behavior:'instant'});put();
+ let tocado=false,quietos=0,ant=NaN;const fin=performance.now()+1500,off=()=>{tocado=true};
+ const ev=['wheel','touchstart','keydown','pointerdown'];ev.forEach(t=>addEventListener(t,off,{once:true,passive:true}));
+ const tick=()=>{if(tocado||performance.now()>fin||quietos>=10){ev.forEach(t=>removeEventListener(t,off));return}
+  const y=el.getBoundingClientRect().top;if(Math.abs(y-ant)<1)quietos++;else{quietos=0;put();salto()}ant=el.getBoundingClientRect().top;requestAnimationFrame(tick)};
+ requestAnimationFrame(tick);
+ if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{if(!tocado)put()})}
 function go(pid,terms,opts={}){asegurar(pid);const el=document.getElementById(pid);if(!el)return false;
  $$('.art.on').forEach(a=>{a.classList.remove('on');if(a._terms){a._terms=null;repintar(a.id)}});
  if(BY[pid]&&terms&&terms.length){el._terms=terms;el.innerHTML=artHTML(BY[pid],terms);el.classList.add('on')}
  if(vista!=='texto')setVista('texto');
  history.replaceState(null,'',`${QS}#${pid}`);salto();barras(true);
- const put=()=>el.scrollIntoView({block:'start',behavior:'instant'});put();
- /* content-visibility estima la altura de lo no pintado: tras pintar se corrige la posición */
- requestAnimationFrame(()=>requestAnimationFrame(put));
- if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(put);
+ asentar(el);
  if(!opts.sinFoco)el.focus({preventScroll:true});closeToc();if(BY[pid])marcarActual(pid);return true}
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#"]');
@@ -241,7 +249,13 @@ $('#gBus').addEventListener('click',()=>{barras(true);const q=$('#q');q.focus({p
 
 /* ---------- cita, copia y enlace ---------- */
 const url=pid=>`${location.origin}${location.pathname}${QS}#${pid}`;
-const cita=p=>{const f=D.fuente;return `${D.titulo}, ${enCita(p)}. ${f.publicacion}. Texto: ${f.editor} (${f.corte.charAt(0).toLowerCase()+f.corte.slice(1)}). Consultado en Lex Studium el ${fechaES(hoy())}: ${url(p.id)}`};
+/* cita para pegar en un trabajo o una diapositiva: sin paréntesis anidados. De una compilación se dicen su versión y fecha y
+   sus dos fechas de corte (reformas incorporadas y búsqueda de reformas); el detalle de la última reforma queda en la ficha */
+const sinParentesis=t=>{let o='',d=0;for(const ch of String(t||'')){if(ch==='('){d++;continue}if(ch===')'){d=Math.max(0,d-1);continue}if(!d)o+=ch}return o.replace(/\s+([;,.])/g,'$1').replace(/\s{2,}/g,' ').trim()};
+const minus=t=>t?t.charAt(0).toLowerCase()+t.slice(1):'';
+const cita=p=>{const f=D.fuente,c=D.compilacion||{};
+ const texto=f.tipo==='compilacion'?`${String(f.editor).replace(/\s*\(compilación no oficial\)/,', compilación no oficial')}${c.version?` (versión ${+c.version}${c.fecha?`, ${fechaES(c.fecha)}`:''})`:''}; ${minus(sinParentesis(f.corte))}`:`${f.editor}; ${minus(f.corte)}`;
+ return `${D.titulo}, ${enCita(p)}. ${f.publicacion}. Texto: ${texto}. Consultado en Lex Studium el ${fechaES(hoy())}: ${url(p.id)}`};
 const textoArt=p=>`${lab(p)}${p.tit?`. ${p.tit}`:''}.- ${p.p.join('\n')}`;
 let copiando=false;
 function copy(t,ok){const done=()=>toast(ok),alt=()=>{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;opacity:0';document.body.append(x);x.select();try{document.execCommand('copy');done()}catch(_){toast('No se pudo copiar')}x.remove()};
@@ -437,9 +451,7 @@ document.addEventListener('keydown',e=>{
 /* ---------- continuar leyendo, migas y progreso ---------- */
 function restore(){
  const h=decodeURIComponent(location.hash.slice(1));
- if(h&&(BY[h]||HS[h])){asegurar(h);const el=document.getElementById(h),put=()=>el.scrollIntoView({block:'start',behavior:'instant'});put();requestAnimationFrame(()=>requestAnimationFrame(put));
-  let moved=false;['wheel','touchmove','keydown','pointerdown'].forEach(t=>addEventListener(t,()=>moved=true,{once:true,passive:true}));
-  document.fonts&&document.fonts.ready.then(()=>{if(!moved)requestAnimationFrame(put)});return}
+ if(h&&(BY[h]||HS[h])){asegurar(h);asentar(document.getElementById(h));return}
  const s=mio('lectura')[CLAVE],pg=mio('lecturapag')[CLAVE];
  let txt='',val='';
  if(s&&BY[s]&&s!==ARTS[0].id){txt=`Continúa donde lo dejaste: <b>${esc(lab(BY[s]))}</b>`;val=s}

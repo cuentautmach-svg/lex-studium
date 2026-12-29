@@ -18,7 +18,8 @@
     "test:csp": "node scripts/comprobar-csp.mjs",
     "test:usuario": "node scripts/pruebas-usuario.mjs",
     "test:estres": "node scripts/pruebas-estres.mjs",
-    "test:estilos": "node scripts/estilos.mjs --comprobar"
+    "test:estilos": "node scripts/estilos.mjs --comprobar",
+    "test:webkit": "node scripts/pruebas-webkit.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
