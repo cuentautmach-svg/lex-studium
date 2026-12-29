@@ -32,7 +32,9 @@ const LIMITE_QUITO = 62;                   /* grados: distancia máxima entre el
 /* océanos: rótulo en dos líneas anclado en mar abierto. El del Pacífico no cabe en el encuadre de reposo (queda pegado al
    borde) y aparece al girar el globo hacia él; ver «rótulos de los océanos» en dibujarBase */
 const OCEANOS = [{ t: ['OCÉANO', 'PACÍFICO'], lat: -27, lon: -94 }, { t: ['OCÉANO', 'ATLÁNTICO'], lat: -15, lon: -16 }];
-const ORO = '#e6c57a', ORO_CLARO = '#f6e2ad', MARFIL = '#fff4d6', FONDO = '#080c18', TEXTO = '#e9ecf5';
+const ORO = '#e6c57a', ORO_CLARO = '#f6e2ad', MARFIL = '#fff4d6', FONDO = '#0b0d12', TEXTO = '#eee9df';
+/* materiales: mar azul profundo con volumen, tierra opaca en tono piedra (Ecuador, en dorado, es lo único brillante) */
+const MAR = ['#2b5c9e', '#153f7a', '#071a3b'], TIERRA = '#66675a', COSTA = 'rgba(232,226,206,.42)', FRONTERA = 'rgba(14,18,26,.42)';
 /* amplitudes (grados) y periodos (segundos): sutiles a propósito */
 const VAIVEN = 4.5, T_VAIVEN = 26, CABECEO = 1.6, T_CABECEO = 37, RESPIRO = .01, T_RESPIRO = 19, GIRO_CURSOR = 5, CABECEO_CURSOR = 3.5;
 const REPOSO_S = 45, VUELTA_S = 6;         /* sin interacción: apaga el ambiente; tras un arrastre: vuelve al encuadre */
@@ -153,16 +155,16 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
   function cacheFondo() {
     const m = Math.ceil(R0 + 2), c = document.createElement('canvas'); c.width = c.height = Math.ceil(2 * m * dpr); const g = c.getContext('2d'); g.scale(dpr, dpr);
     const gr = g.createRadialGradient(m - .3 * R0, m - .38 * R0, 0, m, m, R0 * 1.05);
-    gr.addColorStop(0, '#1d3b78'); gr.addColorStop(.55, '#11285a'); gr.addColorStop(1, '#081633');
+    gr.addColorStop(0, MAR[0]); gr.addColorStop(.55, MAR[1]); gr.addColorStop(1, MAR[2]);
     g.beginPath(); g.arc(m, m, R0, 0, 2 * Math.PI); g.fillStyle = gr; g.fill(); fondo = { c, m };
     /* volumen: oscurecimiento del borde y luz suave arriba a la izquierda, encima del mapa */
     const s = document.createElement('canvas'); s.width = s.height = c.width; const h = s.getContext('2d'); h.scale(dpr, dpr);
-    const bo = h.createRadialGradient(m, m, R0 * .55, m, m, R0); bo.addColorStop(0, 'rgba(3,7,20,0)'); bo.addColorStop(.75, 'rgba(3,7,20,.18)'); bo.addColorStop(1, 'rgba(3,7,20,.55)');
+    const bo = h.createRadialGradient(m, m, R0 * .55, m, m, R0); bo.addColorStop(0, 'rgba(3,7,20,0)'); bo.addColorStop(.7, 'rgba(3,7,20,.16)'); bo.addColorStop(1, 'rgba(3,7,20,.62)');
     h.beginPath(); h.arc(m, m, R0, 0, 2 * Math.PI); h.fillStyle = bo; h.fill();
-    const luz = h.createRadialGradient(m - .38 * R0, m - .42 * R0, 0, m - .38 * R0, m - .42 * R0, R0 * .95); luz.addColorStop(0, 'rgba(190,210,255,.13)'); luz.addColorStop(1, 'rgba(190,210,255,0)');
+    const luz = h.createRadialGradient(m - .38 * R0, m - .42 * R0, 0, m - .38 * R0, m - .42 * R0, R0 * .95); luz.addColorStop(0, 'rgba(255,246,225,.16)'); luz.addColorStop(.5, 'rgba(220,230,255,.05)'); luz.addColorStop(1, 'rgba(190,210,255,0)');
     h.fillStyle = luz; h.fill();
-    h.lineWidth = 1; h.strokeStyle = 'rgba(150,185,255,.38)'; h.stroke(); sombra = s;
-    gradMar = ctx.createRadialGradient(cx - .3 * R0, cy - .38 * R0, 0, cx, cy, R0 * 1.05); gradMar.addColorStop(0, '#1d3b78'); gradMar.addColorStop(.55, '#11285a'); gradMar.addColorStop(1, '#081633');
+    h.lineWidth = 1.2; h.strokeStyle = 'rgba(160,195,255,.42)'; h.stroke(); sombra = s;
+    gradMar = ctx.createRadialGradient(cx - .3 * R0, cy - .38 * R0, 0, cx, cy, R0 * 1.05); gradMar.addColorStop(0, MAR[0]); gradMar.addColorStop(.55, MAR[1]); gradMar.addColorStop(1, MAR[2]);
   }
   /* cada etiqueta se rasteriza una vez (contorno oscuro y texto) y luego solo se copia, alineada al píxel */
   function etiqueta(txt, font = fuente, color = TEXTO, borde = 4) {
@@ -299,18 +301,18 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     /* halo con paralaje: se corre al revés que la inclinación, como un plano más lejano */
     const hr = Math.min((R0 + 26) * (1 + (esc - 1) * .5), Math.min(W, H) / 2 - 1 - Math.max(Math.abs(giro), Math.abs(cabeceo)) * 1.1), hx = cx - giro * 1.1, hy = cy + cabeceo * 1.1, halo = ctx.createRadialGradient(hx, hy, R0 * .9, hx, hy, hr);
-    halo.addColorStop(0, 'rgba(79,140,255,.16)'); halo.addColorStop(1, 'rgba(79,140,255,0)'); ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(hx, hy, hr, 0, 2 * Math.PI); ctx.fill();
+    halo.addColorStop(0, 'rgba(96,150,255,.22)'); halo.addColorStop(.35, 'rgba(96,150,255,.08)'); halo.addColorStop(1, 'rgba(96,150,255,0)'); ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(hx, hy, hr, 0, 2 * Math.PI); ctx.fill();
     const m = fondo.m * esc; ctx.drawImage(fondo.c, cx - m, cy - m, 2 * m, 2 * m);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    let P = new Path2D(); for (const g of RETICULA) trazar(g, M, R, P); ctx.strokeStyle = 'rgba(120,150,225,.13)'; ctx.lineWidth = .7; ctx.stroke(P);
+    let P = new Path2D(); for (const g of RETICULA) trazar(g, M, R, P); ctx.strokeStyle = 'rgba(150,180,235,.12)'; ctx.lineWidth = .7; ctx.stroke(P);
     if (geo) {
       ctx.globalAlpha = aparicion;
-      rellenar(geo.tierra, M, R, 'rgba(178,192,226,.20)');
+      rellenar(geo.tierra, M, R, TIERRA);
       rellenar(geo.lagos, M, R, gradMar);
-      P = new Path2D(); for (const g of geo.tierra) trazar(g, M, R, P, true); ctx.strokeStyle = 'rgba(196,210,245,.50)'; ctx.lineWidth = .75; ctx.stroke(P);
-      P = new Path2D(); for (const g of geo.fronteras) trazar(g, M, R, P); ctx.strokeStyle = 'rgba(196,210,245,.24)'; ctx.lineWidth = .6; ctx.stroke(P);
+      P = new Path2D(); for (const g of geo.tierra) trazar(g, M, R, P, true); ctx.strokeStyle = COSTA; ctx.lineWidth = .7; ctx.stroke(P);
+      P = new Path2D(); for (const g of geo.fronteras) trazar(g, M, R, P); ctx.strokeStyle = FRONTERA; ctx.lineWidth = .6; ctx.stroke(P);
       rellenar(geo.ecuador, M, R, ORO);
-      P = new Path2D(); for (const g of geo.ecuador) trazar(g, M, R, P, true); ctx.strokeStyle = ORO_CLARO; ctx.lineWidth = .7; ctx.stroke(P);
+      P = new Path2D(); for (const g of geo.ecuador) trazar(g, M, R, P, true); ctx.strokeStyle = ORO_CLARO; ctx.lineWidth = .9; ctx.stroke(P);
       ctx.globalAlpha = 1;
     }
     /* línea ecuatorial: discontinua y dorada, atraviesa Ecuador */
@@ -332,7 +334,9 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
        al girar el globo) y sin salirse del lienzo */
     cajaGal = null;
     { const v = unit(...GALAPAGOS), Z = dot(M.slice(6, 9), v); if (Z > .2 && geo) { const X = dot(M.slice(0, 3), v), Y = dot(M.slice(3, 6), v), e = etqGal, x = Math.max(4, cx + R * X - e.w - 8), y = cy - R * Y - 9;
-      ctx.globalAlpha = acotar((Z - .2) / .25, 0, 1) * aparicion; ctx.drawImage(e.c, snap(x - e.ox), snap(y - e.oy), e.cw, e.ch); ctx.globalAlpha = 1; cajaGal = [x - 2, y - 11, x + e.w + 2, y + 4]; } }
+      ctx.globalAlpha = acotar((Z - .2) / .25, 0, 1) * aparicion; ctx.drawImage(e.c, snap(x - e.ox), snap(y - e.oy), e.cw, e.ch);
+      /* las islas miden pocos píxeles: un anillo dorado fino las señala sin tapar su forma */
+      ctx.beginPath(); ctx.arc(cx + R * X, cy - R * Y, Math.max(6, R * .028), 0, 2 * Math.PI); ctx.strokeStyle = ORO; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1; cajaGal = [x - 2, y - 11, x + e.w + 2, y + 4]; } }
     let D = 0; for (let i = 0; i < n; i++) D = Math.max(D, hl[i]);
     /* arcos: aparición progresiva y luz suave del organismo señalado, que se dibuja encima */
     const orden = [...Array(n).keys()].sort((a, b) => hl[a] - hl[b]);

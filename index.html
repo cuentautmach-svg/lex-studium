@@ -317,7 +317,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:18px}
 .more{display:flex;justify-content:center;margin-top:26px}
 /* international room */
-.intl{background:radial-gradient(70% 60% at 70% 0,rgba(70,110,200,.20),transparent 70%),#080c18;color:#e9ecf5;--mute:#a3aac4;--line:#222a46;--panel:#10162b;--ink:#e9ecf5;--bg:#080c18;--bg2:#10162b}
+/* la Sala internacional comparte la noche cálida de la Sala; el azul queda para el mar del globo */
+.intl{background:#0f0e0c;color:#ece6da;color-scheme:dark;--mute:#a7a094;--line:#2b2824;--panel:#171513;--ink:#ece6da;--bg:#0f0e0c;--bg2:#171513}
 .intl-top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;align-items:center;margin-bottom:34px}
 .fig{position:relative;min-height:400px}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -326,8 +327,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .globo-centrar:hover{background:rgba(20,28,52,.9);border-color:#e6c57a}
 .globo-centrar:focus-visible{outline:2px solid #e6c57a;outline-offset:3px}
 .globo-texto{list-style:none;margin:0;padding:24px 0;display:grid;gap:10px;color:#c9cfe4;font-size:15px}
-.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px}
-.act{background:#0b1022;padding:16px}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.act{background:var(--bg2);padding:16px}
 .act b{display:flex;align-items:center;gap:8px;font:500 19px/1.1 var(--serif);margin-bottom:6px}
 .act b i{width:10px;height:10px;border-radius:50%;border:2px solid var(--k)}
 .act p{margin:0;font-size:14px;color:var(--mute)}

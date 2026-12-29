@@ -44,6 +44,8 @@ const AREA={
  'General':{c:'#55524C',art:'archivo',code:'GEN'},
  'Internacional':{c:'#1F3350',art:'globo',code:'INT'}};
 const ORGC={ONU:'#2B4A6E',OEA:'#5E2430',OIT:'#6E4126',CAN:'#22463A',HCCH:'#2A3048'};
+/* versión clara de cada tela de organismo: para la Sala internacional nocturna y el globo */
+const ORGL={ONU:'#9dbde6',OEA:'#e19aa4',OIT:'#e0a77c',CAN:'#8fcba9',HCCH:'#bfc3e6'};
 
 /* treaties: proposed additions, Ecuador's status still to be verified with each depositary */
 const TRE=[
@@ -390,7 +392,7 @@ const swap=fn=>{if(document.startViewTransition&&!reduce)transicion(fn);else fn(
 /* ---------- international room ---------- */
 /* las definiciones de los actos (firma, ratificación…) están en index.html: son fijas y así se ven desde la primera pintura */
 let T={org:'all',sub:'all',sit:'all'};
-function renderTreatyUI(){const orgs=['all',...new Set(TRE.map(t=>t.org))];$('#orgs').innerHTML=orgs.map(o=>`<button class="chip" data-org="${o}" aria-pressed="${o===T.org}" style="--k:${ORGC[o]||'#888'}">${o==='all'?'Todos los organismos':`<i></i>${esc(o)}`}</button>`).join('');
+function renderTreatyUI(){const orgs=['all',...new Set(TRE.map(t=>t.org))];$('#orgs').innerHTML=orgs.map(o=>`<button class="chip" data-org="${o}" aria-pressed="${o===T.org}" style="--k:${ORGL[o]||'#888'}">${o==='all'?'Todos los organismos':`<i></i>${esc(o)}`}</button>`).join('');
  $('#tmat').innerHTML='<option value="all">Todas</option>'+[...new Set(TRE.map(t=>t.sub))].map(s=>`<option>${esc(s)}</option>`).join('');
  const n=ALL.filter(d=>d.org).length;$('#tsit').innerHTML=`<option value="all">Todas</option><option value="pend">Pendiente de verificación (${n})</option><option value="rat" disabled>Ratificado o adherido (0 verificados)</option><option value="firm" disabled>Firmado sin ratificar (0 verificados)</option><option value="den" disabled>Denunciado (0 verificados)</option>`}
 function renderTreaties(){$$('#orgs .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.org===T.org));
@@ -403,7 +405,8 @@ $('#tsit').addEventListener('change',e=>{T.sit=e.target.value;asegurar('tratados
 let globo=null,globoP=null;
 const orgGlobo=()=>T.org==='all'?null:T.org;
 function cargarGlobo(){if(globoP)return globoP;
- const colores=Object.fromEntries(Object.entries(ORGC).map(([k,c])=>[k,{arco:c==='#3B4060'?'#9aa3d6':mix(c,'#fff',.25),punto:mix(c,'#fff',.3)}]));
+ /* en el globo, cada organismo usa la versión clara de su tela (el «dorado» de su color), legible sobre el mar y sobre la tierra; la sede, un punto algo más claro que su arco */
+ const colores=Object.fromEntries(Object.keys(ORGL).map(k=>[k,{arco:ORGL[k],punto:mix(ORGL[k],'#fff',.2)}]));
  return globoP=import('./biblioteca/globo.js').then(m=>{globo=m.montarGlobo($('#globe'),{colores,reducido:()=>reduce,fino:fine,elegir:o=>$(`#orgs [data-org="${CSS.escape(o)}"]`)?.click()});globo?.fijar(orgGlobo());return globo}).catch(()=>null)}
 /* señalar un organismo en los filtros lo ilumina en el globo; el elegido queda resaltado */
 const orgSenalado=e=>{const b=e.target.closest&&e.target.closest('[data-org]');return b&&b.dataset.org!=='all'?b.dataset.org:null};

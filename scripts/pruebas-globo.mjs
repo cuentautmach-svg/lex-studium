@@ -16,14 +16,15 @@ const contarCuadros = () => {
 const lienzo = p => p.evaluate(() => {
   const c = document.querySelector('#globe canvas'); if (!c || !c.width) return null;
   const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, k = c.width / c.clientWidth;
-  /* tolerancias estrechas: el arco de la OIT tiene un tono cercano al de su sede */
+  /* tolerancias estrechas: el arco de la OIT (#e0a77c) tiene un tono cercano al de su sede (#e6b996) */
   /* Quito: punto marfil; Ecuador: territorio dorado */
-  const P = { quito: [255, 244, 214, 12], oit: [195, 135, 106, 5] }, S = {}; let color = 0, oro = 0;
+  const P = { quito: [255, 244, 214, 12], oit: [230, 185, 150, 5] }, S = {}; let color = 0, oro = 0;
   for (const q in P) S[q] = [[], []];
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3], j = i / 4;
     for (const q in P) if (a > 250 && Math.abs(r - P[q][0]) < P[q][3] && Math.abs(g - P[q][1]) < P[q][3] && Math.abs(b - P[q][2]) < P[q][3]) { S[q][0].push(j % c.width); S[q][1].push(Math.floor(j / c.width)); }
-    if (Math.max(r, g, b) - Math.min(r, g, b) > 45 && Math.max(r, g, b) > 120) color++;
+    /* píxeles de color de los arcos y las sedes: saturados y claros, sin contar el azul del mar (rojo bajo y azul dominante) */
+    if (Math.max(r, g, b) - Math.min(r, g, b) > 45 && Math.max(r, g, b) > 120 && !(r < 90 && b > r + 40)) color++;
     if (a > 250 && Math.abs(r - 230) < 10 && Math.abs(g - 197) < 10 && Math.abs(b - 122) < 10) oro++;
   }
   /* mediana: algún píxel suelto del brillo de Quito puede caer en el tono de la OIT */
