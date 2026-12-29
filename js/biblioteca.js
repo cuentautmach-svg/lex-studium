@@ -4,6 +4,7 @@ import {$,$$,esc,norm,toast,sinConexion} from './nucleo/util.js';
 sinConexion();
 import {store,PID,ID_RE,str,safeImg,idList,clean,cleanEntry,cargarTextos,PRINCIPAL} from './nucleo/datos.js';
 import {etiquetaId} from './nucleo/etiquetas.js';
+import {ALL,AREA,EST,ORGL,ORGN,TRE,build,byId,cabeceraHTML,citasHTML,cvr,fmt,fuentesHTML,hash,host,largo,mix,pal,registroHTML,relacionados,reportUrl,rnd,rows,signatura,split,tecnicaHTML,timeline,urlNorma} from './nucleo/fichas.js';
 /* normas con texto en el lector: se leen de biblioteca/textos/indice.json al arrancar */
 let TEXTOS=[];
 let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,142 +22,12 @@ const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
  const set=u=>document.documentElement.style.setProperty('--noise',`url(${u})`);
  if(c.toBlob&&window.URL&&URL.createObjectURL)c.toBlob(b=>set(b?URL.createObjectURL(b):c.toDataURL()));else set(c.toDataURL())}}
 
-/* ---------- materias: cloth colour, cover art, call-number code ---------- */
-const AREA={
- 'Constitucional':{c:'#5E1F25',art:'estado',code:'CON'},
- 'Civil':{c:'#24453A',art:'red',code:'CIV'},
- 'Penal':{c:'#23201D',art:'umbral',code:'PEN'},
- 'Procesal':{c:'#1E2A45',art:'escala',code:'PRO'},
- 'Judicial':{c:'#3B4855',art:'escala',code:'JUD'},
- 'Niñez':{c:'#2F5560',art:'cometa',code:'NIÑ'},
- 'Laboral':{c:'#7A4B2A',art:'obra',code:'LAB'},
- 'Administrativo':{c:'#6E2A33',art:'columnas',code:'ADM'},
- 'Público':{c:'#2B4466',art:'columnas',code:'PÚB'},
- 'Contratación':{c:'#B39C76',art:'columnas',code:'CTR'},
- 'Financiero':{c:'#1F3D31',art:'barras',code:'FIN'},
- 'Tributario':{c:'#4A5233',art:'barras',code:'TRI'},
- 'Mercantil':{c:'#A67C4E',art:'puerto',code:'MER'},
- 'Ambiental':{c:'#3E5A3A',art:'paisaje',code:'AMB'},
- 'Tecnología':{c:'#3A3936',art:'circuito',code:'TEC'},
- 'Electoral':{c:'#4A1A22',art:'urna',code:'ELE'},
- 'Educación':{c:'#2E3A5C',art:'abierto',code:'EDU'},
- 'Consumidor':{c:'#8C6A2E',art:'mercado',code:'CNS'},
- 'Derechos':{c:'#7B2E3A',art:'personas',code:'DER'},
- 'General':{c:'#55524C',art:'archivo',code:'GEN'},
- 'Internacional':{c:'#1F3350',art:'globo',code:'INT'}};
-const ORGC={ONU:'#2B4A6E',OEA:'#5E2430',OIT:'#6E4126',CAN:'#22463A',HCCH:'#2A3048'};
-/* versión clara de cada tela de organismo: para la Sala internacional nocturna y el globo */
-const ORGL={ONU:'#9dbde6',OEA:'#e19aa4',OIT:'#e0a77c',CAN:'#8fcba9',HCCH:'#bfc3e6'};
 
-/* treaties: proposed additions, Ecuador's status still to be verified with each depositary */
-const TRE=[
-{k:'cadh',t:'Convención Americana sobre Derechos Humanos',ab:'CADH',org:'OEA',sub:'Derechos humanos',ad:'1969-11-22',pl:'San José de Costa Rica',kw:'pacto de san jose corte interamericana'},
-{k:'belem',t:'Convención Interamericana para Prevenir, Sancionar y Erradicar la Violencia contra la Mujer',ab:'Belém do Pará',org:'OEA',sub:'Derechos humanos',ad:'1994-06-09',pl:'Belém do Pará',kw:'violencia mujer'},
-{k:'pidcp',t:'Pacto Internacional de Derechos Civiles y Políticos',ab:'PIDCP',org:'ONU',sub:'Derechos humanos',ad:'1966-12-16',pl:'Nueva York',kw:'derechos civiles politicos'},
-{k:'pidesc',t:'Pacto Internacional de Derechos Económicos, Sociales y Culturales',ab:'PIDESC',org:'ONU',sub:'Derechos humanos',ad:'1966-12-16',pl:'Nueva York',kw:'derechos sociales'},
-{k:'cdn',t:'Convención sobre los Derechos del Niño',ab:'CDN',org:'ONU',sub:'Niñez',ad:'1989-11-20',pl:'Nueva York',kw:'ninos interes superior'},
-{k:'cedaw',t:'Convención sobre la eliminación de todas las formas de discriminación contra la mujer',ab:'CEDAW',org:'ONU',sub:'Derechos humanos',ad:'1979-12-18',pl:'Nueva York',kw:'discriminacion mujer'},
-{k:'cvdt',t:'Convención de Viena sobre el Derecho de los Tratados',ab:'CVDT',org:'ONU',sub:'Derecho de los tratados',ad:'1969-05-23',pl:'Viena',kw:'tratados reservas pacta sunt servanda'},
-{k:'c169',t:'Convenio sobre pueblos indígenas y tribales, 1989 (núm. 169)',ab:'C169',org:'OIT',sub:'Trabajo',ad:'1989-06-27',pl:'Ginebra',kw:'pueblos indigenas consulta previa'},
-{k:'c87',t:'Convenio sobre la libertad sindical y la protección del derecho de sindicación, 1948 (núm. 87)',ab:'C87',org:'OIT',sub:'Trabajo',ad:'1948-07-09',pl:'San Francisco',kw:'sindicatos'},
-{k:'cartagena',t:'Acuerdo de Integración Subregional Andino (Acuerdo de Cartagena)',ab:'Cartagena',org:'CAN',sub:'Integración',ad:'1969-05-26',pl:'Bogotá',kw:'comunidad andina integracion'},
-{k:'apost',t:'Convención por la que se suprime el requisito de legalización de los documentos públicos extranjeros',ab:'Apostilla',org:'HCCH',sub:'Derecho internacional privado',ad:'1961-10-05',pl:'La Haya',kw:'apostilla legalizacion'},
-{k:'sustr',t:'Convenio sobre los aspectos civiles de la sustracción internacional de menores',ab:'Sustracción',org:'HCCH',sub:'Derecho internacional privado',ad:'1980-10-25',pl:'La Haya',kw:'restitucion menores'}];
-/* títulos breves para el lomo (nombres de uso común; el título completo sigue en la ficha y en aria-label) */
-const TST={cadh:'Convención Americana',belem:'Belém do Pará',pidcp:'Civiles y Políticos',pidesc:'Económicos, Sociales y Culturales',cdn:'Derechos del Niño',cedaw:'Discriminación contra la mujer',cvdt:'Derecho de los Tratados',c169:'Pueblos indígenas y tribales',c87:'Libertad sindical',cartagena:'Acuerdo de Cartagena',apost:'Convenio de la Apostilla',sustr:'Sustracción de menores'};
-const ORGN={ONU:'Naciones Unidas',OEA:'Organización de los Estados Americanos',OIT:'Organización Internacional del Trabajo',CAN:'Comunidad Andina',HCCH:'Conferencia de La Haya de Derecho Internacional Privado'};
-const DEP={ONU:'Secretario General de las Naciones Unidas',OEA:'Secretaría General de la OEA',OIT:'Director General de la OIT',HCCH:'Ministerio de Asuntos Exteriores de los Países Bajos'};
-const SRC={ONU:['Colección de Tratados de las Naciones Unidas','https://treaties.un.org'],OEA:['Tratados multilaterales de la OEA','https://www.oas.org/es/sla/ddi/tratados_multilaterales_interamericanos.asp'],OIT:['NORMLEX (OIT)','https://normlex.ilo.org'],HCCH:['Tablas de estado de la HCCH','https://www.hcch.net'],CAN:['Comunidad Andina','https://www.comunidadandina.org']};
-
-/* Constitution timeline: reference data, flagged until checked against the Registro Oficial */
-const CRE=[
- {k:'ap',l:'Aprobación',d:'2008-07-24',t:'Asamblea Constituyente, Montecristi',s:'ref'},
- {k:'rf',l:'Referéndum aprobatorio',d:'2008-09-28',t:'El texto se aprueba en las urnas',s:'ref'},
- {k:'pu',l:'Publicación',d:'2008-10-20',t:'Registro Oficial N.º 449',s:'ref'},
- {k:'vi',l:'Entrada en vigor',d:'2008-10-20',t:'Desde su publicación en el Registro Oficial',s:'ref'},
- {k:'re',l:'Enmiendas de la Asamblea Nacional',d:'2015-12-21',t:'Registro Oficial, Suplemento N.º 653',s:'ref'},
- {k:'re',l:'Referéndum y consulta popular',d:'2018-02-04',t:'Enmiendas aprobadas en las urnas; su publicación está pendiente de verificación',s:'pend'},
- {k:'cc',l:'Control constitucional',d:'2018-08-01',t:'Sentencia N.º 018-18-SIN-CC: inconstitucionalidad por la forma de las enmiendas de 2015',s:'ref'}];
-const KC={ap:'var(--ink)',rf:'var(--rfc)',pu:'var(--acc)',vi:'var(--ok)',re:'var(--ref)',cc:'var(--cc)'};
-
-/* ---------- cómo citar y reportar errores ---------- */
-const SITE='https://cuentautmach-svg.github.io/lex-studium/',REPO='cuentautmach-svg/lex-studium';
-const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const largo=dt=>`${dt.getDate()} de ${MESL[dt.getMonth()]} de ${dt.getFullYear()}`;
-const isoLargo=s=>{const [y,m,d]=s.split('-').map(Number);return largo(new Date(y,m-1,d))};
-/* Cita de la norma: solo con datos que Lex Studium tiene; lo demás queda marcado para completar con la fuente oficial */
-function citaNorma(d){const sig=d.ab?` (${d.ab})`:'';
- if(d.org&&d.v&&d.v.consentimiento.fecha){const c=d.v.consentimiento;return{t:`${d.t}${sig}. Adoptado en ${d.pl} el ${isoLargo(d.ad)}. ${c.tipo.charAt(0).toUpperCase()+c.tipo.slice(1)} del Ecuador: ${isoLargo(c.fecha)}, según el depositario. [Publicación en el Registro Oficial: por completar].`,s:'ref',n:'La fecha de ratificación o adhesión está confirmada en el depositario; el lugar y la fecha de adopción son referencia por cotejar.'}}
- if(!d.org&&d.v&&d.v.publicacion&&d.v.publicacion.estado!=='pend'){const p=d.v.publicacion,u=d.v.ultima_reforma_conocida;
-  return{t:`Ecuador. ${d.t}${sig}. ${roTxt(p.registro)}, ${isoLargo(p.fecha)}. ${u.estado==='ok'?`Última reforma: ${roTxt(u.registro)}, ${isoLargo(u.fecha)}.`:'[Última reforma: por completar con el Registro Oficial].'}`,s:p.estado,n:p.estado==='ok'?'Publicación confirmada en el sumario del Registro Oficial.':'Número y fecha del Registro Oficial: referencia por cotejar.'}}
- if(d.org)return{t:`${d.t}${sig}. Adoptado en ${d.pl} el ${isoLargo(d.ad)}. [Firma, ratificación o adhesión del Ecuador y su publicación: por completar con el depositario y el Registro Oficial].`,s:'ref',n:'Lugar y fecha de adopción: referencia por cotejar. La situación del Ecuador está pendiente de verificación.'};
- if(d.n===1)return{t:`Ecuador. ${d.t}. Registro Oficial n.º 449, 20 de octubre de 2008. [Última reforma: por completar con el Registro Oficial].`,s:'ref',n:'Número y fecha del Registro Oficial: referencia por cotejar. La última reforma está pendiente de verificación.'};
- return{t:`Ecuador. ${d.t}${sig}. Registro Oficial [tipo, número y fecha de publicación: por completar]. [Última reforma: por completar].`,s:'pend',n:'Lex Studium aún no ha verificado la publicación en el Registro Oficial de esta norma.'}}
-const citaLex=d=>`Lex Studium. (s. f.). ${d.t}: ficha documental. Recuperado el ${largo(new Date())}, de ${SITE}#ficha-${d.id}`;
-const reportUrl=d=>`https://github.com/${REPO}/issues/new?`+new URLSearchParams({template:'error-en-ficha.yml',title:`Error en ficha: ${d.ab||d.t}`,ficha:`${d.t} (${d.id}) · ${SITE}#ficha-${d.id}`});
 async function copiar(txt,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(_){const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();let done=false;try{done=document.execCommand('copy')}catch(e){}t.remove();toast(done?ok:'No se pudo copiar: selecciona el texto y cópialo a mano')}}
-const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const fmt=s=>{const [y,m,d]=s.split('-').map(Number);return `${d} ${MES[m-1]} ${y}`};
-const host=u=>{try{return new URL(u).hostname.replace(/^www\d?\./,'')}catch(e){return ''}};
 
-/* ---------- colour + random helpers ---------- */
-const hash=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))%2147483647;return h||1};
-const rnd=seed=>{let s=seed;return()=>(s=s*16807%2147483647)/2147483647};
-const rgb=h=>{let x=h.slice(1);if(x.length===3)x=x.replace(/./g,c=>c+c);const n=parseInt(x,16);return[n>>16,n>>8&255,n&255]};
-const hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
-const mix=(a,b,t)=>{const A=rgb(a),B=rgb(b);return hex(A.map((v,i)=>v+(B[i]-v)*t))};
-const lum=h=>{const [r,g,b]=rgb(h);return(r*299+g*587+b*114)/1000};
 
-/* ---------- data model ---------- */
-let ALL=[],byId={};
-function build(cat,ver){
- const nat=cat.normas.map(x=>{const m=x.title.match(/\(([A-ZÁÉÍÓÚÑ]{2,})\)\s*$/);const t=m?x.title.replace(/\s*\([^)]*\)\s*$/,''):x.title;
-  return{id:'n'+x.n,n:x.n,ft:x.title,t,ab:m?m[1]:'',area:x.area,ty:x.type,desc:x.description,url:x.url,pdf:x.pdf,edition:x.edition,note:x.note,review:x.review,kind:/Jurisprudencia|Reglamento/.test(x.type)?'caja':'libro'}});
- const tr=TRE.map(x=>({id:'t-'+x.k,t:x.t,st:TST[x.k],ab:x.ab,area:'Internacional',ty:/^C\d/.test(x.ab)?'Convenio de la OIT':x.org==='HCCH'?'Convenio de La Haya':'Tratado multilateral',org:x.org,sub:x.sub,ad:x.ad,pl:x.pl,kw:x.kw,kind:'tratado',sit:'pend'}));
- ALL=[...nat,...tr];byId=Object.fromEntries(ALL.map(d=>[d.id,d]));
- /* datos verificados (biblioteca/verificacion.json): si faltan, la ficha conserva sus marcas de pendiente */
- const VN=ver?Object.fromEntries([...(ver.normas||[]),...(ver.tratados||[])].map(x=>[x.id,x])):{};
- ALL.forEach(d=>{const v=VN[d.id];if(v&&v.estado_ficha&&EST[v.estado_ficha.estado]){d.v=v;d.est=v.estado_ficha.estado}});
- /* posición dentro de su materia u organismo: da a cada libro una variante propia de tela y de ilustración */
- const cnt={};ALL.forEach(d=>{const k=d.org?'o:'+d.org:d.area;d.ai=cnt[k]=(cnt[k]??-1)+1});
-}
-const pal=d=>{const c0=d.org?ORGC[d.org]:AREA[d.area].c,c=d.ai?mix(c0,d.ai%2?'#000':'#fff',d.ai%2?.12:.07):c0,light=lum(c)>100,[r,g,b]=rgb(c),rojo=r>g*1.5&&r>b*1.3;
- /* piel clara (becerro, arena): título estampado en tinta; piel oscura: dorado. Tejuelo negro sobre piel roja y granate sobre el resto */
- return{c,dk:mix(c,'#000',.45),dk2:mix(c,'#000',.7),lt:mix(c,'#fff',.25),lt2:mix(c,'#fff',.5),fg:light?'#1b150d':'#f5eedd',gold:light?'#1b150d':'#e6c57a',foil:light?'#2a1d10':'#dcc07e',lab:rojo||light?'#1d1714':'#5a1a1f'}};
 
-/* split a title into a small kicker and the main name, e.g. "Código del" / "Trabajo" */
-function split(d){if(d.org)return{k:d.ty,n:d.t};const m=d.t.match(/^(Constitución de la|Código Orgánico(?: de la| del| de)?|Código(?: de la| del| de)?|Ley Orgánica(?: de las| de la| del| de los| de| para)?|Ley(?: de)?)\s+(.*)$/);
- if(m&&m[2])return{k:m[1],n:m[2].charAt(0).toUpperCase()+m[2].slice(1)};return{k:d.ty,n:d.t.charAt(0).toUpperCase()+d.t.slice(1)}}
-const wrap=(s,max)=>{const out=[];let l='';for(const w of s.split(' ')){if((l+' '+w).trim().length>max&&l){out.push(l);l=w}else l=(l+' '+w).trim()}if(l)out.push(l);return out};
 
-/* ---------- portadas: una colección tipográfica de Lex Studium ----------
-   Tela del color de su materia con una trama tono sobre tono propia de la familia de materias, filete dorado, tejuelo con el
-   título y la marca «Representación no oficial». Sin ilustraciones ni símbolos institucionales. */
-const TRAMA={estado:'rombos',escala:'lineas',columnas:'lineas',puerto:'ondas',paisaje:'ondas',umbral:'liso',obra:'puntos',red:'rombos',cometa:'puntos',barras:'lineas',circuito:'reticula',urna:'puntos',abierto:'reticula',mercado:'rombos',personas:'puntos',globo:'meridianos',archivo:'liso'};
-const DIB={
- rombos:t=>`<path d="M0 6 6 0 12 6 6 12Z" fill="none" stroke="${t}" stroke-width=".7"/>`,
- lineas:t=>`<path d="M3 0v12M9 0v12" stroke="${t}" stroke-width=".6"/>`,
- puntos:t=>`<circle cx="3" cy="3" r=".9" fill="${t}"/><circle cx="9" cy="9" r=".9" fill="${t}"/>`,
- reticula:t=>`<path d="M0 .5h12M.5 0v12" stroke="${t}" stroke-width=".6"/>`,
- ondas:t=>`<path d="M0 6q3-3.5 6 0t6 0" fill="none" stroke="${t}" stroke-width=".7"/>`,
- meridianos:t=>`<path d="M6 0q-4 6 0 12M0 6h12" fill="none" stroke="${t}" stroke-width=".6"/>`};
-let uid=0;
-function coverSVG(d){
- const p=pal(d),id=uid++,sp=split(d),tr=TRAMA[d.org?'globo':AREA[d.area].art]||'liso',light=p.foil!=='#dcc07e',oro='#e3c682',tinta=p.foil;
- const nm=sp.n,len=nm.length,fs=len<=10?24:len<=16?21:len<=26?18:len<=40?15.5:13.5,lines=wrap(nm,Math.floor(128/(fs*.52))).slice(0,5);
- const kick=d.org?d.ty:sp.k,lh=fs*1.12,alto=26+lines.length*lh+(d.ab?18:0),y0=Math.round(150-alto/2);
- const trama=DIB[tr]?`<pattern id="t${id}" width="12" height="12" patternUnits="userSpaceOnUse">${DIB[tr](light?'rgba(40,25,10,.16)':'rgba(255,240,210,.07)')}</pattern>`:'';
- const cod=d.n?`${AREA[d.area].code} ${String(d.n).padStart(2,'0')}`:esc(d.org||'');
- return `<svg viewBox="0 0 200 300" role="img" aria-label="Portada de Lex Studium, representación no oficial: ${esc(d.t)}"><defs>${trama}</defs>`
-  +`<rect width="200" height="300" fill="${p.c}"/>${trama?`<rect width="200" height="300" fill="url(#t${id})"/>`:''}`
-  +`<rect x="11" y="11" width="178" height="278" fill="none" stroke="${tinta}" stroke-width=".9" opacity=".75"/><rect x="15" y="15" width="170" height="270" fill="none" stroke="${tinta}" stroke-width=".4" opacity=".6"/>`
-  +`<text x="100" y="42" fill="${tinta}" font-family="Archivo,sans-serif" font-weight="600" font-size="7.5" letter-spacing="2.2" text-anchor="middle">LEX STUDIUM</text>`
-  +`<rect x="26" y="${y0}" width="148" height="${Math.round(alto)}" fill="${p.lab}"/><rect x="29.5" y="${y0+3.5}" width="141" height="${Math.round(alto)-7}" fill="none" stroke="${oro}" stroke-width=".7"/>`
-  +`<text x="100" y="${y0+19}" fill="${oro}" font-family="Archivo,sans-serif" font-weight="600" font-size="6.6" letter-spacing="1.6" text-anchor="middle">${esc(kick.toUpperCase())}</text>`
-  +lines.map((l,i)=>`<text x="100" y="${(y0+24+fs*.92+i*lh).toFixed(1)}" fill="${oro}" font-family="Newsreader,Georgia,serif" font-weight="500" font-size="${fs}" text-anchor="middle">${esc(l)}</text>`).join('')
-  +(d.ab?`<text x="100" y="${(y0+alto-10).toFixed(1)}" fill="${oro}" font-family="Archivo,sans-serif" font-weight="700" font-size="8" letter-spacing="2" text-anchor="middle" opacity=".9">${esc(d.ab)}</text>`:'')
-  +`<g fill="${tinta}" font-family="Archivo,sans-serif" text-anchor="middle"><text x="100" y="262" font-size="7" letter-spacing="1.6" font-weight="600">${cod}</text><text x="100" y="276" font-size="5.6" letter-spacing=".6" opacity=".85">Representación no oficial</text></g></svg>`}
-const cvr=d=>`<div class="cvr" style="--k:${pal(d).c}">${coverSVG(d)}</div>`;
 
 /* ---------- spines ---------- */
 /* Lomo de cada libro: piel o tela con nervios dorados, tejuelo con la sigla, título en columnas (se lee de abajo arriba) y
@@ -360,18 +231,23 @@ function renderCab(){const areas=Object.keys(AREA);$('#cab').innerHTML=areas.map
 function filtered(){const q=norm(S.q.trim());const cs=S.col?new Set((COL.find(c=>c.id===S.col)||ucols.find(c=>c.id===S.col)||{ids:[]}).ids):null;
  const r=ALL.filter(d=>(S.area==='all'||d.area===S.area)&&(S.type==='all'||d.ty===S.type)&&(S.est==='all'||d.est===S.est)&&(!q||hay(d).includes(q))&&(!S.fav||favs.has(d.id))&&(!cs||cs.has(d.id)));
  const order=Object.keys(AREA);r.sort(S.sort==='t'?(a,b)=>a.t.localeCompare(b.t,'es'):S.sort==='a'?(a,b)=>order.indexOf(a.area)-order.indexOf(b.area)||(a.n||99)-(b.n||99):(a,b)=>(a.n||99)-(b.n||99)||a.t.localeCompare(b.t,'es'));return r}
-const card=d=>`<button class="card" data-open="${d.id}"><div class="cov"><div class="c3">${cvr(d)}</div></div><b>${esc(d.t)}</b><span>${esc(d.org?d.org+' · '+fmt(d.ad):d.area+' · '+d.ty)}</span>${d.est?`<em class="est e-${d.est}">${EST[d.est]}</em>`:''}</button>`;
-function renderCatalog(){const r=filtered(),nat=r.filter(d=>d.n).length;
- $('#ccount').textContent=`${r.length} de ${ALL.length}: ${nat} de ${ALL.filter(d=>d.n).length} normas nacionales y ${r.length-nat} de ${TRE.length} tratados en verificación. Fichas: ${ALL.filter(d=>d.est==='ok').length} verificadas, ${ALL.filter(d=>d.est==='act').length} necesitan actualización, ${ALL.filter(d=>d.est==='pend').length} con información pendiente.`;
+const card=d=>`<button class="card" data-open="${d.id}"><div class="cov"><div class="c3">${cvr(d)}</div></div><small class="sg">${esc(d.org?d.org+' · '+fmt(d.ad):d.area)}</small><b>${esc(d.t)}</b>${d.est?`<em class="est e-${d.est}">${EST[d.est]}</em>`:''}</button>`;
+let cifrasHechas=false;
+function cifras(){if(cifrasHechas)return;cifrasHechas=true;const n=e=>ALL.filter(d=>d.est===e).length;
+ $('#ccount').innerHTML=`<span><b>${ALL.filter(d=>d.n).length}</b>normas nacionales</span><span><b>${TRE.length}</b>tratados en verificación</span><span><b>${Object.keys(AREA).length-1}</b>materias</span>`;
+ $('#cver').innerHTML=`<span>Fichas:</span><span class="v v-ok">${n('ok')} verificadas</span><span class="v v-act">${n('act')} necesitan actualización</span><span class="v v-pend">${n('pend')} con información pendiente</span>`}
+function renderCatalog(){const r=filtered(),nat=r.filter(d=>d.n).length;cifras();
+ const nf=(S.type!=='all')+(S.est!=='all')+(S.sort!=='n');$('#cfn').hidden=!nf;$('#cfn').textContent=nf||'';
+ $('#cres').textContent=r.length===ALL.length?`${ALL.length} fichas: ${nat} normas nacionales y ${r.length-nat} tratados`:`${r.length} de ${ALL.length} fichas${r.length?`: ${nat} ${nat===1?'norma nacional':'normas nacionales'} y ${r.length-nat} ${r.length-nat===1?'tratado':'tratados'}`:''}`;
  $$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===S.view));
  $$('#mchips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.area===S.area));
  $$('#cab .dr').forEach(b=>b.setAttribute('aria-pressed',b.dataset.area===S.area));
  $('#onlyfav').setAttribute('aria-pressed',S.fav);
  const col=S.col&&(COL.find(c=>c.id===S.col)||ucols.find(c=>c.id===S.col));$('#active').hidden=!col;if(col)$('#active').innerHTML=`Colección: <b>${esc(col.n)}</b> <button class="chip" data-clearcol>Quitar</button>`;
  const out=$('#results');if(!r.length){out.innerHTML=`<div class="empty">${S.fav?'Aún no tienes favoritos. Abre una ficha y pulsa «Guardar».':'Nada coincide con este filtro.'}</div>`;return}
- const vis=S.view==='shelf'?r:r.slice(0,S.limit),more=r.length>vis.length?`<div class="more"><button class="btn ghost" data-more>Ver ${Math.min(24,r.length-vis.length)} más de ${r.length-vis.length}</button></div>`:'';
+ const vis=S.view==='shelf'?r:r.slice(0,S.limit),more=r.length>vis.length?`<div class="more"><button class="btn ghost" data-more>Mostrar ${Math.min(24,r.length-vis.length)} más <span>· quedan ${r.length-vis.length}</span></button></div>`:'';
  if(S.view==='grid')out.innerHTML=`<div class="grid">${vis.map(card).join('')}</div>${more}`;
- else if(S.view==='list')out.innerHTML=`<div class="list">${vis.map(d=>`<button class="lr" data-open="${d.id}">${cvr(d)}<div><b>${esc(d.t)}</b><small>${esc(d.ab||'')}${d.ab&&(d.edition||d.org)?' · ':''}${esc(d.org||(d.edition?'Edición '+d.edition:''))}</small></div><span class="mm" style="--k:${pal(d).c}"><i></i><span>${esc(d.org?'Internacional':d.area)}</span></span><small class="ty">${esc(d.ty)}</small></button>`).join('')}</div>${more}`;
+ else if(S.view==='list')out.innerHTML=`<div class="list">${vis.map(d=>`<button class="lr" data-open="${d.id}"><span class="cd" style="--k:${pal(d).c}">${esc(d.n?signatura(d):d.org)}</span><span class="tt"><b>${esc(d.t)}</b><small>${esc([d.ab,d.org?ORGN[d.org]:d.area,!d.org&&d.edition?'edición indicada '+d.edition:''].filter(Boolean).join(' · '))}</small></span><span class="ty">${esc(d.ty)}</span><em class="est${d.est?' e-'+d.est:''}">${d.est?EST[d.est]:''}</em></button>`).join('')}</div>${more}`;
  else{queueMicrotask(()=>rove($('#results')));const per=ultPer=porFila();let rows='';for(let i=0;i<r.length;i+=per){const g=r.slice(i,i+per);rows+=shelfRow(g,[...new Set(g.map(d=>d.org?'Internacional':d.area))].slice(0,3).join(' · '),i)}out.innerHTML=`<div class="estanteria">${rows}</div>`}}
 const porFila=()=>innerWidth>=1100?12:innerWidth>=761?9:6;let ultPer=0;
 function renderFilters(){$('#mchips').innerHTML=`<button class="chip" data-area="all" aria-pressed="true">Todas</button>`+Object.keys(AREA).map(a=>`<button class="chip" data-area="${a}" style="--k:${AREA[a].c}" aria-pressed="false"><i></i>${esc(a)}</button>`).join('');
@@ -382,6 +258,7 @@ $('#ctype').addEventListener('change',e=>{S.type=e.target.value;S.limit=24;catal
 $('#sort').addEventListener('change',e=>{S.sort=e.target.value;catalogo()});
 $('#cest').addEventListener('change',e=>{S.est=e.target.value;S.limit=24;catalogo()});
 $('#onlyfav').addEventListener('click',()=>{S.fav=!S.fav;catalogo()});
+$('#cfilt').addEventListener('click',()=>{const a=$('#ctool').classList.toggle('abierto');$('#cfilt').setAttribute('aria-expanded',a);if(a)$('#ctype').focus({preventScroll:true})});
 /* Mientras dura una transición de vista, el navegador dirige todos los toques a <html> (así lo define la especificación) y se
    perdían: una segunda pestaña tocada enseguida o un cambio de opinión a mitad del círculo del tema. Ahora el toque termina la
    transición en el acto y se entrega al control que hay debajo; si entretanto llega un toque más nuevo, gana el más nuevo. */
@@ -448,78 +325,45 @@ function renderReads(){renderLector();const rec=recent.filter(id=>byId[id]);cons
  $('#ucols').innerHTML=ucols.length?ucols.map(c=>`<div class="uc"><div class="ms">${c.ids.filter(id=>byId[id]).slice(0,4).map(id=>cvr(byId[id])).join('')}</div><b>${esc(c.n)} <small style="color:var(--mute);font-weight:400">· ${c.ids.length}</small></b><button data-col="${c.id}">Ver</button><button data-delcol="${c.id}" aria-label="Eliminar ${esc(c.n)}">Eliminar</button></div>`).join(''):'<p style="color:var(--mute);font-size:14px">Todavía no tienes colecciones.</p>';renderDesk()}
 $('#newc').addEventListener('submit',e=>{e.preventDefault();const n=$('#newcn').value.trim().slice(0,80);if(!n)return;ucols.push({id:'u'+Date.now(),n,ids:[]});store.set('ucols',ucols);$('#newcn').value='';renderReads();toast(`Colección «${n}» creada`)});
 
-/* ---------- verificación ---------- */
-const EST={ok:'Verificada',act:'Necesita actualización',pend:'Información pendiente'};
-const ORD={2:'Segundo',3:'Tercer',4:'Cuarto',5:'Quinto',6:'Sexto',7:'Séptimo',8:'Octavo',9:'Noveno'};
-/* «S 180» → «Suplemento del Registro Oficial n.º 180»; «2S 52» → «Segundo Suplemento del Registro Oficial n.º 52» */
-const roTxt=r=>{const m=/^(RO|EC|EE|(\d)?S)\s+(\d+)(.*)$/.exec(r||'');if(!m)return r||'';const [,k,o,n,x]=m;
- return (k==='RO'?'Registro Oficial':k==='EC'?'Edición Constitucional del Registro Oficial':k==='EE'?'Edición Especial del Registro Oficial':(o?ORD[o]+' Suplemento':'Suplemento')+' del Registro Oficial')+' n.º '+n+x};
-const fmtc=s=>s&&s.length===10?fmt(s):(s||'');
-const estTag=d=>d.est?`<span class="tag est e-${d.est}"><i></i>${EST[d.est]}</span>`:'';
-const detV=d=>d.v&&d.v.reformas_posteriores_detectadas?d.v.reformas_posteriores_detectadas.filter(x=>x.tipo!=='fe de erratas'):[];
 
 /* ---------- ficha ---------- */
-const bd=(s,txt)=>`<span class="bd ${s}">${txt||(s==='ref'?'Referencia, por cotejar':s==='ok'?'Revisado':'Pendiente de verificación')}</span>`;
-const PV='Pendiente de verificación';
-function rows(d){if(d.org&&d.v){const v=d.v,c=v.consentimiento,e=v.entrada_en_vigor_ecuador,r=v.registro_oficial;
-  return[['Nombre',d.t,'ref'],['Organismo',ORGN[d.org],'ref'],['Materia',d.sub,''],['Tipo',d.ty,''],['Adopción',`${fmt(d.ad)}, ${d.pl}`,'ref'],['Depositario',DEP[d.org]||PV,DEP[d.org]?'ref':'pend'],
-   ['Firma de Ecuador',v.firma&&v.firma.fecha?fmt(v.firma.fecha):PV,v.firma&&v.firma.fecha?v.firma.estado:'pend'],
-   ['Ratificación o adhesión',c.fecha?`${c.tipo.charAt(0).toUpperCase()+c.tipo.slice(1)}: ${fmt(c.fecha)}`:PV,c.fecha?c.estado:'pend'],
-   ...(c.nota?[['Nota de verificación',c.nota,'']]:[]),
-   ['Entrada en vigor general',v.entrada_en_vigor_general?fmt(v.entrada_en_vigor_general):PV,v.entrada_en_vigor_general?'ok':'pend'],
-   ['Entrada en vigor para Ecuador',e.fecha?fmt(e.fecha):PV+(e.nota?'. '+e.nota:''),e.fecha?e.estado:'pend'],
-   ['Reservas y declaraciones',PV,'pend'],
-   ['Publicación en el Registro Oficial',r&&r.registro?`${roTxt(r.registro)}, ${fmt(r.fecha)}. ${r.nota||''}`:PV,r&&r.registro?r.estado:'pend']]}
- if(d.org)return[['Nombre',d.t,'ref'],['Organismo',ORGN[d.org],'ref'],['Materia',d.sub,''],['Tipo',d.ty,''],['Adopción',`${fmt(d.ad)}, ${d.pl}`,'ref'],['Depositario',DEP[d.org]||PV,DEP[d.org]?'ref':'pend'],['Firma de Ecuador',PV,'pend'],['Ratificación o adhesión',PV,'pend'],['Depósito del instrumento',PV,'pend'],['Entrada en vigor para Ecuador',PV,'pend'],['Reservas y declaraciones',PV,'pend'],['Publicación en el Registro Oficial',PV,'pend']];
- const base=[['Nombre registrado',d.t,''],['Nombre abreviado',d.ab||'Sin sigla registrada',''],['Materia',d.area,''],['Tipo',d.ty,''],['Número en el catálogo',`${AREA[d.area].code} ${String(d.n).padStart(2,'0')}`,'']];
- if(d.v&&d.v.publicacion){const v=d.v,p=v.publicacion,u=v.ultima_reforma_conocida,t=v.texto_disponible||{},det=detV(d).filter(x=>!(u.incorporada&&t.corte)||x.fecha>t.corte);
-  return[...base,...(d.n===1?[['Aprobación','24 jul 2008, Asamblea Constituyente','ref']]:[]),
-   ['Publicación original',`${roTxt(p.registro)}, ${fmt(p.fecha)}`,p.estado],
-   [u.incorporada?'Última reforma incorporada':'Última reforma conocida',u.registro?`${roTxt(u.registro)}, ${fmt(u.fecha)}${u.segun?' ('+(u.incorporada?'en la ':'según ')+u.segun+')':''}`:PV,u.estado],
-   ...(v.ultima_busqueda_documental?[['Última búsqueda documental',fmt(v.ultima_busqueda_documental),'ok']]:[]),
-   ['Reformas posteriores al texto enlazado',det.length?det.map(x=>`${x.tipo.charAt(0).toUpperCase()+x.tipo.slice(1)}: ${x.edicion}, ${fmt(x.fecha)}`).join(' · '):'Ninguna detectada en los sumarios de 2021 a 2026',det.length?'ok':'ref'],
-   ['Vigencia',v.vigencia.ficha||(v.vigencia.estado==='pend'?v.vigencia.texto:'Sin derogación expresa detectada en los sumarios de 2021 a 2026'),v.vigencia.estado],
-   ['Texto enlazado',`${t.tipo||''}${t.corte?', corte '+fmtc(t.corte):''}`,t.tipo?'ref':'pend'],
-   ...(v.discrepancias&&v.discrepancias.length?[['Discrepancias entre fuentes',v.discrepancias.join(' '),'pend']]:[]),
-   ['Edición o reforma indicada por la fuente',d.edition||'La fuente no la indica',d.edition?'ref':'pend'],['Entrada en vigor',PV,'pend'],
-   ['Enlace a la fuente',host(d.url)||PV,d.url?'ok':'pend'],['Revisión del enlace',d.review||PV,d.review?'ok':'pend']]}
- if(d.n===1)return[...base,['Aprobación','24 jul 2008, Asamblea Constituyente','ref'],['Publicación','20 oct 2008, Registro Oficial N.º 449','ref'],['Entrada en vigor','20 oct 2008','ref'],['Última reforma verificada',PV,'pend'],['Estado','Vigente','ref'],['Enlace a la fuente',host(d.url),'ok'],['Revisión del enlace',d.review||PV,d.review?'ok':'pend']];
- return[...base,['Edición o reforma indicada por la fuente',d.edition||'La fuente no la indica',d.edition?'ref':'pend'],['Aprobación y publicación',PV,'pend'],['Entrada en vigor',PV,'pend'],['Registro Oficial',PV,'pend'],['Estado',PV,'pend'],['Enlace a la fuente',host(d.url)||PV,d.url?'ok':'pend'],['Revisión del enlace',d.review||PV,d.review?'ok':'pend']]}
-function timeline(){const V1=byId.n1.v||{},U1=V1.ultima_reforma_conocida||{},C1=U1.incorporada&&V1.texto_disponible?V1.texto_disponible.corte:null;
- const EV=[...CRE,...detV(byId.n1).map(x=>({k:'re',l:x.tipo==='enmienda'?'Enmienda publicada':'Reforma publicada',d:x.fecha,t:C1&&x.fecha<=C1?`${x.edicion}: incorporada en la compilación propia no oficial de Lex Studium`:`${x.edicion}: el sumario la nombra; su contenido está por documentar`,s:'ok'}))],y0=2008,y1=2027,pos=s=>{const[y,m,dd]=s.split('-').map(Number);return((y+(m-1)/12+dd/365-y0)/(y1-y0)*100).toFixed(2)};
- return `<section id="s-crono"><h2>Cronología</h2><p style="color:var(--mute);margin:-6px 0 10px;font-size:15px">Aprobación, publicación, vigencia y reforma son fechas distintas: cada una tiene su color.</p><div class="scale" aria-hidden="true">${[2008,2012,2016,2020,2024].map(y=>`<span class="y" style="left:${pos(y+'-01-01')}%">${y}</span>`).join('')}${EV.map(e=>`<span class="dt" style="left:${pos(e.d)}%;--k:${KC[e.k]}"></span>`).join('')}</div><div class="ladder">${EV.map(e=>`<div class="ev" style="--k:${KC[e.k]}"><time datetime="${e.d}">${fmt(e.d)}</time><span class="k"></span><div><em>${esc(e.l)}</em><b>${esc(e.t)}</b>${bd(e.s)}</div></div>`).join('')}${C1?`<div class="ev" style="--k:var(--ref)"><time>después del ${fmt(C1)}</time><span class="k"></span><div><em>Reformas posteriores</em><b>Ninguna detectada en los sumarios del Registro Oficial${V1.ultima_busqueda_documental?' hasta el '+fmt(V1.ultima_busqueda_documental):''}; la vigencia no está certificada integralmente</b>${bd('ref')}</div></div>`:`<div class="ev" style="--k:var(--pend)"><time>después de 2018</time><span class="k"></span><div><em>Otras reformas posteriores</em><b>Por documentar con el Registro Oficial</b>${bd('pend')}</div></div>`}</div></section>`}
-function facts(d){if(d.org)return[['Organismo',d.org,ORGN[d.org]],['Adopción',fmt(d.ad),d.pl],d.v&&d.v.consentimiento.fecha?[d.v.consentimiento.tipo==='adhesión'?'Adhesión de Ecuador':'Ratificación de Ecuador',fmt(d.v.consentimiento.fecha),'Según el depositario']:['Situación para Ecuador','Por verificar','Ante el depositario'],['Depositario',d.org==='CAN'?'Por verificar':d.org,DEP[d.org]?'Ver ficha técnica':'']];
- if(d.n===1)return[['Estado','Vigente','Referencia por cotejar'],['Publicación','20 oct 2008','Registro Oficial N.º 449'],d.est?['Verificación',EST[d.est],'Ver ficha técnica']:['Última reforma','Por verificar','Ver cronología'],['Enlace revisado',d.review,host(d.url)]];
- if(d.est)return[['Verificación',EST[d.est],'Ver ficha técnica'],['Edición indicada',d.edition||'No indicada','Según la fuente'],['Texto completo',d.pdf?'PDF disponible':'En la fuente',host(d.pdf||d.url)],['Enlace revisado',d.review||'—','Catálogo Lex Studium']];
- return[['Edición indicada',d.edition||'No indicada','Según la fuente'],['Tipo',d.ty,d.area],['Texto completo',d.pdf?'PDF disponible':'En la fuente',host(d.pdf||d.url)],['Enlace revisado',d.review||'—','Catálogo Lex Studium']]}
-function renderFicha(id){const d=byId[id],p=pal(d),sp=split(d);
- const rel=d.n===1?['n16','n17','t-cadh','t-pidcp','n4']:ALL.filter(x=>x.id!==d.id&&(x.area===d.area||(d.org&&x.org===d.org))).slice(0,6).map(x=>x.id);
- const srcs=d.org?[[SRC[d.org][0],SRC[d.org][1],'Fuente del depositario. El estado de Ecuador debe consultarse ahí.'],['Cancillería del Ecuador','https://www.cancilleria.gob.ec','Política exterior y tratados suscritos por Ecuador.']]:[[[39,40,41].includes(d.n)?'Portal oficial':'Ficha de la fuente',d.url,d.note]];
- const note=store.get('note.'+id,'');
- $('#ficha').innerHTML=`<div class="fbar"><button class="btn ghost" id="fback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Biblioteca</button><span class="crumb">${esc(d.org?'Sala internacional · '+d.org:d.area+' · '+d.ty)}</span></div>
- <div class="fhead" style="--k:${p.c}"><div class="fh"><div class="cov3" id="fcover">${cvr(d)}</div><div class="hd"><div class="kick">${esc(sp.k)}${d.n?' · '+AREA[d.area].code+' '+String(d.n).padStart(2,'0'):''}</div><h1>${esc(d.t)}</h1>
- <div class="tags"><span class="tag" style="--k:${p.c}"><i></i>${esc(d.org?d.sub:d.area)}</span><span class="tag">${esc(d.ty)}</span>${d.ab?`<span class="tag">${esc(d.ab)}</span>`:''}${d.n===1?'<span class="tag" style="--k:var(--ok)"><i></i>Vigente</span>':''}${estTag(d)}</div></div>
- ${d.desc?`<p class="desc">${esc(d.desc)}</p>`:'<span></span>'}
- <div class="fa"><button class="btn ghost fav" id="favb" aria-pressed="${favs.has(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>${favs.has(id)?'Guardado':'Guardar'}</span></button>${TEXTOS.includes(id)?`<a class="btn" href="lector.html?n=${id}">Leer aquí</a>`:''}${d.url?`<a class="btn${TEXTOS.includes(id)?' ghost':''}" href="${esc(d.pdf||d.url)}" target="_blank" rel="noopener"${TEXTOS.includes(id)?' title="Texto de otra fuente, fuera de Lex Studium"':''}>${TEXTOS.includes(id)?'Otra fuente':d.pdf?'Abrir PDF':'Leer'}</a>`:`<a class="btn" href="#s-fuentes">Fuentes</a>`}<a class="btn ghost" href="#s-notas">Notas</a><select id="addcol" aria-label="Añadir a una colección"><option value="">Añadir a una colección…</option>${ucols.map(c=>`<option value="${c.id}">${esc(c.n)}${c.ids.includes(id)?' ✓':''}</option>`).join('')}</select></div></div></div>
- <div class="facts">${facts(d).map(([a,b,c])=>`<div class="fact"><small>${esc(a)}</small><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join('')}</div>
- <div class="fbody"><nav class="toc" aria-label="Índice de la ficha">${d.n===1?'<a href="#s-crono">Cronología</a>':''}<a href="#s-datos">Ficha técnica</a><a href="#s-fuentes">Fuente y texto completo</a><a href="#s-cita">Cómo citar</a><a href="#s-notas">Mis notas</a><a href="#s-rel">Relacionados</a></nav><article class="fm">
- <div class="legend"><span>Estado de cada dato:</span>${bd('ok','Revisado: comprobado en la fuente oficial')}${bd('ref')}${bd('pend')}</div>
- ${d.n===1?timeline():''}
- <section id="s-datos"><h2>Ficha técnica</h2>${d.est?`<p class="vmot"><b>${EST[d.est]}.</b> ${esc(d.v.estado_ficha.motivo)} <a href="metodologia.html#verificacion">Cómo verificamos</a></p>`:''}<dl class="dl">${rows(d).map(([k,v,s])=>`<dt>${esc(k)}</dt><dd><span>${esc(v)}</span>${s?bd(s):''}</dd>`).join('')}</dl></section>
- <section id="s-fuentes"><h2>Fuente y texto completo</h2><div class="srcs">${srcs.map(([n,u,t])=>`<div class="src"><h3>${esc(n)}</h3><span class="host">${esc(host(u))}</span><p>${esc(t||'')}</p><a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Abrir la fuente ↗</a></div>`).join('')}${d.pdf?`<div class="src"><h3>Documento PDF</h3><span class="host">${esc(host(d.pdf))}</span><p>Archivo enlazado por el catálogo. Algunos portales no permiten mostrarlo dentro de otra página.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${esc(d.pdf)}" target="_blank" rel="noopener">Abrir PDF ↗</a><button class="btn ghost" id="viewpdf">Mostrar aquí</button></div></div>`:''}</div><div id="viewer"></div></section>
-  ${(c=>`<section id="s-cita"><h2>Cómo citar</h2><p class="cita-intro">Cita la norma por su publicación oficial. Cita Lex Studium solo si usas algo propio de esta ficha, como su resumen o su cronología.</p><div class="citas">
-   <div class="cita"><h3>La norma <small>fuente oficial</small></h3><p class="ctx" id="cnorma">${esc(c.t)}</p><p class="cnote">${bd(c.s)} ${esc(c.n)} Completa lo que está entre corchetes y adapta el orden al estilo que pida tu facultad.</p><button class="btn ghost" type="button" data-copy="cnorma" data-ok="Cita de la norma copiada">Copiar cita de la norma</button></div>
-   <div class="cita"><h3>Lex Studium <small>esta ficha</small></h3><p class="ctx" id="clex">${esc(citaLex(d))}</p><p class="cnote">Formato APA 7.ª edición para páginas web, con la fecha de hoy como fecha de consulta.</p><button class="btn ghost" type="button" data-copy="clex" data-ok="Cita de la ficha copiada">Copiar cita de la ficha</button></div></div></section>`)(citaNorma(d))}
- <section id="s-notas"><h2>Mis notas</h2><textarea class="notes" id="notes" placeholder="Artículos clave, dudas o conexiones con otras normas">${esc(note)}</textarea><div class="saved" id="saved">${note?'Guardado en este navegador':''}</div></section>
- <section id="s-rel"><h2>Relacionados</h2><div class="rel">${rel.map(x=>card(byId[x])).join('')}</div></section>
-  <p class="report">¿Ves un dato incorrecto o un enlace roto? <a href="${esc(reportUrl(d))}" target="_blank" rel="noopener">Reportar un error en esta ficha</a> <span>(se abre en GitHub; necesitas una cuenta gratuita)</span> · <a href="metodologia.html">Cómo revisamos los datos</a></p></article></div>`;
- $('#fback').onclick=closeFicha;
-  $$('#ficha [data-copy]').forEach(b=>b.onclick=()=>copiar($('#'+b.dataset.copy).textContent,b.dataset.ok));
+/* iconos de la ficha (trazo, heredan el color del texto) */
+const IC=(d,w=2)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I_ATRAS=IC('<path d="M19 12H5M11 6l-6 6 6 6"/>',2.2),I_MARCA=IC('<path d="M6 3h12v18l-6-4-6 4z"/>'),I_LEER=IC('<path d="M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5z"/><path d="M12 6v13.5"/>',1.8),
+ I_MAS=IC('<path d="M12 5v14M5 12h14"/>'),I_COMP=IC('<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',1.9);
+/* enlace propio de cada norma: biblioteca/enlaces.json (lo escribe scripts/paginas-normas.mjs); sin él, el enlace a la ficha */
+let ENL={};
+const enlaceNorma=d=>urlNorma(d,ENL);
+async function compartirNorma(d){const url=enlaceNorma(d);
+ if(navigator.share){try{await navigator.share({title:`${d.t} · Lex Studium`,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ copiar(url,'Enlace de la ficha copiado')}
+/* índice de la ficha: marca la sección que se está leyendo */
+let espia=null;
+function espiar(){if(espia)espia.disconnect();espia=null;const f=$('#ficha'),ls=$$('#ficha .fx-i a');if(!ls.length||!('IntersectionObserver' in window))return;
+ const vis=new Map();espia=new IntersectionObserver(es=>{es.forEach(e=>vis.set(e.target.id,e.isIntersecting));const act=ls.find(a=>vis.get(a.hash.slice(1)));
+  ls.forEach(a=>a===act?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))},{root:f,rootMargin:'-18% 0px -72% 0px'});
+ ls.forEach(a=>{const t=f.querySelector(a.hash);if(t)espia.observe(t)})}
+function renderFicha(id){const d=byId[id],url=enlaceNorma(d),note=store.get('note.'+id,''),lee=TEXTOS.includes(id),src=d.pdf||d.url;
+ const acc=(lee?`<a class="btn" href="lector.html?n=${id}">${I_LEER}Leer el texto</a>`:src?`<a class="btn" href="${esc(src)}" target="_blank" rel="noopener">${d.pdf?'Abrir el PDF':'Leer en la fuente'} ↗</a>`:'<a class="btn" href="#s-fuentes">Ver las fuentes</a>')
+  +(lee&&src?`<a class="btn ghost" href="${esc(src)}" target="_blank" rel="noopener" title="Texto de otra fuente, fuera de Lex Studium"><span class="lg">Ver en la fuente</span><span class="ct">Fuente</span> ↗</a>`:'')
+  +`<button class="btn ghost fav" id="favb" type="button" aria-pressed="${favs.has(id)}">${I_MARCA}<span>${favs.has(id)?'Guardado':'Guardar'}</span></button>`
+  +`<span class="btn ghost sel">${I_MAS}<span aria-hidden="true">Colección</span><select id="addcol" aria-label="Añadir a una colección"><option value="">Añadir a una colección…</option>${ucols.map(c=>`<option value="${c.id}">${esc(c.n)}${c.ids.includes(id)?' ✓':''}</option>`).join('')}</select></span>`;
+ const toc=[d.n===1&&['s-crono','Cronología'],['s-datos','Ficha técnica'],['s-fuentes','Fuente y texto completo'],['s-cita','Cómo citar'],['s-notas','Mis notas'],['s-rel','Relacionados']].filter(Boolean);
+ $('#ficha').innerHTML=`<div class="fbar"><button class="btn ghost" id="fback" type="button">${I_ATRAS}Biblioteca</button><span class="crumb">${esc(d.org?'Sala internacional · '+d.org:d.area+' · '+d.ty)}</span><button class="btn ghost comp" id="fshare" type="button" aria-label="Compartir el enlace de esta norma">${I_COMP}<span>Compartir</span></button></div>`
+  +cabeceraHTML(d,acc)+registroHTML(d)
+  +`<div class="fx-c"><nav class="fx-i" aria-label="Índice de la ficha">${toc.map(([h,t])=>`<a href="#${h}">${t}</a>`).join('')}</nav><article class="fx-a">`
+  +(d.n===1?timeline():'')+tecnicaHTML(d)+fuentesHTML(d,{visor:true})+citasHTML(d,url)
+  +`<section id="s-notas" aria-labelledby="h-notas"><h2 id="h-notas">Mis notas</h2><p class="lead">Se guardan solo en este navegador. Puedes descargarlas desde Mi espacio.</p><textarea class="notes" id="notes" aria-labelledby="h-notas" placeholder="Artículos clave, dudas o conexiones con otras normas">${esc(note)}</textarea><div class="saved" id="saved" role="status">${note?'Guardado en este navegador':''}</div></section>`
+  +`<section id="s-rel" aria-labelledby="h-rel"><h2 id="h-rel">Relacionados</h2><div class="rel">${relacionados(d).map(x=>card(byId[x])).join('')}</div></section>`
+  +`<p class="report">¿Ves un dato incorrecto o un enlace roto? <a href="${esc(reportUrl(d))}" target="_blank" rel="noopener">Reportar un error en esta ficha</a> <span>(se abre en GitHub; necesitas una cuenta gratuita)</span> · <a href="metodologia.html">Cómo revisamos los datos</a></p></article></div>`;
+ $('#fback').onclick=closeFicha;$('#fshare').onclick=()=>compartirNorma(d);
+ $$('#ficha [data-copy]').forEach(b=>b.onclick=()=>copiar($('#'+b.dataset.copy).textContent,b.dataset.ok));
  $('#favb').onclick=e=>{const b=e.currentTarget,on=!favs.has(id);on?favs.add(id):favs.delete(id);store.set('favs',[...favs]);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Guardado':'Guardar';b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');toast(on?'Guardado en favoritos':'Quitado de favoritos');renderReads();if(hechas.has('catalogo'))renderCatalog()};
  $('#addcol').onchange=e=>{const c=ucols.find(x=>x.id===e.target.value);if(!c)return;if(!c.ids.includes(id))c.ids.push(id);store.set('ucols',ucols);toast(`Añadido a «${c.n}»`);renderReads();e.target.value=''};
  const vp=$('#viewpdf');if(vp)vp.onclick=()=>{$('#viewer').innerHTML=`<div class="viewer"><iframe src="${esc(d.pdf)}" title="PDF: ${esc(d.t)}" loading="lazy"></iframe><p>Si el visor queda en blanco, el portal no permite mostrar su archivo aquí: usa «Abrir PDF». Zoom, búsqueda y páginas son los del visor de tu navegador.</p></div>`;vp.remove()};
  let nt;$('#notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{$('#saved').textContent=store.set('note.'+id,e.target.value)?'Guardado en este navegador':'No se pudo guardar: el navegador no tiene espacio o lo bloquea'},400)};
- $$('#ficha .toc a,#ficha .fa a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$('#ficha '+a.getAttribute('href'));t&&t.scrollIntoView({behavior:reduce?'auto':'smooth'})})}
+ $$('#ficha a[href^="#s-"]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$('#ficha '+a.getAttribute('href'));t&&t.scrollIntoView({behavior:reduce?'auto':'smooth'})});
+ espiar()}
 function openFicha(id,src,push=true){if(!byId[id])return;if($('#ficha').hidden||preId===id)fichaReturn=openFicha.ret||document.activeElement;openFicha.ret=null;$('#sugg').hidden=true;recent=[id,...recent.filter(x=>x!==id)].slice(0,12);store.set('recent',recent);
  if(push)history.pushState({f:id},'','#ficha-'+id);
  const go=()=>{const f=$('#ficha');if(preId!==id)renderFicha(id);preId=null;f.style.removeProperty('opacity');f.style.removeProperty('will-change');f.inert=false;f.hidden=false;f.scrollTop=0;document.body.style.overflow='hidden';syncInertSoon(420);const h=$('#ficha h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
@@ -746,7 +590,7 @@ function diferir(){['colecciones','materias'].forEach(k=>{if(!hechas.has(k))secI
 let rt;addEventListener('resize',()=>{if(!listo)return;clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf'&&hechas.has('catalogo')&&porFila()!==ultPer)renderCatalog()},150)});
 /* la vista de la dirección se fija antes de que lleguen los datos: un enlace a otra vista no enseña antes la Sala */
 aplicar(vista=vistaDe(hashDe(location.hash))||'sala');
-Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos()]).then(async([cat,ver,tx])=>{TEXTOS=tx;build(cat,ver);migrate();await fuenteLista;renderHall();renderDesk();renderAvatar();listo=true;root.classList.add('datos');construir(vista);
+Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos(),fetch('biblioteca/enlaces.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(async([cat,ver,tx,enl])=>{TEXTOS=tx;ENL=Object.fromEntries(Object.entries(enl&&typeof enl==='object'?enl:{}).filter(([k,v])=>ID_RE.test(k)&&typeof v==='string'&&/^[a-z0-9-]{1,60}$/.test(v)));build(cat,ver);migrate();await fuenteLista;renderHall();renderDesk();renderAvatar();listo=true;root.classList.add('datos');construir(vista);
  const h=hashDe(location.hash),an=anclaDe(h),y=posVista[vista];
  /* tras el primer fotograma, con las secciones ya medidas: la sección pedida o el punto donde se dejó la vista */
  if(an||y)requestAnimationFrame(()=>requestAnimationFrame(()=>{const t=an&&document.getElementById(an);if(t){asegurar(an);t.scrollIntoView({block:'start',behavior:'instant'})}else scrollTo({top:y,behavior:'instant'})}));

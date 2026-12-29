@@ -7,7 +7,7 @@ const VERSION = 'v1';
 const BASE = 'lex-base-' + VERSION, LECTURAS = 'lex-lecturas-' + VERSION;
 /* lo mínimo para abrir la biblioteca y el lector sin conexión (unos 600 kB) */
 const ESENCIAL = ['./', 'index.html', 'lector.html', 'metodologia.html', 'site.webmanifest', 'favicon.svg',
-  'js/biblioteca.js', 'js/lector.js', 'js/nucleo/util.js', 'js/nucleo/datos.js', 'js/nucleo/etiquetas.js',
+  'js/biblioteca.js', 'js/lector.js', 'js/nucleo/util.js', 'js/nucleo/datos.js', 'js/nucleo/etiquetas.js', 'js/nucleo/fichas.js',
   'assets/fuentes/newsreader.woff2', 'assets/fuentes/newsreader-italic.woff2', 'assets/fuentes/archivo.woff2',
   'assets/marca/emblema.svg', 'biblioteca/catalogo.json', 'biblioteca/verificacion.json'];
 /* lo que se guarda al usarlo: textos abiertos, el globo y las imágenes del sitio */

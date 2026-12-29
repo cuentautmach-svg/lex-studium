@@ -68,6 +68,8 @@ if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComp
 :root{--granate:#5c1d22;--dorado:#d6b46a;--dorado-viejo:#a8853f;--noche:#0f0e0c;--laton:#b8975a}
 /* Colores del sitio: papel cálido de día y negro cálido de noche; granate como acento; contraste AA comprobado (texto ≥ 4,5:1) */
 :root{color-scheme:light dark;--bg:light-dark(#f3f0e9,#0f0e0c);--bg2:light-dark(#fdfcf9,#171513);--panel:light-dark(#f8f6f0,#141210);--ink:light-dark(#1b1915,#ece6da);--mute:light-dark(#5d584f,#a7a094);--line:light-dark(#dbd5c9,#2b2824);--acc:light-dark(#9a2b22,#e8846c);--gold:light-dark(#7a5a1c,#d9b76e);--ok:light-dark(#2c6a44,#6cc08e);--ref:light-dark(#8a5300,#e8b25a);--cc:light-dark(#67468a,#ad90d8);--rfc:light-dark(#375a8f,#8eaad8);--pend:light-dark(#5f5b55,#9a958c)}
+/* texto solo para lectores de pantalla (p. ej., el nombre de la marca de color de un dato) */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* aviso sin conexión (js/nucleo/util.js): discreto, arriba y sin tapar las barras de herramientas */
 .sin-red{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;margin:0;max-width:min(560px,calc(100% - 24px));padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);font:500 13.5px/1.4 var(--sans);box-shadow:0 8px 24px -10px rgba(0,0,0,.5)}
 /* fin de la base */
