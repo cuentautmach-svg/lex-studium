@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Metodología y aviso legal · Lex Studium</title>
 <meta name="description" content="Cómo reúne, revisa y marca Lex Studium los datos de cada norma, qué significa cada estado, cómo citar, cómo reportar un error y el aviso legal.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2dJpDa8eZKrKB8DLatHqX9DEwLyJQ03Wc+FbCMt6Yus='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2dJpDa8eZKrKB8DLatHqX9DEwLyJQ03Wc+FbCMt6Yus='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://cuentautmach-svg.github.io/lex-studium/metodologia.html">
 <meta property="og:type" content="website">
@@ -36,10 +36,13 @@ if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComp
  const v={catalogo:'catalogo',tratados:'tratados','mi-espacio':'espacio',lecturas:'espacio',espacio:'espacio'}[h]||(/^e-(lecturas|col|notas|perfil|pref)$/.test(h)?'espacio':'');
  if(v)R.dataset.vistaInicial=v}
 })();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fuentes/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Fuentes alojadas en el propio sitio (licencia OFL; procedencia en assets/fuentes/LEEME.md): sin peticiones a terceros */
+@font-face{font-family:Archivo;src:url(assets/fuentes/archivo.woff2) format("woff2");font-style:normal;font-weight:400 800;font-stretch:62% 100%;font-display:swap}
+@font-face{font-family:Newsreader;src:url(assets/fuentes/newsreader.woff2) format("woff2");font-style:normal;font-weight:400 700;font-display:swap}
+@font-face{font-family:Newsreader;src:url(assets/fuentes/newsreader-italic.woff2) format("woff2");font-style:italic;font-weight:400;font-display:swap}
 /* Respaldos con métricas ajustadas mientras llegan Newsreader y Archivo: el texto ocupa casi lo mismo con una u otra fuente y no
    salta de línea al cambiar (size-adjust medido con el texto del sitio; Times New Roman y Arial, o Noto Serif y Roboto en Android) */
 @font-face{font-family:"Newsreader respaldo";unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Tinos");font-weight:400;size-adjust:99.6%;ascent-override:73.8%;descent-override:26.6%;line-gap-override:0%}
@@ -119,6 +122,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;width:6em}
 .draft{display:inline-block;font:600 13px var(--sans);color:var(--mute);border:1px solid currentColor;border-radius:99px;padding:2px 10px;margin-left:10px;vertical-align:middle;letter-spacing:0}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);text-decoration:none;font-weight:600;font-size:15px}
 footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) calc(24px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:14px}
+footer a{display:inline-block;padding:5px 2px;margin:-5px -2px} /* objetivo táctil de 24 px o más sin mover el texto */
 footer .in{max-width:1160px;margin:0 auto}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.toc{position:static;display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;padding-bottom:4px}.toc a{flex:none;border:1px solid var(--line);border-radius:99px;white-space:nowrap}.dates{grid-template-columns:repeat(2,minmax(0,1fr))}.dates div:nth-child(2){border-right:0}.dates div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
 @media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}body{font-size:16.5px}table{font-size:14px}th,td{padding:8px 10px}}
@@ -138,7 +142,7 @@ button,a,select,label,[role=button]{touch-action:manipulation}
 <section class="head" aria-label="Presentación"><div class="in">
   <h1>Cómo trabaja Lex Studium</h1>
   <p class="lead">De dónde vienen los datos de cada norma, qué revisamos, qué todavía no y cómo distinguirlo en cada ficha. Las normas que tienen validez son las de la publicación oficial; Lex Studium te ayuda a llegar a ellas y a estudiarlas.</p>
-  <p class="stamp">Página actualizada el 14 de diciembre de 2026.</p>
+  <p class="stamp">Página actualizada el 29 de diciembre de 2026.</p>
 </div></section>
 
 <div class="wrap">
@@ -249,13 +253,13 @@ button,a,select,label,[role=button]{touch-action:manipulation}
         <li>Lex Studium no tiene cuentas ni servidor propio. Tu perfil, tus favoritos, colecciones, notas y preferencias se guardan solo en este navegador.</li>
         <li>Desde «Mi espacio» puedes descargar una copia, importarla en otro navegador o borrarlo todo.</li>
         <li>Si borras los datos del navegador o usas una ventana privada, esa información se pierde. Por eso conviene descargar una copia de vez en cuando.</li>
-        <li>Las tipografías se cargan desde Google Fonts, así que Google recibe la dirección IP de tu dispositivo al abrir el sitio. Al abrir una fuente o un PDF, te conectas con el portal correspondiente, y al reportar un error, con GitHub.</li>
+        <li>Las tipografías se alojan en el propio sitio y no se piden a Google Fonts ni a otros servicios. El sitio se sirve desde GitHub Pages, que, como cualquier alojamiento web, recibe la dirección IP de tu dispositivo. Al abrir una fuente o un PDF, te conectas con el portal correspondiente, y al reportar un error, con GitHub.</li>
         <li>Lex Studium no usa publicidad ni herramientas de analítica.</li>
       </ul>
     </section>
 
     <section id="aviso-legal" aria-labelledby="h-aviso">
-      <h2 id="h-aviso">Aviso legal <span class="draft">Versión del 14 de diciembre de 2026</span></h2>
+      <h2 id="h-aviso">Aviso legal <span class="draft">Versión del 29 de diciembre de 2026</span></h2>
       <div class="legal">
         <ol>
           <li><b>Qué es Lex Studium.</b> Lex Studium es un proyecto académico independiente: una biblioteca de estudio para estudiantes de Derecho del Ecuador. No es una publicación oficial. No pertenece a ninguna institución pública, universidad ni organismo, ni los representa, y no cuenta con su aval.</li>
@@ -264,7 +268,7 @@ button,a,select,label,[role=button]{touch-action:manipulation}
           <li><b>Exactitud y vigencia.</b> Cada ficha indica qué datos están revisados, cuáles son una referencia por cotejar y cuáles siguen pendientes de verificación. Que una ficha enlace a una fuente oficial no significa que se haya comprobado la vigencia de la norma ni sus reformas. Antes de usar una norma en un trabajo, un trámite o un proceso, verifica su texto vigente en la fuente oficial.</li>
           <li><b>Enlaces externos.</b> Las fuentes y los documentos enlazados pertenecen a sus titulares, que responden por su contenido y disponibilidad. Un enlace puede dejar de funcionar sin aviso; puedes reportarlo.</li>
           <li><b>Derechos sobre el sitio.</b> Por ahora Lex Studium no ofrece el código, las ilustraciones ni los textos propios del sitio bajo una licencia de reutilización. Los derechos de cada recurso se están revisando. Las portadas son ilustraciones originales y no oficiales. Los nombres de normas, instituciones y organismos se usan solo para identificarlos. Las tipografías pertenecen a sus autores y se usan bajo sus propias licencias.</li>
-          <li><b>Datos personales.</b> Lex Studium no tiene cuentas ni servidor propio, y no recoge datos personales. Lo que guardas en «Mi espacio» se queda en tu navegador. Los servicios de terceros mencionados en «Tus datos» (Google Fonts, los portales de las fuentes y GitHub) aplican sus propias políticas.</li>
+          <li><b>Datos personales.</b> Lex Studium no tiene cuentas ni servidor propio, y no recoge datos personales. Lo que guardas en «Mi espacio» se queda en tu navegador. Los servicios de terceros mencionados en «Tus datos» (GitHub Pages, que aloja el sitio, los portales de las fuentes y GitHub) aplican sus propias políticas.</li>
           <li><b>Contacto.</b> Mientras no exista un canal oficial, los errores y las consultas se reciben en el formulario público de GitHub enlazado en esta página. No escribas en él datos personales.</li>
           <li><b>Sin garantía.</b> El sitio se ofrece tal como está. En la medida en que la ley lo permita, Lex Studium no responde por decisiones tomadas solo a partir de su contenido.</li>
           <li><b>Cambios.</b> Este aviso puede actualizarse. La fecha de la última versión aparece al inicio de esta página.</li>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lex Studium · Biblioteca jurídica del Ecuador</title>
 <meta name="description" content="Biblioteca jurídica digital para estudiantes de Derecho del Ecuador: la Constitución, códigos, leyes y tratados, cada uno con su ficha, sus fechas y su fuente.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2dJpDa8eZKrKB8DLatHqX9DEwLyJQ03Wc+FbCMt6Yus='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2dJpDa8eZKrKB8DLatHqX9DEwLyJQ03Wc+FbCMt6Yus='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; frame-src 'self' https://biblioteca.defensoria.gob.ec https://defensacomercial.produccion.gob.ec https://educacion.gob.ec https://www.ambiente.gob.ec https://www.asambleanacional.gob.ec https://www.cne.gob.ec https://www.educacionsuperior.gob.ec https://www.funcionjudicial.gob.ec https://www.gob.ec https://www.produccion.gob.ec https://www.sri.gob.ec https://www.telecomunicaciones.gob.ec; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <link rel="modulepreload" href="js/biblioteca.js"><link rel="modulepreload" href="js/nucleo/util.js"><link rel="modulepreload" href="js/nucleo/datos.js"><link rel="modulepreload" href="js/nucleo/etiquetas.js">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://cuentautmach-svg.github.io/lex-studium/">
@@ -47,10 +47,13 @@ if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComp
 })();</script>
 <meta name="claude:search" content="Biblioteca jurídica digital del Ecuador con una estantería iluminada de libros en 3D, portadas editoriales ilustradas por materia, catálogo con vistas de estantería, portadas y lista, sala internacional de tratados con un globo y fichas documentales con cronología. Se parece a una app de lectura o a la sala de una biblioteca universitaria.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fuentes/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Fuentes alojadas en el propio sitio (licencia OFL; procedencia en assets/fuentes/LEEME.md): sin peticiones a terceros */
+@font-face{font-family:Archivo;src:url(assets/fuentes/archivo.woff2) format("woff2");font-style:normal;font-weight:400 800;font-stretch:62% 100%;font-display:swap}
+@font-face{font-family:Newsreader;src:url(assets/fuentes/newsreader.woff2) format("woff2");font-style:normal;font-weight:400 700;font-display:swap}
+@font-face{font-family:Newsreader;src:url(assets/fuentes/newsreader-italic.woff2) format("woff2");font-style:italic;font-weight:400;font-display:swap}
 /* Respaldos con métricas ajustadas mientras llegan Newsreader y Archivo: el texto ocupa casi lo mismo con una u otra fuente y no
    salta de línea al cambiar (size-adjust medido con el texto del sitio; Times New Roman y Arial, o Noto Serif y Roboto en Android) */
 @font-face{font-family:"Newsreader respaldo";unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Tinos");font-weight:400;size-adjust:99.6%;ascent-override:73.8%;descent-override:26.6%;line-gap-override:0%}
@@ -73,7 +76,7 @@ if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComp
    COLOUR night ink #0a0b0f, lamp light, smoked oak, brass; cloth colours per materia; vermilion only for saved items. Day: cool stone wall, same dark oak
    TYPE Newsreader for titles and covers + Archivo (condensed) for spines and interface
    LAYOUT laptop: bay | desk | bay, three shelves each; tablet: desk over three scrolling shelves; phone: compact desk, two swipeable shelves */
-:root{color-scheme:light dark;--bg:light-dark(#eceef2,#0a0b0f);--bg2:light-dark(#ffffff,#111319);--ink:light-dark(#14161c,#ece8df);--mute:light-dark(#585d6a,#a0a4b2);--line:light-dark(#d3d6dd,#242731);--panel:light-dark(#f7f8fa,#14171e);--acc:light-dark(#b8341a,#ff6b4a);--gold:light-dark(#7d560f,#e6c57a);--ok:light-dark(#17693b,#56c98a);--ref:light-dark(#8a5000,#f1b450);--pend:light-dark(#5e616e,#8d90a0);--veil:light-dark(rgba(226,229,235,.86),rgba(8,9,13,.80));--glass:light-dark(rgba(247,243,234,.90),rgba(13,15,21,.74));--glassline:light-dark(rgba(70,50,25,.16),rgba(230,197,122,.22));--lamp:light-dark(rgba(255,206,140,.14),rgba(255,206,140,.32));--noise:none}
+:root{color-scheme:light dark;--bg:light-dark(#eceef2,#0a0b0f);--bg2:light-dark(#ffffff,#111319);--ink:light-dark(#14161c,#ece8df);--mute:light-dark(#585d6a,#a0a4b2);--line:light-dark(#d3d6dd,#242731);--panel:light-dark(#f7f8fa,#14171e);--acc:light-dark(#b8341a,#ff6b4a);--gold:light-dark(#7d560f,#e6c57a);--ok:light-dark(#17693b,#56c98a);--ref:light-dark(#8a5000,#f1b450);--cc:light-dark(#6f48d0,#8a63e0);--rfc:light-dark(#3d5bd8,#7f96f2);--pend:light-dark(#5e616e,#8d90a0);--veil:light-dark(rgba(226,229,235,.86),rgba(8,9,13,.80));--glass:light-dark(rgba(247,243,234,.90),rgba(13,15,21,.74));--glassline:light-dark(rgba(70,50,25,.16),rgba(230,197,122,.22));--lamp:light-dark(rgba(255,206,140,.14),rgba(255,206,140,.32));--noise:none}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -85,6 +88,8 @@ button{cursor:pointer}
 a{color:inherit}
 h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.02em;line-height:1.05;margin:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+/* títulos que reciben el foco al abrir una ficha o una sala (para orientar a los lectores de pantalla): no son controles, sin recuadro */
+h1[tabindex="-1"]:focus{outline:none}
 /* Secciones inferiores: no se pintan hasta acercarse a la pantalla. La banda internacional (fondo oscuro propio) queda fuera para que las auditorías de contraste lean su fondo real. */
 main>.band:not(.intl){content-visibility:auto;contain-intrinsic-size:auto 900px}
 .band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
@@ -283,6 +288,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .intl-top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px;align-items:center;margin-bottom:34px}
 .fig{position:relative;min-height:400px}
 .fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+#globe{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.globo-centrar{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(230,197,122,.45);background:rgba(8,12,24,.72);color:#f3e2b3;font:600 13px/1 var(--sans);letter-spacing:.01em;cursor:pointer}
+.globo-centrar:hover{background:rgba(20,28,52,.9);border-color:#e6c57a}
+.globo-centrar:focus-visible{outline:2px solid #e6c57a;outline-offset:3px}
+.globo-texto{list-style:none;margin:0;padding:24px 0;display:grid;gap:10px;color:#c9cfe4;font-size:15px}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px}
 .act{background:#0b1022;padding:16px}
 .act b{display:flex;align-items:center;gap:8px;font:500 19px/1.1 var(--serif);margin-bottom:6px}
@@ -693,7 +703,7 @@ button,a,select,label,[role=button]{touch-action:manipulation}
         <h2 style="font-size:clamp(34px,4vw,52px)">Sala internacional</h2>
         <p style="color:var(--mute);margin:12px 0 0;max-width:50ch">Tratados, convenios e instrumentos que vinculan o pueden vincular a Ecuador, ordenados por organismo, materia y situación jurídica. Cada uno se registra con los actos que realmente le constan.</p>
       </div>
-      <div class="fig" id="globe" role="img" aria-label="Globo con los arcos desde Quito hacia las sedes de la ONU, la OEA, la OIT, la Comunidad Andina y la Conferencia de La Haya"></div>
+      <div class="fig" id="globe" role="img" aria-label="Globo terráqueo con Ecuador y las islas Galápagos destacados en dorado y los arcos desde Quito hasta las sedes de la ONU (Nueva York), la OEA (Washington), la OIT (Ginebra), la Conferencia de La Haya (La Haya) y la Comunidad Andina (Lima)"></div>
     </div>
     <div class="acts" id="actsdef"><div class="act" style="--k:#8d90a0"><b><i></i>Firma</b><p>Autentica el texto y expresa la intención de obligarse más adelante. Por sí sola no obliga.</p></div><div class="act" style="--k:#4f8cff"><b><i></i>Ratificación</b><p>Consentimiento definitivo de un Estado que firmó antes. En Ecuador exige control constitucional y, según el caso, aprobación de la Asamblea.</p></div><div class="act" style="--k:#4fc3d8"><b><i></i>Adhesión</b><p>Consentimiento de un Estado que no firmó. Tiene el mismo efecto que la ratificación.</p></div><div class="act" style="--k:#9b7bff"><b><i></i>Aceptación o aprobación</b><p>Otras formas de consentimiento previstas por algunos instrumentos.</p></div><div class="act" style="--k:#e6c57a"><b><i></i>Depósito</b><p>Entrega del instrumento al depositario. Suele fijar desde cuándo cuenta el plazo de vigor.</p></div><div class="act" style="--k:#56c98a"><b><i></i>Entrada en vigor</b><p>Fecha en que el tratado obliga a Ecuador, según sus cláusulas finales.</p></div><div class="act" style="--k:#ff9f6b"><b><i></i>Reservas y declaraciones</b><p>Excluyen o precisan efectos de ciertas disposiciones para Ecuador.</p></div><div class="act" style="--k:#ff6b6b"><b><i></i>Denuncia</b><p>Retiro del Estado del tratado, con los efectos que el propio tratado prevé.</p></div></div>
     <p class="caveat">No hay un camino único. Hay instrumentos que se firman y luego se ratifican; otros admiten adhesión sin firma previa; la entrada en vigor para Ecuador depende de las cláusulas finales de cada tratado y del depósito ante su depositario. Lex Studium registra cada acto por separado y solo cuando consta en la fuente oficial.</p>

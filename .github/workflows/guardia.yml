@@ -5,7 +5,7 @@ name: Guardia de publicación
 
 on:
   push:
-    branches: [main, 'compilaciones/**']
+    branches: ['**']   # todas las ramas: en un repositorio público cualquier rama enviada es visible
   pull_request:
   workflow_dispatch:
 
