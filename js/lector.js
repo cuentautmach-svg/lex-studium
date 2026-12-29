@@ -51,7 +51,7 @@ const VER=valido?fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():nul
 (valido?Promise.all([fetch(ED?`biblioteca/compilaciones/${id}/texto.json`:`biblioteca/textos/${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}),VER]):Promise.reject())
  .then(([d,v])=>init(d,v)).catch(e=>{if(D)throw e;fail('Esta norma todavía no tiene su texto en el lector. Puedes abrir el documento original desde su ficha.')});
 
-function fail(m){$('#tit').textContent='Texto no disponible';$('#texto').innerHTML=`<p class="msg">${esc(m)} <a href="./">Volver a la biblioteca</a>.</p>`;$('#toc').hidden=true;$('.bar').hidden=true;$('#prog').hidden=true;listo()}
+function fail(m){root.classList.add('fallo');$('#tit').textContent='Texto no disponible';$('#texto').innerHTML=`<p class="msg">${esc(m)} <a href="./">Volver a la biblioteca</a>.</p>`;$('#toc').hidden=true;$('.bar').hidden=true;$('#prog').hidden=true;listo()}
 function listo(){requestAnimationFrame(()=>root.classList.add('listo'))}
 
 /* ---------- etiquetas: las de js/nucleo/etiquetas.js; aquí solo el formato de los encabezados ---------- */

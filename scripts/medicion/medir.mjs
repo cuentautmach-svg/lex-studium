@@ -26,6 +26,7 @@ const { chromium } = await import('playwright').catch(() => createRequire(import
 const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const raiz = resolve(arg('--raiz') || '.'), salida = resolve(arg('--salida') || 'medicion'), fuentesGoogle = arg('--fuentes-google');
 const hacerCapturas = process.argv.includes('--capturas'), hacerMetricas = process.argv.includes('--metricas');
+const solo = arg('--solo');   /* --solo lector-original: mide una sola página (para investigar una cifra) */
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.pdf': 'application/pdf',
   '.webmanifest': 'application/manifest+json', '.ttf': 'font/ttf', '.pfb': 'application/octet-stream', '.bin': 'application/octet-stream' };
@@ -110,7 +111,8 @@ const OBSERVADORES = () => {
   let ventana = 0, ini = 0, ult = 0;
   new PerformanceObserver(l => { for (const e of l.getEntries()) { m.lcp = e.startTime; m.lcpEl = e.element ? (e.element.tagName + (e.element.id ? '#' + e.element.id : '') + (e.element.className && typeof e.element.className === 'string' ? '.' + e.element.className.split(' ')[0] : '')) : ''; } }).observe({ type: 'largest-contentful-paint', buffered: true });
   new PerformanceObserver(l => { for (const e of l.getEntries()) { if (e.hadRecentInput) continue;
-    if (e.startTime - ult > 1000 || e.startTime - ini > 5000) { ventana = 0; ini = e.startTime; } ventana += e.value; ult = e.startTime; m.cls = Math.max(m.cls, ventana); } }).observe({ type: 'layout-shift', buffered: true });
+    if (e.startTime - ult > 1000 || e.startTime - ini > 5000) { ventana = 0; ini = e.startTime; } ventana += e.value; ult = e.startTime; m.cls = Math.max(m.cls, ventana);
+    if (e.value > 0.01) (m.desplazamientos ||= []).push({ t: Math.round(e.startTime), v: +e.value.toFixed(4), de: (e.sources || []).slice(0, 3).map(f => { const n = f.node; return (n ? (n.id ? '#' + n.id : n.nodeName + (n.className && typeof n.className === 'string' ? '.' + n.className.split(' ')[0] : '')) : '?') + ` y ${Math.round(f.previousRect.y)}→${Math.round(f.currentRect.y)} alto ${Math.round(f.previousRect.height)}→${Math.round(f.currentRect.height)}`; }) }); } }).observe({ type: 'layout-shift', buffered: true });
   new PerformanceObserver(l => { for (const e of l.getEntries()) m.largas.push([e.startTime, e.duration]); }).observe({ type: 'longtask', buffered: true });
   new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.name === 'first-contentful-paint') m.fcp = e.startTime; }).observe({ type: 'paint', buffered: true });
   new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.interactionId) m.eventos.push([e.name, e.interactionId, e.duration]); }).observe({ type: 'event', durationThreshold: 16, buffered: true });
@@ -155,14 +157,14 @@ async function medirPagina(pag, perfil) {
   const fin = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]));
   await ctx.close();
   return { pagina: pag.nombre, perfil: perfil.nombre, carga_ms: carga, fcp_ms: Math.round(tras.fcp), lcp_ms: Math.round(tras.lcp), lcp_elemento: tras.lcpEl,
-    cls: +tras.cls.toFixed(4), tbt_ms: Math.round(tbt), tareas_largas: tras.largas.length, peticiones: peticionesCarga, kb_transferidos: Math.round(bytesCarga / 1024),
+    cls: +tras.cls.toFixed(4), desplazamientos: tras.desplazamientos || [], tbt_ms: Math.round(tbt), tareas_largas: tras.largas.length, peticiones: peticionesCarga, kb_transferidos: Math.round(bytesCarga / 1024),
     kb_con_interacciones: Math.round(bytes / 1024),
     heap_mb: +(fin.JSHeapUsedSize / 1048576).toFixed(1), nodos: tras.nodos, fuentes_web: tras.fuentes_web, reposo, reposo_largo, interacciones: lat.length, inp_lab_ms: Math.round(lat[0] || 0), errores };
 }
 async function metricas() {
   const perfiles = [{ nombre: 'escritorio', op: ESCRITORIO, lento: false }, { nombre: 'celular-lento', op: { ...CELULAR, deviceScaleFactor: 1 }, lento: true }];
   const filas = [];
-  for (const perfil of perfiles) for (const pag of PAGINAS) for (let rep = 0; rep < 2; rep++) {
+  for (const perfil of perfiles) for (const pag of PAGINAS.filter(x => !solo || x.nombre === solo)) for (let rep = 0; rep < 2; rep++) {
     const r = await medirPagina(pag, perfil); r.repeticion = rep + 1; filas.push(r);
     process.stdout.write(`${r.pagina} ${r.perfil} #${r.repeticion}: LCP ${r.lcp_ms} ms, CLS ${r.cls}, TBT ${r.tbt_ms} ms, ${r.kb_transferidos} KB, INP lab ${r.inp_lab_ms} ms, fuentes ${r.fuentes_web.join('+') || 'ninguna'}${r.reposo ? ', reposo ' + r.reposo.cpu_pct + ' %' : ''}${r.reposo_largo ? ', reposo 50-60 s ' + r.reposo_largo.cpu_pct + ' %' : ''}${r.errores.length ? ', errores: ' + r.errores.length : ''}\n`);
   }

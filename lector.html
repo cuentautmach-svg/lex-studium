@@ -155,6 +155,11 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 mark{background:var(--q);color:inherit;border-radius:3px;padding:0 1px}
 /* estructura */
 .wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:clamp(24px,4vw,64px);padding:20px max(5vw,16px) 120px;max-width:calc(1180px + 10vw);margin:0 auto}
+/* el área de lectura ocupa al menos una pantalla: mientras llegan el texto o las páginas del PDF el pie no asoma a media pantalla
+   para luego saltar hacia abajo (desplazamiento de 0,13 en la vista Original de escritorio) */
+.wrap{min-height:100svh}
+:root.fallo .wrap{grid-template-columns:minmax(0,1fr);min-height:50svh}
+:root.fallo .msg{max-width:60ch}
 .toc{position:sticky;top:calc(var(--ht) + var(--hb) + 12px);align-self:start;max-height:calc(100vh - var(--ht) - var(--hb) - 24px);overflow:auto;font-size:14px;padding:2px 6px 20px 2px;scrollbar-width:thin;overscroll-behavior:contain}
 .toc h2{font:600 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:4px 0 8px}
 .toc .tf{width:100%;min-height:40px;border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:6px 12px;margin-bottom:8px;font-size:14px}
