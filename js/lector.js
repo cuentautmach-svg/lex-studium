@@ -4,7 +4,8 @@
    Lo personal se guarda solo en este navegador (localStorage, prefijo lexv2.): lectura {norma: parte}, lecturapag {norma: página},
    lectorpref, marcadores {norma: [parte]}, subrayados {norma: [tramo]}, notasart {norma: {parte: {t,f}}} y favs [norma].
    Mi espacio (index.html) muestra, exporta e importa las mismas claves. */
-import {$,$$,esc,norm,obj,hoy,fechaES,toast,enReposo,store} from './nucleo/util.js';
+import {$,$$,esc,norm,obj,hoy,fechaES,toast,enReposo,store,sinConexion} from './nucleo/util.js';
+sinConexion();
 import {cuerpo,lab,corto,enCita} from './nucleo/etiquetas.js';
 import {PRINCIPAL} from './nucleo/datos.js';
 const root=document.documentElement;
@@ -228,6 +229,9 @@ document.addEventListener('click',e=>{
 addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(BY[h]||HS[h])go(h)});
 const paso=d=>{if(vista==='original'){original().then(o=>o.irPagina(o.pagina()+d),()=>{});return}const i=actual?IDX[actual]:-1,p=ARTS[Math.max(0,Math.min(ARTS.length-1,i+d))];if(p)go(p.id,null,{sinFoco:true})};
 $('#gPrev').addEventListener('click',()=>paso(-1));$('#gNext').addEventListener('click',()=>paso(1));
+/* pulgar: el índice y la búsqueda desde la barra inferior (celular); la búsqueda hace volver las barras de arriba */
+$('#gToc').addEventListener('click',()=>$('#ib').click());
+$('#gBus').addEventListener('click',()=>{barras(true);const q=$('#q');q.focus({preventScroll:true});q.select()});
 
 /* ---------- cita, copia y enlace ---------- */
 const url=pid=>`${location.origin}${location.pathname}${QS}#${pid}`;
@@ -249,6 +253,8 @@ function abrirMenu(pid,btn){const p=BY[pid];if(!p)return;if(menuDe===pid&&!menu$
   `<button role="menuitem" type="button" data-a="cita">${ic('cita')}Copiar la cita</button>`+
   `<button role="menuitem" type="button" data-a="texto">${ic('copia')}Copiar el texto con su cita</button>`+
   `<button role="menuitem" type="button" data-a="enlace">${ic('enlace')}Copiar el enlace</button>`+
+  /* celular: compartir el artículo (WhatsApp, correo…) con la hoja nativa del sistema */
+  (navigator.share&&movil.matches?`<button role="menuitem" type="button" data-a="compartir">${ic('compartir')}Compartir el artículo</button>`:'')+
   (ORIG&&p.pag?`<button role="menuitem" type="button" data-a="orig">${ic('pdf')}Ver en el original<small>p. ${p.pag}</small></button>`:'');
  menu$.setAttribute('aria-label',`Acciones de ${lab(p)}`);menu$.hidden=false;menuY=scrollY;
  const r=btn.getBoundingClientRect(),w=menu$.offsetWidth,h=menu$.offsetHeight;
@@ -257,7 +263,7 @@ function abrirMenu(pid,btn){const p=BY[pid];if(!p)return;if(menuDe===pid&&!menu$
 function cerrarMenu(foco){if(menu$.hidden)return;menu$.hidden=true;menuBtn?.setAttribute('aria-expanded','false');if(foco)menuBtn?.focus();menuDe=null}
 menu$.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const p=BY[menuDe],a=b.dataset.a;cerrarMenu(a!=='nota'&&a!=='orig');
  if(a==='nota')notaArt(p.id);else if(a==='cita')copy(cita(p),'Cita copiada');else if(a==='texto')copy(`${textoArt(p)}\n\n${cita(p)}`,'Texto y cita copiados');
- else if(a==='enlace')copy(url(p.id),'Enlace copiado');else if(a==='orig')irPagina(p.pag)});
+ else if(a==='enlace')copy(url(p.id),'Enlace copiado');else if(a==='compartir')navigator.share({title:`${D.titulo}, ${enCita(p)}`,text:cita(p),url:url(p.id)}).catch(()=>{});else if(a==='orig')irPagina(p.pag)});
 menu$.addEventListener('keydown',e=>{const bs=[...menu$.querySelectorAll('button')],i=bs.indexOf(document.activeElement);
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}
  else if(e.key==='Home'||e.key==='End'){e.preventDefault();bs[e.key==='Home'?0:bs.length-1].focus()}

@@ -1,6 +1,7 @@
 /* Lex Studium · biblioteca: estantería, escenario del libro, catálogo, ficha y Mi espacio (módulo; sin scripts en línea por la CSP).
    Comparte con el lector el núcleo de js/nucleo: utilidades, datos personales y nombres de las partes de una norma. */
-import {$,$$,esc,norm,toast} from './nucleo/util.js';
+import {$,$$,esc,norm,toast,sinConexion} from './nucleo/util.js';
+sinConexion();
 import {store,PID,ID_RE,str,safeImg,idList,clean,cleanEntry,cargarTextos,PRINCIPAL} from './nucleo/datos.js';
 import {etiquetaId} from './nucleo/etiquetas.js';
 /* normas con texto en el lector: se leen de biblioteca/textos/indice.json al arrancar */

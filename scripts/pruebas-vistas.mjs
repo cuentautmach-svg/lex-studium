@@ -201,4 +201,29 @@ for (const [nombre, opciones, enteros] of [['lomos · 1440', { viewport: { width
   await p.context().close();
 }
 
+/* lector en el celular: el texto empieza en la primera pantalla, el aviso sigue a la vista, la procedencia está a un toque
+   y el índice y la búsqueda se alcanzan desde la barra inferior */
+{
+  grupo('lector · celular');
+  const p = await pagina(MOVIL);
+  await p.goto(base + 'lector.html?n=n3', { waitUntil: 'load' });
+  await p.waitForFunction(() => document.querySelector('#texto .art'), null, { timeout: 15000 });
+  const r = await p.evaluate(() => { const a = document.querySelector('#texto .art'), av = document.querySelector('#aviso'), pr = document.querySelector('#proc');
+    return { art: Math.round(a.getBoundingClientRect().top), alto: innerHeight, aviso: !av.hidden && av.getBoundingClientRect().height > 0, cerrado: !pr.open, fuente: /Registro Oficial/.test(document.querySelector('#src').textContent) } });
+  check('el primer artículo empieza en la primera pantalla', r.art < r.alto - 80, r);
+  check('el aviso sobre el texto sigue a la vista', r.aviso, r);
+  check('la procedencia está plegada y conserva la fuente', r.cerrado && r.fuente, r);
+  await pulsar(p, '#proc summary'); await p.waitForTimeout(150);
+  check('la procedencia se despliega con un toque', await p.evaluate(() => document.querySelector('#proc').open && document.querySelector('#src').getBoundingClientRect().height > 0));
+  for (let i = 0; i < 8; i++) { await p.mouse.wheel(0, 600); await p.waitForTimeout(50); }
+  await p.mouse.wheel(0, -250); await p.waitForTimeout(600);
+  await pulsar(p, '#gBus'); await p.waitForTimeout(400);
+  check('«Buscar» de la barra inferior lleva a la búsqueda, visible', await p.evaluate(() => { const q = document.querySelector('#q'), b = q.getBoundingClientRect(); return document.activeElement === q && b.top >= 0 && b.bottom <= innerHeight }));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  await pulsar(p, '#gToc'); await p.waitForTimeout(400);
+  check('«Índice» de la barra inferior abre el índice', await p.evaluate(() => document.querySelector('#toc').classList.contains('open')));
+  check('sin errores de JavaScript', p.errores.length === 0, p.errores);
+  await p.context().close();
+}
+
 await fin();

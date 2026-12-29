@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Páginas públicas indexables de Lex Studium. El lector (lector.html?n=…) no se indexa a propósito: lleva noindex. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://cuentautmach-svg.github.io/lex-studium/</loc></url>
+  <url><loc>https://cuentautmach-svg.github.io/lex-studium/metodologia.html</loc></url>
+</urlset>

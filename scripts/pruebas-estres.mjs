@@ -196,4 +196,34 @@ for (const [nombre, opciones] of [['escritorio', ESCRITORIO], ['celular', MOVIL]
   await p.context().close();
 }
 
+/* sin conexión: con el trabajador de servicio activo (en las pruebas solo se registra si se pide), lo ya abierto se
+   vuelve a abrir sin red, con un aviso; lo nunca abierto no se inventa */
+{
+  grupo('sin conexión');
+  const p = await pagina(MOVIL, () => { try { localStorage.setItem('lex.pruebaSW', '1'); } catch {} });
+  await p.goto(base, { waitUntil: 'load' });
+  await listo(p);
+  const activo = await p.evaluate(() => navigator.serviceWorker.ready.then(r => !!r.active)).catch(() => false);
+  await p.reload({ waitUntil: 'load' }); await listo(p);
+  check('el trabajador de servicio queda activo y controla la página', activo && await p.evaluate(() => !!navigator.serviceWorker.controller));
+  await p.goto(base + 'lector.html?n=n3', { waitUntil: 'load' });
+  await p.waitForFunction(() => document.querySelector('#texto .art'), null, { timeout: 15000 });
+  await espera(500);
+  await p.context().setOffline(true);
+  await p.reload({ waitUntil: 'load' }).catch(() => {});
+  const ok = await p.waitForFunction(() => document.querySelector('#texto .art'), null, { timeout: 10000 }).then(() => true).catch(() => false);
+  check('sin red, la norma ya leída se vuelve a abrir', ok);
+  check('y un aviso dice que no hay conexión', await p.evaluate(() => /Sin conexión/.test(document.querySelector('.sin-red')?.textContent || '')));
+  await p.goto(base, { waitUntil: 'load' }).catch(() => {});
+  check('sin red, la biblioteca abre con su estantería', await p.waitForFunction(() => document.querySelector('.hall .sp'), null, { timeout: 10000 }).then(() => true).catch(() => false));
+  await p.goto(base + 'lector.html?n=n12', { waitUntil: 'load' }).catch(() => {});
+  await espera(2500);
+  check('una norma nunca abierta no muestra texto inventado', await p.evaluate(() => !document.querySelector('#texto .art')));
+  await p.context().setOffline(false);
+  await espera(300);
+  check('al volver la red, el aviso desaparece', await p.evaluate(() => !document.querySelector('.sin-red')));
+  check('sin errores de JavaScript', p.errores.length === 0, p.errores);
+  await p.context().close();
+}
+
 await fin();
