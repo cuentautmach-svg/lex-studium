@@ -41,6 +41,8 @@ artículo»). La lectura sin conexión solo puede probarse en la dirección `loc
 - **Menos tarjetas**: colecciones como vitrinas sobre un estante, fichero de materias como índice impreso de fichas,
   controles rectangulares y materias como pestañas.
 - **Imagen para compartir** nueva (la estantería real con el emblema), con su generador.
+- **Mi espacio sin esferas doradas**: el retrato de la cabecera y el de la portada de Mi espacio son un anillo fino de
+  latón con las iniciales en Newsreader, en lugar de un círculo con degradado dorado.
 
 ### Sala internacional y globo
 Mar con volumen y oscurecimiento del limbo, tierra opaca de contraste sobrio, Ecuador en dorado, Galápagos señaladas con
@@ -75,24 +77,106 @@ repasar sin abrir el lector (antes solo se contaban: «1 nota · 2 subrayados»)
 
 | Error | Dónde | Corrección | Prueba |
 | --- | --- | --- | --- |
-| Títulos de lomo truncados («Jurispru…», CEDAW, LOOTUGS) | Sala | Medición con la fuente real, tres tamaños, el libro crece | `test:vistas` lomos · 1440 y celular |
+| Títulos de lomo truncados («Jurispru…» y otros) | Sala | Medición con la fuente real, tres tamaños, el libro crece | `test:vistas` lomos · 1440 y celular |
 | Bahía derecha vacía en ventanas altas | Sala | La Sala se asienta al terminar la entrada | `test:vistas` |
 | Al saltar a un artículo, Safari/iPhone se detenía hasta 6.300 px lejos del destino (WebKit no tiene anclaje de desplazamiento) | Lector (también en la versión de la solicitud #8) | Reajuste por fotogramas hasta que la posición queda quieta | `test:webkit` (falla en la versión anterior, pasa en la nueva) |
 | Desplazamiento de diseño al cargar el lector (CLS 0,023, introducido en esta rama) | Lector | La procedencia aparece junto con los datos | medición CLS 0,0004 |
 | Mi espacio contaba notas y subrayados pero no los mostraba | Mi espacio | «Mis apuntes» | `test:vistas` mi espacio · apuntes |
 | Cita con paréntesis anidados, difícil de pegar | Lector | Cita reescrita sin cambiar fechas ni fuentes | `perfiles.mjs` (docente) |
+| En la vista Original de escritorio, el pie de página saltaba al llegar las páginas del PDF (CLS 0,13, también en la versión anterior) | Lector | El área de lectura ocupa al menos una pantalla | medición CLS 0,0005 |
+| «Texto no disponible» encajonado en la columna del índice (280 px) | Lector | Ancho de lectura completo | captura |
+| Dos saltos seguidos devolvían la vista al primero (carrera introducida en esta rama y corregida) | Lector | Cada salto anula el reajuste anterior | `test:vistas`, `test:webkit` |
+| La Sala se maquetaba entera dentro de su construcción (regresión de esta rama, +345 ms con CPU ÷6) | Sala | Medición agrupada y aplazada al fotograma siguiente | medición: +164 ms |
 | Recuadro de foco sobre el título de la Sala internacional en WebKit | Portada | La regla existente para h1 se extiende a h2 y h3 | captura WebKit |
 | Con cientos de normas la entrada de los lomos se alargaba segundos | Sala | Escalonado acotado a 80 lomos | prueba de escala |
-| Colores del globo poco legibles sobre el mar nuevo (HCCH, OIT) | Globo | Paleta clara por organismo | `test:globo` |
+| Arcos y sedes del globo poco legibles sobre el mar más oscuro | Globo | Versión clara de cada color por organismo | `test:globo` |
+| Con equipos lentos, el modo ligero del globo no bastaba | Globo | Segundo escalón: densidad de píxeles reducida, marcada en `data-densidad` | `test:globo` |
 | En el celular, la cabecera del lector llenaba la primera pantalla: no se veía ningún artículo | Lector | Procedencia plegable, aviso compacto, favorito como icono | `test:vistas` lector · celular |
 
 ## 4. Mediciones comparables
 
-<!-- MEDICIONES -->
+`scripts/medicion/medir.mjs`, misma máquina, misma sesión, una versión tras otra y sin otra carga: «antes» es la
+versión de la solicitud #8 (6768154) y «después», esta rama. Mediana de dos repeticiones. Escritorio: 1440 × 900.
+Celular lento: 390 × 844, CPU dividida por cuatro y red de 1,6 Mbit/s con 150 ms de latencia. INP de laboratorio:
+interacciones simuladas, no usuarios.
+
+| Página · perfil | LCP ms | CLS | TBT ms | kB | INP lab ms | nodos | MB de JS |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| sala · escritorio | 188 → 226 | 0 → 0 | 0 → 0 | 290 → 294 | 104 → 124 | 1721 → 1144 | 3.4 → 3.2 |
+| tratados · escritorio | 136 → 136 | 0 → 0 | 0 → 0 | 343 → 347 | 84 → 60 | 1438 → 1125 | 3.2 → 3.4 |
+| lector · Texto · escritorio | 184 → 166 | 0.0004 → 0.0004 | 0 → 0 | 328 → 333 | 28 → 24 | 9036 → 9058 | 8.9 → 9.1 |
+| lector · Original · escritorio | 166 → 164 | 0.1304 → 0.0005 | 0 → 0 | 2069 → 2074 | 36 → 32 | 9288 → 9310 | 8.7 → 8.7 |
+| sala · celular lento | 530 → 502 | 0.0002 → 0.0001 | 4 → 131 | 290 → 294 | 268 → 204 | 1697 → 1120 | 3.5 → 3.3 |
+| tratados · celular lento | 516 → 492 | 0 → 0 | 566 → 129 | 343 → 347 | 76 → 132 | 1414 → 1101 | 4.1 → 4.2 |
+| lector · Texto · celular lento | 2206 → 2164 | 0.0009 → 0.0005 | 67 → 42 | 328 → 333 | 88 → 60 | 9036 → 9059 | 4.5 → 4.5 |
+| lector · Original · celular lento | 2152 → 2158 | 0.0009 → 0.0005 | 38 → 53 | 431 → 436 | 16 → 16 | 9036 → 9059 | 6.7 → 6.9 |
+
+Lectura de la tabla:
+- **CLS de la vista Original: de 0,13 a 0,0005.** Era un fallo que ya estaba en la versión anterior (sección 3).
+- **Sala, celular lento: el bloqueo total sube de unos 5 ms a 109–153 ms**, por la medición de los títulos de los lomos
+  con la fuente real. Sigue por debajo de 200 ms, el umbral habitual de «bueno». En cambio, en la Sala internacional baja
+  de 418–714 ms a 116–142 ms.
+- **Menos nodos en la Sala** (1721 → 1144) y en la Sala internacional (1438 → 1125).
+- El peso apenas cambia: 4 a 5 kB más por página (estilos compartidos y emblema).
+- **Reposo:** la Sala y el lector no gastan CPU en reposo (0,01 %). La Sala internacional usa en torno al 14 % durante
+  los primeros segundos del giro del globo, igual que antes, y vuelve al 0,01 % al detenerse (medido a los 50-60 s).
+
+**Globo** (`fps-globo`, Pixel 7 emulado, 5 s, tres repeticiones; cuadros en 5 s · mediana · percentil 95 del cuadro):
+
+| CPU | Antes | Después |
+| --- | --- | --- |
+| normal | 295-300 · 16,7 ms · 16,8 ms | 295-300 · 16,7 ms · 16,8 ms |
+| ÷4 | 110-118 · 16,7 ms · 150 ms | 109-146 · 16,7 ms · 100-150 ms |
+| ÷6 | 21-28 · 183-250 ms · 233-283 ms | 23-30 · 167-217 ms · 183-250 ms |
+
+Sin GPU, la mayor parte del tiempo es rasterizado por software («(program)» 2,6 s de 3 s con CPU ÷4); el JavaScript del
+globo, unos 250 ms. No representa un teléfono real.
+
+**Escala** (catálogo sintético, CPU ÷4, Pixel 7):
+
+| Caso | Listo | Otros |
+| --- | --- | --- |
+| Sala con las 50 normas actuales | 0,88 s | asentada 2,1 s · 1120 nodos |
+| Sala con 500 normas | 1,87 s | asentada 3,4 s · 2989 nodos |
+| Lector del COIP (798 artículos) | 0,62–0,69 s | salto al art. 700: 0,33 s · búsqueda: 0,39 s · 3,1 MB |
+| Lector con 5000 artículos | 1,1 s | salto: 1,06 s · búsqueda: 1,5 s (82 resultados) · 10,7 MB |
+
+La arquitectura aguanta 500 normas y documentos de miles de artículos sin cambios de fondo. Con cientos de sentencias,
+el límite será el tamaño de cada archivo JSON en conexiones lentas, no el código: la solución (índice más tramos) está en
+la propuesta.
+
+**WebKit** (`npm run test:webkit`, WebKitGTK 2.52.6): Sala, lomos sin desbordes, globo, lector, búsqueda, enlaces a
+artículos, dos saltos seguidos y vista Original: todo correcto tras el arreglo del salto. Con la versión anterior, la
+búsqueda de «76» y el enlace a `#art-140` fallaban (el artículo quedaba a 1495 y 6302 px del borde superior).
 
 ## 5. Recorridos por perfiles (laboratorio)
 
-<!-- PERFILES -->
+`scripts/medicion/perfiles.mjs` recorre seis perfiles en un Pixel 7 emulado (Chromium), con la versión de la solicitud
+#8 («antes») y la de esta rama («después»). Son simulaciones automáticas, no personas.
+
+| Perfil | Tarea | Antes | Después |
+| --- | --- | --- | --- |
+| Primer semestre | De la portada al art. 1 de la Constitución | 2 toques; el artículo 1 **no** se veía en la primera pantalla del lector | 2 toques; el artículo 1 en la primera pantalla |
+| Abogado | De la portada al art. 140 del COIP | 4 toques y «coip», «140»; llega | igual; llega |
+| Examen | Subrayar, marcar y anotar el art. 76 y encontrarlo en Mi espacio | la nota **no** aparecía en Mi espacio (solo «1 nota») | la nota y el subrayado aparecen en «Mis apuntes», con enlace |
+| Docente | Copiar la cita del art. 76 | cita con paréntesis anidados | cita limpia: versión, fecha y fechas de corte |
+| Gama baja (CPU ÷6) | Ver la estantería y el texto del COIP | ver tabla siguiente | ver tabla siguiente |
+| Conexión lenta (3G, 400 kbit/s) | Ver la estantería y el texto del COIP | estantería 5,9 s · texto 9,6 s | estantería 6,0 s · texto 9,4 s |
+
+**Gama baja, medido con cuidado.** Una sola pasada del recorrido daba la versión nueva bastante más lenta. Diez
+repeticiones alternadas, cada una con un navegador nuevo (medianas, CPU ÷6, sin GPU):
+
+| | Antes | Después |
+| --- | --- | --- |
+| Lector del COIP: primer contenido | 350 ms | 366 ms |
+| Lector del COIP: texto en la página | 758 ms | 810 ms |
+| Sala: primer contenido | 376 ms | 430 ms |
+| Sala: lomos en la página | 638 ms | 801 ms |
+
+Al medir así apareció una regresión que yo mismo había introducido: el desvanecido de los estantes obligaba a maquetar la
+Sala entera dentro de su construcción. Corregido, la diferencia bajó de +345 ms a +164 ms. Lo que queda es el coste de los
+lomos encuadernados (más elementos y más pintura, sin GPU) y de unos 7 kB más de estilos compartidos. Con la CPU normal
+son 24 ms (93 → 117 ms); en el lector, ninguno (98 → 99 ms). Lo acepto a cambio del resultado visual, pero conviene comprobarlo en un teléfono de gama baja real.
 
 ## 6. Referencias estudiadas y qué se tomó
 
@@ -109,12 +193,70 @@ repasar sin abrir el lector (antes solo se contaban: «1 nota · 2 subrayados»)
 
 ## 7. Evaluación crítica del resultado
 
-<!-- CRITICA -->
+**Qué se veía amateur o genérico antes, y qué se hizo.**
+
+| Antes | Por qué restaba | Ahora |
+| --- | --- | --- |
+| Icono de libro genérico como logotipo | Cualquier plantilla lo trae; no se reconoce en una pestaña ni en la pantalla de inicio | Emblema propio: un lomo con nervios y el monograma, el mismo objeto que la estantería |
+| Grises azulados y dorado en botones, círculos y degradados | El dorado repartido por todas partes deja de significar algo; el azul frío contradice el papel | Dorado solo en filetes, tejuelos y el emblema; granate como acento; negro cálido |
+| Lomos con títulos truncados y libros de anchura arbitraria | Una biblioteca con rótulos cortados parece descuidada | Medidos con la fuente real; ninguno truncado |
+| Portadas ilustradas | Parecían generadas; no decían de qué tipo de obra se trataba | Encuadernación tipográfica por colección, sobria y coherente con la estantería |
+| Tarjetas con sombra para colecciones, materias y catálogo | El patrón más repetido de las interfaces generadas | Vitrinas, fichero impreso y filas; sin sombras de tarjeta |
+| En el celular, el lector abría con cuatro párrafos de procedencia y ningún artículo | La primera impresión de una herramienta de lectura era un aviso | El artículo 1 en la primera pantalla; la procedencia, a un toque |
+
+**Lo que está bien resuelto.** La Sala tiene una identidad que no se confunde con otra plataforma: la estantería nocturna,
+los lomos encuadernados y el globo forman un mismo mundo, sin efectos de relleno. El lector cumple su función principal:
+abre rápido, salta bien a cualquier artículo (ahora también en Safari), se maneja con el pulgar y nunca oculta que el texto
+no es oficial. La diferencia entre compilación propia y facsímil histórico se ve en la etiqueta, en el aviso y en la cita.
+
+**Lo que todavía no está al nivel de una plataforma comercial.**
+- **La ficha de la norma** es correcta pero plana: mucho texto seguido, sin jerarquía clara entre «qué es», «en qué estado
+  está» y «qué puedo hacer». Es la pantalla que menos ha cambiado y la que más ganaría con un diseño editorial.
+- **El catálogo** es funcional, no memorable: una buena lista, no todavía un índice que invite a explorar.
+- **El globo** tiene presencia y realismo suficientes para su función, pero sigue siendo lo más costoso de la página. En el
+  laboratorio sin GPU da 60 cuadros por segundo con la CPU normal, 22-29 con la CPU dividida por cuatro y solo 5-6 con la
+  CPU dividida por seis, donde pasa al modo ligero. Falta medirlo en un teléfono de gama baja real.
+- **La metodología** es un documento largo sin índice lateral; cumple, pero se lee como un aviso legal.
+- **La identidad depende de dos fuentes web** (Newsreader y Archivo): con conexión lenta se ve primero la del sistema.
+- **No hay todavía presentación de jurisprudencia ni de reformas por artículo** en el lector: la estructura está preparada,
+  pero hasta que haya contenido aprobado no se puede juzgar el diseño de esa parte.
+
+**Juicio de conjunto.** Lex Studium ya no parece una plantilla: tiene una identidad propia, sobria y reconocible, y su
+lector resuelve bien lo esencial (abrir, encontrar, leer, anotar y citar). No está todavía al nivel de acabado de
+Apple Books o vLex en las pantallas secundarias (ficha, catálogo, metodología). Ese trabajo es editorial, no técnico.
 
 ## 8. Limitaciones que permanecen
 
-<!-- LIMITES -->
+- **Ningún dispositivo físico.** Celular emulado en Chromium (Pixel 7) y WebKitGTK en Linux. WebKitGTK comparte el motor de
+  maquetación con Safari, pero no su capa de sistema, su pantalla ni sus gestos: el iPhone real sigue sin comprobar.
+- **Firefox no se probó.** En este contenedor solo se instala como paquete snap, que no funciona aquí.
+- **Sin GPU.** Las cifras del globo miden rasterizado por software; en un teléfono real con GPU deberían ser mejores, pero
+  no está comprobado.
+- **Conexión lenta.** Con 3G emulado (400 kbit/s) el texto del COIP tarda unos 9,6 s: el límite es el tamaño del archivo
+  (185 kB comprimido), no el código. Partir cada norma en índice y tramos lo bajaría; no se hizo porque cambia cómo se
+  publican los textos.
+- **Buscadores y WhatsApp por norma.** El lector no se indexa (`noindex`, a propósito) y su tarjeta al compartir es la
+  misma para todas las normas. Una tarjeta por norma exige páginas estáticas generadas para cada una.
+- **Sin conexión.** Solo funciona en direcciones seguras (GitHub Pages o `localhost`); en la vista previa por wifi
+  (`http://192.168…`) el teléfono no lo activará. Los PDF originales no se guardan para leer sin conexión.
+- **WCAG 2.2 AA como referencia**, no como conformidad: contraste medido, foco, teclado y lectores de pantalla en lo
+  probado; no hubo auditoría con personas que usan tecnologías de apoyo.
+- **Las cifras de rendimiento son de laboratorio** y sirven para comparar versiones, no para prometer tiempos.
 
 ## 9. Propuesta para publicar
 
-<!-- PROPUESTA -->
+1. **Primero, la solicitud #8.** Esta rama parte de `intervencion/calidad-integral`; conviene fusionar antes aquella
+   (tras tu prueba en el teléfono) para revisar aquí solo el diseño.
+2. **Prueba en el teléfono** con la vista previa (sección 1): la Sala, un libro, el globo, la Constitución y el COIP,
+   «Mis apuntes». Si puedes, prueba también en un iPhone: es la parte que solo se ha comprobado con WebKitGTK.
+3. **Abrir una segunda solicitud de cambios** de `intervencion/diseno-experiencia` hacia `main`, cuando me lo indiques.
+   Las comprobaciones de GitHub (guardia, verificación y contenido) se ejecutan solas.
+4. **Fusión por ti**, tras revisar la solicitud. GitHub Pages publica en unos minutos. El trabajador sin conexión se
+   instala en la primera visita y se actualiza solo; si algo fallara, revertir la fusión lo retira en la visita siguiente.
+5. **Comprobación tras publicar** (5 minutos): abrir el sitio, compartir un enlace por WhatsApp y ver la tarjeta, abrir
+   una norma, ponerse en modo avión y volver a abrirla.
+
+No incluye ninguna compilación pendiente, ningún cambio de texto normativo ni ninguna de las decisiones H1–H6.
+
+**Siguiente etapa propuesta** (sin coste, cuando lo decidas): ficha de la norma con diseño editorial, textos partidos en
+tramos para conexiones lentas, y el diseño editorial de los PDF propios que dejamos pendiente.
