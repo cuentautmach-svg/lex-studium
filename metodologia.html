@@ -93,54 +93,97 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .logo{position:relative}.logo::after{content:"";position:absolute;inset:-8px -6px}
 .back{margin-left:auto;font-size:15px;color:var(--mute);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 @media(hover:hover) and (pointer:fine){.back:hover{color:var(--ink)}}
-.head{padding:clamp(40px,6vw,76px) max(5vw,16px) clamp(26px,3vw,40px);background:radial-gradient(60% 90% at 20% 0,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%)}
+/* metodología: la noche de la Sala arriba y debajo una página impresa, con índice numerado, apartados sobre hilos finos y
+   las mismas marcas de color que las fichas */
+.head{color-scheme:dark;position:relative;padding:clamp(46px,7vw,92px) max(5vw,16px) clamp(34px,4vw,54px);color:#f4ecdc;background:radial-gradient(70% 120% at 16% 0,rgba(214,180,106,.16),transparent 62%),radial-gradient(60% 90% at 92% 100%,rgba(92,29,34,.32),transparent 70%),#100e0c;border-bottom:1px solid rgba(214,180,106,.34)}
 .head .in,.wrap{max-width:1160px;margin:0 auto}
-.head h1{font-size:clamp(36px,5vw,58px);max-width:16ch}
-.lead{font:400 clamp(19px,1.9vw,22px)/1.5 var(--serif);max-width:60ch;margin:16px 0 0}
-.stamp{margin-top:14px;font-size:14px;color:var(--mute)}
-.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(24px,4vw,64px);padding:8px max(5vw,16px) 80px}
-.toc{position:sticky;top:84px;align-self:start;display:grid;gap:2px;font-size:14.5px}
-.toc a{text-decoration:none;color:var(--mute);padding:6px 10px;border-left:2px solid var(--line)}
-@media(hover:hover) and (pointer:fine){.toc a:hover{color:var(--ink);border-color:var(--gold)}}
-main section{padding:8px 0 34px;border-bottom:1px solid var(--line);margin-bottom:30px}
-main section:last-child{border-bottom:0}
-main h2{font-size:clamp(28px,3vw,36px);margin-bottom:12px}
-main h3{font-size:21px;margin:18px 0 6px}
-main p,main li{max-width:68ch}
-main ul{padding-left:22px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:8px}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.box h3{margin:0 0 6px}
-.box p{margin:0;font-size:15.5px;color:var(--mute)}
-.no h3::before{content:"No es ";color:var(--acc)}
-.states{display:grid;gap:10px;margin-top:6px}
-.state{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}
-.bd{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;border:1px solid currentColor}
-.bd.ok{color:var(--ok)}.bd.ref{color:var(--ref)}.bd.pend{color:var(--pend)}.bd.act{color:var(--acc)}
-.state p{margin:0}
-.dates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:14px 0 6px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.dates div{padding:14px;border-right:1px solid var(--line);background:var(--panel)}
-.dates div:last-child{border-right:0}
-.dates b{display:block;font:500 19px var(--serif)}
-.dates span{font-size:14px;color:var(--mute)}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg2);margin-top:10px}
+.head .ey{margin:0 0 18px;font:600 11.5px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--dorado)}
+.head h1{font-size:clamp(40px,5.6vw,70px);line-height:1.02;max-width:14ch}
+.lead{font:400 clamp(19px,1.9vw,23px)/1.5 var(--serif);max-width:58ch;margin:22px 0 0;color:#d8cfbf}
+.stamp{margin:26px 0 0;padding-top:16px;border-top:1px solid rgba(236,230,218,.14);max-width:58ch;font-size:13px;letter-spacing:.02em;color:#a9a091}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(32px,5vw,88px);padding:clamp(34px,4vw,60px) max(5vw,16px) 96px}
+/* índice numerado: sigue la lectura (js/metodologia.js marca el apartado a la vista) */
+.toc{position:sticky;top:84px;align-self:start;display:grid;counter-reset:t;font-size:14px;border-top:1px solid var(--line)}
+.toc::before{content:"En esta página";padding:14px 0 10px;font:600 11px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.toc a{counter-increment:t;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:baseline;padding:8px 0;color:var(--mute);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);transition:color .2s}
+.toc a::before{content:counter(t,decimal-leading-zero);font:600 11px/1 var(--sans);letter-spacing:.08em;color:color-mix(in srgb,var(--mute) 70%,transparent);font-variant-numeric:tabular-nums}
+.toc a[aria-current]{color:var(--ink);font-weight:600}.toc a[aria-current]::before{color:var(--gold)}
+@media(hover:hover) and (pointer:fine){.toc a:hover{color:var(--ink)}}
+/* apartados: número en versalitas doradas, título en serifa y texto de lectura en Newsreader */
+main{counter-reset:s;max-width:760px}
+main section{counter-increment:s;padding:0 0 clamp(36px,4vw,52px);margin:0 0 clamp(36px,4vw,52px);border-bottom:1px solid var(--line)}
+main section:last-child{border-bottom:0;margin-bottom:0}
+main h2{font-size:clamp(30px,3.2vw,40px);margin-bottom:18px}
+main h2::before{content:counter(s,decimal-leading-zero);display:block;margin-bottom:14px;font:600 12px/1 var(--sans);letter-spacing:.16em;color:var(--gold);font-variant-numeric:tabular-nums}
+main h3{font-size:22px;margin:28px 0 8px}
+main p,main li{max-width:64ch}
+main>section>p,main>section>ul>li{font:400 19px/1.62 var(--serif)}
+main>section>p{margin:0 0 16px}
+main ul{padding-left:0;list-style:none;margin:6px 0 20px}
+main>section>ul>li{position:relative;padding:0 0 10px 22px}
+main>section>ul>li::before{content:"";position:absolute;left:2px;top:.72em;width:7px;height:1px;background:var(--gold)}
+/* «No es…»: dos columnas sobre un filete granate, sin tarjetas */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:26px 0 4px;border-top:2px solid var(--acc)}
+.box{padding:18px 26px 6px 0}
+.box+.box{padding-left:26px;border-left:1px solid var(--line)}
+.box h3{margin:0 0 8px;font-size:21px}
+.box p{margin:0;font-size:15.5px;line-height:1.55;color:var(--mute)}
+.no h3::before{content:"No es ";font-style:italic;color:var(--acc)}
+/* marcas y estados: el mismo punto de color que en las fichas */
+.states{display:grid;margin:22px 0 10px;border-top:1px solid var(--line)}
+.state{display:grid;grid-template-columns:232px minmax(0,1fr);gap:24px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)}
+.bd{display:inline-flex;align-items:center;gap:10px;font:600 14.5px/1.3 var(--sans);color:var(--ink)}
+.bd::before{content:"";width:9px;height:9px;border-radius:50%;flex:none;background:var(--k,var(--pend));transform:translateY(-1px)}
+.bd.ok{--k:var(--ok)}.bd.ref{--k:var(--ref)}.bd.pend{--k:var(--pend)}.bd.act{--k:var(--acc)}
+.state p{margin:0;font:400 17.5px/1.55 var(--serif);color:var(--ink)}
+/* las cuatro fechas de una norma: un registro con filete dorado */
+.dates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0 18px;border-top:2px solid var(--gold)}
+.dates div{padding:16px 18px 4px 0}
+.dates div+div{padding-left:18px;border-left:1px solid var(--line)}
+.dates b{display:block;margin-bottom:6px;font:500 21px/1.2 var(--serif)}
+.dates span{display:block;font-size:14px;line-height:1.45;color:var(--mute)}
+/* tabla de portales: hilos finos y cifras alineadas */
+.scroll{overflow-x:auto;margin:14px 0 20px;border-top:1px solid var(--ink)}
 table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line)}
-th{font-size:13.5px;color:var(--mute);font-weight:600}
-tr:last-child td{border-bottom:0}
-td.n{text-align:right;font-variant-numeric:tabular-nums;width:6em}
-.cite{font:400 17px/1.5 var(--serif);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0 4px;overflow-wrap:anywhere}
-.legal{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px)}
-.legal ol{padding-left:22px;margin:10px 0 0}
-.legal li{margin:0 0 12px}
-.legal li b{font-family:var(--serif);font-weight:600;font-size:18px}
-.draft{display:inline-block;font:600 13px var(--sans);color:var(--mute);border:1px solid currentColor;border-radius:99px;padding:2px 10px;margin-left:10px;vertical-align:middle;letter-spacing:0}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);text-decoration:none;font-weight:600;font-size:15px}
-footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) calc(24px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:14px}
+th,td{text-align:left;padding:11px 4px;border-bottom:1px solid var(--line)}
+th{font:600 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;width:6em}
+td.n{font:500 17px/1 var(--serif)}
+tr:last-child td{border-bottom:1px solid var(--ink)}
+.cite{margin:10px 0 18px;padding:14px 18px;border-left:2px solid var(--gold);background:color-mix(in srgb,var(--panel) 70%,transparent);font:400 17.5px/1.55 var(--serif);overflow-wrap:anywhere}
+/* aviso legal: un documento numerado, con la versión bajo el título */
+.draft{display:block;margin-top:12px;font:500 13.5px/1.4 var(--sans);letter-spacing:.02em;color:var(--mute)}
+.legal ol{counter-reset:l;list-style:none;padding:0;margin:6px 0 0;border-top:1px solid var(--line)}
+.legal li{counter-increment:l;position:relative;max-width:none;padding:18px 0 18px 52px;border-bottom:1px solid var(--line);font:400 17.5px/1.6 var(--serif)}
+.legal li::before{content:counter(l,decimal-leading-zero);position:absolute;left:0;top:22px;font:600 12px/1 var(--sans);letter-spacing:.1em;color:var(--gold);font-variant-numeric:tabular-nums}
+.legal li b{font:600 18px/1.4 var(--serif)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:11px 20px;border-radius:99px;border:1px solid var(--ink);background:none;color:var(--ink);text-decoration:none;font:600 15px/1.2 var(--sans);transition:background .2s,color .2s}
+.btn::after{content:"↗";font-weight:400}
+@media(hover:hover) and (pointer:fine){.btn:hover{background:var(--ink);color:var(--bg)}}
+footer{border-top:1px solid var(--line);padding:26px max(5vw,16px) calc(26px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:14px}
 footer a{display:inline-block;padding:5px 2px;margin:-5px -2px} /* objetivo táctil de 24 px o más sin mover el texto */
 footer .in{max-width:1160px;margin:0 auto}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.toc{position:static;display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;padding-bottom:4px}.toc a{flex:none;border:1px solid var(--line);border-radius:99px;white-space:nowrap}.dates{grid-template-columns:repeat(2,minmax(0,1fr))}.dates div:nth-child(2){border-right:0}.dates div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
-@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}body{font-size:16.5px}table{font-size:14px}th,td{padding:8px 10px}}
+/* tableta y celular: el índice pasa a ser una tabla de contenido al principio, en dos columnas */
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:40px}
+ .toc{position:static;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+ .toc::before{grid-column:1/-1}
+ .toc a{min-height:44px;align-items:center;padding:6px 0}
+ .dates{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dates div:nth-child(3){padding-left:0;border-left:0}
+ .dates div:nth-child(n+3){border-top:1px solid var(--line);margin-top:12px}}
+@media(max-width:640px){body{font-size:16.5px}
+ .head{padding-top:40px}
+ .head h1{font-size:40px}
+ .lead{font-size:19px}
+ main>section>p,main>section>ul>li{font-size:18px}
+ .two{grid-template-columns:minmax(0,1fr)}
+ .box,.box+.box{padding:16px 0 14px;border-left:0}
+ .box+.box{border-top:1px solid var(--line)}
+ .state{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 0}
+ .state p{font-size:17px}
+ table{font-size:14px}th,td{padding:10px 2px}
+ .legal li{padding-left:38px;font-size:17px}
+ .legal li::before{top:23px}}
 button,a,select,label,[role=button]{touch-action:manipulation}
 </style>
 </head>
@@ -155,6 +198,7 @@ button,a,select,label,[role=button]{touch-action:manipulation}
 </header>
 
 <section class="head" aria-label="Presentación"><div class="in">
+  <p class="ey">Metodología y aviso legal</p>
   <h1>Cómo trabaja Lex Studium</h1>
   <p class="lead">De dónde vienen los datos de cada norma, qué revisamos, qué todavía no y cómo distinguirlo en cada ficha. Las normas que tienen validez son las de la publicación oficial; Lex Studium te ayuda a llegar a ellas y a estudiarlas.</p>
   <p class="stamp">Página actualizada el 29 de diciembre de 2026.</p>
@@ -293,5 +337,6 @@ button,a,select,label,[role=button]{touch-action:manipulation}
   </main>
 </div>
 <footer><div class="in">Lex Studium · <a href="./">Biblioteca</a> · <a href="#aviso-legal">Aviso legal</a> · <a href="https://github.com/cuentautmach-svg/lex-studium/issues/new?template=error-en-ficha.yml" target="_blank" rel="noopener">Reportar un error</a></div></footer>
+<script type="module" src="js/metodologia.js"></script>
 </body>
 </html>
