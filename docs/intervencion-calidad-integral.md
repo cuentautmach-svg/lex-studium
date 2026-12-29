@@ -33,6 +33,9 @@ el código anterior.
 | 12 | Zonas táctiles menores de 24 px: botón del índice del lector (22 px), números de artículo (16 px de alto), enlaces del pie (15 px) | auditoría | auditoría |
 | 13 | El halo del globo se cortaba en línea recta | Revisión visual | — |
 | 14 | Al abrir una ficha desde un enlace compartido (`#ficha-…`), el título aparecía enmarcado por un recuadro rojo: es el foco que se le da para orientar a los lectores de pantalla, pero un título no es un control | Revisión de las capturas | capturas |
+| 15 | Globo en el celular: «OCÉANO PACÍFICO» cruzaba el borde del planeta y quedaba sobre Chile y Perú; «OCÉANO ATLÁNTICO», sobre Brasil. Ahora cada rótulo va en dos líneas, en mar abierto, y solo aparece si cabe en el agua sin tocar otro rótulo; el del Pacífico no cabe en el encuadre inicial y aparece al girar el globo hacia el oeste | Capturas de celular (29-XII) | `test:globo` |
+| 16 | Globo en el celular: al girarlo hacia el oeste, «Galápagos» pisaba «CAN · Lima», y a 320 px se cortaba en el borde («alápagos») | Capturas de celular (29-XII) | `test:globo` |
+| 17 | Globo: el botón «Centrar en Ecuador» podía tapar el rótulo del Pacífico | Capturas de celular (29-XII) | `test:globo` |
 
 **Observación sin resolver.** Una sola vez en 11 cargas, el lector original en escritorio registró un CLS de 0,13. No
 se reprodujo en 8 intentos dirigidos (0,0004 o 0).
@@ -128,7 +131,9 @@ medido sin fuentes, porque la CSP antigua bloqueaba las servidas en local; se de
   - Si no cargan los datos del mapa, quedan la retícula, los arcos y Quito.
   - Movimiento reducido respetado.
 - **Sin dependencias.** No usa APIs externas, servicios de pago ni bibliotecas nuevas.
-- **Pruebas.** `npm run test:globo`: 39 comprobaciones.
+- **En el celular.** Deslizar en vertical sobre el globo desplaza la página; en horizontal, lo gira. Los rótulos no se
+  pisan entre sí ni con el botón, y no salen del planeta ni del recuadro (comprobado a 320 px y en un Pixel 7 emulado).
+- **Pruebas.** `npm run test:globo`: 49 comprobaciones.
 
 ## 5. Diseño, experiencia de usuario y accesibilidad
 
@@ -176,6 +181,8 @@ Véase la tabla final de la sección 11.
 - **Lectores de pantalla.** No hay ninguno disponible en este entorno.
 - **Métricas de usuarios reales.** No hay seguimiento, por decisión de diseño.
 - **Lighthouse.** No está instalado; se usaron mediciones propias equivalentes (FCP, LCP, CLS, TBT, bytes, CPU).
+- **Vista previa en red local en Windows.** `scripts/vista-previa-celular.py` se probó en Linux con Python 3.8, 3.9,
+  3.11, 3.12 y 3.13. El aviso del cortafuegos de Windows y una wifi real con un teléfono no se pudieron probar aquí.
 
 ## 8. Dependencias
 
@@ -232,3 +239,26 @@ Ejecutada sobre el código final de la rama (Chromium 1440×900 y 390×844 emula
 Las tres pruebas nuevas del globo se ejecutaron también contra el código anterior, y fallan, como debe ser. Las
 métricas de la sección 3 vienen de `scripts/medicion/medir.mjs`. Las láminas antes/después y las capturas del globo se
 entregan aparte; no se suben al repositorio, para no aumentar su tamaño de forma permanente.
+
+**Repetición del 29-XII-2026.** Tras el ajuste de los rótulos del globo (errores 15 a 17), sobre el código final:
+
+- **Resultados.**
+  - `test:globo`: 49 ✓. Hay 10 comprobaciones nuevas:
+    - los rótulos no se pisan, ni en reposo ni con el globo girado, a 320 px y en un Pixel 7 emulado;
+    - deslizar en vertical sobre el globo desplaza la página, y en horizontal lo gira.
+  - `test:usuario`: 198 ✓.
+  - `test:bloqueos`: 37 ✓.
+  - `test:vistas`: 35 ✓.
+  - `test:estres`: 50.
+  - `test:content`: 7 ✓.
+  - `test:cabecera`: 3 ✓.
+  - `test:csp`: 20 ✓.
+  - `test:compilaciones`: sin problemas.
+  - `test:lex`: 390 de 390.
+- **Con la vista previa en red local.** `test:globo`, `test:bloqueos` y `test:usuario` se repitieron con el sitio servido
+  por `scripts/vista-previa-celular.py`. El resultado fue el mismo.
+- **Las pruebas nuevas detectan los fallos.** Fallan con dos versiones alteradas del globo, como deben:
+  - con `touch-action: none`, la página deja de desplazarse;
+  - con la colocación anterior de los rótulos, se pisan y se salen del planeta.
+- **Consumo.** La CPU del globo animado en escritorio es 13,6 % antes y 13,6 % después. Es la media de tres
+  mediciones de 10 s.

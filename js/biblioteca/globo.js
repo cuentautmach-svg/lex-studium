@@ -29,7 +29,9 @@ const SEDES = [
   { org: 'CAN', ciudad: 'Lima', lat: -12.098, lon: -77.03, lado: -1, dy: 4, dyJunto: 4 }];
 const INICIO = [15, -40];                  /* encuadre de reposo: América, el Atlántico y Europa occidental */
 const LIMITE_QUITO = 62;                   /* grados: distancia máxima entre el centro de la vista y Quito */
-const OCEANOS = [{ t: 'OCÉANO PACÍFICO', lat: -27, lon: -90 }, { t: 'OCÉANO ATLÁNTICO', lat: -17, lon: -27 }];
+/* océanos: rótulo en dos líneas anclado en mar abierto. El del Pacífico no cabe en el encuadre de reposo (queda pegado al
+   borde) y aparece al girar el globo hacia él; ver «rótulos de los océanos» en dibujarBase */
+const OCEANOS = [{ t: ['OCÉANO', 'PACÍFICO'], lat: -27, lon: -94 }, { t: ['OCÉANO', 'ATLÁNTICO'], lat: -15, lon: -16 }];
 const ORO = '#e6c57a', ORO_CLARO = '#f6e2ad', MARFIL = '#fff4d6', FONDO = '#080c18', TEXTO = '#e9ecf5';
 /* amplitudes (grados) y periodos (segundos): sutiles a propósito */
 const VAIVEN = 4.5, T_VAIVEN = 26, CABECEO = 1.6, T_CABECEO = 37, RESPIRO = .01, T_RESPIRO = 19, GIRO_CURSOR = 5, CABECEO_CURSOR = 3.5;
@@ -77,13 +79,22 @@ function casquete(v) {
 }
 /* datos de assets/geo/mundo.json: listas planas de enteros codificados por diferencias, en 1/q grados */
 function decodificar(lista, q, cortes) {
-  return lista.map(pl => { const n = pl.length / 2, v = new Float32Array(n * 3), corte = cortes ? new Uint8Array(n) : null; let x = 0, y = 0, lo0 = 0, la0 = 0;
-    for (let k = 0; k < n; k++) { x += pl[2 * k]; y += pl[2 * k + 1]; const lo = x / q, la = y / q; v.set(unit(la, lo), k * 3);
+  return lista.map(pl => { const n = pl.length / 2, v = new Float32Array(n * 3), corte = cortes ? new Uint8Array(n) : null, ll = cortes ? new Float32Array(n * 2) : null; let x = 0, y = 0, lo0 = 0, la0 = 0;
+    for (let k = 0; k < n; k++) { x += pl[2 * k]; y += pl[2 * k + 1]; const lo = x / q, la = y / q; v.set(unit(la, lo), k * 3); if (ll) { ll[2 * k] = lo; ll[2 * k + 1] = la; }
       /* tramos artificiales de Natural Earth (corte del antimeridiano y cierre por el polo sur): no son costa */
       if (corte && k) corte[k - 1] = (Math.abs(lo) > 179.9 && Math.abs(lo0) > 179.9) || (la < -89.9 && la0 < -89.9) ? 1 : 0;
       lo0 = lo; la0 = la; }
     if (corte) { const lo = pl[0] / q, la = pl[1] / q; corte[n - 1] = (Math.abs(lo) > 179.9 && Math.abs(lo0) > 179.9) || (la < -89.9 && la0 < -89.9) ? 1 : 0; }
-    return { v, cap: casquete(v), corte }; });
+    const bb = ll ? [180, 90, -180, -90] : null; if (ll) for (let k = 0; k < n; k++) { const lo = ll[2 * k], la = ll[2 * k + 1]; bb[0] = Math.min(bb[0], lo); bb[1] = Math.min(bb[1], la); bb[2] = Math.max(bb[2], lo); bb[3] = Math.max(bb[3], la); }
+    return { v, cap: casquete(v), corte, ll, bb }; });
+}
+/* ¿cae en tierra el punto (longitud, latitud)? Paridad de cruces en el plano longitud-latitud: vale para estas piezas, que
+   Natural Earth corta en el antimeridiano; el recuadro de cada pieza descarta casi todas sin recorrerlas */
+function enTierra(tierra, lo, la) {
+  for (const t of tierra) { const b = t.bb; if (lo < b[0] || lo > b[2] || la < b[1] || la > b[3]) continue; const p = t.ll, n = p.length / 2; let dentro = false;
+    for (let i = 0, j = n - 1; i < n; j = i++) { const yi = p[2 * i + 1], yj = p[2 * j + 1]; if ((yi > la) !== (yj > la) && lo < (p[2 * j] - p[2 * i]) * (la - yi) / (yj - yi) + p[2 * i]) dentro = !dentro; }
+    if (dentro) return true; }
+  return false;
 }
 
 function brillo(rgbc, tam) { const c = document.createElement('canvas'); c.width = c.height = tam; const g = c.getContext('2d'); if (!g) return c; const r = tam / 2, gr = g.createRadialGradient(r, r, 0, r, r, r);
@@ -124,7 +135,8 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
   /* vista: centro actual, objetivo y transición; arrastre e inercia */
   let centro = INICIO.slice(), objetivo = INICIO.slice(), tran = null, arrastre = null, inercia = null, ultToque = -1e9, ambiente = 1, ultActividad = 0;
   /* geografía: llega aparte (assets/geo/mundo.json); hasta entonces se ve el globo con su retícula */
-  let geo = null, aparicion = 0;
+  let geo = null, aparicion = 0, ocLinea = 12, ocMueve = false, cajaGal = null, cajaQuito = null, cajaCentrar = null;
+  const ocSi = OCEANOS.map(() => false), ocA = new Float32Array(OCEANOS.length), cajaOc = OCEANOS.map(() => null);
   const snap = v => Math.round(v * dpr) / dpr;
   let ultRes = null;
   const marcarRes = () => { const o = sobre ?? fijado; if (o !== ultRes) { ultRes = o; if (o) box.dataset.resaltado = o; else delete box.dataset.resaltado; } forzar = true; pedir(); };
@@ -164,7 +176,7 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
     etq = SEDES.map(s => etiqueta(`${s.org} · ${s.ciudad}`)); etqQuito = etiqueta('Quito');
     etqGal = etiqueta('Galápagos', `italic 400 ${W < 340 ? 11.5 : 12.5}px Newsreader, Georgia, serif`, ORO_CLARO, 3);
     const fo = `500 ${W < 380 ? 9 : 10}px Archivo, system-ui, sans-serif`;
-    etqOc = OCEANOS.map(o => { ctx.font = fo; return etiqueta(o.t.split('').join('\u200A'), fo, 'rgba(176,196,240,.55)', 0); });
+    etqOc = OCEANOS.map(o => o.t.map(p => etiqueta(p.split('').join('\u200A'), fo, 'rgba(176,196,240,.55)', 0))); ocLinea = W < 380 ? 12 : 13;
     /* con el globo en reposo: si una etiqueta no cabe junto a su punto, se corre y se aparta en vertical (decisión fija) */
     const M = matVista(...INICIO); proyectarArcos(M, R0); proyectarSedes(M, R0);
     junto = SEDES.map((s, i) => s.lado < 0 ? xEtiqueta(i) - etq[i].w < 4 : xEtiqueta(i) + etq[i].w > W - 4); forzar = true;
@@ -174,7 +186,7 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
     if (w === W && h === H && dpr === Math.min(devicePixelRatio || 1, 2)) return true;
     W = w; H = h; dpr = Math.min(devicePixelRatio || 1, 2); for (const c of [cv, fx]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); } sucio = [];
     /* el halo (radio + 26 px) cabe entero dentro del lienzo: antes se cortaba en línea recta arriba y abajo */
-    R0 = Math.max(60, Math.min(W * .42, H / 2 - 22)); cx = W / 2; cy = H / 2; cacheFondo(); medirTextos(); return true;
+    R0 = Math.max(60, Math.min(W * .42, H / 2 - 22)); cx = W / 2; cy = H / 2; cajaCentrar = null; cacheFondo(); medirTextos(); return true;
   }
 
   /* ------------------------------------------------------------ proyección y recorte en el horizonte */
@@ -249,6 +261,22 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
       pos[i].x = cx + R * X; pos[i].y = cy - R * Y; pos[i].v = Z > .02; }
     q = [cx + R * (M[0] * VQ[0] + M[1] * VQ[1] + M[2] * VQ[2]), cy - R * (M[3] * VQ[0] + M[4] * VQ[1] + M[5] * VQ[2]), M[6] * VQ[0] + M[7] * VQ[1] + M[8] * VQ[2]];
   }
+  /* rejilla de 5 × 3 puntos sobre la caja agrandada en m px: todos dentro del disco (a 5 px del borde), en agua y a más de
+     1° del ecuador. Cada punto se devuelve a la esfera con la traspuesta de la matriz de vista */
+  function enAgua(M, R, b, m) { const x0 = b[0] - m, y0 = b[1] - m, ax = b[2] - b[0] + 2 * m, ay = b[3] - b[1] + 2 * m, lim = Math.pow((R - 5) / R, 2);
+    for (let i = 0; i <= 4; i++) for (let j = 0; j <= 2; j++) { const X = (x0 + ax * i / 4 - cx) / R, Y = (cy - y0 - ay * j / 2) / R, s = X * X + Y * Y; if (s > lim) return false;
+      const Z = Math.sqrt(1 - s), la = Math.asin(acotar(M[2] * X + M[5] * Y + M[8] * Z, -1, 1)) / RAD;
+      if (Math.abs(la) < 1 || enTierra(geo.tierra, Math.atan2(M[1] * X + M[4] * Y + M[7] * Z, M[0] * X + M[3] * Y + M[6] * Z) / RAD, la)) return false; }
+    return true; }
+  /* ni sobre otros rótulos (los del cuadro anterior bastan) ni bajo el botón «Centrar en Ecuador» cuando está a la vista */
+  const choca = (b, m, c) => !!c && b[0] - m < c[2] && c[0] < b[2] + m && b[1] - m < c[3] && c[1] < b[3] + m;
+  function despejado(b, m) {
+    for (const c of cajas) if (c.x1 > 0 && choca(b, m, [c.x0, c.y0, c.x1, c.y1])) return false;
+    return !choca(b, m, cajaGal) && !choca(b, m, cajaQuito) && !choca(b, m, cajaBoton()); }
+  /* caja del botón en el lienzo, medida una vez cada vez que aparece (o tras cambiar de tamaño) */
+  function cajaBoton() { if (centrar.hidden) return null;
+    if (!cajaCentrar) { const a = centrar.getBoundingClientRect(), c = cv.getBoundingClientRect(); cajaCentrar = [a.left - c.left, a.top - c.top, a.right - c.left, a.bottom - c.top]; }
+    return cajaCentrar; }
   function xEtiqueta(i) { const s = SEDES[i];
     /* ONU y OEA comparten esquina: ambas etiquetas se alinean a la izquierda del par de puntos */
     const x0 = (s.org === 'ONU' || s.org === 'OEA') && pos[0].v && pos[1].v ? Math.min(pos[0].x, pos[1].x) : pos[i].x; return s.lado < 0 ? x0 - 11 : x0 + 10; }
@@ -266,7 +294,7 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
     return mul(rot([0, 1, 0], giro * RAD), mul(rot([1, 0, 0], pitchA + cabeceo * RAD), mul(matVista(centro[0], centro[1]), rot(VQ, sway))));
   }
   function dibujarBase() {
-    const mov = !quieto(), t = mov ? reloj : 0; ultBase = reloj; forzar = false;
+    const mov = !quieto(), t = mov ? reloj : 0, dtB = ultBase < 0 ? 1 : reloj - ultBase; ultBase = reloj; forzar = false;
     const esc = mov ? 1 + ambiente * RESPIRO * Math.sin(2 * Math.PI * t / T_RESPIRO + .7) : 1, R = R0 * esc, M = matriz(t, esc);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     /* halo con paralaje: se corre al revés que la inclinación, como un plano más lejano */
@@ -288,14 +316,23 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
     /* línea ecuatorial: discontinua y dorada, atraviesa Ecuador */
     P = new Path2D(); trazar(ECUATOR, M, R, P); ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(230,197,122,.55)'; ctx.lineWidth = 1; ctx.stroke(P); ctx.setLineDash([]);
     ctx.drawImage(sombra, cx - m, cy - m, 2 * m, 2 * m);
-    /* océanos: rótulos tenues que se desvanecen hacia el borde */
-    OCEANOS.forEach((o, i) => { const v = unit(o.lat, o.lon), X = dot(M.slice(0, 3), v), Y = dot(M.slice(3, 6), v), Z = dot(M.slice(6, 9), v); if (Z < .25) return;
-      const e = etqOc[i]; ctx.globalAlpha = acotar((Z - .25) / .25, 0, 1) * (geo ? aparicion : 1); ctx.drawImage(e.c, snap(cx + R * X - e.w / 2 - e.ox), snap(cy - R * Y - e.oy + 4), e.cw, e.ch); });
+    /* rótulos de los océanos: tenues y en dos líneas, solo si la caja entera (con margen) cae en agua, dentro del disco y
+       lejos de la línea ecuatorial, sin pisar otros rótulos ni el botón; para que no parpadeen con el vaivén, aparecen con
+       3 px de holgura y se retiran solo al tocar algo. Aparecen y se desvanecen con suavidad y se atenúan hacia el borde */
+    ocMueve = false;
+    OCEANOS.forEach((o, i) => { const v = unit(o.lat, o.lon), X = dot(M.slice(0, 3), v), Y = dot(M.slice(3, 6), v), Z = dot(M.slice(6, 9), v), [e1, e2] = etqOc[i];
+      const x = cx + R * X, b1 = cy - R * Y - ocLinea / 2 + 3.5, w = Math.max(e1.w, e2.w), caja = [x - w / 2, b1 - (e1.oy - e1.ox), x + w / 2, b1 + ocLinea + 1];
+      const m = ocSi[i] ? 0 : 3; ocSi[i] = !!geo && Z >= .25 && despejado(caja, m) && enAgua(M, R, caja, m);
+      const meta = ocSi[i] ? acotar((Z - .25) / .25, 0, 1) : 0; ocA[i] = mov ? ocA[i] + (meta - ocA[i]) * (1 - Math.exp(-dtB / .3)) : meta;
+      if (Math.abs(meta - ocA[i]) < .01) ocA[i] = meta; else ocMueve = true; cajaOc[i] = ocA[i] < .01 ? null : caja; if (!cajaOc[i]) return;
+      ctx.globalAlpha = ocA[i] * aparicion; ctx.drawImage(e1.c, snap(x - e1.w / 2 - e1.ox), snap(b1 - e1.oy), e1.cw, e1.ch); ctx.drawImage(e2.c, snap(x - e2.w / 2 - e2.ox), snap(b1 + ocLinea - e2.oy), e2.cw, e2.ch); });
     ctx.globalAlpha = 1;
     proyectarArcos(M, R); proyectarSedes(M, R);
-    /* Galápagos: rótulo junto al archipiélago, si está a la vista */
-    { const v = unit(...GALAPAGOS), Z = dot(M.slice(6, 9), v); if (Z > .2 && geo) { const X = dot(M.slice(0, 3), v), Y = dot(M.slice(3, 6), v), e = etqGal;
-      ctx.globalAlpha = acotar((Z - .2) / .25, 0, 1) * aparicion; ctx.drawImage(e.c, snap(cx + R * X - e.w - 8 - e.ox), snap(cy - R * Y + 14 - e.oy), e.cw, e.ch); ctx.globalAlpha = 1; } }
+    /* Galápagos: rótulo arriba a la izquierda del archipiélago, sobre la línea ecuatorial (debajo chocaba con el de la CAN
+       al girar el globo) y sin salirse del lienzo */
+    cajaGal = null;
+    { const v = unit(...GALAPAGOS), Z = dot(M.slice(6, 9), v); if (Z > .2 && geo) { const X = dot(M.slice(0, 3), v), Y = dot(M.slice(3, 6), v), e = etqGal, x = Math.max(4, cx + R * X - e.w - 8), y = cy - R * Y - 9;
+      ctx.globalAlpha = acotar((Z - .2) / .25, 0, 1) * aparicion; ctx.drawImage(e.c, snap(x - e.ox), snap(y - e.oy), e.cw, e.ch); ctx.globalAlpha = 1; cajaGal = [x - 2, y - 11, x + e.w + 2, y + 4]; } }
     let D = 0; for (let i = 0; i < n; i++) D = Math.max(D, hl[i]);
     /* arcos: aparición progresiva y luz suave del organismo señalado, que se dibuja encima */
     const orden = [...Array(n).keys()].sort((a, b) => hl[a] - hl[b]);
@@ -326,9 +363,11 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
       const y = acotar(pos[i].y + (junto[i] ? s.dyJunto : s.dy), 14, H - 6), x0 = s.lado < 0 ? x - e.w : x; cajas[i] = { x0: x0 - 3, y0: y - 13, x1: x0 + e.w + 3, y1: y + 4 };
       ctx.globalAlpha = 1 - .35 * dim; ctx.drawImage(e.c, snap(x0 - e.ox), snap(y - e.oy), e.cw, e.ch); }
     /* «Quito» a la derecha del punto: a la izquierda quedan las Galápagos y el rótulo de Lima */
-    ctx.globalAlpha = 1; if (q[2] > 0) ctx.drawImage(etqQuito.c, snap(q[0] + 11 - etqQuito.ox), snap(q[1] + 4 - etqQuito.oy), etqQuito.cw, etqQuito.ch);
+    ctx.globalAlpha = 1; cajaQuito = null; if (q[2] > 0) { ctx.drawImage(etqQuito.c, snap(q[0] + 11 - etqQuito.ox), snap(q[1] + 4 - etqQuito.oy), etqQuito.cw, etqQuito.ch); cajaQuito = [q[0] - 7, q[1] - 8, q[0] + 14 + etqQuito.w, q[1] + 8]; }
     /* botón para volver al encuadre: solo cuando la vista se ha apartado de él */
-    const lejos = angulo(unit(...centro), unit(...objetivo)) > 4 && !tran; if (centrar.hidden === lejos) centrar.hidden = !lejos;
+    const lejos = angulo(unit(...centro), unit(...objetivo)) > 4 && !tran; if (centrar.hidden === lejos) { centrar.hidden = !lejos; cajaCentrar = null; }
+    /* solo para las pruebas (data-cajas en el contenedor): cajas de todos los rótulos, del botón y del disco */
+    if (box.dataset.cajas !== undefined) box.dataset.cajas = JSON.stringify({ W, H, R, cx, cy, sedes: cajas.filter(c => c.x1 > 0).map(c => [c.x0, c.y0, c.x1, c.y1]), gal: cajaGal, quito: cajaQuito, oceanos: cajaOc, boton: cajaBoton() });
   }
 
   /* ------------------------------------------------------------ efectos: se borran solo los recuadros del cuadro anterior */
@@ -393,7 +432,7 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
     /* con solo el movimiento ambiental, el mapa se redibuja a 10 cuadros por segundo: el vaivén mueve el borde menos de
        0,5 px por cuadro (imperceptible) y así se ahorra en torno al 20 % de CPU; gestos y transiciones van a ritmo completo */
     impar = !impar; const t0 = performance.now();
-    if (!mov || forzar || !quietos || entrando || vistaCambia || (ambVivo && reloj - ultBase >= .1)) dibujarBase();
+    if (!mov || forzar || ocMueve || !quietos || entrando || vistaCambia || (ambVivo && reloj - ultBase >= .1)) dibujarBase();
     if (!(ligero && impar)) dibujarFx();
     /* si el equipo no da abasto (más de 6 ms de dibujo o menos de unos 45 cuadros por segundo, de media), los efectos
        pasan a 30 cuadros por segundo y las estelas se acortan */
@@ -401,7 +440,7 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
     if (++cuadros > 90 && !ligero && (costo > 6 || lento > 22)) ligero = true;
     /* tras un arrastre, el bucle sigue hasta que llega la vuelta al encuadre (o hasta que el cursor deja el globo) */
     const esperaVuelta = mov && !arrastre && reloj - ultToque <= VUELTA_S + .1 && angulo(unit(...centro), unit(...objetivo)) > .3;
-    const sigue = (mov && (ambVivo || entrando)) || !quietos || tran || inercia || arrastre || (geo && aparicion < 1) || esperaVuelta;
+    const sigue = (mov && (ambVivo || entrando)) || !quietos || tran || inercia || arrastre || (geo && aparicion < 1) || esperaVuelta || ocMueve;
     if (sigue) { raf = requestAnimationFrame(cuadro); marcar(mov && ambiente > .5); } else { ult = 0; marcar(false); if (sucio.length) dibujarFx(); }
   }
   function pedir() { if (!raf && activo()) raf = requestAnimationFrame(cuadro); }

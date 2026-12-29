@@ -168,6 +168,64 @@ const visibleTab = async (p, h) => { for (const el of await p.$$(tab(h))) if (aw
   await p.context().close();
 }
 
+/* rótulos (data-cajas pide al globo sus cajas) y gestos táctiles: el dedo en horizontal gira el globo; en vertical, desplaza
+   la página, también después de haberlo girado */
+const cajasGlobo = p => p.$eval('#globe', g => JSON.parse(g.dataset.cajas || 'null'));
+function revisarCajas(c) {
+  const f = [], todas = [...c.sedes.map((b, i) => ['sede ' + i, b]), ['Galápagos', c.gal], ['Quito', c.quito], ...c.oceanos.map((b, i) => ['océano ' + i, b]), ['botón', c.boton]].filter(([, b]) => b);
+  for (let i = 0; i < todas.length; i++) for (let j = i + 1; j < todas.length; j++) { const [n1, a] = todas[i], [n2, b] = todas[j]; if (a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]) f.push(`${n1} pisa ${n2}`); }
+  for (const b of c.oceanos.filter(Boolean)) if ([[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].some(([x, y]) => Math.hypot(x - c.cx, y - c.cy) > c.R - 4)) f.push('un océano se sale del planeta');
+  for (const [n, b] of todas) if (b[0] < 0 || b[2] > c.W) f.push(`${n} se sale del lienzo`);
+  return f;
+}
+async function deslizar(p, cdp, [x0, y0], [x1, y1]) {
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
+  for (let k = 1; k <= 14; k++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * k / 14, y: y0 + (y1 - y0) * k / 14 }] }); await p.waitForTimeout(16); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(500);
+}
+async function abrirConCajas(p) {
+  await p.goto(base, { waitUntil: 'load' }); await p.evaluate(() => { document.querySelector('#globe').dataset.cajas = ''; });
+  await pulsar(p, await visibleTab(p, '#tratados')); await p.waitForSelector('#globe[data-geo="1"]'); await p.waitForTimeout(3500);
+}
+
+{
+  grupo('globo · celular: rótulos y gestos');
+  const p = await pagina(MOVIL);
+  await abrirConCajas(p);
+  const g = await p.$('#globe');
+  await p.evaluate(() => scrollTo({ top: document.querySelector('#globe').getBoundingClientRect().top + scrollY - 90, behavior: 'instant' })); await p.waitForTimeout(400);
+  const reposo = await cajasGlobo(p);
+  check('en reposo, ningún rótulo pisa a otro ni se sale, y los océanos quedan dentro del planeta', !!reposo && revisarCajas(reposo).length === 0, reposo && revisarCajas(reposo));
+  check('en reposo se rotula el Atlántico, entero en el mar', !!reposo?.oceanos?.[1]);
+  const cdp = await p.context().newCDPSession(p), centro = async () => { const b = await g.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  let [cx, cy] = await centro(); const y0 = await p.evaluate(() => scrollY);
+  await deslizar(p, cdp, [cx, cy + 50], [cx, cy - 110]);
+  const y1 = await p.evaluate(() => scrollY);
+  check('deslizar en vertical sobre el globo desplaza la página', y1 - y0 > 60, { antes: y0, despues: y1 });
+  check('y no gira el globo', await p.$eval('#globe .globo-centrar', b => b.hidden));
+  await p.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), y0); await p.waitForTimeout(400); [cx, cy] = await centro();
+  await deslizar(p, cdp, [cx - 45, cy + 10], [cx + 45, cy + 10]); await p.waitForTimeout(600);
+  const y2 = await p.evaluate(() => scrollY);
+  check('deslizar en horizontal gira el globo sin mover la página', !(await p.$eval('#globe .globo-centrar', b => b.hidden)) && Math.abs(y2 - y0) < 4, { y0, y2 });
+  const girado = await cajasGlobo(p);
+  check('girado, ningún rótulo pisa a otro ni al botón «Centrar en Ecuador»', !!girado && revisarCajas(girado).length === 0, girado && revisarCajas(girado));
+  await deslizar(p, cdp, [cx, cy + 50], [cx, cy - 110]);
+  const y3 = await p.evaluate(() => scrollY);
+  check('después de girarlo, la página se sigue desplazando sobre el globo', y3 - y2 > 60, { antes: y2, despues: y3 });
+  check('sin errores de JavaScript', p.errores.length === 0, p.errores);
+  await p.context().close();
+}
+
+{
+  grupo('globo · celular estrecho (320 px)');
+  const p = await pagina({ ...MOVIL, viewport: { width: 320, height: 640 } });
+  await abrirConCajas(p);
+  const c = await cajasGlobo(p);
+  check('los rótulos caben en el lienzo sin pisarse (Galápagos incluido)', !!c?.gal && revisarCajas(c).length === 0, c && revisarCajas(c));
+  check('sin errores de JavaScript', p.errores.length === 0, p.errores);
+  await p.context().close();
+}
+
 {
   grupo('globo · reposo');
   const p = await pagina(ESCRITORIO, contarCuadros);
