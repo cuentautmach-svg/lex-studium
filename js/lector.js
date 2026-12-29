@@ -69,6 +69,7 @@ function init(d,ver){
  if(f.aviso&&f.tipo!=='compilacion'){$('#aviso').innerHTML=`<b>${PRIN?`Fuente documental: texto histórico de ${esc(f.editor)}, no actualizado.`:'Texto no actualizado.'}</b> ${esc(f.aviso)}`;$('#aviso').hidden=false}
  if(ORIG){$('#pDesc').href=ORIG;if(f.tipo==='compilacion'){const t=`Descargar el PDF de la ${f.original_desc||'edición oficial'}`;$('#pDesc').setAttribute('aria-label',t);$('#pDesc').title=t}}else $('#vorig').hidden=true;
  indexar();render(BLK[decodeURIComponent(location.hash.slice(1))]||0);toc();favInit();estado(ver);watch();prog();
+ plegarAviso();
  if(new URLSearchParams(location.search).get('vista')==='original'&&ORIG)setVista('original',true);else restore();
  listo();resto();
 }
@@ -83,7 +84,7 @@ function compilacion(d){const f=d.fuente,c=d.compilacion||{};
  const t=(c.resumen||{}).texto||{},vg=(c.resumen||{}).vigencia||{},m=k=>t[k]||0,vc=vg.comprobada||0,tot=Object.values(vg).reduce((a,b)=>a+b,0);
  const est=[m('original_comprobado')?`${m('original_comprobado')} con el texto original comprobado`:'',m('reformado_comprobado')?`${m('reformado_comprobado')} con reformas comprobadas`:'',m('reformado_coincide')?`${m('reformado_coincide')} coinciden con reformas oficiales, por confirmar`:'',m('pendiente')?`${m('pendiente')} con texto por verificar`:''].filter(Boolean).join(' · ');
  const vig=tot&&vc===tot&&c.vigencia_corte?`Vigencia comprobada al ${fechaES(c.vigencia_corte)}.`:vc?`Vigencia comprobada en ${vc} de ${tot} partes${c.vigencia_corte?` al ${fechaES(c.vigencia_corte)}`:''}.`:'Vigencia no comprobada.';
- $('#aviso').innerHTML=`<b>${esc(f.aviso_titulo||'Compilación no oficial.')}</b> ${esc(f.aviso||'')}${c.estado_revision==='aprobada'?'':' Revisión editorial en curso.'} <b>${vig}</b>${est?`<br><small>Partes: ${est}.</small>`:''}`;$('#aviso').hidden=false}
+ $('#aviso').innerHTML=`<b>${esc(f.aviso_titulo||'Compilación no oficial.')}</b> <b>${vig}</b> ${esc(f.aviso||'')}${c.estado_revision==='aprobada'?'':' Revisión editorial en curso.'}${est?`<br><small>Partes: ${est}.</small>`:''}`;$('#aviso').hidden=false}
 /* cada parte de una compilación lleva cinco dimensiones separadas (texto, reformas, vigencia, derogación y jurisprudencia):
    nunca se presenta lo pendiente como comprobado, ni la coincidencia con el original como prueba de vigencia */
 const TXC={original_comprobado:['ok','Texto original'],reformado_comprobado:['ok','Reforma comprobada'],reformado_coincide:['ref','Coincide con la reforma oficial'],pendiente:['pend','Texto por verificar'],en_conflicto:['alerta','Texto en conflicto']};
@@ -229,6 +230,11 @@ document.addEventListener('click',e=>{
 addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(BY[h]||HS[h])go(h)});
 const paso=d=>{if(vista==='original'){original().then(o=>o.irPagina(o.pagina()+d),()=>{});return}const i=actual?IDX[actual]:-1,p=ARTS[Math.max(0,Math.min(ARTS.length-1,i+d))];if(p)go(p.id,null,{sinFoco:true})};
 $('#gPrev').addEventListener('click',()=>paso(-1));$('#gNext').addEventListener('click',()=>paso(1));
+/* aviso largo en el celular: se ven las primeras líneas (con sus advertencias en negrita) y «Leer el aviso completo» lo despliega.
+   El texto no cambia ni se quita: el lector de pantalla lo lee entero. */
+function plegarAviso(){const a=$('#aviso'),b=$('#avisoMas');if(a.hidden||!movil.matches)return;a.innerHTML=`<span class="avt">${a.innerHTML}</span>`;a.classList.add('plegado');
+ const t=a.firstChild;if(t.scrollHeight<=t.clientHeight+2){a.classList.remove('plegado');return}
+ b.hidden=false;b.onclick=()=>{const p=a.classList.toggle('plegado');b.setAttribute('aria-expanded',!p);b.textContent=p?'Leer el aviso completo':'Plegar el aviso'}}
 /* pulgar: el índice y la búsqueda desde la barra inferior (celular); la búsqueda hace volver las barras de arriba */
 $('#gToc').addEventListener('click',()=>$('#ib').click());
 $('#gBus').addEventListener('click',()=>{barras(true);const q=$('#q');q.focus({preventScroll:true});q.select()});

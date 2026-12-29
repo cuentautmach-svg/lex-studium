@@ -239,7 +239,7 @@ function renderHall(){
  else{$('#bayL').innerHTML=shelfRow(nat,'Normas nacionales',0)+shelfRow(tr,'Sala internacional',nat.length);$('#bayR').innerHTML=''}
  rove($('#inicio'));desliz($('#inicio'));
  /* terminada la entrada de los lomos, se retira su animación: deja de mantener una capa por libro y no se repite */
- const sala=$('#inicio');if(!sala.classList.contains('asentado')){clearTimeout(renderHall.t);renderHall.t=setTimeout(()=>sala.classList.add('asentado'),reduce?0:760+sala.querySelectorAll('.sp').length*9)}}
+ const sala=$('#inicio');if(!sala.classList.contains('asentado')){clearTimeout(renderHall.t);renderHall.t=setTimeout(()=>sala.classList.add('asentado'),reduce?0:760+Math.min(80,sala.querySelectorAll('.sp').length)*9)}}
 /* estantes que se deslizan: marca qué bordes tienen más libros para desvanecerlos (sin sombras que repintar en cada desplazamiento) */
 function bordes(sh){const m=sh.scrollWidth-sh.clientWidth;sh.classList.toggle('mas-d',m>2&&sh.scrollLeft<m-2);sh.classList.toggle('mas-i',m>2&&sh.scrollLeft>2)}
 function desliz(root){root.querySelectorAll('.shelf').forEach(sh=>{bordes(sh);if(!sh.dataset.d){sh.dataset.d=1;sh.addEventListener('scroll',()=>bordes(sh),{passive:true})}})}

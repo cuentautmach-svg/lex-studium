@@ -222,6 +222,25 @@ for (const [nombre, opciones, enteros] of [['lomos · 1440', { viewport: { width
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   await pulsar(p, '#gToc'); await p.waitForTimeout(400);
   check('«Índice» de la barra inferior abre el índice', await p.evaluate(() => document.querySelector('#toc').classList.contains('open')));
+  /* la última posición: al volver sin enlace a un artículo, el lector ofrece continuar donde se dejó */
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  await p.goto(base + 'lector.html?n=n3#art-140', { waitUntil: 'load' });
+  await p.waitForFunction(() => document.querySelector('#art-140'), null, { timeout: 15000 });
+  await p.mouse.wheel(0, 40); await p.waitForTimeout(1600);
+  await p.goto(base + 'lector.html?n=n3', { waitUntil: 'load' });
+  const c = await p.waitForFunction(() => document.querySelector('#cont')?.textContent, null, { timeout: 10000 }).then(h => h.jsonValue()).catch(() => '');
+  const enVista = await p.evaluate(() => { const b = document.querySelector('#cont [data-cont]'); if (!b) return false; const r = b.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight });
+  check('al volver, ofrece continuar en el artículo donde se dejó, en la primera pantalla', /Art\. 14[01]/.test(c) && enVista, { c, enVista });
+  await pulsar(p, '#cont [data-cont]'); await p.waitForTimeout(700);
+  check('«Continuar» lleva a ese artículo', await p.evaluate(() => { const a = document.querySelector('.art.actual') || document.querySelector('#art-140'); const r = a.getBoundingClientRect(); return r.top > -40 && r.top < innerHeight / 2 }));
+  /* un aviso largo (compilación propia) se pliega con sus dos advertencias a la vista y se despliega entero con un toque */
+  await p.goto(base + 'lector.html?n=n1', { waitUntil: 'load' });
+  await p.waitForFunction(() => document.querySelector('#texto .art'), null, { timeout: 15000 });
+  const av = await p.evaluate(() => { const a = document.querySelector('#aviso'), b = [...a.querySelectorAll('b')].map(x => x.textContent);
+    return { plegado: a.classList.contains('plegado'), boton: !document.querySelector('#avisoMas').hidden, primeras: b.slice(0, 2).join(' '), completo: /Registro Oficial/.test(a.textContent) } });
+  check('aviso largo: plegado, con «no oficial» y la vigencia al principio y el texto completo en el documento', av.plegado && av.boton && /no oficial/i.test(av.primeras) && /Vigencia/.test(av.primeras) && av.completo, av);
+  await pulsar(p, '#avisoMas'); await p.waitForTimeout(150);
+  check('«Leer el aviso completo» lo despliega', await p.evaluate(() => !document.querySelector('#aviso').classList.contains('plegado') && document.querySelector('#avisoMas').getAttribute('aria-expanded') === 'true'));
   check('sin errores de JavaScript', p.errores.length === 0, p.errores);
   await p.context().close();
 }

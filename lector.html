@@ -363,6 +363,11 @@ footer a{display:inline-block;padding:5px 2px;margin:-5px -2px} /* objetivo tác
  .head h1{font-size:28px}
  .head{padding-top:18px;padding-bottom:12px}
  .aviso{font-size:14.5px;padding:9px 12px}
+.aviso.plegado .avt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;line-clamp:5;overflow:hidden}
+.aviso.plegado br{display:none}
+.aviso-mas{display:block;margin:4px 0 0 15px;padding:8px 0;min-height:36px;background:none;border:0;color:var(--ref);font:600 14px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.aviso-mas[hidden]{display:none}
+.aviso-mas:not([hidden])+.proc{margin-top:0}
  /* favoritos: solo el icono junto al título (el nombre accesible sigue siendo «Guardar en favoritos») */
  .tt{flex-wrap:nowrap}
  #fav{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%;flex:none}
@@ -434,6 +439,7 @@ button,a,select,label,[role=button]{touch-action:manipulation}
     <button class="btn ghost" type="button" id="fav" aria-pressed="false" hidden><svg class="i" aria-hidden="true"><use href="#i-fav"/></svg><span>Guardar en favoritos</span></button>
   </div>
   <p class="aviso" id="aviso" hidden></p>
+  <button class="aviso-mas" id="avisoMas" type="button" aria-controls="aviso" aria-expanded="false" hidden>Leer el aviso completo</button>
   <!-- procedencia: el aviso queda siempre a la vista; la fuente y el estado de reformas, a un toque, para que el texto
        empiece en la primera pantalla del celular -->
   <details class="proc" id="proc"><summary>Procedencia del texto y reformas conocidas</summary>
