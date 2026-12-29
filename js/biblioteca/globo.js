@@ -131,7 +131,7 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
   const sprites = SEDES.map(s => brillo(rgb(colores[s.org].punto), 48)), spriteOro = brillo(rgb(ORO), 64);
   const pos = SEDES.map(() => ({ x: 0, y: 0, v: true })), cajas = SEDES.map(() => ({ x0: 0, y0: 0, x1: 0, y1: 0 }));
   const xy = ARCOS.map(() => new Float32Array((N_ARCO + 1) * 2)), largo = ARCOS.map(() => new Float32Array(N_ARCO + 1)), vis = ARCOS.map(() => new Uint8Array(N_ARCO + 1));
-  let W = 0, H = 0, R0 = 0, cx = 0, cy = 0, dpr = 1, fondo = null, sombra = null, gradMar = null, fuente = '', etq = [], etqQuito = null, etqGal = null, etqOc = [], junto = SEDES.map(() => false), q = [0, 0, 1];
+  let W = 0, H = 0, R0 = 0, cx = 0, cy = 0, dpr = 1, topeDpr = 2, fondo = null, sombra = null, gradMar = null, fuente = '', etq = [], etqQuito = null, etqGal = null, etqOc = [], junto = SEDES.map(() => false), q = [0, 0, 1];
   let raf = 0, ult = 0, reloj = 0, visto = false, lleno = false, pendiente = true, ent0 = null, anim = false, ultBase = -1, forzar = true, sucio = [];
   let giro = 0, cabeceo = 0, giroObj = 0, cabeceoObj = 0, sobre = null, fijado = null, costo = 0, lento = 0, cuadros = 0, ligero = false, impar = false;
   /* vista: centro actual, objetivo y transición; arrastre e inercia */
@@ -185,8 +185,8 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
   }
   function medir() {
     const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return false;
-    if (w === W && h === H && dpr === Math.min(devicePixelRatio || 1, 2)) return true;
-    W = w; H = h; dpr = Math.min(devicePixelRatio || 1, 2); for (const c of [cv, fx]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); } sucio = [];
+    if (w === W && h === H && dpr === Math.min(devicePixelRatio || 1, topeDpr)) return true;
+    W = w; H = h; dpr = Math.min(devicePixelRatio || 1, topeDpr); for (const c of [cv, fx]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); } sucio = [];
     /* el halo (radio + 26 px) cabe entero dentro del lienzo: antes se cortaba en línea recta arriba y abajo */
     R0 = Math.max(60, Math.min(W * .42, H / 2 - 22)); cx = W / 2; cy = H / 2; cajaCentrar = null; cacheFondo(); medirTextos(); return true;
   }
@@ -441,7 +441,9 @@ export function montarGlobo(box, { colores, reducido = () => false, fino = false
     /* si el equipo no da abasto (más de 6 ms de dibujo o menos de unos 45 cuadros por segundo, de media), los efectos
        pasan a 30 cuadros por segundo y las estelas se acortan */
     const c = performance.now() - t0; costo = costo ? costo * .95 + c * .05 : c; lento = lento ? lento * .95 + dt * 50 : dt * 1000;
-    if (++cuadros > 90 && !ligero && (costo > 6 || lento > 22)) ligero = true;
+    if (++cuadros > 90 && !ligero && (costo > 6 || lento > 22)) { ligero = true; cuadros = 0; }
+    /* segundo escalón, si aun ligero sigue lento: se dibuja a 1,25 px por punto (antes hasta 2). Nunca se vuelve a subir */
+    else if (ligero && cuadros > 90 && topeDpr > 1.25 && (devicePixelRatio || 1) > 1.25 && (costo > 8 || lento > 26)) { topeDpr = 1.25; box.dataset.densidad = 'reducida'; medir(); forzar = true; }
     /* tras un arrastre, el bucle sigue hasta que llega la vuelta al encuadre (o hasta que el cursor deja el globo) */
     const esperaVuelta = mov && !arrastre && reloj - ultToque <= VUELTA_S + .1 && angulo(unit(...centro), unit(...objetivo)) > .3;
     const sigue = (mov && (ambVivo || entrando)) || !quietos || tran || inercia || arrastre || (geo && aparicion < 1) || esperaVuelta || ocMueve;
