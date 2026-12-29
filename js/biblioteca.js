@@ -9,37 +9,41 @@ let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sysReduce=reduce;
 const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-/* grain texture shared by spines and covers */
-/* textura decorativa: si el navegador no ofrece <canvas> 2D (bloqueo de privacidad, memoria agotada), se omite sin detener la página */
-{const c=document.createElement('canvas');c.width=c.height=110;const x=c.getContext('2d');if(x){const im=x.createImageData(110,110);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=34}x.putImageData(im,0,0);
+/* grano de piel compartido por lomos y portadas: fino y de bajo contraste (antes, un ruido de píxeles sueltos muy visible).
+   Textura decorativa: si el navegador no ofrece <canvas> 2D (bloqueo de privacidad, memoria agotada), se omite sin detener la página */
+{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');if(x){const im=x.createImageData(128,128),d=im.data;
+ /* granos de 1 y 2 px con tono medio: da poro de piel sin ensuciar el color */
+ const G=new Float32Array(64*64).map(Math.random);
+ for(let y=0;y<128;y++)for(let i=0;i<128;i++){const v=(G[(y>>1)*64+(i>>1)]+Math.random())/2,o=(y*128+i)*4;d[o]=d[o+1]=d[o+2]=v>.5?255:0;d[o+3]=((v-.5)*2)**2*30|0}
+ x.putImageData(im,0,0);
  /* Se publica como URL blob: corta. Una URL data: de ~22 KB en una variable CSS triplicaba el tiempo de cada recálculo de estilo. */
  const set=u=>document.documentElement.style.setProperty('--noise',`url(${u})`);
  if(c.toBlob&&window.URL&&URL.createObjectURL)c.toBlob(b=>set(b?URL.createObjectURL(b):c.toDataURL()));else set(c.toDataURL())}}
 
 /* ---------- materias: cloth colour, cover art, call-number code ---------- */
 const AREA={
- 'Constitucional':{c:'#1B2A6B',art:'estado',code:'CON'},
- 'Civil':{c:'#1F5E4E',art:'red',code:'CIV'},
- 'Penal':{c:'#6E1A24',art:'umbral',code:'PEN'},
- 'Procesal':{c:'#34404F',art:'escala',code:'PRO'},
- 'Judicial':{c:'#2A3445',art:'escala',code:'JUD'},
- 'Niñez':{c:'#D0604E',art:'cometa',code:'NIÑ'},
- 'Laboral':{c:'#C35F2A',art:'obra',code:'LAB'},
- 'Administrativo':{c:'#4B3F78',art:'columnas',code:'ADM'},
- 'Público':{c:'#35546E',art:'columnas',code:'PÚB'},
- 'Contratación':{c:'#5D5240',art:'columnas',code:'CTR'},
- 'Financiero':{c:'#24475E',art:'barras',code:'FIN'},
- 'Tributario':{c:'#6B672A',art:'barras',code:'TRI'},
- 'Mercantil':{c:'#1E6F7F',art:'puerto',code:'MER'},
- 'Ambiental':{c:'#2E6A3B',art:'paisaje',code:'AMB'},
- 'Tecnología':{c:'#23272F',art:'circuito',code:'TEC'},
- 'Electoral':{c:'#5A2A55',art:'urna',code:'ELE'},
- 'Educación':{c:'#383E8C',art:'abierto',code:'EDU'},
- 'Consumidor':{c:'#B7881F',art:'mercado',code:'CNS'},
- 'Derechos':{c:'#8E2150',art:'personas',code:'DER'},
- 'General':{c:'#3A3D44',art:'archivo',code:'GEN'},
- 'Internacional':{c:'#1F4E8C',art:'globo',code:'INT'}};
-const ORGC={ONU:'#1F5E9E',OEA:'#7A2E3B',OIT:'#A9532A',CAN:'#2E6B4F',HCCH:'#3B4060'};
+ 'Constitucional':{c:'#5E1F25',art:'estado',code:'CON'},
+ 'Civil':{c:'#24453A',art:'red',code:'CIV'},
+ 'Penal':{c:'#23201D',art:'umbral',code:'PEN'},
+ 'Procesal':{c:'#1E2A45',art:'escala',code:'PRO'},
+ 'Judicial':{c:'#3B4855',art:'escala',code:'JUD'},
+ 'Niñez':{c:'#2F5560',art:'cometa',code:'NIÑ'},
+ 'Laboral':{c:'#7A4B2A',art:'obra',code:'LAB'},
+ 'Administrativo':{c:'#6E2A33',art:'columnas',code:'ADM'},
+ 'Público':{c:'#2B4466',art:'columnas',code:'PÚB'},
+ 'Contratación':{c:'#B39C76',art:'columnas',code:'CTR'},
+ 'Financiero':{c:'#1F3D31',art:'barras',code:'FIN'},
+ 'Tributario':{c:'#4A5233',art:'barras',code:'TRI'},
+ 'Mercantil':{c:'#A67C4E',art:'puerto',code:'MER'},
+ 'Ambiental':{c:'#3E5A3A',art:'paisaje',code:'AMB'},
+ 'Tecnología':{c:'#3A3936',art:'circuito',code:'TEC'},
+ 'Electoral':{c:'#4A1A22',art:'urna',code:'ELE'},
+ 'Educación':{c:'#2E3A5C',art:'abierto',code:'EDU'},
+ 'Consumidor':{c:'#8C6A2E',art:'mercado',code:'CNS'},
+ 'Derechos':{c:'#7B2E3A',art:'personas',code:'DER'},
+ 'General':{c:'#55524C',art:'archivo',code:'GEN'},
+ 'Internacional':{c:'#1F3350',art:'globo',code:'INT'}};
+const ORGC={ONU:'#2B4A6E',OEA:'#5E2430',OIT:'#6E4126',CAN:'#22463A',HCCH:'#2A3048'};
 
 /* treaties: proposed additions, Ecuador's status still to be verified with each depositary */
 const TRE=[
@@ -113,7 +117,9 @@ function build(cat,ver){
  /* posición dentro de su materia u organismo: da a cada libro una variante propia de tela y de ilustración */
  const cnt={};ALL.forEach(d=>{const k=d.org?'o:'+d.org:d.area;d.ai=cnt[k]=(cnt[k]??-1)+1});
 }
-const pal=d=>{const c0=d.org?ORGC[d.org]:AREA[d.area].c,c=d.ai?mix(c0,d.ai%2?'#000':'#fff',d.ai%2?.12:.07):c0,light=lum(c)>140;return{c,dk:mix(c,'#000',.45),dk2:mix(c,'#000',.7),lt:mix(c,'#fff',.25),lt2:mix(c,'#fff',.5),fg:light?'#1b150d':'#f5eedd',gold:light?'#1b150d':'#e6c57a',foil:light?'#1b150d':'#e9cf8e'}};
+const pal=d=>{const c0=d.org?ORGC[d.org]:AREA[d.area].c,c=d.ai?mix(c0,d.ai%2?'#000':'#fff',d.ai%2?.12:.07):c0,light=lum(c)>120,[r,g,b]=rgb(c),rojo=r>g*1.5&&r>b*1.3;
+ /* piel clara (becerro, arena): título estampado en tinta; piel oscura: dorado. Tejuelo negro sobre piel roja y granate sobre el resto */
+ return{c,dk:mix(c,'#000',.45),dk2:mix(c,'#000',.7),lt:mix(c,'#fff',.25),lt2:mix(c,'#fff',.5),fg:light?'#1b150d':'#f5eedd',gold:light?'#1b150d':'#e6c57a',foil:light?'#2a1d10':'#dcc07e',lab:rojo||light?'#1d1714':'#5a1a1f'}};
 
 /* split a title into a small kicker and the main name, e.g. "Código del" / "Trabajo" */
 function split(d){if(d.org)return{k:d.ty,n:d.t};const m=d.t.match(/^(Constitución de la|Código Orgánico(?: de la| del| de)?|Código(?: de la| del| de)?|Ley Orgánica(?: de las| de la| del| de los| de| para)?|Ley(?: de)?)\s+(.*)$/);
@@ -207,17 +213,37 @@ function coverSVG(d){
 const cvr=d=>`<div class="cvr" style="--k:${pal(d).c}">${coverSVG(d)}</div>`;
 
 /* ---------- spines ---------- */
-/* el título del lomo cabe en tantas líneas como permite su ancho; si no, se corta en una palabra completa con «…» */
-function fitSpine(t,w,h,box){let cap=0,len=0;for(const k of [1,1.2]){len=Math.max(6,Math.floor((h-(box?110:104))/(k>1?4.3:4.6)));const lines=Math.max(1,Math.floor((w-(box?16:8))/(k>1?10.5:12)));cap=len*lines;
-  if(t.length<=cap&&t.split(' ').every(x=>x.length<=len))return[t,k>1]}
- const words=t.split(' ');let out='';for(const x of words){if((out+' '+x).trim().length>cap-1||x.length>len)break;out=(out+' '+x).trim()}
- return[(out||t.slice(0,len-1)).replace(/(?:[,;:]|\s+(?:y|de|del|la|las|el|los|e|para|por|con))+$/i,'')+'…',true]}
-function spine(d,i){const p=pal(d),R=rnd(hash(d.id+'s')),box=d.kind==='caja';
- const w=box?62:d.kind==='tratado'?Math.round(30+R()*12):Math.round((/Código|Constitución/.test(d.t)?46:34)+R()*14),h=box?150:Math.round((d.kind==='tratado'?162:164)+R()*30);
- const st=R(),sp=split(d),label=d.ab||sp.n;
+/* Lomo de cada libro: piel o tela con nervios dorados, tejuelo con la sigla, título en columnas (se lee de abajo arriba) y
+   signatura dorada al pie. El ancho crece con el título para que se lea completo; solo un título muy largo se corta en una
+   palabra completa con «…». rotulo() reparte las palabras en columnas de «cab» caracteres. */
+const ARTIC=/(?:\s+(?:de|del|la|las|el|los|para))+$/i;
+/* ancho real del texto con la fuente del sitio (o su respaldo de métricas ajustadas si aún no llegó): mide una vez cada cadena */
+const MED=document.createElement('canvas').getContext('2d'),ANCHOS=new Map();
+function ancho(t,px,fam='500 #px Newsreader,"Newsreader respaldo",Georgia,serif',extra=0){const k=px+fam+t;let v=ANCHOS.get(k);
+ if(v===undefined){if(MED){MED.font=fam.replace('#',px);v=MED.measureText(t).width+extra*t.length}else v=t.length*px*.56;ANCHOS.set(k,v)}return v}
+function columnas(t,alto,px){const out=[];let l='';for(const w of t.split(' ')){const x=l?l+' '+w:w;if(l&&ancho(x,px)>alto){out.push(l);l=w}else l=x}if(l)out.push(l);return out}
+/* reparte el título en columnas (12 px; si no cabe, 10,5 px); si ni así cabe en el ancho máximo, se corta en una palabra completa con «…» */
+function rotulo(t,alto,maxCols,chico){alto*=.97;
+ for(const[px,pitch,sm]of(chico?[[10.5,11.6,true]]:[[12,13.5,false],[10.5,11.6,true]])){const cols=columnas(t,alto,px);
+  if(cols.length<=maxCols(pitch)&&cols.every(c=>ancho(c,px)<=alto))return{t,cols:cols.length,pitch,sm}}
+ const n=Math.max(1,maxCols(11.6));let out='';
+ for(const w of t.split(' ')){const x=out?out+' '+w:w,c=columnas(x+'…',alto,10.5);if(c.length>n||c.some(z=>ancho(z,10.5)>alto))break;out=x}
+ return{t:(out||t.slice(0,8)).replace(/(?:[,;:]|\s+(?:y|de|del|la|las|el|los|e|para|por|con))+$/i,'')+'…',cols:n,pitch:11.6,sm:true}}
+function medidas(d){if(d._lomo)return d._lomo;const R=rnd(hash(d.id+'s')),box=d.kind==='caja',tr=d.kind==='tratado',sp=split(d);
+ const r1=R(),r2=R(),r3=R(),r4=R(),h=box?172:Math.round(176+r2*18);
  const sig=!box&&/^[A-ZÁÉÍÓÚÑ0-9]{2,7}$/.test(d.ab||'')?d.ab:'';
- const deco=box?'<span class="win"></span>':st<.34&&sig?'<span class="lb"></span>':st<.6?`<span class="bl"></span>`:'';
- return `<button class="sp${box?' box':''}${!box&&R()<.06?' lean':''}" data-id="${d.id}" data-spine style="--c:${p.c};--c2:${p.dk2};--f:${p.fg};--foil:${p.foil};--w:${w}px;--h:${h}px;--i:${i}" aria-label="${esc(d.t)}">${deco}${sig?`<span class="ab">${esc(sig)}</span>`:''}${(f=>`<span class="tt${f[1]?' sm':''}">${esc(f[0])}</span>`)(fitSpine(d.st||(d.ab?sp.n:label),w,h,box))}<span class="cn">${d.n?AREA[d.area].code+'<br>'+String(d.n).padStart(2,'0'):esc(d.org)}</span></button>`}
+ const kick=!box&&!tr?sp.k.replace(ARTIC,''):'';
+ const arriba=box?32:sig?56:30,alto=h-arriba-(box?64:50),t=d.st||sp.n,K=11.5;
+ let w=box?56:Math.round(tr?27+r1*4:(/Código|Constitución/.test(d.t)?38:29)+r1*7);
+ /* hueco para columnas: el lomo menos 9 px (8 de margen del título y 1 de holgura); en las cajas, el de la ficha */
+ const hueco=x=>box?x-20:x-9;
+ let r=rotulo(t,alto,p=>Math.floor(hueco(w)/p),tr);
+ if(r.t!==t||r.cols*r.pitch>hueco(w)){r=rotulo(t,alto,p=>Math.floor(hueco(box?56:54)/p),tr);if(!box)w=Math.max(w,Math.ceil(9+r.cols*r.pitch))}
+ const conK=kick&&ancho(kick.toUpperCase(),6.6,'600 #px Archivo,"Archivo respaldo",system-ui,sans-serif',1.06)<=alto&&hueco(w)>=r.cols*r.pitch+K;
+ return d._lomo={w,h,box,sig,kick:conK?kick:'',r,arriba,lean:!box&&r3<.06,r4}}
+function spine(d,i){const p=pal(d),L=medidas(d);
+ const cn=d.n?AREA[d.area].code+'<br>'+String(d.n).padStart(2,'0'):esc(d.org);
+ return `<button class="sp${L.box?' box':''}${L.lean?' lean':''}" data-id="${d.id}" data-spine style="--c:${p.c};--c2:${p.dk2};--f:${p.fg};--foil:${p.foil};--lab:${p.lab};--w:${L.w}px;--h:${L.h}px;--tt:${L.arriba}px;--i:${i}" aria-label="${esc(d.t)}">${L.box?'<span class="win"></span>':''}${L.sig?`<span class="lb"><span class="ab${L.sig.length>4?' l':''}">${esc(L.sig)}</span></span>`:''}<span class="tt${L.r.sm?' sm':''}">${L.kick?`<small>${esc(L.kick)}</small>`:''}${esc(L.r.t)}</span><span class="cn">${cn}</span></button>`}
 
 /* ---------- state ---------- */
 let favs=new Set(clean.favs(store.get('favs',[])));
@@ -240,16 +266,27 @@ let layoutMode='';
 const COMP=(q=>q==='actual'||q==='atril'?q:'cartela')((new URLSearchParams(location.search).get('composicion')||'').toLowerCase());
 if(COMP==='actual')delete document.documentElement.dataset.comp;else document.documentElement.dataset.comp=COMP;
 function shelfRow(list,label,start){return `<div class="row"><div class="shelf" role="group" aria-label="Estante: ${esc(label)}" aria-describedby="shelfhint">${list.map((d,i)=>spine(d,start+i)).join('')}<span class="end" aria-hidden="true"></span></div><div class="glow"></div><div class="board"><span class="plate">${esc(label)}</span></div></div>`}
+/* Reparte los libros en n estantes por su ancho real, en orden: si caben, ninguno queda cortado por el borde del mueble;
+   si no caben (ventanas estrechas), cada estante recibe una parte parecida y se desliza de lado con un desvanecido que lo indica */
+function repartir(list,n){const ws=list.map(d=>medidas(d).w+1);
+ /* partición lineal: el menor ancho máximo de estante que permite colocar todos los libros, en orden, en n estantes */
+ const trozos=M=>{const out=[[]];let acc=0;list.forEach((d,i)=>{if(out[out.length-1].length&&acc+ws[i]>M){out.push([]);acc=0}out[out.length-1].push(d);acc+=ws[i]});return out};
+ let lo=Math.max(...ws),hi=ws.reduce((a,b)=>a+b,0);while(lo<hi){const m=(lo+hi)>>1;if(trozos(m).length<=n)hi=m;else lo=m+1}
+ const out=trozos(lo);while(out.length<n)out.push([]);return out}
+function anchoBahia(){const b=$('#bayL');return(b&&b.clientWidth)||Math.max(300,(Math.min(innerWidth,1440)*.94-440)/2)}
 function renderHall(){
- const mode=innerWidth>=1100?'wide':innerWidth>=761?'mid':'phone';if(mode===layoutMode)return;layoutMode=mode;
+ const mode=innerWidth>=1100?'wide':innerWidth>=761?'mid':'phone',cap=Math.floor(anchoBahia()-16-20),clave=mode==='wide'?mode+Math.round(cap/24):mode;if(clave===layoutMode)return;layoutMode=clave;
  const order=Object.keys(AREA);const nat=ALL.filter(d=>d.n).sort((a,b)=>order.indexOf(a.area)-order.indexOf(b.area)||a.n-b.n),tr=ALL.filter(d=>d.org);
- const lab=g=>{const a=[...new Set(g.map(d=>d.area))];return a.length>1?a[0]+' — '+a[a.length-1]:a[0]};
- if(mode==='wide'){const per=Math.ceil(nat.length/5),sh=[0,1,2,3,4].map(i=>nat.slice(i*per,(i+1)*per));
-  $('#bayL').innerHTML=sh.slice(0,3).map((g,i)=>shelfRow(g,lab(g),i*per)).join('');
-  $('#bayR').innerHTML=sh.slice(3).map((g,i)=>shelfRow(g,lab(g),(i+3)*per)).join('')+shelfRow(tr,'Sala internacional',nat.length)}
+ const lab=g=>{const a=[...new Set(g.map(d=>d.area))];return a.length>1?a[0]+' — '+a[a.length-1]:a[0]||''};
+ if(mode==='wide'){const sh=repartir(nat,5);let k=0;const fila=g=>{const h=shelfRow(g,lab(g),k);k+=g.length;return h};
+  $('#bayL').innerHTML=sh.slice(0,3).map(fila).join('');
+  $('#bayR').innerHTML=sh.slice(3).map(fila).join('')+shelfRow(tr,'Sala internacional',nat.length)}
  else if(mode==='mid'){const per=Math.ceil(nat.length/2);$('#bayL').innerHTML=shelfRow(nat.slice(0,per),lab(nat.slice(0,per)),0)+shelfRow(nat.slice(per),lab(nat.slice(per)),per)+shelfRow(tr,'Sala internacional',nat.length);$('#bayR').innerHTML=''}
  else{$('#bayL').innerHTML=shelfRow(nat,'Normas nacionales',0)+shelfRow(tr,'Sala internacional',nat.length);$('#bayR').innerHTML=''}
- rove($('#inicio'))}
+ rove($('#inicio'));desliz($('#inicio'))}
+/* estantes que se deslizan: marca qué bordes tienen más libros para desvanecerlos (sin sombras que repintar en cada desplazamiento) */
+function bordes(sh){const m=sh.scrollWidth-sh.clientWidth;sh.classList.toggle('mas-d',m>2&&sh.scrollLeft<m-2);sh.classList.toggle('mas-i',m>2&&sh.scrollLeft>2)}
+function desliz(root){root.querySelectorAll('.shelf').forEach(sh=>{bordes(sh);if(!sh.dataset.d){sh.dataset.d=1;sh.addEventListener('scroll',()=>bordes(sh),{passive:true})}})}
 /* Teclado en los estantes: una sola parada de tabulación por estante; flechas, Inicio y Fin recorren los libros */
 function rove(root){root.querySelectorAll('.shelf').forEach(sh=>sh.querySelectorAll('.sp').forEach((b,i)=>b.tabIndex=i?-1:0))}
 document.addEventListener('keydown',e=>{const s=e.target.closest&&e.target.closest('.shelf .sp');if(!s||e.altKey||e.ctrlKey||e.metaKey)return;

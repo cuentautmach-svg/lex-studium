@@ -29,8 +29,8 @@
 <link rel="icon" href="assets/icons/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#0a0b0f" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#eceef2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0e0c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f0e9" media="(prefers-color-scheme: light)">
 <script data-cabecera>(()=>{const R=document.documentElement,leer=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 R.classList.add('js');
 /* color de la barra: con un tema elegido, las dos etiquetas theme-color toman el de ese tema; js/biblioteca.js la llama al cambiarlo */
@@ -50,6 +50,7 @@ if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComp
 <link rel="preload" href="assets/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fuentes/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* base: css/base.css (copia de scripts/estilos.mjs; no editar aquí) */
 /* Fuentes alojadas en el propio sitio (licencia OFL; procedencia en assets/fuentes/LEEME.md): sin peticiones a terceros */
 @font-face{font-family:Archivo;src:url(assets/fuentes/archivo.woff2) format("woff2");font-style:normal;font-weight:400 800;font-stretch:62% 100%;font-display:swap}
 @font-face{font-family:Newsreader;src:url(assets/fuentes/newsreader.woff2) format("woff2");font-style:normal;font-weight:400 700;font-display:swap}
@@ -69,6 +70,11 @@ if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComp
 @font-face{font-family:"Archivo respaldo A";unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:local("Roboto Medium"),local("Roboto-Medium"),local("Roboto");font-weight:500;size-adjust:101%;ascent-override:86.9%;descent-override:20.8%;line-gap-override:0%}
 @font-face{font-family:"Archivo respaldo A";unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:local("Roboto Bold"),local("Roboto-Bold");font-weight:600 800;size-adjust:104%;ascent-override:84.4%;descent-override:20.2%;line-gap-override:0%}
 :root{--serif:Newsreader,"Newsreader respaldo","Newsreader respaldo A",Georgia,serif;--sans:Archivo,"Archivo respaldo","Archivo respaldo A",system-ui,sans-serif}
+/* Identidad: piel granate del emblema, dorado de lomo y la noche de la sala (también en favicon.svg y assets/marca/) */
+:root{--granate:#5c1d22;--dorado:#d6b46a;--dorado-viejo:#a8853f;--noche:#0f0e0c;--laton:#b8975a}
+/* Colores del sitio: papel cálido de día y negro cálido de noche; granate como acento; contraste AA comprobado (texto ≥ 4,5:1) */
+:root{color-scheme:light dark;--bg:light-dark(#f3f0e9,#0f0e0c);--bg2:light-dark(#fdfcf9,#171513);--panel:light-dark(#f8f6f0,#141210);--ink:light-dark(#1b1915,#ece6da);--mute:light-dark(#5d584f,#a7a094);--line:light-dark(#dbd5c9,#2b2824);--acc:light-dark(#9a2b22,#e8846c);--gold:light-dark(#7a5a1c,#d9b76e);--ok:light-dark(#2c6a44,#6cc08e);--ref:light-dark(#8a5300,#e8b25a);--cc:light-dark(#67468a,#ad90d8);--rfc:light-dark(#375a8f,#8eaad8);--pend:light-dark(#5f5b55,#9a958c)}
+/* fin de la base */
 
 /* VOICE everyday: a study library for law students, rich, calm and exact
    IDEA a lit reading room at night: a smoked-oak bookcase with brass picture lamps, the catalogue desk built into its centre
@@ -76,7 +82,7 @@ if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComp
    COLOUR night ink #0a0b0f, lamp light, smoked oak, brass; cloth colours per materia; vermilion only for saved items. Day: cool stone wall, same dark oak
    TYPE Newsreader for titles and covers + Archivo (condensed) for spines and interface
    LAYOUT laptop: bay | desk | bay, three shelves each; tablet: desk over three scrolling shelves; phone: compact desk, two swipeable shelves */
-:root{color-scheme:light dark;--bg:light-dark(#eceef2,#0a0b0f);--bg2:light-dark(#ffffff,#111319);--ink:light-dark(#14161c,#ece8df);--mute:light-dark(#585d6a,#a0a4b2);--line:light-dark(#d3d6dd,#242731);--panel:light-dark(#f7f8fa,#14171e);--acc:light-dark(#b8341a,#ff6b4a);--gold:light-dark(#7d560f,#e6c57a);--ok:light-dark(#17693b,#56c98a);--ref:light-dark(#8a5000,#f1b450);--cc:light-dark(#6f48d0,#8a63e0);--rfc:light-dark(#3d5bd8,#7f96f2);--pend:light-dark(#5e616e,#8d90a0);--veil:light-dark(rgba(226,229,235,.86),rgba(8,9,13,.80));--glass:light-dark(rgba(247,243,234,.90),rgba(13,15,21,.74));--glassline:light-dark(rgba(70,50,25,.16),rgba(230,197,122,.22));--lamp:light-dark(rgba(255,206,140,.14),rgba(255,206,140,.32));--noise:none}
+:root{--veil:light-dark(rgba(226,229,235,.86),rgba(8,9,13,.80));--glass:light-dark(rgba(247,243,234,.90),rgba(13,15,21,.74));--glassline:light-dark(rgba(70,50,25,.16),rgba(230,197,122,.22));--lamp:light-dark(rgba(255,206,140,.14),rgba(255,206,140,.32));--noise:none}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -101,22 +107,25 @@ main>.band:not(.intl){content-visibility:auto;contain-intrinsic-size:auto 900px}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:31}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 19px var(--serif)}
-.logo svg{width:28px;height:28px}
+.logo .emblema{display:block;width:16px;height:31px;flex:none}
 /* área de toque de al menos 44 px sin cambiar el aspecto */
 .logo{position:relative}.logo::after{content:"";position:absolute;inset:-8px -6px}
 .nav{display:flex;gap:2px;margin-left:auto}
 .nav a{padding:8px 12px;border-radius:99px;text-decoration:none;font-size:14px;color:var(--mute)}
 @media(hover:hover) and (pointer:fine){.nav a:hover{color:var(--ink);background:var(--panel)}}
 /* hall + bookcase */
-.hall{position:relative;isolation:isolate;padding:28px max(3vw,16px) 0;overflow:hidden}
+/* la Sala es siempre una sala de lectura de noche, también con el tema claro: color-scheme oscuro hace que las variables
+   del sitio (tinta, papel, líneas) tomen dentro de ella sus valores nocturnos; el resto de la página sigue el tema elegido */
+.hall{position:relative;isolation:isolate;padding:28px max(3vw,16px) 0;overflow:hidden;color-scheme:dark;background:#0d0c0b;color:var(--ink)}
 .hall-bg{position:absolute;inset:-30px;z-index:-2;background:url(assets/photography/library-sala.jpg) center 40%/cover;transform:scale(1.06)}
-.hall::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 50% at 50% 0,var(--lamp),transparent 70%),linear-gradient(180deg,var(--veil),var(--veil) 70%,var(--bg))}
+.hall::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 50% at 50% 0,var(--lamp),transparent 70%),linear-gradient(180deg,var(--veil),var(--veil) 70%,#0d0c0b)}
 .case{position:relative;isolation:isolate;max-width:1340px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,450px) minmax(0,1fr);grid-template-rows:auto 1fr auto}
 /* sombra del mueble: se pinta una sola vez (antes, filter:drop-shadow obligaba a recomponer todo el mueble en cada fotograma de cualquier animación) */
 .case::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;box-shadow:0 40px 100px rgba(0,0,0,.45)}
 .cornice{grid-column:1/-1;height:34px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#3a2f23 0,#231c15 30%,#15110d 31%,#211a13 100%);box-shadow:inset 0 1px 0 rgba(255,230,190,.18);position:relative}
-.lamp{position:absolute;top:24px;width:96px;height:12px;border-radius:0 0 50% 50%/0 0 100% 100%;background:linear-gradient(180deg,#f6dc9c,#b88a3e 60%,#7a5a25);translate:-50% 0;z-index:3;box-shadow:0 4px 18px 2px rgba(255,210,140,.55)}
-.bay{position:relative;background:linear-gradient(180deg,#120e0b,#19130e 40%,#100c09);border-inline:12px solid #211a13;box-shadow:inset 0 0 0 1px rgba(255,220,170,.05)}
+.lamp{position:absolute;top:21px;width:112px;height:8px;border-radius:2px 2px 4px 4px;background:linear-gradient(180deg,#ecd59c,#b48d4b 45%,#6e5228);translate:-50% 0;z-index:3;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 16px 3px rgba(255,206,140,.42)}
+.lamp::before{content:"";position:absolute;left:50%;top:-9px;width:3px;height:10px;translate:-50% 0;background:linear-gradient(90deg,#5d4521,#c9a463,#5d4521)}
+.bay{position:relative;background:linear-gradient(180deg,#120e0b,#19130e 40%,#100c09);border-inline:10px solid #211a13;box-shadow:inset 0 0 0 1px rgba(255,220,170,.05)}
 /* el mostrador va primero en el documento (lectura y tabulación) y la rejilla lo coloca; los estantes vacíos reservan su altura
    final (filas de estante + tabla) mientras llegan los datos, para que nada se mueva al aparecer los libros */
 .case>.desk{grid-column:2;grid-row:2}
@@ -126,37 +135,44 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .bay:empty{min-height:calc(3*(226px + 18px))}
 .bay::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(70% 38% at 50% 0,rgba(255,210,150,.26),transparent 75%)}
 .row{position:relative}
-.shelf{display:flex;align-items:flex-end;gap:2px;height:226px;padding:30px 12px 0;box-shadow:inset 0 16px 18px -14px rgba(0,0,0,.65);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x proximity}
+.shelf{display:flex;align-items:flex-end;gap:1px;height:226px;padding:24px 8px 0;scroll-padding-inline:8px;box-shadow:inset 0 16px 18px -14px rgba(0,0,0,.65);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x proximity}
 .shelf::-webkit-scrollbar{display:none}
+.shelf.mas-d{mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+.shelf.mas-i{mask-image:linear-gradient(90deg,transparent,#000 44px)}
+.shelf.mas-i.mas-d{mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
 .glow{position:absolute;inset:0 0 18px;pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(255,214,160,.10),transparent 30%,transparent 70%,rgba(0,0,0,.35))}
-.board{position:relative;height:18px;background:linear-gradient(180deg,#4b3c2c 0,#3a2e22 4px,#2a2119 5px,#1d1712 100%);box-shadow:0 10px 14px -6px rgba(0,0,0,.7)}
+.board{position:relative;height:18px;background:linear-gradient(180deg,#5a4733 0,#45372a 2px,#2f251c 3px,#241c15 60%,#1a140f 100%);box-shadow:0 10px 14px -6px rgba(0,0,0,.7)}
 .board::after{content:"";position:absolute;left:0;right:0;top:18px;height:30px;background:linear-gradient(180deg,rgba(255,210,150,.10),transparent);pointer-events:none}
-.plate{position:absolute;left:50%;top:3px;translate:-50% 0;font:600 10px/1 var(--sans);font-stretch:80%;color:#2a1f0f;background:linear-gradient(180deg,#f3d99a,#c59a4c);border-radius:2px;padding:2px 8px;white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.plate{position:absolute;left:50%;top:4px;translate:-50% 0;font:600 8.5px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#2a1f10;background:linear-gradient(180deg,#d7bd86,#a8864b);border-radius:1px;padding:2px 10px 2px 11px;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.25),0 1px 1px rgba(0,0,0,.55)}
 .plinth{grid-column:1/-1;height:26px;border-radius:0 0 4px 4px;background:linear-gradient(180deg,#2b221a,#16110d)}
 .floor{height:70px;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent)}
-/* spines */
-.sp{--w:42px;--h:180px;position:relative;flex:none;width:var(--w);height:var(--h);border:0;padding:0;color:var(--f);scroll-snap-align:start;border-radius:4px 4px 2px 2px/7px 7px 2px 2px;background:linear-gradient(90deg,rgba(0,0,0,.55) 0,rgba(0,0,0,.12) 7%,rgba(255,255,255,.16) 24%,rgba(255,255,255,.03) 44%,rgba(0,0,0,.08) 76%,rgba(0,0,0,.5) 100%),var(--noise),repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),var(--c);box-shadow:inset 0 2px 0 rgba(255,255,255,.14),inset 0 -4px 5px rgba(0,0,0,.35),7px 0 10px -6px rgba(0,0,0,.7);transform-origin:50% 100%;transition:transform .32s cubic-bezier(.23,1,.32,1)}
-.sp::before,.sp::after{content:"";position:absolute;left:3px;right:3px;height:5px;border-block:1px solid var(--foil)}
-.sp::before{top:14px}
-.sp::after{bottom:30px}
-.sp .ab{position:absolute;top:26px;left:50%;translate:-50% 0;font:800 10px/1 var(--sans);font-stretch:66%;letter-spacing:.02em;white-space:nowrap;color:var(--foil)}
-.sp .lb{position:absolute;top:24px;left:4px;right:4px;height:22px;background:#15110e;border:1px solid var(--foil);border-radius:2px}
-.sp .lb+.ab{top:31px}
-.sp .bl{position:absolute;top:22px;left:0;right:0;height:30px;background:var(--c2)}
-.sp .tt{position:absolute;left:50%;bottom:44px;top:58px;translate:-50% 0;writing-mode:vertical-rl;transform:rotate(180deg);font:500 11.5px/1.04 var(--sans);font-stretch:76%;color:var(--foil);overflow:hidden;white-space:normal;max-width:calc(var(--w) - 8px);text-align:center;text-wrap:balance;text-shadow:0 1px 0 rgba(0,0,0,.45)}
-.sp .tt.sm{font-size:9.6px;line-height:1.02}
-.sp .cn{position:absolute;bottom:7px;left:50%;translate:-50% 0;width:calc(100% - 10px);max-width:34px;background:#f4f1e8;color:#1b1814;border-radius:2px;font:700 9px/1.05 var(--sans);font-stretch:72%;text-align:center;padding:2px 0;box-shadow:0 1px 1px rgba(0,0,0,.4)}
-.sp.box{border-radius:2px;background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(255,255,255,.08) 20%,transparent 50%,rgba(0,0,0,.3)),var(--noise),#8f7a5d;--foil:#2a2116}
-.sp.box::before,.sp.box::after{display:none}
-.sp.box .win{position:absolute;top:30px;left:6px;right:6px;bottom:44px;background:#f1ece1;border-radius:2px;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
-.sp.box .tt{color:#2a2116;text-shadow:none;top:36px;bottom:50px}
+/* spines: piel o tela con luz de las lámparas desde arriba, nervios dorados (::before y ::after), tejuelo con la sigla,
+   título en Newsreader estampado en dorado y signatura al pie; las cajas de archivo guardan la jurisprudencia */
+.sp{--w:42px;--h:180px;position:relative;flex:none;width:var(--w);height:var(--h);border:0;padding:0;color:var(--f);scroll-snap-align:start;border-radius:3px 3px 2px 2px/6px 6px 2px 2px;background:linear-gradient(90deg,rgba(0,0,0,.5) 0,rgba(0,0,0,.14) 8%,rgba(255,255,255,.13) 26%,rgba(255,255,255,.04) 46%,rgba(0,0,0,.06) 74%,rgba(0,0,0,.46) 100%),linear-gradient(180deg,rgba(255,226,180,.09),transparent 30%,transparent 70%,rgba(0,0,0,.2)),var(--noise),var(--c);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 -3px 4px rgba(0,0,0,.35),6px 0 9px -6px rgba(0,0,0,.7);transform-origin:50% 100%;transition:transform .32s cubic-bezier(.23,1,.32,1)}
+.sp::before,.sp::after{content:"";position:absolute;left:0;right:0;height:10px;background:linear-gradient(180deg,var(--foil) 0 1px,transparent 1px 3px,rgba(255,255,255,.2) 3px 4px,rgba(255,255,255,.06) 4px 6px,rgba(0,0,0,.42) 6px 7px,transparent 7px 9px,var(--foil) 9px 10px);opacity:.92}
+.sp::before{top:12px}
+.sp::after{bottom:36px}
+.sp .lb{position:absolute;top:27px;left:4px;right:4px;height:24px;display:grid;place-items:center;background:linear-gradient(180deg,transparent 2px,#d9bd7c 2px 3px,transparent 3px calc(100% - 3px),#d9bd7c calc(100% - 3px) calc(100% - 2px),transparent calc(100% - 2px)),var(--lab);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 1px 1px rgba(0,0,0,.4)}
+.sp .ab{font:700 9.5px/1 var(--sans);font-stretch:88%;letter-spacing:.07em;white-space:nowrap;color:#e3c682;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.sp .ab.l{font-stretch:68%;letter-spacing:.03em}
+.sp .tt{position:absolute;left:50%;top:var(--tt);bottom:50px;translate:-50% 0;writing-mode:vertical-rl;transform:rotate(180deg);font:500 12px/1.12 var(--serif);letter-spacing:.01em;color:var(--foil);overflow:hidden;white-space:normal;max-width:calc(var(--w) - 8px);text-align:center;text-wrap:balance;text-shadow:0 -1px 0 rgba(0,0,0,.45)}
+.sp .tt.sm{font-size:10.5px;line-height:1.1}
+.sp .tt small{display:block;margin-block-end:3px;font:600 6.6px/1.25 var(--sans);letter-spacing:.16em;text-transform:uppercase;opacity:.82}
+.sp .cn{position:absolute;bottom:11px;left:0;right:0;font:600 7.6px/1.3 var(--sans);letter-spacing:.12em;text-align:center;color:var(--foil);opacity:.88;text-shadow:0 1px 0 rgba(0,0,0,.45)}
+/* caja de archivo: tela gris verdosa, portaetiquetas de latón con su ficha y el agujero para sacarla */
+.sp.box{border-radius:2px;background:linear-gradient(90deg,rgba(0,0,0,.34),rgba(255,255,255,.07) 18%,transparent 50%,rgba(0,0,0,.3)),linear-gradient(180deg,rgba(255,226,180,.08),transparent 40%),var(--noise),#59594f;--foil:#2a2116}
+.sp.box::before{display:none}
+.sp.box::after{display:block;bottom:30px;left:50%;right:auto;width:15px;height:15px;translate:-50% 0;border-radius:50%;background:radial-gradient(circle,#0b0907 52%,rgba(0,0,0,.55) 64%,rgba(255,255,255,.12) 72%,transparent 74%);opacity:1}
+.sp.box .win{position:absolute;top:26px;left:7px;right:7px;bottom:58px;background:linear-gradient(180deg,rgba(0,0,0,.06),transparent 20%),#e9e1cd;border:2px solid #b0904f;border-radius:1px;box-shadow:inset 0 1px 2px rgba(0,0,0,.3),0 1px 1px rgba(0,0,0,.45)}
+.sp.box .tt{color:#2a2116;text-shadow:none;top:32px;bottom:64px;max-width:calc(var(--w) - 18px)}
+.sp.box .cn{color:#e4dccb;bottom:9px;opacity:.75}
 .sp.lean{transform:rotate(-5deg)}
 .sp.out{visibility:hidden}
 @media(hover:hover) and (pointer:fine){.sp:hover{transform:translateY(-12px);box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -4px 5px rgba(0,0,0,.35),7px 0 10px -6px rgba(0,0,0,.7),0 22px 14px -16px rgba(0,0,0,.85)}.sp.lean:hover{transform:translateY(-12px) rotate(0)}.sp:active{transform:translateY(-7px) scale(.985);transition-duration:.12s}}
 .sp:focus-visible{transform:translateY(-12px)}
 .hall .sp{animation:rise .62s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--i)*9ms)}
 @keyframes rise{from{transform:translateY(46px);opacity:0}}
-.end{flex:none;width:22px;height:120px;margin-left:4px;align-self:flex-end;background:linear-gradient(90deg,#7a5a25,#e9cd8a 45%,#9b7432);clip-path:polygon(0 0,40% 0,40% 88%,100% 88%,100% 100%,0 100%);border-radius:2px}
+.end{flex:none;width:12px;height:104px;margin-left:3px;align-self:flex-end;background:linear-gradient(90deg,#7a5a25,#e9cd8a 45%,#9b7432);clip-path:polygon(0 0,40% 0,40% 88%,100% 88%,100% 100%,0 100%);border-radius:2px}
 .tip{position:fixed;left:0;top:0;z-index:40;pointer-events:none;max-width:260px;background:#f4e6c3;color:#21190e;border-radius:6px;padding:8px 11px;font-size:13px;line-height:1.3;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;translate:-50% -6px;transition:opacity .16s,translate .16s}
 .tip.on{opacity:1;translate:-50% -12px}
 .tip b{display:block;font:600 14px/1.2 var(--serif)}
@@ -440,9 +456,8 @@ html.tvt::view-transition-new(root){animation:none}
 .qk{flex:none}
 .count{gap:16px}
 .bay{border-inline-width:8px}
-.shelf{height:200px;padding:28px 10px 0}
-.bay:empty{min-height:calc(2*(200px + 18px))}
-.sp .tt{font-size:11.5px}
+.shelf{height:212px;padding:16px 10px 0;scroll-padding-inline:10px}
+.bay:empty{min-height:calc(2*(212px + 18px))}
 .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;align-items:end;padding:56px 18px calc(20px + env(safe-area-inset-bottom,0px));gap:18px}
 .slot{align-self:center}
 .info{max-width:none}
@@ -593,12 +608,12 @@ html.js:not(.datos) #r-espacio .fm{visibility:hidden;min-height:100svh}
 .skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
 /* composiciones en escritorio (vista previa: ?composicion=cartela | atril) */
 @media(min-width:1100px){
-:root[data-comp=cartela] .hall{padding-top:40px;padding-inline:max(3vw,calc((100% - 1440px)/2))}
+:root[data-comp=cartela] .hall{padding-top:40px;padding-inline:max(3vw,calc((100% - 1680px)/2))}
 :root[data-comp=cartela] .case>.desk{grid-column:1;grid-row:1/-1;align-self:center;background:none;backdrop-filter:none;border:0;padding:0 0 40px}
 :root[data-comp=cartela] .case>.desk h1{font-size:clamp(40px,3.6vw,56px);max-width:9ch}
 :root[data-comp=cartela] .case>.desk .lede{font:400 19px/1.45 var(--serif);color:var(--ink);opacity:.85}
 :root[data-comp=cartela] .case>.desk .count{border-top-color:var(--glassline)}
-:root[data-comp=cartela] .case{grid-template-columns:minmax(300px,380px) clamp(28px,3vw,52px) minmax(0,1fr) minmax(0,1fr);max-width:none}
+:root[data-comp=cartela] .case{grid-template-columns:minmax(300px,clamp(320px,24vw,400px)) clamp(24px,2.2vw,48px) minmax(0,1fr) minmax(0,1fr);max-width:none}
 :root[data-comp=cartela] .case::before,:root[data-comp=cartela] .cornice,:root[data-comp=cartela] .plinth{grid-column:3/-1}
 :root[data-comp=cartela] .case::before{grid-row:1/-1}
 :root[data-comp=cartela] .case>.desk+.bay{grid-column:3}
@@ -626,7 +641,7 @@ button,a,select,label,[role=button]{touch-action:manipulation}
 <header class="top">
   <a class="skip" href="#inicio" data-skip>Ir al buscador</a>
   <a class="logo" href="#inicio" aria-label="Lex Studium, inicio">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="6" height="21" rx="1.2" fill="#c99a3a"/><rect x="10" y="3" width="5" height="24" rx="1.2" fill="#1B2A6B"/><rect x="16.5" y="7" width="5" height="20" rx="1.2" fill="#8E2150" transform="rotate(-9 19 27)"/><rect x="2" y="27" width="28" height="2.6" fill="currentColor"/></svg>
+    <img class="emblema" src="assets/marca/emblema.svg" width="16" height="31" alt="">
     Lex Studium
   </a>
   <nav class="nav" aria-label="Secciones">

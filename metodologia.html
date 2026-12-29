@@ -20,8 +20,8 @@
 <link rel="icon" href="assets/icons/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#0a0b0f" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#eceef2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0e0c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f0e9" media="(prefers-color-scheme: light)">
 <script data-cabecera>(()=>{const R=document.documentElement,leer=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 R.classList.add('js');
 /* color de la barra: con un tema elegido, las dos etiquetas theme-color toman el de ese tema; js/biblioteca.js la llama al cambiarlo */
@@ -39,6 +39,7 @@ if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComp
 <link rel="preload" href="assets/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fuentes/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* base: css/base.css (copia de scripts/estilos.mjs; no editar aquí) */
 /* Fuentes alojadas en el propio sitio (licencia OFL; procedencia en assets/fuentes/LEEME.md): sin peticiones a terceros */
 @font-face{font-family:Archivo;src:url(assets/fuentes/archivo.woff2) format("woff2");font-style:normal;font-weight:400 800;font-stretch:62% 100%;font-display:swap}
 @font-face{font-family:Newsreader;src:url(assets/fuentes/newsreader.woff2) format("woff2");font-style:normal;font-weight:400 700;font-display:swap}
@@ -58,8 +59,13 @@ if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComp
 @font-face{font-family:"Archivo respaldo A";unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:local("Roboto Medium"),local("Roboto-Medium"),local("Roboto");font-weight:500;size-adjust:101%;ascent-override:86.9%;descent-override:20.8%;line-gap-override:0%}
 @font-face{font-family:"Archivo respaldo A";unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:local("Roboto Bold"),local("Roboto-Bold");font-weight:600 800;size-adjust:104%;ascent-override:84.4%;descent-override:20.2%;line-gap-override:0%}
 :root{--serif:Newsreader,"Newsreader respaldo","Newsreader respaldo A",Georgia,serif;--sans:Archivo,"Archivo respaldo","Archivo respaldo A",system-ui,sans-serif}
+/* Identidad: piel granate del emblema, dorado de lomo y la noche de la sala (también en favicon.svg y assets/marca/) */
+:root{--granate:#5c1d22;--dorado:#d6b46a;--dorado-viejo:#a8853f;--noche:#0f0e0c;--laton:#b8975a}
+/* Colores del sitio: papel cálido de día y negro cálido de noche; granate como acento; contraste AA comprobado (texto ≥ 4,5:1) */
+:root{color-scheme:light dark;--bg:light-dark(#f3f0e9,#0f0e0c);--bg2:light-dark(#fdfcf9,#171513);--panel:light-dark(#f8f6f0,#141210);--ink:light-dark(#1b1915,#ece6da);--mute:light-dark(#5d584f,#a7a094);--line:light-dark(#dbd5c9,#2b2824);--acc:light-dark(#9a2b22,#e8846c);--gold:light-dark(#7a5a1c,#d9b76e);--ok:light-dark(#2c6a44,#6cc08e);--ref:light-dark(#8a5300,#e8b25a);--cc:light-dark(#67468a,#ad90d8);--rfc:light-dark(#375a8f,#8eaad8);--pend:light-dark(#5f5b55,#9a958c)}
+/* fin de la base */
 
-:root{color-scheme:light dark;--bg:light-dark(#eceef2,#0a0b0f);--bg2:light-dark(#ffffff,#111319);--ink:light-dark(#14161c,#ece8df);--mute:light-dark(#585d6a,#a0a4b2);--line:light-dark(#d3d6dd,#242731);--panel:light-dark(#f7f8fa,#14171e);--acc:light-dark(#b8341a,#ff6b4a);--gold:light-dark(#7d560f,#e6c57a);--ok:light-dark(#17693b,#56c98a);--ref:light-dark(#8a5000,#f1b450);--pend:light-dark(#5e616e,#8d90a0);--paper:light-dark(#f7f3ea,#14120e)}
+:root{--paper:light-dark(#f7f3ea,#14120e)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -73,7 +79,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.02em;line-hei
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:31}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 19px var(--serif)}
-.logo svg{width:28px;height:28px}
+.logo .emblema{display:block;width:16px;height:31px;flex:none}
 /* área de toque de al menos 44 px sin cambiar el aspecto */
 .logo{position:relative}.logo::after{content:"";position:absolute;inset:-8px -6px}
 .back{margin-left:auto;font-size:15px;color:var(--mute);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
@@ -133,7 +139,7 @@ button,a,select,label,[role=button]{touch-action:manipulation}
 <header class="top">
   <a class="skip" href="#contenido">Ir al contenido</a>
   <a class="logo" href="./" aria-label="Lex Studium, volver a la biblioteca">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="6" height="21" rx="1.2" fill="#c99a3a"/><rect x="10" y="3" width="5" height="24" rx="1.2" fill="#1B2A6B"/><rect x="16.5" y="7" width="5" height="20" rx="1.2" fill="#8E2150" transform="rotate(-9 19 27)"/><rect x="2" y="27" width="28" height="2.6" fill="currentColor"/></svg>
+    <img class="emblema" src="assets/marca/emblema.svg" width="16" height="31" alt="">
     Lex Studium
   </a>
   <a class="back" href="./">← Volver a la biblioteca</a>

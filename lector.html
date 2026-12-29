@@ -32,6 +32,7 @@ if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComp
 <link rel="preload" href="assets/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fuentes/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* base: css/base.css (copia de scripts/estilos.mjs; no editar aquí) */
 /* Fuentes alojadas en el propio sitio (licencia OFL; procedencia en assets/fuentes/LEEME.md): sin peticiones a terceros */
 @font-face{font-family:Archivo;src:url(assets/fuentes/archivo.woff2) format("woff2");font-style:normal;font-weight:400 800;font-stretch:62% 100%;font-display:swap}
 @font-face{font-family:Newsreader;src:url(assets/fuentes/newsreader.woff2) format("woff2");font-style:normal;font-weight:400 700;font-display:swap}
@@ -51,6 +52,11 @@ if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComp
 @font-face{font-family:"Archivo respaldo A";unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:local("Roboto Medium"),local("Roboto-Medium"),local("Roboto");font-weight:500;size-adjust:101%;ascent-override:86.9%;descent-override:20.8%;line-gap-override:0%}
 @font-face{font-family:"Archivo respaldo A";unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:local("Roboto Bold"),local("Roboto-Bold");font-weight:600 800;size-adjust:104%;ascent-override:84.4%;descent-override:20.2%;line-gap-override:0%}
 :root{--serif:Newsreader,"Newsreader respaldo","Newsreader respaldo A",Georgia,serif;--sans:Archivo,"Archivo respaldo","Archivo respaldo A",system-ui,sans-serif}
+/* Identidad: piel granate del emblema, dorado de lomo y la noche de la sala (también en favicon.svg y assets/marca/) */
+:root{--granate:#5c1d22;--dorado:#d6b46a;--dorado-viejo:#a8853f;--noche:#0f0e0c;--laton:#b8975a}
+/* Colores del sitio: papel cálido de día y negro cálido de noche; granate como acento; contraste AA comprobado (texto ≥ 4,5:1) */
+:root{color-scheme:light dark;--bg:light-dark(#f3f0e9,#0f0e0c);--bg2:light-dark(#fdfcf9,#171513);--panel:light-dark(#f8f6f0,#141210);--ink:light-dark(#1b1915,#ece6da);--mute:light-dark(#5d584f,#a7a094);--line:light-dark(#dbd5c9,#2b2824);--acc:light-dark(#9a2b22,#e8846c);--gold:light-dark(#7a5a1c,#d9b76e);--ok:light-dark(#2c6a44,#6cc08e);--ref:light-dark(#8a5300,#e8b25a);--cc:light-dark(#67468a,#ad90d8);--rfc:light-dark(#375a8f,#8eaad8);--pend:light-dark(#5f5b55,#9a958c)}
+/* fin de la base */
 
 /* Superficie de lectura: «papel» claro u oscuro según el tema de la biblioteca; el lector puede fijar papel, sepia o noche */
 :root{color-scheme:light dark;--bg:light-dark(#fbf9f4,#121318);--bg2:light-dark(#ffffff,#1a1c23);--ink:light-dark(#1b1a17,#e6e1d6);--mute:light-dark(#5b5a55,#a4a199);--line:light-dark(#e2ddd1,#2a2c34);--panel:light-dark(#f3efe5,#181a20);--acc:light-dark(#a8321a,#ff7a5c);--gold:light-dark(#7a560f,#e2c27a);--ref:light-dark(#8a5000,#f1b450);--q:light-dark(#ffe08a,#6b5313);--bar:var(--bg);--fs:19px;--lh:1.62;--ancho:70ch;--sh:0 18px 50px -18px rgba(0,0,0,.45)}
@@ -77,7 +83,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 /* barra superior y herramientas: fondo casi opaco, sin desenfoque (el desplazamiento no recalcula filtros) */
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:calc(8px + env(safe-area-inset-top,0px)) max(4vw,14px) 8px;background:var(--bar);border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 18px var(--serif);flex:none}
-.logo svg{width:26px;height:26px}
+.logo .emblema{display:block;width:15px;height:29px;flex:none}
 /* área de toque de al menos 44 px sin cambiar el aspecto */
 .logo{position:relative}.logo::after{content:"";position:absolute;inset:-8px -6px}
 .doc{font:500 15px/1.2 var(--sans);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s}
@@ -382,7 +388,7 @@ button,a,select,label,[role=button]{touch-action:manipulation}
 <header class="top" id="top">
   <a class="skip" href="#texto">Ir al texto</a>
   <a class="logo" href="./" aria-label="Lex Studium, volver a la biblioteca">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="6" height="21" rx="1.2" fill="#c99a3a"/><rect x="10" y="3" width="5" height="24" rx="1.2" fill="#1B2A6B"/><rect x="16.5" y="7" width="5" height="20" rx="1.2" fill="#8E2150" transform="rotate(-9 19 27)"/><rect x="2" y="27" width="28" height="2.6" fill="currentColor"/></svg>
+    <img class="emblema" src="assets/marca/emblema.svg" width="16" height="31" alt="">
     <span>Lex Studium</span>
   </a>
   <span class="doc" id="doc" aria-hidden="true"></span>
