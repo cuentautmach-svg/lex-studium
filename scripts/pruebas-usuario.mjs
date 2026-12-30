@@ -92,12 +92,12 @@ for (const [n, o] of [['celular', MOVIL], ['escritorio', ESCRITORIO]]) {
   check('sin elección, «Sistema» marcado', await p.$eval('#pth [data-v=""]', b => b.getAttribute('aria-pressed') === 'true'));
   await pulsar(p, '#pth [data-v=dark]'); await esperar(p, 900);
   check('Oscuro aplica el tema y lo guarda', await p.evaluate(() => document.documentElement.dataset.theme === 'dark' && localStorage.getItem('lexv2.theme') === '"dark"'));
-  check('la barra del navegador toma el color oscuro', await p.evaluate(() => [...document.querySelectorAll('meta[name=theme-color]')].every(m => m.content === '#0a0b0f')));
+  check('la barra del navegador toma el color oscuro', await p.evaluate(() => [...document.querySelectorAll('meta[name=theme-color]')].every(m => m.content === '#0f0e0c')));
   check('sin clase de transición pegada', await p.evaluate(() => !document.documentElement.classList.contains('tvt')));
   /* recarga: el primer fotograma ya es oscuro (sin destello) */
   await p.context().addInitScript(() => requestAnimationFrame(() => { window.__f0 = getComputedStyle(document.body).backgroundColor }));
   await p.reload({ waitUntil: 'load' }); await esperar(p, 800);
-  check('al recargar, el primer fotograma ya es oscuro', await p.evaluate(() => window.__f0 === 'rgb(10, 11, 15)'), await p.evaluate(() => window.__f0));
+  check('al recargar, el primer fotograma ya es oscuro', await p.evaluate(() => window.__f0 === 'rgb(15, 14, 12)'), await p.evaluate(() => window.__f0));
   await p.goto(base + 'lector.html?n=n1', { waitUntil: 'load' }); await esperar(p, 1500);
   check('el lector respeta el tema elegido', await p.evaluate(() => document.documentElement.dataset.theme === 'dark'));
   await p.goto(base + '#e-pref', { waitUntil: 'load' }); await esperar(p, 1200);
@@ -105,7 +105,7 @@ for (const [n, o] of [['celular', MOVIL], ['escritorio', ESCRITORIO]]) {
   await pulsar(p, '#pth [data-v=light]'); await esperar(p, 120); await pulsar(p, '#pth [data-v=""]'); await esperar(p, 1000);
   check('interrumpido: gana la última elección (Sistema)', await p.evaluate(() => !document.documentElement.dataset.theme && localStorage.getItem('lexv2.theme') === null && document.querySelector('#pth [data-v=""]').getAttribute('aria-pressed') === 'true'));
   check('interrumpido: sin transición pegada', await p.evaluate(() => !document.documentElement.classList.contains('tvt') && !document.documentElement.dataset.nav));
-  check('«Sistema» devuelve el color de barra de cada esquema', await p.evaluate(() => [...document.querySelectorAll('meta[name=theme-color]')].map(m => m.content).join() === '#0a0b0f,#eceef2'));
+  check('«Sistema» devuelve el color de barra de cada esquema', await p.evaluate(() => [...document.querySelectorAll('meta[name=theme-color]')].map(m => m.content).join() === '#0f0e0c,#f3f0e9'));
   check('sin errores de JavaScript', p.errores.length === 0, p.errores);
   await p.context().close();
 }
@@ -196,6 +196,8 @@ for (const [n, o] of [['celular', MOVIL], ['escritorio', ESCRITORIO]]) {
   check('si el catálogo no carga, Mi espacio no queda oculto', await q.evaluate(() => document.documentElement.classList.contains('datos') && getComputedStyle(document.querySelector('#r-espacio .fm')).visibility === 'visible'));
   await q.goto(base + '#inicio', { waitUntil: 'load' }); await esperar(q, 1000);
   check('y la Sala lo explica', /No se pudo cargar el catálogo/.test(await q.textContent('#bayL')));
+  await q.evaluate(() => dispatchEvent(new Event('resize'))); await esperar(q, 400);
+  check('y un cambio de tamaño no tapa el aviso con estantes vacíos', /No se pudo cargar el catálogo/.test(await q.textContent('#bayL')));
   await q.context().close();
 
   const r = await pagina({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true }, () => localStorage.setItem('lexv2.profile', JSON.stringify({ name: 'María de los Ángeles Villavicencio Arteaga de la Torre', inst: 'Universidad Técnica de Machala, Facultad de Ciencias Sociales', sem: '10.º semestre', interest: 'Derecho Constitucional y Derechos Humanos' })));
@@ -247,5 +249,50 @@ for (const w of [360, 390, 768, 1024, 1440]) {
   check('el tema se cambia con el teclado', await p.evaluate(() => document.documentElement.dataset.theme === 'dark'));
   check('el foco sigue en el botón tras el cambio', await p.evaluate(() => document.activeElement?.dataset.v === 'dark'));
   await p.context().close();
+}
+/* ---------- 10. Páginas propias de las normas (normas/<nombre>/): lo que muestran WhatsApp y los buscadores ---------- */
+{
+  grupo('páginas propias de las normas');
+  const p = await pagina(MOVIL);
+  const r = await p.goto(base + 'normas/coip/', { waitUntil: 'load' }); await esperar(p, 600);
+  check('la página del COIP responde', r && r.status() === 200);
+  const meta = await p.evaluate(() => {
+    const m = s => document.querySelector(s)?.getAttribute('content') || document.querySelector(s)?.getAttribute('href') || '';
+    let ld = null; try { ld = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent); } catch {}
+    return { t: document.title, d: m('meta[name=description]'), can: m('link[rel=canonical]'), ogt: m('meta[property="og:title"]'), ogi: m('meta[property="og:image"]'), ogu: m('meta[property="og:url"]'), ld };
+  });
+  check('título propio con el nombre de la norma', /^Código Orgánico Integral Penal \(COIP\) · Lex Studium$/.test(meta.t), meta.t);
+  check('descripción propia, sin fecha del día', meta.d.length > 60 && meta.d.length < 320 && /Ficha de Lex Studium/.test(meta.d), meta.d);
+  check('dirección canónica y og:url de la página', /\/normas\/coip\/$/.test(meta.can) && meta.can === meta.ogu, meta.can);
+  check('imagen propia para compartir (og:image) que existe', /\/assets\/og\/normas\/coip\.jpg$/.test(meta.ogi) && (await p.request.get(base + 'assets/og/normas/coip.jpg')).ok());
+  check('datos estructurados sin fechas ni vigencia', meta.ld?.about?.['@type'] === 'Legislation' && !/\d{4}-\d{2}|vigen|legislationDate|dateModified/i.test(JSON.stringify(meta.ld)), JSON.stringify(meta.ld));
+  check('el botón Compartir aparece con JavaScript', await p.isVisible('#fshare'));
+  check('la cita de Lex Studium lleva la fecha de hoy, no un hueco', await p.evaluate(() => !/\[fecha de consulta\]/.test(document.getElementById('clex')?.textContent || '') && /Recuperado el \d/.test(document.getElementById('clex')?.textContent || '')));
+  check('«Leer el texto» abre el lector', await p.evaluate(() => /lector\.html\?n=n3$/.test(document.querySelector('.fhead a.btn')?.getAttribute('href') || '')));
+  const rel = await p.evaluate(() => [...document.querySelectorAll('.pn-rel a')].map(a => a.href));
+  const malas = []; for (const u of rel) if (!(await p.request.get(u)).ok()) malas.push(u);
+  check(`las fichas relacionadas existen (${rel.length})`, rel.length >= 3 && !malas.length, malas.join(' '));
+  check('sin desborde horizontal en el celular', (await desborde(p)) <= 1);
+  await p.goto(base + 'normas/coip/#art-140', { waitUntil: 'load' }); await p.waitForURL(/lector\.html\?n=n3#art-140$/, { timeout: 8000 }).catch(() => {});
+  check('un enlace a un artículo (…/normas/coip/#art-140) lo abre en el lector', /lector\.html\?n=n3#art-140$/.test(p.url()), p.url());
+  check('y el lector muestra ese artículo', await p.waitForFunction(() => { const a = document.getElementById('art-140'); if (!a) return false; const r = a.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }, null, { timeout: 10000 }).then(() => true).catch(() => false));
+  await p.goto(base + 'normas/coip/', { waitUntil: 'load' }); await esperar(p, 300);
+  await pulsar(p, '.fhead a[href*="#ficha-n3"]');
+  check('«Guardar» lleva a la ficha en la biblioteca', await p.waitForFunction(() => /#ficha-n3$/.test(location.href) && document.querySelector('#ficha #favb'), null, { timeout: 10000 }).then(() => true).catch(() => false));
+  await p.context().close();
+  /* la biblioteca y el lector comparten la página propia, no su dirección interna */
+  const q = await pagina(ESCRITORIO);
+  await q.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await q.goto(base + '#ficha-n4', { waitUntil: 'load' }); await esperar(q, 1200);
+  await q.evaluate(() => { window.__share = navigator.share; navigator.share = undefined; });
+  await pulsar(q, '#fshare'); await esperar(q, 400);
+  const enlace = await q.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+  check('«Compartir» en la ficha copia la página propia de la norma', /\/normas\/cogep\/$/.test(enlace), enlace);
+  await q.goto(base + 'lector.html?n=n3#art-2', { waitUntil: 'load' }); await q.waitForFunction(() => document.getElementById('art-2'), null, { timeout: 15000 }); await esperar(q, 800);
+  await pulsar(q, '[data-menu="art-2"]'); await esperar(q, 200);
+  await pulsar(q, '#menu [data-a="enlace"]'); await esperar(q, 400);
+  const art = await q.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+  check('«Copiar el enlace» de un artículo da la página propia de la norma con el artículo', /\/normas\/coip\/#art-2$/.test(art), art);
+  await q.context().close();
 }
 await fin();

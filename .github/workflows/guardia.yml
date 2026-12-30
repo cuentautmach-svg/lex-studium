@@ -5,7 +5,7 @@ name: Guardia de publicación
 
 on:
   push:
-    branches: [main, 'compilaciones/**']
+    branches: ['**']   # todas las ramas: en un repositorio público cualquier rama enviada es visible
   pull_request:
   workflow_dispatch:
 
@@ -27,3 +27,5 @@ jobs:
         run: node scripts/compilacion/verificar.mjs
       - name: Contenido del catálogo
         run: node scripts/verify-content.mjs
+      - name: Páginas propias de las normas al día con el catálogo
+        run: node scripts/paginas-normas.mjs --comprobar

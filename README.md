@@ -40,6 +40,11 @@ Cubre: funciones (41 normas, búsqueda, filtros, favoritos, material compartido 
 
 Para abrirla a mano: `python -m http.server 4174 --bind 127.0.0.1` y visitar `http://127.0.0.1:4174/`.
 
+Para probar una rama en el celular sin publicarla: `py scripts\vista-previa-celular.py` en Windows, o
+`python3 scripts/vista-previa-celular.py` en macOS y Linux. El programa muestra la dirección que hay que abrir en un
+teléfono conectado a la misma wifi. Solo escucha en la red local y no muestra carpetas ni archivos ocultos. Se apaga
+solo a las dos horas. Si Windows pregunta, permite el acceso solo en «Redes privadas».
+
 ## Publicación
 
 Se publica desde `main` con GitHub Pages y solo con autorización del propietario. Las normas y sus reformas deben contrastarse con las fuentes oficiales.

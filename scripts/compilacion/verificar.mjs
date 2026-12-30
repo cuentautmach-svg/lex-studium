@@ -165,6 +165,22 @@ for (const rel of lista) {
     for (const b of BINARIO) if (t.includes(b)) mal('repositorio', `${rel}: contiene «${b}»`);
   }
 }
+/* sin conexión: cada módulo que la biblioteca y el lector importan al abrir debe estar en la lista esencial del trabajador de
+   servicio; si falta uno, sin red no abre nada (las importaciones diferidas, como el globo o el visor, se guardan al usarlas) */
+{
+  const sw = await readFile(path.join(RAIZ, 'sw.js'), 'utf8');
+  const lista = (sw.match(/const ESENCIAL = \[([\s\S]*?)\];/) || [, ''])[1];
+  const esencial = new Set([...lista.matchAll(/'([^']+)'/g)].map(m => m[1]));
+  const vistos = new Set(), pendientes = ['js/biblioteca.js', 'js/lector.js'];
+  while (pendientes.length) {
+    const rel = pendientes.pop(); if (vistos.has(rel)) continue; vistos.add(rel);
+    if (!esencial.has(rel)) mal('sin conexión', `${rel} se importa al abrir y no está en la lista esencial de sw.js`);
+    const src = await readFile(path.join(RAIZ, rel), 'utf8').catch(() => { mal('sin conexión', `${rel} no existe`); return ''; });
+    for (const m of src.matchAll(/^\s*(?:import|export)\s[^'"()]*?from\s*['"](\.{1,2}\/[^'"]+)['"]/gm))
+      pendientes.push(path.posix.normalize(path.posix.join(path.posix.dirname(rel), m[1])));
+  }
+  if (vistos.size < 4) mal('sin conexión', 'no se pudieron leer las importaciones de la biblioteca y el lector');
+}
 if (!PDFTOTEXT) avisos.push('pdftotext no está disponible: no se comprobó la leyenda de cada página del PDF ni el texto de los PDF versionados');
 avisos.forEach(a => console.warn('Aviso: ' + a));
 if (errores.length) { console.error(`\n${errores.length} problemas:\n  · ${errores.join('\n  · ')}`); process.exit(1); }

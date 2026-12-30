@@ -2,6 +2,7 @@
    (LEX_URL=https://…), el Chromium de Playwright (o CHROMIUM_PATH) y un registro de comprobaciones ✓/✗. */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -19,7 +20,9 @@ export async function iniciar() {
     if (path.endsWith('/')) path += 'index.html';
     const file = normalize(join(root, path));
     if (!file.startsWith(normalize(root))) { res.writeHead(403); return res.end(); }
-    try { const body = await readFile(file); res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream' }); res.end(body); }
+    /* con huella (ETag), como GitHub Pages: el lector la compara para saber si su copia guardada sigue al día; en una
+       petición HEAD, Node envía las cabeceras sin el cuerpo */
+    try { const body = await readFile(file); res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream', etag: `"${createHash('sha1').update(body).digest('hex').slice(0, 16)}"` }); res.end(body); }
     catch { res.writeHead(404); res.end('404'); }
   });
   if (!process.env.LEX_URL) await new Promise(done => server.listen(0, '127.0.0.1', done));

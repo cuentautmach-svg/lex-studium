@@ -1,45 +1,71 @@
-# Atlas · sistema visual de Lex Studium
+# Sistema visual de Lex Studium
 
-**Papel de timbre y tinta de sello.** Lex Studium es una sala de consulta: se busca, se lee y se va a la fuente. El diseño se contiene (modo Operate + Read): la expresión está en la tipografía, en un único acento y en una marca propia, el sello de revisión.
+**Una sala de lectura de noche.** Lex Studium es una biblioteca de estudio: se busca, se lee y se va a la fuente. La personalidad está en la estantería encuadernada, en la tipografía y en una marca propia. El resto de la interfaz se contiene: papel cálido, filetes y un solo acento por función.
 
-## Tokens (`css/lex.css`)
+## Marca
+
+- **Emblema** (`assets/marca/emblema.svg`): el lomo de un libro granate con tejuelo dorado y las iniciales LS en Newsreader. Es el mismo objeto que llena la Sala, reducido a un signo.
+- **Iconos de la aplicación** (`assets/marca/icono-*.svg` y `assets/icons/*.png`): el tejuelo con LS sobre granate plano. La versión *maskable* deja el dibujo dentro de la zona segura.
+- **Imagen para compartir** (`assets/og/lex-studium-1200x630.jpg`): fotografía de la estantería real con el emblema y el lema. Se regenera con `node scripts/imagen-compartir.mjs`.
+
+## Tokens (`css/base.css`)
+
+`scripts/estilos.mjs` copia esta base al principio del `<style>` de `index.html`, `lector.html` y `metodologia.html`. `npm run test:estilos` comprueba que las tres copias son idénticas.
 
 | | Claro | Oscuro |
 | --- | --- | --- |
-| Papel `--paper` | `#EEF1EC` (verdoso) | `#0D1310` |
-| Tinta `--ink` | `#0F1C18` | `#E4EAE5` |
-| Tinta secundaria `--ink-2` | `#46534D` | `#9EABA4` |
-| Filete `--rule` | `#C7D0C6` | `#26312C` |
-| Acento único `--accent` | `#2B3A9E` | `#A9B4FF` |
+| Fondo `--bg` | `#F3F0E9` | `#0F0E0C` |
+| Superficie `--bg2` / `--panel` | `#FDFCF9` / `#F8F6F0` | `#171513` / `#141210` |
+| Tinta `--ink` | `#1B1915` | `#ECE6DA` |
+| Tinta secundaria `--mute` | `#5D584F` | `#A7A094` |
+| Filete `--line` | `#DBD5C9` | `#2B2824` |
+| Dorado de texto `--gold` | `#7A5A1C` | `#D9B76E` |
+| Acento (guardado, avisos) `--acc` | `#9A2B22` | `#E8846C` |
 
-El tema sigue al sistema la primera vez y después se recuerda (`lexAppearance`).
+Colores de marca: granate `#5C1D22`, dorado `#D6B46A`, latón `#B8975A`, noche `#0F0E0C`. Todos los textos superan 5,5:1 de contraste sobre las tres superficies, en los dos modos.
+
+El dorado se reserva para tres usos: los dorados de lomos y portadas, las signaturas (CON 01, PEN 03) y los subrayados de los accesos directos. No se usa en botones, fondos ni degradados.
 
 ## Tipografía
 
-- **Newsreader**: títulos, nombres de normas y lectura.
-- **Public Sans**: interfaz, metadatos y controles.
-- Alojadas en `materiales/identidad/` (latín, peso variable, licencias OFL). Sin cursivas decorativas ni monoespaciadas.
+- **Newsreader** (variable, OFL): títulos, nombres de normas, lomos, portadas y lectura.
+- **Archivo** (variable con anchura, OFL): interfaz, tejuelos, signaturas y rótulos de latón (versalitas con espaciado de .14em).
+- Alojadas en `assets/fuentes/`, con fuentes de respaldo ajustadas a sus métricas para que el texto no salte al cargar.
 
-## Estructura
+## La Sala
 
-- **Barra superior**: Biblioteca, Mis lecturas, Material compartido, Comunidad, Mi espacio y tema. Entre 720 y 1023 px usa etiquetas cortas. Por debajo de 720 px la navegación pasa a una barra de pestañas inferior.
-- **Biblioteca**: búsqueda y filtros siempre visibles; la lista avanza de 10 en 10 («Ver más normas»). Filas separadas por filetes, no tarjetas.
-- **Ficha**: desde 1024 px se lee junto a la lista, en columna fija, sin modal ni tarjeta. Por debajo ocupa la página, con «Volver a la lista», Escape, el botón Atrás del navegador y el enlace `#norma-N`.
-- **Sello de revisión**: doble filete en el color del acento, con la fecha real del enlace revisado, al final de cada ficha.
-- **Material compartido, Comunidad y Mi espacio** usan el mismo lenguaje: filas, filetes y un único botón principal por pantalla.
+- La Sala es siempre nocturna, también en modo claro: es una escena, no una superficie de la interfaz.
+- **Lomos**: tela del color de su materia (paleta de encuadernación, `AREA` en `js/biblioteca.js`), sombreado cilíndrico, nervios con filetes dorados, tejuelo con la sigla y signatura al pie. El título se reparte en columnas medidas con la fuente real: primero 12 px, después 10,5 y 9,5 px. Un libro crece en anchura y, si una palabra no cabe, en altura, antes de recortar nada.
+- **Cajas de archivo** para la jurisprudencia y los reglamentos, con ventana de latón y agujero de agarre.
+- Los estantes se reparten con una partición lineal que equilibra su anchura. En escritorio caben enteros desde 1440 px. Por debajo, cada estante se desliza y un velo indica que hay más.
 
-## Movimiento (criterios de Emil Kowalski)
+## Portadas y colecciones
+
+- Las portadas son una colección tipográfica: tela con una trama tono sobre tono propia de la familia de materias, doble filete, tejuelo con el título y la marca «Representación no oficial». No usan ilustraciones, sellos ni símbolos institucionales.
+- Las colecciones son vitrinas: tres libros sobre una balda fina y el texto debajo, sin tarjeta.
+- El fichero de materias es un índice impreso de fichas, con el color de la tela en el canto y la signatura en dorado.
+
+## Interfaz
+
+- Controles rectangulares de esquinas suaves (8 px), no píldoras. Las materias y los organismos se eligen en un índice de pestañas sobre un filete.
+- Cada pantalla tiene un solo botón principal.
+- La ficha de una norma se lee junto al catálogo en escritorio y ocupa la página en el celular.
+
+## Movimiento
 
 - Todo `:hover` va dentro de `@media (hover: hover) and (pointer: fine)`.
-- Al pulsar, `scale(.97)` en 140 ms. Curva `cubic-bezier(.23, 1, .32, 1)`. Todas las duraciones están por debajo de 300 ms.
-- La ficha y las primeras 8 filas entran con un desplazamiento breve. No se anima con teclado ni al escribir en la búsqueda.
-- `prefers-reduced-motion: reduce` lo apaga todo.
-- Rendimiento: solo se anima `transform` y `opacity`. Nada de `filter`, `backdrop-filter` ni `mix-blend-mode` sobre zonas grandes que se recomponen mientras algo se mueve. Un desenfoque de fondo entra cuando el movimiento termina. `will-change` solo en el elemento activo. Las animaciones de JavaScript usan WAAPI o `requestAnimationFrame` con tiempo real y parten del estado actual para poder interrumpirse. Detalle y mediciones en `docs/rendimiento/animaciones.md`.
+- Curva `cubic-bezier(.23, 1, .32, 1)`. Solo se animan `transform` y `opacity`.
+- Los lomos entran una vez. Terminada la entrada, la Sala pasa a `.asentado` y su animación se retira.
+- `prefers-reduced-motion: reduce` lo apaga todo. Detalle y mediciones en `docs/rendimiento/animaciones.md`.
 
-## Prohibiciones (Impeccable · Taste)
+## Prohibiciones
 
-Etiquetas sobre títulos, numeración 01/02, ficha como modal, tarjetas anidadas o repetidas, degradados, sombras decorativas y glifos Unicode usados como iconos. Los iconos son SVG de trazo. `test:lex` comprueba degradados, sombras, cursivas, `:hover` y duraciones.
+Degradados decorativos en superficies de interfaz, tarjetas anidadas o repetidas, sombras sin función, glifos Unicode como iconos (los iconos son SVG de trazo), ilustraciones genéricas y cualquier imitación de sellos o escudos oficiales.
+
+## Aplicación anterior
+
+`anterior.html` conserva el sistema «Atlas» (`css/lex.css`): papel verdoso, Public Sans y un acento azul. `npm run test:lex` lo comprueba. No comparte tokens con el sitio actual.
 
 ## Pendiente de verificar
 
-Firefox y Safari, lectores de pantalla, dispositivos móviles reales, red real y la API real de GitHub (en las pruebas se simula).
+Safari en dispositivos reales, lectores de pantalla y teléfonos físicos de gama baja.

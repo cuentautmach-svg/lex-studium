@@ -1,222 +1,74 @@
 /* Lex Studium · biblioteca: estantería, escenario del libro, catálogo, ficha y Mi espacio (módulo; sin scripts en línea por la CSP).
    Comparte con el lector el núcleo de js/nucleo: utilidades, datos personales y nombres de las partes de una norma. */
-import {$,$$,esc,norm,toast} from './nucleo/util.js';
+import {$,$$,esc,norm,toast,sinConexion,copiaDe,guardadoEn} from './nucleo/util.js';
+sinConexion();
 import {store,PID,ID_RE,str,safeImg,idList,clean,cleanEntry,cargarTextos,PRINCIPAL} from './nucleo/datos.js';
 import {etiquetaId} from './nucleo/etiquetas.js';
+import {ALL,AREA,build,byId,cabeceraHTML,citasHTML,cvr,EST,fmt,fuentesHTML,hash,host,I_ATRAS,I_COMP,I_LEER,I_MARCA,I_MAS,IC,largo,mix,ORGL,ORGN,pal,registroHTML,relacionados,reportUrl,rnd,rows,signatura,split,tecnicaHTML,timeline,TRE,urlNorma} from './nucleo/fichas.js';
 /* normas con texto en el lector: se leen de biblioteca/textos/indice.json al arrancar */
 let TEXTOS=[];
 let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sysReduce=reduce;
 const fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-/* grain texture shared by spines and covers */
-{const c=document.createElement('canvas');c.width=c.height=110;const x=c.getContext('2d'),im=x.createImageData(110,110);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=34}x.putImageData(im,0,0);
+/* grano de piel compartido por lomos y portadas: fino y de bajo contraste (antes, un ruido de píxeles sueltos muy visible).
+   Textura decorativa: si el navegador no ofrece <canvas> 2D (bloqueo de privacidad, memoria agotada), se omite sin detener la página */
+{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');if(x){const im=x.createImageData(128,128),d=im.data;
+ /* granos de 1 y 2 px con tono medio: da poro de piel sin ensuciar el color */
+ const G=new Float32Array(64*64).map(Math.random);
+ for(let y=0;y<128;y++)for(let i=0;i<128;i++){const v=(G[(y>>1)*64+(i>>1)]+Math.random())/2,o=(y*128+i)*4;d[o]=d[o+1]=d[o+2]=v>.5?255:0;d[o+3]=((v-.5)*2)**2*30|0}
+ x.putImageData(im,0,0);
  /* Se publica como URL blob: corta. Una URL data: de ~22 KB en una variable CSS triplicaba el tiempo de cada recálculo de estilo. */
  const set=u=>document.documentElement.style.setProperty('--noise',`url(${u})`);
- if(c.toBlob&&window.URL&&URL.createObjectURL)c.toBlob(b=>set(b?URL.createObjectURL(b):c.toDataURL()));else set(c.toDataURL())}
+ if(c.toBlob&&window.URL&&URL.createObjectURL)c.toBlob(b=>set(b?URL.createObjectURL(b):c.toDataURL()));else set(c.toDataURL())}}
 
-/* ---------- materias: cloth colour, cover art, call-number code ---------- */
-const AREA={
- 'Constitucional':{c:'#1B2A6B',art:'estado',code:'CON'},
- 'Civil':{c:'#1F5E4E',art:'red',code:'CIV'},
- 'Penal':{c:'#6E1A24',art:'umbral',code:'PEN'},
- 'Procesal':{c:'#34404F',art:'escala',code:'PRO'},
- 'Judicial':{c:'#2A3445',art:'escala',code:'JUD'},
- 'Niñez':{c:'#D0604E',art:'cometa',code:'NIÑ'},
- 'Laboral':{c:'#C35F2A',art:'obra',code:'LAB'},
- 'Administrativo':{c:'#4B3F78',art:'columnas',code:'ADM'},
- 'Público':{c:'#35546E',art:'columnas',code:'PÚB'},
- 'Contratación':{c:'#5D5240',art:'columnas',code:'CTR'},
- 'Financiero':{c:'#24475E',art:'barras',code:'FIN'},
- 'Tributario':{c:'#6B672A',art:'barras',code:'TRI'},
- 'Mercantil':{c:'#1E6F7F',art:'puerto',code:'MER'},
- 'Ambiental':{c:'#2E6A3B',art:'paisaje',code:'AMB'},
- 'Tecnología':{c:'#23272F',art:'circuito',code:'TEC'},
- 'Electoral':{c:'#5A2A55',art:'urna',code:'ELE'},
- 'Educación':{c:'#383E8C',art:'abierto',code:'EDU'},
- 'Consumidor':{c:'#B7881F',art:'mercado',code:'CNS'},
- 'Derechos':{c:'#8E2150',art:'personas',code:'DER'},
- 'General':{c:'#3A3D44',art:'archivo',code:'GEN'},
- 'Internacional':{c:'#1F4E8C',art:'globo',code:'INT'}};
-const ORGC={ONU:'#1F5E9E',OEA:'#7A2E3B',OIT:'#A9532A',CAN:'#2E6B4F',HCCH:'#3B4060'};
 
-/* treaties: proposed additions, Ecuador's status still to be verified with each depositary */
-const TRE=[
-{k:'cadh',t:'Convención Americana sobre Derechos Humanos',ab:'CADH',org:'OEA',sub:'Derechos humanos',ad:'1969-11-22',pl:'San José de Costa Rica',kw:'pacto de san jose corte interamericana'},
-{k:'belem',t:'Convención Interamericana para Prevenir, Sancionar y Erradicar la Violencia contra la Mujer',ab:'Belém do Pará',org:'OEA',sub:'Derechos humanos',ad:'1994-06-09',pl:'Belém do Pará',kw:'violencia mujer'},
-{k:'pidcp',t:'Pacto Internacional de Derechos Civiles y Políticos',ab:'PIDCP',org:'ONU',sub:'Derechos humanos',ad:'1966-12-16',pl:'Nueva York',kw:'derechos civiles politicos'},
-{k:'pidesc',t:'Pacto Internacional de Derechos Económicos, Sociales y Culturales',ab:'PIDESC',org:'ONU',sub:'Derechos humanos',ad:'1966-12-16',pl:'Nueva York',kw:'derechos sociales'},
-{k:'cdn',t:'Convención sobre los Derechos del Niño',ab:'CDN',org:'ONU',sub:'Niñez',ad:'1989-11-20',pl:'Nueva York',kw:'ninos interes superior'},
-{k:'cedaw',t:'Convención sobre la eliminación de todas las formas de discriminación contra la mujer',ab:'CEDAW',org:'ONU',sub:'Derechos humanos',ad:'1979-12-18',pl:'Nueva York',kw:'discriminacion mujer'},
-{k:'cvdt',t:'Convención de Viena sobre el Derecho de los Tratados',ab:'CVDT',org:'ONU',sub:'Derecho de los tratados',ad:'1969-05-23',pl:'Viena',kw:'tratados reservas pacta sunt servanda'},
-{k:'c169',t:'Convenio sobre pueblos indígenas y tribales, 1989 (núm. 169)',ab:'C169',org:'OIT',sub:'Trabajo',ad:'1989-06-27',pl:'Ginebra',kw:'pueblos indigenas consulta previa'},
-{k:'c87',t:'Convenio sobre la libertad sindical y la protección del derecho de sindicación, 1948 (núm. 87)',ab:'C87',org:'OIT',sub:'Trabajo',ad:'1948-07-09',pl:'San Francisco',kw:'sindicatos'},
-{k:'cartagena',t:'Acuerdo de Integración Subregional Andino (Acuerdo de Cartagena)',ab:'Cartagena',org:'CAN',sub:'Integración',ad:'1969-05-26',pl:'Bogotá',kw:'comunidad andina integracion'},
-{k:'apost',t:'Convención por la que se suprime el requisito de legalización de los documentos públicos extranjeros',ab:'Apostilla',org:'HCCH',sub:'Derecho internacional privado',ad:'1961-10-05',pl:'La Haya',kw:'apostilla legalizacion'},
-{k:'sustr',t:'Convenio sobre los aspectos civiles de la sustracción internacional de menores',ab:'Sustracción',org:'HCCH',sub:'Derecho internacional privado',ad:'1980-10-25',pl:'La Haya',kw:'restitucion menores'}];
-/* títulos breves para el lomo (nombres de uso común; el título completo sigue en la ficha y en aria-label) */
-const TST={cadh:'Convención Americana',belem:'Belém do Pará',pidcp:'Civiles y Políticos',pidesc:'Económicos, Sociales y Culturales',cdn:'Derechos del Niño',cedaw:'Discriminación contra la mujer',cvdt:'Derecho de los Tratados',c169:'Pueblos indígenas y tribales',c87:'Libertad sindical',cartagena:'Acuerdo de Cartagena',apost:'Convenio de la Apostilla',sustr:'Sustracción de menores'};
-const ORGN={ONU:'Naciones Unidas',OEA:'Organización de los Estados Americanos',OIT:'Organización Internacional del Trabajo',CAN:'Comunidad Andina',HCCH:'Conferencia de La Haya de Derecho Internacional Privado'};
-const DEP={ONU:'Secretario General de las Naciones Unidas',OEA:'Secretaría General de la OEA',OIT:'Director General de la OIT',HCCH:'Ministerio de Asuntos Exteriores de los Países Bajos'};
-const SRC={ONU:['Colección de Tratados de las Naciones Unidas','https://treaties.un.org'],OEA:['Tratados multilaterales de la OEA','https://www.oas.org/es/sla/ddi/tratados_multilaterales_interamericanos.asp'],OIT:['NORMLEX (OIT)','https://normlex.ilo.org'],HCCH:['Tablas de estado de la HCCH','https://www.hcch.net'],CAN:['Comunidad Andina','https://www.comunidadandina.org']};
-
-/* Constitution timeline: reference data, flagged until checked against the Registro Oficial */
-const CRE=[
- {k:'ap',l:'Aprobación',d:'2008-07-24',t:'Asamblea Constituyente, Montecristi',s:'ref'},
- {k:'rf',l:'Referéndum aprobatorio',d:'2008-09-28',t:'El texto se aprueba en las urnas',s:'ref'},
- {k:'pu',l:'Publicación',d:'2008-10-20',t:'Registro Oficial N.º 449',s:'ref'},
- {k:'vi',l:'Entrada en vigor',d:'2008-10-20',t:'Desde su publicación en el Registro Oficial',s:'ref'},
- {k:'re',l:'Enmiendas de la Asamblea Nacional',d:'2015-12-21',t:'Registro Oficial, Suplemento N.º 653',s:'ref'},
- {k:'re',l:'Referéndum y consulta popular',d:'2018-02-04',t:'Enmiendas aprobadas en las urnas; su publicación está pendiente de verificación',s:'pend'},
- {k:'cc',l:'Control constitucional',d:'2018-08-01',t:'Sentencia N.º 018-18-SIN-CC: inconstitucionalidad por la forma de las enmiendas de 2015',s:'ref'}];
-const KC={ap:'var(--ink)',rf:'#3d5bd8',pu:'var(--acc)',vi:'var(--ok)',re:'var(--ref)',cc:'#8a63e0'};
-
-/* ---------- cómo citar y reportar errores ---------- */
-const SITE='https://cuentautmach-svg.github.io/lex-studium/',REPO='cuentautmach-svg/lex-studium';
-const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const largo=dt=>`${dt.getDate()} de ${MESL[dt.getMonth()]} de ${dt.getFullYear()}`;
-const isoLargo=s=>{const [y,m,d]=s.split('-').map(Number);return largo(new Date(y,m-1,d))};
-/* Cita de la norma: solo con datos que Lex Studium tiene; lo demás queda marcado para completar con la fuente oficial */
-function citaNorma(d){const sig=d.ab?` (${d.ab})`:'';
- if(d.org&&d.v&&d.v.consentimiento.fecha){const c=d.v.consentimiento;return{t:`${d.t}${sig}. Adoptado en ${d.pl} el ${isoLargo(d.ad)}. ${c.tipo.charAt(0).toUpperCase()+c.tipo.slice(1)} del Ecuador: ${isoLargo(c.fecha)}, según el depositario. [Publicación en el Registro Oficial: por completar].`,s:'ref',n:'La fecha de ratificación o adhesión está confirmada en el depositario; el lugar y la fecha de adopción son referencia por cotejar.'}}
- if(!d.org&&d.v&&d.v.publicacion&&d.v.publicacion.estado!=='pend'){const p=d.v.publicacion,u=d.v.ultima_reforma_conocida;
-  return{t:`Ecuador. ${d.t}${sig}. ${roTxt(p.registro)}, ${isoLargo(p.fecha)}. ${u.estado==='ok'?`Última reforma: ${roTxt(u.registro)}, ${isoLargo(u.fecha)}.`:'[Última reforma: por completar con el Registro Oficial].'}`,s:p.estado,n:p.estado==='ok'?'Publicación confirmada en el sumario del Registro Oficial.':'Número y fecha del Registro Oficial: referencia por cotejar.'}}
- if(d.org)return{t:`${d.t}${sig}. Adoptado en ${d.pl} el ${isoLargo(d.ad)}. [Firma, ratificación o adhesión del Ecuador y su publicación: por completar con el depositario y el Registro Oficial].`,s:'ref',n:'Lugar y fecha de adopción: referencia por cotejar. La situación del Ecuador está pendiente de verificación.'};
- if(d.n===1)return{t:`Ecuador. ${d.t}. Registro Oficial n.º 449, 20 de octubre de 2008. [Última reforma: por completar con el Registro Oficial].`,s:'ref',n:'Número y fecha del Registro Oficial: referencia por cotejar. La última reforma está pendiente de verificación.'};
- return{t:`Ecuador. ${d.t}${sig}. Registro Oficial [tipo, número y fecha de publicación: por completar]. [Última reforma: por completar].`,s:'pend',n:'Lex Studium aún no ha verificado la publicación en el Registro Oficial de esta norma.'}}
-const citaLex=d=>`Lex Studium. (s. f.). ${d.t}: ficha documental. Recuperado el ${largo(new Date())}, de ${SITE}#ficha-${d.id}`;
-const reportUrl=d=>`https://github.com/${REPO}/issues/new?`+new URLSearchParams({template:'error-en-ficha.yml',title:`Error en ficha: ${d.ab||d.t}`,ficha:`${d.t} (${d.id}) · ${SITE}#ficha-${d.id}`});
 async function copiar(txt,ok){try{await navigator.clipboard.writeText(txt);toast(ok)}catch(_){const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();let done=false;try{done=document.execCommand('copy')}catch(e){}t.remove();toast(done?ok:'No se pudo copiar: selecciona el texto y cópialo a mano')}}
-const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const fmt=s=>{const [y,m,d]=s.split('-').map(Number);return `${d} ${MES[m-1]} ${y}`};
-const host=u=>{try{return new URL(u).hostname.replace(/^www\d?\./,'')}catch(e){return ''}};
 
-/* ---------- colour + random helpers ---------- */
-const hash=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))%2147483647;return h||1};
-const rnd=seed=>{let s=seed;return()=>(s=s*16807%2147483647)/2147483647};
-const rgb=h=>{let x=h.slice(1);if(x.length===3)x=x.replace(/./g,c=>c+c);const n=parseInt(x,16);return[n>>16,n>>8&255,n&255]};
-const hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
-const mix=(a,b,t)=>{const A=rgb(a),B=rgb(b);return hex(A.map((v,i)=>v+(B[i]-v)*t))};
-const lum=h=>{const [r,g,b]=rgb(h);return(r*299+g*587+b*114)/1000};
 
-/* ---------- data model ---------- */
-let ALL=[],byId={};
-function build(cat,ver){
- const nat=cat.normas.map(x=>{const m=x.title.match(/\(([A-ZÁÉÍÓÚÑ]{2,})\)\s*$/);const t=m?x.title.replace(/\s*\([^)]*\)\s*$/,''):x.title;
-  return{id:'n'+x.n,n:x.n,ft:x.title,t,ab:m?m[1]:'',area:x.area,ty:x.type,desc:x.description,url:x.url,pdf:x.pdf,edition:x.edition,note:x.note,review:x.review,kind:/Jurisprudencia|Reglamento/.test(x.type)?'caja':'libro'}});
- const tr=TRE.map(x=>({id:'t-'+x.k,t:x.t,st:TST[x.k],ab:x.ab,area:'Internacional',ty:/^C\d/.test(x.ab)?'Convenio de la OIT':x.org==='HCCH'?'Convenio de La Haya':'Tratado multilateral',org:x.org,sub:x.sub,ad:x.ad,pl:x.pl,kw:x.kw,kind:'tratado',sit:'pend'}));
- ALL=[...nat,...tr];byId=Object.fromEntries(ALL.map(d=>[d.id,d]));
- /* datos verificados (biblioteca/verificacion.json): si faltan, la ficha conserva sus marcas de pendiente */
- const VN=ver?Object.fromEntries([...(ver.normas||[]),...(ver.tratados||[])].map(x=>[x.id,x])):{};
- ALL.forEach(d=>{const v=VN[d.id];if(v&&v.estado_ficha&&EST[v.estado_ficha.estado]){d.v=v;d.est=v.estado_ficha.estado}});
- /* posición dentro de su materia u organismo: da a cada libro una variante propia de tela y de ilustración */
- const cnt={};ALL.forEach(d=>{const k=d.org?'o:'+d.org:d.area;d.ai=cnt[k]=(cnt[k]??-1)+1});
-}
-const pal=d=>{const c0=d.org?ORGC[d.org]:AREA[d.area].c,c=d.ai?mix(c0,d.ai%2?'#000':'#fff',d.ai%2?.12:.07):c0,light=lum(c)>140;return{c,dk:mix(c,'#000',.45),dk2:mix(c,'#000',.7),lt:mix(c,'#fff',.25),lt2:mix(c,'#fff',.5),fg:light?'#1b150d':'#f5eedd',gold:light?'#1b150d':'#e6c57a',foil:light?'#1b150d':'#e9cf8e'}};
 
-/* split a title into a small kicker and the main name, e.g. "Código del" / "Trabajo" */
-function split(d){if(d.org)return{k:d.ty,n:d.t};const m=d.t.match(/^(Constitución de la|Código Orgánico(?: de la| del| de)?|Código(?: de la| del| de)?|Ley Orgánica(?: de las| de la| del| de los| de| para)?|Ley(?: de)?)\s+(.*)$/);
- if(m&&m[2])return{k:m[1],n:m[2].charAt(0).toUpperCase()+m[2].slice(1)};return{k:d.ty,n:d.t.charAt(0).toUpperCase()+d.t.slice(1)}}
-const wrap=(s,max)=>{const out=[];let l='';for(const w of s.split(' ')){if((l+' '+w).trim().length>max&&l){out.push(l);l=w}else l=(l+' '+w).trim()}if(l)out.push(l);return out};
 
-/* ---------- cover illustrations (each draws inside box b) ---------- */
-const ART={
-estado(b,R,p,id){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#g${id})"/>`;const sx=x+w*.64,sy=y+h*.3,sr=w*.13;
- for(let i=6;i>0;i--)g+=`<circle cx="${sx}" cy="${sy}" r="${sr+i*7}" fill="none" stroke="${p.gold}" stroke-opacity="${(.05*i).toFixed(2)}"/>`;
- g+=`<circle cx="${sx}" cy="${sy}" r="${sr}" fill="${p.gold}"/>`;
- [[.52,p.lt,.2],[.62,p.c,.14],[.74,p.dk,.1]].forEach(([yy,col,amp],j)=>{let pts=`${x},${y+h} `;const n=5+j*2;for(let i=0;i<=n;i++){const px=x+i*w/n,py=y+h*yy-(i%2?R()*h*amp:R()*h*amp*.35)-(j===0&&i===2?h*.12:0);pts+=`${px.toFixed(1)},${py.toFixed(1)} `}g+=`<polygon points="${pts}${x+w},${y+h}" fill="${col}"/>`;if(j===0){}});
- const cx=x+w/2,cy=y+h+4;for(let r=0;r<5;r++){const rr=w*.18+r*9,n=9+r*3;for(let i=0;i<=n;i++){const a=Math.PI+Math.PI*i/n;g+=`<circle cx="${(cx+Math.cos(a)*rr).toFixed(1)}" cy="${(cy+Math.sin(a)*rr*.62).toFixed(1)}" r="2.1" fill="${r===0?p.gold:p.fg}" opacity="${r===0?1:.75}"/>`}}return g},
-red(b,R,p){const{x,y,w,h}=b;let g=`<path d="M${x+w*.12} ${y+h*.42}L${x+w/2} ${y+h*.06}L${x+w*.88} ${y+h*.42}" fill="none" stroke="${p.gold}" stroke-width="2.4"/>`;
- const L=[[.38,.32],[.62,.32],[.28,.56],[.5,.56],[.72,.56],[.18,.82],[.38,.82],[.62,.82],[.82,.82]],E=[[0,1],[0,3],[1,3],[3,2],[3,4],[2,5],[2,6],[4,7],[4,8]];
- E.forEach(([a,c])=>g+=`<path d="M${x+w*L[a][0]} ${y+h*L[a][1]}L${x+w*L[c][0]} ${y+h*L[c][1]}" stroke="${p.fg}" stroke-opacity=".55" stroke-width="1.3"/>`);
- L.forEach(([a,c],i)=>g+=`<circle cx="${x+w*a}" cy="${y+h*c}" r="${i<2?11:i<5?9:7}" fill="${i<2?p.gold:i%2?p.lt:p.fg}" ${i>=5?`fill-opacity=".9"`:''}/>`);
- g+=`<circle cx="${x+w*.5}" cy="${y+h*.32}" r="26" fill="none" stroke="${p.fg}" stroke-opacity=".35"/>`;return g},
-umbral(b,R,p,id){const{x,y,w,h}=b;const ax=x+w*.5,aw=w*.46,top=y+h*.12,bot=y+h*.9;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.dk}"/>`;
- g+=`<path d="M${ax-aw/2} ${bot}V${top+aw/2}A${aw/2} ${aw/2} 0 0 1 ${ax+aw/2} ${top+aw/2}V${bot}Z" fill="${p.dk2}"/>`;
- g+=`<polygon points="${ax-aw*.36},${top+aw*.3} ${ax+aw*.1},${top+aw*.2} ${x+w*.98},${y+h} ${x+w*.12},${y+h}" fill="url(#g${id})"/>`;
- for(let i=0;i<7;i++){const bx=ax-aw/2+aw*(i+1)/8;g+=`<path d="M${bx.toFixed(1)} ${top+(Math.abs(i-3)<2?0:8)}V${bot}" stroke="${p.fg}" stroke-opacity=".7" stroke-width="2.2"/>`}
- g+=`<path d="M${ax-aw/2} ${top+aw/2}H${ax+aw/2}" stroke="${p.fg}" stroke-opacity=".5" stroke-width="1.5"/><circle cx="${ax}" cy="${y+h*.62}" r="${w*.09}" fill="none" stroke="${p.gold}" stroke-width="2.4"/><path d="M${ax} ${y+h*.62-w*.05}v${w*.1}M${ax-w*.05} ${y+h*.62}h${w*.1}" stroke="${p.gold}" stroke-width="2"/>`;return g},
-escala(b,R,p){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.dk}"/>`;const cx=x+w/2;
- for(let i=0;i<9;i++){const t=i/9,ww=w*(.95-t*.6),yy=y+h*(.98-t*.5);g+=`<rect x="${(cx-ww/2).toFixed(1)}" y="${yy.toFixed(1)}" width="${ww.toFixed(1)}" height="${(h*.055).toFixed(1)}" fill="${mix(p.c,'#fff',.08+t*.35)}"/>`}
- const ty=y+h*.2,tw=w*.36;g+=`<polygon points="${cx-tw/2-6},${ty+8} ${cx},${ty-14} ${cx+tw/2+6},${ty+8}" fill="${p.lt2}"/>`;for(let i=0;i<5;i++)g+=`<rect x="${(cx-tw/2+i*tw/4.2).toFixed(1)}" y="${ty+10}" width="5" height="${h*.22}" fill="${p.lt2}"/>`;
- g+=`<rect x="${cx-7}" y="${ty+h*.1}" width="14" height="${h*.12}" fill="${p.gold}"/>`;return g},
-cometa(b,R,p){const{x,y,w,h}=b;let g=`<circle cx="${x+w*.8}" cy="${y+h*.16}" r="${w*.1}" fill="${p.lt2}" fill-opacity=".7"/>`;const kx=x+w*.6,ky=y+h*.28,k=w*.17;
- g+=`<polygon points="${kx},${ky-k} ${kx+k*.75},${ky} ${kx},${ky+k*1.2} ${kx-k*.75},${ky}" fill="${p.fg}"/><path d="M${kx} ${ky-k}V${ky+k*1.2}M${kx-k*.75} ${ky}H${kx+k*.75}" stroke="${p.c}" stroke-width="1.4"/>`;
- g+=`<path d="M${kx} ${ky+k*1.2}C${kx-20} ${ky+k*2},${kx+16} ${ky+k*2.6},${kx-12} ${y+h*.8}" fill="none" stroke="${p.fg}" stroke-width="1.4" stroke-dasharray="3 3"/>`;
- [[.3,.88,13,24],[.46,.92,8,15]].forEach(([fx,fy,hr,bh])=>{const X=x+w*fx,Y=y+h*fy;g+=`<circle cx="${X}" cy="${Y-bh-hr}" r="${hr}" fill="${p.gold}"/><path d="M${X-hr} ${Y}V${Y-bh+hr/2}A${hr} ${hr} 0 0 1 ${X+hr} ${Y-bh+hr/2}V${Y}Z" fill="${p.fg}"/>`});
- g+=`<path d="M${x+w*.47} ${y+h*.8}L${kx-12} ${y+h*.8}" stroke="${p.fg}" stroke-width="1.2"/>`;for(let i=0;i<14;i++)g+=`<circle cx="${(x+R()*w).toFixed(1)}" cy="${(y+R()*h*.55).toFixed(1)}" r="${(1+R()*1.8).toFixed(1)}" fill="${p.fg}" opacity=".5"/>`;return g},
-obra(b,R,p){const{x,y,w,h}=b;let g='';const gx=x+w*.82,gy=y+h*.3,gr=w*.32;
- for(let i=0;i<14;i++){const a=i/14*Math.PI*2;g+=`<rect x="${gx-5}" y="${gy-gr-9}" width="10" height="16" fill="${p.dk2}" transform="rotate(${(a*180/Math.PI).toFixed(1)} ${gx} ${gy})"/>`}
- g+=`<circle cx="${gx}" cy="${gy}" r="${gr}" fill="${p.dk2}"/><circle cx="${gx}" cy="${gy}" r="${gr*.4}" fill="${p.c}"/>`;
- g+=`<polygon points="${x},${y+h*.7} ${x+w},${y+h*.38} ${x+w},${y+h*.5} ${x},${y+h*.82}" fill="${p.fg}"/>`;
- for(let i=0;i<6;i++){const X=x+w*(.1+i*.15),Y=y+h*.97;g+=`<circle cx="${X}" cy="${Y-38}" r="6" fill="${p.dk2}"/><path d="M${X-7} ${Y}V${Y-24}A7 7 0 0 1 ${X+7} ${Y-24}V${Y}Z" fill="${p.dk2}"/><path d="M${X+6} ${Y-26}L${X+14} ${Y-40}" stroke="${p.dk2}" stroke-width="3"/>`}return g},
-columnas(b,R,p){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${p.dk}"/>`;const top=y+h*.16;
- g+=`<polygon points="${x+w*.06},${top+18} ${x+w/2},${top-14} ${x+w*.94},${top+18}" fill="${p.lt2}"/><rect x="${x+w*.06}" y="${top+20}" width="${w*.88}" height="8" fill="${p.lt}"/>`;
- const n=6;for(let i=0;i<n;i++){const cx=x+w*.14+i*(w*.72/(n-1)),cw=w*.075;g+=`<rect x="${(cx-cw/2).toFixed(1)}" y="${top+30}" width="${cw.toFixed(1)}" height="${(h*.56).toFixed(1)}" fill="url(#col${b.id})"/>`}
- for(let i=0;i<3;i++)g+=`<rect x="${x+w*(.04-i*.02)}" y="${top+30+h*.56+i*7}" width="${w*(.92+i*.04)}" height="7" fill="${mix(p.c,'#fff',.35-i*.08)}"/>`;return g},
-barras(b,R,p){const{x,y,w,h}=b;let g='';for(let i=0;i<9;i++)g+=`<path d="M${x} ${y+h*(.1+i*.1)}H${x+w}" stroke="${p.fg}" stroke-opacity=".18"/>`;
- const n=5;for(let i=0;i<n;i++){const cx=x+w*(.16+i*.17),coins=3+Math.round(i*1.6+R()*2);for(let k=0;k<coins;k++){const cy=y+h*.94-k*9;g+=`<ellipse cx="${cx}" cy="${cy+3}" rx="${w*.07}" ry="4" fill="${p.dk}"/><ellipse cx="${cx}" cy="${cy}" rx="${w*.07}" ry="4" fill="${k===coins-1?p.gold:p.lt}"/>`}}
- g+=`<path d="M${x+w*.1} ${y+h*.62}L${x+w*.4} ${y+h*.48}L${x+w*.58} ${y+h*.52}L${x+w*.88} ${y+h*.2}" fill="none" stroke="${p.gold}" stroke-width="2.4"/><path d="M${x+w*.88} ${y+h*.2}l-12 2M${x+w*.88} ${y+h*.2}l-3 11" stroke="${p.gold}" stroke-width="2.4"/>`;return g},
-puerto(b,R,p,id){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h*.6}" fill="url(#g${id})"/><rect x="${x}" y="${y+h*.6}" width="${w}" height="${h*.4}" fill="${p.dk}"/>`;
- for(let i=0;i<6;i++)g+=`<path d="M${x} ${y+h*(.64+i*.06)}h${w}" stroke="${p.lt}" stroke-opacity="${.35-i*.05}"/>`;
- const cols=[p.gold,p.lt2,p.fg,p.lt,p.dk2];for(let r=0;r<3;r++)for(let c=0;c<5-r;c++)g+=`<rect x="${x+w*.18+c*w*.13+r*w*.06}" y="${y+h*.52-r*h*.075}" width="${w*.12}" height="${h*.07}" fill="${cols[(r*2+c)%5]}" stroke="${p.dk2}" stroke-width=".8"/>`;
- g+=`<path d="M${x+w*.1} ${y+h*.6}L${x+w*.9} ${y+h*.6}L${x+w*.8} ${y+h*.68}L${x+w*.16} ${y+h*.68}Z" fill="${p.dk2}"/><path d="M${x+w*.86} ${y+h*.6}V${y+h*.12}H${x+w*.5}M${x+w*.86} ${y+h*.2}L${x+w*.6} ${y+h*.12}" stroke="${p.fg}" stroke-width="2" fill="none"/>`;return g},
-paisaje(b,R,p,id){const{x,y,w,h}=b;let g=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#g${id})"/><circle cx="${x+w*.3}" cy="${y+h*.22}" r="${w*.09}" fill="${p.lt2}"/>`;
- for(let j=0;j<4;j++){let d=`M${x} ${y+h}`;for(let i=0;i<=10;i++){const px=x+i*w/10,py=y+h*(.36+j*.12)+Math.sin(i*.9+j*1.7)*h*.05;d+=`L${px.toFixed(1)} ${py.toFixed(1)}`}g+=`<path d="${d}L${x+w} ${y+h}Z" fill="${mix(p.c,'#000',j*.14)}"/>`}
- g+=`<path d="M${x+w*.36} ${y+h}C${x+w*.42} ${y+h*.8},${x+w*.7} ${y+h*.78},${x+w*.62} ${y+h*.58}" fill="none" stroke="${p.lt2}" stroke-width="5" stroke-opacity=".7" stroke-linecap="round"/>`;
- const lx=x+w*.8,ly=y+h*.85;g+=`<path d="M${lx} ${ly}C${lx-30} ${ly-24},${lx-14} ${ly-62},${lx+10} ${ly-70}C${lx+18} ${ly-40},${lx+16} ${ly-14},${lx} ${ly}Z" fill="${p.gold}"/><path d="M${lx} ${ly}L${lx+6} ${ly-62}" stroke="${p.dk}" stroke-width="1.4"/>`;
- for(let i=1;i<5;i++)g+=`<path d="M${lx+1+i*1.2} ${ly-i*13}l${i%2?-9:9} -7" stroke="${p.dk}" stroke-width="1"/>`;return g},
-circuito(b,R,p){const{x,y,w,h}=b;let g='';const cx=x+w/2,cy=y+h/2;for(let i=0;i<16;i++){const sx=cx+(R()-.5)*w*.2,sy=cy+(R()-.5)*h*.2,ex=x+R()*w,ey=y+R()*h,mx=R()<.5;g+=`<path d="M${sx.toFixed(1)} ${sy.toFixed(1)}${mx?`H${ex.toFixed(1)}V${ey.toFixed(1)}`:`V${ey.toFixed(1)}H${ex.toFixed(1)}`}" fill="none" stroke="#5fd0d8" stroke-opacity=".55" stroke-width="1.3"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3" fill="none" stroke="#5fd0d8" stroke-width="1.3"/>`}
- g+=`<rect x="${cx-w*.16}" y="${cy-w*.16}" width="${w*.32}" height="${w*.32}" rx="5" fill="${p.lt}" stroke="#5fd0d8" stroke-width="1.6"/><circle cx="${cx}" cy="${cy}" r="${w*.06}" fill="#5fd0d8"/>`;return g},
-urna(b,R,p){const{x,y,w,h}=b;let g='';const bx=x+w*.22,by=y+h*.5,bw=w*.56,bh=h*.42;
- for(let i=0;i<4;i++){const px=x+w*(.28+i*.13),py=y+h*(.05+i*.07)+R()*10,a=(R()-.5)*30;g+=`<g transform="rotate(${a.toFixed(1)} ${px} ${py})"><rect x="${px-16}" y="${py-11}" width="32" height="22" fill="${p.fg}"/><path d="M${px-8} ${py}l5 5l11-11" fill="none" stroke="${p.c}" stroke-width="2.4"/></g>`}
- g+=`<polygon points="${bx},${by} ${bx+bw},${by} ${bx+bw-8},${by+bh} ${bx+8},${by+bh}" fill="${p.dk2}"/><polygon points="${bx-6},${by-14} ${bx+bw+6},${by-14} ${bx+bw},${by} ${bx},${by}" fill="${p.lt}"/><rect x="${bx+bw*.3}" y="${by-9}" width="${bw*.4}" height="4" fill="${p.dk2}"/>`;return g},
-abierto(b,R,p){const{x,y,w,h}=b;let g='';const cx=x+w/2,by=y+h*.82;for(let i=0;i<24;i++){const a=-Math.PI*(i/23);g+=`<path d="M${cx} ${by}L${(cx+Math.cos(a)*w*.6).toFixed(1)} ${(by+Math.sin(a)*h*.75).toFixed(1)}" stroke="${p.gold}" stroke-opacity="${i%3?.18:.45}"/>`}
- for(let s of [-1,1])for(let i=0;i<5;i++)g+=`<path d="M${cx} ${by}C${cx+s*w*.12} ${by-h*(.1+i*.02)},${cx+s*w*.3} ${by-h*(.08+i*.02)},${cx+s*w*(.44-i*.01)} ${by-h*(.02+i*.035)}L${cx+s*w*(.44-i*.01)} ${by+4}C${cx+s*w*.3} ${by-4},${cx+s*w*.12} ${by-2},${cx} ${by+6}Z" fill="${mix('#f5eedd',p.c,i*.12)}" stroke="${p.dk}" stroke-width=".6"/>`;return g},
-mercado(b,R,p){const{x,y,w,h}=b;let g='';const rx=x+w*.18,ry=y+h*.08,rw=w*.4,rh=h*.8;let zig='';for(let i=0;i<=8;i++)zig+=`L${rx+rw-i*rw/8} ${ry+rh+(i%2?6:0)}`;
- g+=`<path d="M${rx} ${ry}H${rx+rw}V${ry+rh}${zig}Z" fill="#f5eedd"/>`;for(let i=0;i<7;i++)g+=`<path d="M${rx+8} ${ry+16+i*15}H${rx+rw-(i%3?14:30)}" stroke="${p.dk}" stroke-width="2" stroke-opacity=".7"/>`;
- const bx=x+w*.52,by=y+h*.42;g+=`<path d="M${bx} ${by}H${bx+w*.36}L${bx+w*.32} ${y+h*.92}H${bx+w*.04}Z" fill="${p.dk2}"/><path d="M${bx+w*.1} ${by}V${by-14}A${w*.08} ${w*.08} 0 0 1 ${bx+w*.26} ${by-14}V${by}" fill="none" stroke="${p.dk2}" stroke-width="3"/>`;return g},
-personas(b,R,p){const{x,y,w,h}=b;const cx=x+w/2,cy=y+h/2,r=Math.min(w,h)*.33;let g=`<circle cx="${cx}" cy="${cy}" r="${r*.55}" fill="${p.gold}"/><circle cx="${cx}" cy="${cy}" r="${r*1.32}" fill="none" stroke="${p.fg}" stroke-opacity=".25"/>`;
- const n=10;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,X=cx+Math.cos(a)*r,Y=cy+Math.sin(a)*r,deg=a*180/Math.PI+90;g+=`<g transform="rotate(${deg.toFixed(1)} ${X.toFixed(1)} ${Y.toFixed(1)})"><circle cx="${X.toFixed(1)}" cy="${(Y-15).toFixed(1)}" r="6" fill="${p.fg}"/><path d="M${(X-7).toFixed(1)} ${(Y+12).toFixed(1)}V${(Y-2).toFixed(1)}A7 7 0 0 1 ${(X+7).toFixed(1)} ${(Y-2).toFixed(1)}V${(Y+12).toFixed(1)}Z" fill="${p.fg}"/></g>`}
- g+=`<circle cx="${cx}" cy="${cy}" r="${r*1.02}" fill="none" stroke="${p.fg}" stroke-width="2" stroke-dasharray="2 9"/>`;return g},
-archivo(b,R,p){const{x,y,w,h}=b;let g='';for(let i=0;i<6;i++){const yy=y+h*(.15+i*.13),off=(i%3)*w*.18;g+=`<rect x="${x+w*.08}" y="${yy}" width="${w*.84}" height="${h*.2}" rx="3" fill="${mix('#efe7d4',p.c,.08*i)}" stroke="${p.dk}" stroke-width=".7"/><rect x="${x+w*.1+off}" y="${yy-8}" width="${w*.26}" height="10" rx="2" fill="${mix('#efe7d4',p.c,.08*i)}" stroke="${p.dk}" stroke-width=".7"/>`;for(let k=0;k<2;k++)g+=`<path d="M${x+w*.14} ${yy+10+k*7}H${x+w*(.6+R()*.25)}" stroke="${p.dk}" stroke-opacity=".5"/>`}return g},
-globo(b,R,p){const{x,y,w,h}=b;const cx=x+w/2,cy=y+h*.5,r=Math.min(w,h)*.38;let g=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${p.dk}" stroke="${p.gold}" stroke-width="1.6"/>`;
- for(let i=1;i<6;i++)g+=`<ellipse cx="${cx}" cy="${cy}" rx="${(r*Math.cos(i*Math.PI/12)).toFixed(1)}" ry="${r}" fill="none" stroke="${p.fg}" stroke-opacity=".3"/>`;
- for(let i=-2;i<=2;i++){const yy=cy+i*r*.36,ww=Math.sqrt(Math.max(0,r*r-(i*r*.36)**2));g+=`<path d="M${(cx-ww).toFixed(1)} ${yy.toFixed(1)}H${(cx+ww).toFixed(1)}" stroke="${p.fg}" stroke-opacity=".3"/>`}
- const pts=[[-.3,.25],[.35,-.3],[.2,.4],[-.15,-.45],[.5,.1]];pts.forEach(([a,c],i)=>{g+=`<path d="M${cx-r*.25} ${cy+r*.15}Q${cx+(a-.1)*r*.6} ${cy+(c-.6)*r} ${cx+a*r} ${cy+c*r}" fill="none" stroke="${p.gold}" stroke-width="1.4"/><circle cx="${cx+a*r}" cy="${cy+c*r}" r="3.2" fill="${p.gold}"/>`});
- g+=`<circle cx="${cx-r*.25}" cy="${cy+r*.15}" r="5" fill="${p.fg}"/>`;return g}};
-const LAY={estado:'full',escala:'full',columnas:'full',puerto:'full',paisaje:'full',umbral:'band',obra:'band',red:'swiss',cometa:'swiss',barras:'swiss',circuito:'swiss',urna:'swiss',abierto:'swiss',mercado:'swiss',personas:'emblem',globo:'emblem',archivo:'swiss'};
-
-let uid=0;
-function coverSVG(d){
- const p=pal(d),art=d.org?'globo':AREA[d.area].art,lay=LAY[art],R=rnd(hash(d.id)),id=uid++,sp=split(d);
-  const flip=d.ai%2===1&&!/urna|mercado/.test(art),A=bx=>{const g=ART[art](bx,R,p,id);return flip?`<g transform="matrix(-1 0 0 1 ${2*bx.x+bx.w} 0)">${g}</g>`:g};
- const defs=`<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${art==='umbral'?p.gold:p.lt}" stop-opacity="${art==='umbral'?.55:1}"/><stop offset="1" stop-color="${art==='umbral'?p.gold:p.c}" stop-opacity="${art==='umbral'?0:1}"/></linearGradient><linearGradient id="col${id}" x1="0" x2="1"><stop offset="0" stop-color="${p.lt}"/><stop offset=".45" stop-color="${p.lt2}"/><stop offset="1" stop-color="${p.c}"/></linearGradient><linearGradient id="sh${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.dk2}" stop-opacity="0"/><stop offset=".45" stop-color="${p.dk2}" stop-opacity=".82"/><stop offset="1" stop-color="${p.dk2}" stop-opacity=".96"/></linearGradient></defs>`;
- const nm=sp.n,len=nm.length,fs=len<=10?30:len<=18?24:len<=30?19:len<=48?15.5:13.5,lines=wrap(nm,Math.floor(168/(fs*.5))).slice(0,5);
- const T=(lx,ly,anchor='start',col=p.fg)=>`<text x="${lx}" y="${ly}" fill="${col}" font-family="Archivo,sans-serif" font-size="9.5" opacity=".85" text-anchor="${anchor}">${esc(sp.k)}</text>`+lines.map((l,i)=>`<text x="${lx}" y="${ly+fs+4+i*(fs*1.08)}" fill="${col}" font-family="Newsreader,Georgia,serif" font-size="${fs}" text-anchor="${anchor}" letter-spacing="-.3">${esc(l)}</text>`).join('');
- const textH=16+lines.length*fs*1.08;
- const ab=d.ab?`<text x="${lay==='emblem'?100:184}" y="${lay==='emblem'?252:30}" fill="${p.gold}" font-family="Archivo,sans-serif" font-weight="800" font-size="${d.ab.length>8?10:12}" text-anchor="${lay==='emblem'?'middle':'end'}" style="font-stretch:70%">${esc(d.ab)}</text>`:'';
- const mark=(col=p.fg)=>`<g fill="${col}" font-family="Archivo,sans-serif"><text x="16" y="30" font-size="8.5" font-weight="700">Lex Studium</text><text x="16" y="290" font-size="6.6" opacity=".75">Representación no oficial</text>${d.n?`<text x="184" y="290" font-size="6.6" opacity=".75" text-anchor="end">${AREA[d.area].code} ${String(d.n).padStart(2,'0')}</text>`:''}</g>`;
- let body='';
- if(lay==='full'){body=`<rect width="200" height="300" fill="${p.c}"/>${A({x:0,y:0,w:200,h:300,id})}<rect y="${290-textH-40}" width="200" height="${textH+50}" fill="url(#sh${id})"/>${T(16,300-textH-30)}${ab}${mark()}`}
- else if(lay==='band'){body=`<rect width="200" height="300" fill="${p.c}"/>${A({x:46,y:40,w:154,h:260,id})}<rect width="46" height="300" fill="${p.dk2}"/><text transform="translate(31 280) rotate(-90)" fill="${p.gold}" font-family="Newsreader,Georgia,serif" font-size="${Math.min(22,240/Math.max(8,nm.length*.48))}">${esc(nm.length>40?nm.slice(0,38)+'…':nm)}</text><text transform="translate(16 280) rotate(-90)" fill="${p.fg}" font-family="Archivo,sans-serif" font-size="8.5" opacity=".8">${esc(sp.k)}</text><g font-family="Archivo,sans-serif" fill="${p.fg}"><text x="58" y="30" font-size="8.5" font-weight="700">Lex Studium</text><text x="58" y="292" font-size="6.6" opacity=".8">Representación no oficial</text>${d.n?`<text x="190" y="292" font-size="6.6" opacity=".8" text-anchor="end">${AREA[d.area].code} ${String(d.n).padStart(2,'0')}</text>`:''}</g>${d.ab?`<text x="190" y="30" fill="${p.gold}" font-family="Archivo,sans-serif" font-weight="800" font-size="13" text-anchor="end" style="font-stretch:70%">${esc(d.ab)}</text>`:''}`}
- else if(lay==='emblem'){body=`<rect width="200" height="300" fill="${p.c}"/><rect x="9" y="9" width="182" height="282" fill="none" stroke="${p.gold}" stroke-width="1.2"/><rect x="13" y="13" width="174" height="274" fill="none" stroke="${p.gold}" stroke-width=".5"/>${A({x:20,y:34,w:160,h:150,id})}${lines.map((l,i)=>`<text x="100" y="${208+i*(Math.min(fs,17)*1.12)}" fill="${p.fg}" font-family="Newsreader,Georgia,serif" font-size="${Math.min(fs,17)}" text-anchor="middle">${esc(l)}</text>`).join('')}<g fill="${p.fg}" font-family="Archivo,sans-serif" text-anchor="middle"><text x="100" y="30" font-size="8.5" font-weight="700">Lex Studium${d.org?' · '+esc(d.org):''}</text><text x="100" y="280" font-size="6.6" opacity=".8">Representación no oficial</text></g>${ab}`}
- else{const ah=300-58-textH-34;body=`<rect width="200" height="300" fill="${p.c}"/>${T(16,50)}${A({x:14,y:300-ah-30,w:172,h:ah,id})}${ab}${mark()}`}
- return `<svg viewBox="0 0 200 300" role="img" aria-label="Portada ilustrada por Lex Studium, representación no oficial: ${esc(d.t)}">${defs}${body}</svg>`}
-const cvr=d=>`<div class="cvr" style="--k:${pal(d).c}">${coverSVG(d)}</div>`;
 
 /* ---------- spines ---------- */
-/* el título del lomo cabe en tantas líneas como permite su ancho; si no, se corta en una palabra completa con «…» */
-function fitSpine(t,w,h,box){let cap=0,len=0;for(const k of [1,1.2]){len=Math.max(6,Math.floor((h-(box?110:104))/(k>1?4.3:4.6)));const lines=Math.max(1,Math.floor((w-(box?16:8))/(k>1?10.5:12)));cap=len*lines;
-  if(t.length<=cap&&t.split(' ').every(x=>x.length<=len))return[t,k>1]}
- const words=t.split(' ');let out='';for(const x of words){if((out+' '+x).trim().length>cap-1||x.length>len)break;out=(out+' '+x).trim()}
- return[(out||t.slice(0,len-1)).replace(/(?:[,;:]|\s+(?:y|de|del|la|las|el|los|e|para|por|con))+$/i,'')+'…',true]}
-function spine(d,i){const p=pal(d),R=rnd(hash(d.id+'s')),box=d.kind==='caja';
- const w=box?62:d.kind==='tratado'?Math.round(30+R()*12):Math.round((/Código|Constitución/.test(d.t)?46:34)+R()*14),h=box?150:Math.round((d.kind==='tratado'?162:164)+R()*30);
- const st=R(),sp=split(d),label=d.ab||sp.n;
+/* Lomo de cada libro: piel o tela con nervios dorados, tejuelo con la sigla, título en columnas (se lee de abajo arriba) y
+   signatura dorada al pie. El ancho crece con el título para que se lea completo; solo un título muy largo se corta en una
+   palabra completa con «…». rotulo() reparte las palabras en columnas de «cab» caracteres. */
+const ARTIC=/(?:\s+(?:de|del|la|las|el|los|para))+$/i;
+/* los títulos de los lomos se miden con Newsreader: la estantería espera a la fuente (precargada) como mucho 900 ms; si tarda más,
+   se mide con su respaldo de métricas ajustadas, que ocupa casi lo mismo */
+const fuenteLista=Promise.race([document.fonts&&document.fonts.load?document.fonts.load('500 12px Newsreader').catch(()=>{}):null,new Promise(r=>setTimeout(r,900))]);
+/* ancho real del texto con la fuente del sitio (o su respaldo de métricas ajustadas si aún no llegó): mide una vez cada cadena */
+const MED=document.createElement('canvas').getContext('2d'),ANCHOS=new Map();let medFuente='';
+function ancho(t,px,fam='500 #px Newsreader,"Newsreader respaldo",Georgia,serif',extra=0){const k=px+fam+t;let v=ANCHOS.get(k);
+ if(v===undefined){if(MED){const f=fam.replace('#',px);if(f!==medFuente){MED.font=f;medFuente=f}v=MED.measureText(t).width+extra*t.length}else v=t.length*px*.56;ANCHOS.set(k,v)}return v}
+function columnas(t,alto,px){const out=[];let l='';for(const w of t.split(' ')){const x=l?l+' '+w:w;if(l&&ancho(x,px)>alto){out.push(l);l=w}else l=x}if(l)out.push(l);return out}
+/* reparte el título en columnas (12 px; si no cabe, 10,5 o 9,5 px); si ni así cabe en el ancho máximo, se corta en una palabra completa con «…» */
+function rotulo(t,alto,maxCols,chico){alto*=.97;
+ for(const[px,pitch,sm]of(chico?[[10.5,11.6,1],[9.5,10.5,2]]:[[12,13.5,0],[10.5,11.6,1],[9.5,10.5,2]])){const cols=columnas(t,alto,px);
+  if(cols.length<=maxCols(pitch)&&cols.every(c=>ancho(c,px)<=alto))return{t,cols:cols.length,pitch,sm}}
+ const n=Math.max(1,maxCols(11.6));let out='';
+ for(const w of t.split(' ')){const x=out?out+' '+w:w,c=columnas(x+'…',alto,10.5);if(c.length>n||c.some(z=>ancho(z,10.5)>alto))break;out=x}
+ return{t:(out||t.slice(0,8)).replace(/(?:[,;:]|\s+(?:y|de|del|la|las|el|los|e|para|por|con))+$/i,'')+'…',cols:n,pitch:11.6,sm:1}}
+function medidas(d){if(d._lomo)return d._lomo;const R=rnd(hash(d.id+'s')),box=d.kind==='caja',tr=d.kind==='tratado',sp=split(d);
+ const r1=R(),r2=R(),r3=R(),r4=R();let h=box?186:Math.round(176+r2*18);
  const sig=!box&&/^[A-ZÁÉÍÓÚÑ0-9]{2,7}$/.test(d.ab||'')?d.ab:'';
- const deco=box?'<span class="win"></span>':st<.34&&sig?'<span class="lb"></span>':st<.6?`<span class="bl"></span>`:'';
- return `<button class="sp${box?' box':''}${!box&&R()<.06?' lean':''}" data-id="${d.id}" data-spine style="--c:${p.c};--c2:${p.dk2};--f:${p.fg};--foil:${p.foil};--w:${w}px;--h:${h}px;--i:${i}" aria-label="${esc(d.t)}">${deco}${sig?`<span class="ab">${esc(sig)}</span>`:''}${(f=>`<span class="tt${f[1]?' sm':''}">${esc(f[0])}</span>`)(fitSpine(d.st||(d.ab?sp.n:label),w,h,box))}<span class="cn">${d.n?AREA[d.area].code+'<br>'+String(d.n).padStart(2,'0'):esc(d.org)}</span></button>`}
+ const kick=!box&&!tr?sp.k.replace(ARTIC,''):'';
+ const arriba=box?32:sig?56:30,t=d.st||sp.n,K=11.5;
+ /* un libro con una palabra muy larga en el título crece en altura (hasta el límite del estante) para no partirla */
+ const larga=Math.max(...t.split(' ').map(x=>ancho(x,tr?9.5:10.5)))/.97;h=Math.min(box?h:198,Math.max(h,Math.ceil(arriba+(box?64:50)+larga)));
+ const alto=h-arriba-(box?64:50);
+ let w=box?56:Math.round(tr?27+r1*4:(/Código|Constitución/.test(d.t)?38:29)+r1*7);
+ /* hueco para columnas: el lomo menos 9 px (8 de margen del título y 1 de holgura); en las cajas, el de la ficha */
+ const hueco=x=>box?x-20:x-9;
+ let r=rotulo(t,alto,p=>Math.floor(hueco(w)/p),tr);
+ if(r.t!==t||r.cols*r.pitch>hueco(w)){r=rotulo(t,alto,p=>Math.floor(hueco(box?56:58)/p),tr);if(!box)w=Math.max(w,Math.ceil(9+r.cols*r.pitch))}
+ const conK=kick&&ancho(kick.toUpperCase(),6.6,'600 #px Archivo,"Archivo respaldo",system-ui,sans-serif',1.06)<=alto&&hueco(w)>=r.cols*r.pitch+K;
+ /* sigla del tejuelo: del tamaño que quepa entre sus bordes (Archivo estrecha a partir de cinco letras) */
+ const abfs=sig?Math.max(6.5,Math.min(9.5,Math.floor((w-13)/(sig.length*(sig.length>4?.52:.64))*2)/2)):0;
+ return d._lomo={w,h,box,sig,abfs,kick:conK?kick:'',r,arriba,lean:!box&&r3<.06,r4}}
+function spine(d,i){const p=pal(d),L=medidas(d);
+ const cn=d.n?AREA[d.area].code+'<br>'+String(d.n).padStart(2,'0'):esc(d.org);
+ return `<button class="sp${L.box?' box':''}${L.lean?' lean':''}" data-id="${d.id}" data-spine style="--c:${p.c};--c2:${p.dk2};--f:${p.fg};--foil:${p.foil};--lab:${p.lab};--w:${L.w}px;--h:${L.h}px;--tt:${L.arriba}px;--i:${i}" aria-label="${esc(d.t)}">${L.box?'<span class="win"></span>':''}${L.sig?`<span class="lb"><span class="ab${L.sig.length>4?' l':''}" style="font-size:${L.abfs}px">${esc(L.sig)}</span></span>`:''}<span class="tt${['',' sm',' xs'][L.r.sm]}">${L.kick?`<small>${esc(L.kick)}</small>`:''}${esc(L.r.t)}</span><span class="cn">${cn}</span></button>`}
 
 /* ---------- state ---------- */
 let favs=new Set(clean.favs(store.get('favs',[])));
@@ -239,16 +91,36 @@ let layoutMode='';
 const COMP=(q=>q==='actual'||q==='atril'?q:'cartela')((new URLSearchParams(location.search).get('composicion')||'').toLowerCase());
 if(COMP==='actual')delete document.documentElement.dataset.comp;else document.documentElement.dataset.comp=COMP;
 function shelfRow(list,label,start){return `<div class="row"><div class="shelf" role="group" aria-label="Estante: ${esc(label)}" aria-describedby="shelfhint">${list.map((d,i)=>spine(d,start+i)).join('')}<span class="end" aria-hidden="true"></span></div><div class="glow"></div><div class="board"><span class="plate">${esc(label)}</span></div></div>`}
+/* Reparte los libros en n estantes por su ancho real, en orden: si caben, ninguno queda cortado por el borde del mueble;
+   si no caben (ventanas estrechas), cada estante recibe una parte parecida y se desliza de lado con un desvanecido que lo indica */
+function repartir(list,n){const ws=list.map(d=>medidas(d).w+1);
+ /* partición lineal: el menor ancho máximo de estante que permite colocar todos los libros, en orden, en n estantes */
+ const trozos=M=>{const out=[[]];let acc=0;list.forEach((d,i)=>{if(out[out.length-1].length&&acc+ws[i]>M){out.push([]);acc=0}out[out.length-1].push(d);acc+=ws[i]});return out};
+ let lo=Math.max(...ws),hi=ws.reduce((a,b)=>a+b,0);while(lo<hi){const m=(lo+hi)>>1;if(trozos(m).length<=n)hi=m;else lo=m+1}
+ const out=trozos(lo);while(out.length<n)out.push([]);return out}
+function anchoBahia(){const b=$('#bayL');return(b&&b.clientWidth)||Math.max(300,(Math.min(innerWidth,1440)*.94-440)/2)}
 function renderHall(){
- const mode=innerWidth>=1100?'wide':innerWidth>=761?'mid':'phone';if(mode===layoutMode)return;layoutMode=mode;
+ const mode=innerWidth>=1100?'wide':innerWidth>=761?'mid':'phone',cap=Math.floor(anchoBahia()-16-20),clave=mode==='wide'?mode+Math.round(cap/24):mode;if(clave===layoutMode)return;layoutMode=clave;
  const order=Object.keys(AREA);const nat=ALL.filter(d=>d.n).sort((a,b)=>order.indexOf(a.area)-order.indexOf(b.area)||a.n-b.n),tr=ALL.filter(d=>d.org);
- const lab=g=>{const a=[...new Set(g.map(d=>d.area))];return a.length>1?a[0]+' — '+a[a.length-1]:a[0]};
- if(mode==='wide'){const per=Math.ceil(nat.length/5),sh=[0,1,2,3,4].map(i=>nat.slice(i*per,(i+1)*per));
-  $('#bayL').innerHTML=sh.slice(0,3).map((g,i)=>shelfRow(g,lab(g),i*per)).join('');
-  $('#bayR').innerHTML=sh.slice(3).map((g,i)=>shelfRow(g,lab(g),(i+3)*per)).join('')+shelfRow(tr,'Sala internacional',nat.length)}
+ const lab=g=>{const a=[...new Set(g.map(d=>d.area))];return a.length>1?a[0]+' — '+a[a.length-1]:a[0]||''};
+ if(mode==='wide'){const sh=repartir(nat,5);let k=0;const fila=g=>{const h=shelfRow(g,lab(g),k);k+=g.length;return h};
+  $('#bayL').innerHTML=sh.slice(0,3).map(fila).join('');
+  $('#bayR').innerHTML=sh.slice(3).map(fila).join('')+shelfRow(tr,'Sala internacional',nat.length)}
  else if(mode==='mid'){const per=Math.ceil(nat.length/2);$('#bayL').innerHTML=shelfRow(nat.slice(0,per),lab(nat.slice(0,per)),0)+shelfRow(nat.slice(per),lab(nat.slice(per)),per)+shelfRow(tr,'Sala internacional',nat.length);$('#bayR').innerHTML=''}
  else{$('#bayL').innerHTML=shelfRow(nat,'Normas nacionales',0)+shelfRow(tr,'Sala internacional',nat.length);$('#bayR').innerHTML=''}
- rove($('#inicio'))}
+ rove($('#inicio'));
+ /* el desvanecido de los bordes (solo una máscara, no mueve nada) se decide en el fotograma siguiente: medir aquí obligaba a
+    maquetar la Sala entera antes de terminar de construirla */
+ requestAnimationFrame(()=>desliz($('#inicio')));
+ /* terminada la entrada de los lomos, se retira su animación: deja de mantener una capa por libro y no se repite */
+ const sala=$('#inicio');if(!sala.classList.contains('asentado')){clearTimeout(renderHall.t);renderHall.t=setTimeout(()=>sala.classList.add('asentado'),reduce?0:760+Math.min(80,sala.querySelectorAll('.sp').length)*9)}}
+/* estantes que se deslizan: marca qué bordes tienen más libros para desvanecerlos (sin sombras que repintar en cada desplazamiento) */
+const marcar=(sh,m,x)=>{sh.classList.toggle('mas-d',m>2&&x<m-2);sh.classList.toggle('mas-i',m>2&&x>2)};
+function bordes(sh){marcar(sh,sh.scrollWidth-sh.clientWidth,sh.scrollLeft)}
+/* primero se miden todos los estantes y después se marcan: medir y marcar uno a uno obligaba a recalcular la página entera por
+   cada estante (unos 260 ms en un celular lento) */
+function desliz(root){const shs=[...root.querySelectorAll('.shelf')],m=shs.map(sh=>[sh.scrollWidth-sh.clientWidth,sh.scrollLeft]);
+ shs.forEach((sh,i)=>{marcar(sh,...m[i]);if(!sh.dataset.d){sh.dataset.d=1;sh.addEventListener('scroll',()=>bordes(sh),{passive:true})}})}
 /* Teclado en los estantes: una sola parada de tabulación por estante; flechas, Inicio y Fin recorren los libros */
 function rove(root){root.querySelectorAll('.shelf').forEach(sh=>sh.querySelectorAll('.sp').forEach((b,i)=>b.tabIndex=i?-1:0))}
 document.addEventListener('keydown',e=>{const s=e.target.closest&&e.target.closest('.shelf .sp');if(!s||e.altKey||e.ctrlKey||e.metaKey)return;
@@ -258,7 +130,7 @@ document.addEventListener('keydown',e=>{const s=e.target.closest&&e.target.close
   if(nx){const x=s.getBoundingClientRect().left;t=[...nx.querySelectorAll('.sp')].reduce((a,b)=>Math.abs(b.getBoundingClientRect().left-x)<Math.abs(a.getBoundingClientRect().left-x)?b:a)}}
  if(t){e.preventDefault();s.tabIndex=-1;t.tabIndex=0;t.focus({preventScroll:true});t.scrollIntoView({block:'nearest',inline:'nearest',behavior:reduce?'auto':'smooth'})}});
 function renderDesk(){
- $('#quick').innerHTML=[['n1','Constitución'],['n3','COIP'],['n4','COGEP'],['n6','Código del Trabajo']].map(([id,l])=>`<button class="qk" data-open="${id}">${l}</button>`).join('')+'<button class="qk" data-go="#tratados">Tratados</button>';
+ $('#quick').innerHTML='<span class="qk-t">Acceso directo</span>'+[['n1','Constitución'],['n3','COIP'],['n4','COGEP'],['n6','Código del Trabajo']].map(([id,l])=>`<button class="qk" data-open="${id}">${l}</button>`).join('')+'<button class="qk" data-go="#tratados">Tratados</button>';
  $('#count').innerHTML=`<span><b>${ALL.filter(d=>d.n).length}</b>normas nacionales</span><span><b>${TRE.length}</b>tratados en verificación</span><span><b>${Object.keys(AREA).length-1}</b>materias</span>`;
  const last=recent.find(id=>byId[id]);$('#cont').innerHTML=last?`<button class="cont" data-open="${last}">${cvr(byId[last])}<span>Seguir leyendo<br><b>${esc(byId[last].t)}</b></span></button>`:''}
 
@@ -353,24 +225,29 @@ document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/
 
 /* ---------- collections + drawers ---------- */
 function renderCols(){$('#cols').innerHTML=COL.map(c=>{const k=pal(byId[c.ids[0]]).c;return `<button class="colx" data-col="${c.id}" style="--k:${k}"><div class="fan">${c.ids.slice(0,3).map(id=>cvr(byId[id])).join('')}</div><div><h3>${esc(c.n)}</h3><p>${esc(c.d)}</p></div><span class="n">${c.ids.length} documentos</span></button>`}).join('')}
-function renderCab(){const areas=Object.keys(AREA);$('#cab').innerHTML=areas.map(a=>{const n=ALL.filter(d=>d.area===a).length;return `<button class="dr" data-area="${a}" style="--k:${AREA[a].c}" aria-pressed="${S.area===a}"><span class="card-l">${esc(a==='Internacional'?'Sala internacional':a)}</span><small>${n} ${n===1?'documento':'documentos'} · ${AREA[a].code}</small><span class="handle" aria-hidden="true"></span></button>`}).join('')}
+function renderCab(){const areas=Object.keys(AREA);$('#cab').innerHTML=areas.map(a=>{const n=ALL.filter(d=>d.area===a).length;return `<button class="dr" data-area="${a}" style="--k:${AREA[a].c}" aria-pressed="${S.area===a}"><span class="card-l">${esc(a==='Internacional'?'Sala internacional':a)}</span><small>${n} ${n===1?'documento':'documentos'}</small><abbr class="cod" aria-hidden="true">${AREA[a].code}</abbr></button>`}).join('')}
 
 /* ---------- catalogue ---------- */
 function filtered(){const q=norm(S.q.trim());const cs=S.col?new Set((COL.find(c=>c.id===S.col)||ucols.find(c=>c.id===S.col)||{ids:[]}).ids):null;
  const r=ALL.filter(d=>(S.area==='all'||d.area===S.area)&&(S.type==='all'||d.ty===S.type)&&(S.est==='all'||d.est===S.est)&&(!q||hay(d).includes(q))&&(!S.fav||favs.has(d.id))&&(!cs||cs.has(d.id)));
  const order=Object.keys(AREA);r.sort(S.sort==='t'?(a,b)=>a.t.localeCompare(b.t,'es'):S.sort==='a'?(a,b)=>order.indexOf(a.area)-order.indexOf(b.area)||(a.n||99)-(b.n||99):(a,b)=>(a.n||99)-(b.n||99)||a.t.localeCompare(b.t,'es'));return r}
-const card=d=>`<button class="card" data-open="${d.id}"><div class="cov"><div class="c3">${cvr(d)}</div></div><b>${esc(d.t)}</b><span>${esc(d.org?d.org+' · '+fmt(d.ad):d.area+' · '+d.ty)}</span>${d.est?`<em class="est e-${d.est}">${EST[d.est]}</em>`:''}</button>`;
-function renderCatalog(){const r=filtered(),nat=r.filter(d=>d.n).length;
- $('#ccount').textContent=`${r.length} de ${ALL.length}: ${nat} de ${ALL.filter(d=>d.n).length} normas nacionales y ${r.length-nat} de ${TRE.length} tratados en verificación. Fichas: ${ALL.filter(d=>d.est==='ok').length} verificadas, ${ALL.filter(d=>d.est==='act').length} necesitan actualización, ${ALL.filter(d=>d.est==='pend').length} con información pendiente.`;
+const card=d=>`<button class="card" data-open="${d.id}"><div class="cov"><div class="c3">${cvr(d)}</div></div><small class="sg">${esc(d.org?d.org+' · '+fmt(d.ad):d.area)}</small><b>${esc(d.t)}</b>${d.est?`<em class="est e-${d.est}">${EST[d.est]}</em>`:''}</button>`;
+let cifrasHechas=false;
+function cifras(){if(cifrasHechas)return;cifrasHechas=true;const n=e=>ALL.filter(d=>d.est===e).length;
+ $('#ccount').innerHTML=`<span><b>${ALL.filter(d=>d.n).length}</b>normas nacionales</span><span><b>${TRE.length}</b>tratados en verificación</span><span><b>${Object.keys(AREA).length-1}</b>materias</span>`;
+ $('#cver').innerHTML=`<span>Fichas:</span><span class="v v-ok">${n('ok')} verificadas</span><span class="v v-act">${n('act')} necesitan actualización</span><span class="v v-pend">${n('pend')} con información pendiente</span>`}
+function renderCatalog(){const r=filtered(),nat=r.filter(d=>d.n).length;cifras();
+ const nf=(S.type!=='all')+(S.est!=='all')+(S.sort!=='n');$('#cfn').hidden=!nf;$('#cfn').textContent=nf||'';
+ $('#cres').textContent=r.length===ALL.length?`${ALL.length} fichas: ${nat} normas nacionales y ${r.length-nat} tratados`:`${r.length} de ${ALL.length} fichas${r.length?`: ${nat} ${nat===1?'norma nacional':'normas nacionales'} y ${r.length-nat} ${r.length-nat===1?'tratado':'tratados'}`:''}`;
  $$('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===S.view));
  $$('#mchips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.area===S.area));
  $$('#cab .dr').forEach(b=>b.setAttribute('aria-pressed',b.dataset.area===S.area));
  $('#onlyfav').setAttribute('aria-pressed',S.fav);
  const col=S.col&&(COL.find(c=>c.id===S.col)||ucols.find(c=>c.id===S.col));$('#active').hidden=!col;if(col)$('#active').innerHTML=`Colección: <b>${esc(col.n)}</b> <button class="chip" data-clearcol>Quitar</button>`;
  const out=$('#results');if(!r.length){out.innerHTML=`<div class="empty">${S.fav?'Aún no tienes favoritos. Abre una ficha y pulsa «Guardar».':'Nada coincide con este filtro.'}</div>`;return}
- const vis=S.view==='shelf'?r:r.slice(0,S.limit),more=r.length>vis.length?`<div class="more"><button class="btn ghost" data-more>Ver ${Math.min(24,r.length-vis.length)} más de ${r.length-vis.length}</button></div>`:'';
+ const vis=S.view==='shelf'?r:r.slice(0,S.limit),more=r.length>vis.length?`<div class="more"><button class="btn ghost" data-more>Mostrar ${Math.min(24,r.length-vis.length)} más <span>· quedan ${r.length-vis.length}</span></button></div>`:'';
  if(S.view==='grid')out.innerHTML=`<div class="grid">${vis.map(card).join('')}</div>${more}`;
- else if(S.view==='list')out.innerHTML=`<div class="list">${vis.map(d=>`<button class="lr" data-open="${d.id}">${cvr(d)}<div><b>${esc(d.t)}</b><small>${esc(d.ab||'')}${d.ab&&(d.edition||d.org)?' · ':''}${esc(d.org||(d.edition?'Edición '+d.edition:''))}</small></div><span class="mm" style="--k:${pal(d).c}"><i></i><span>${esc(d.org?'Internacional':d.area)}</span></span><small class="ty">${esc(d.ty)}</small></button>`).join('')}</div>${more}`;
+ else if(S.view==='list')out.innerHTML=`<div class="list">${vis.map(d=>`<button class="lr" data-open="${d.id}"><span class="cd" style="--k:${pal(d).c}">${esc(d.n?signatura(d):d.org)}</span><span class="tt"><b>${esc(d.t)}</b><small>${esc([d.ab,d.org?ORGN[d.org]:d.area,!d.org&&d.edition?'edición indicada '+d.edition:''].filter(Boolean).join(' · '))}</small></span><span class="ty">${esc(d.ty)}</span><em class="est${d.est?' e-'+d.est:''}">${d.est?EST[d.est]:''}</em></button>`).join('')}</div>${more}`;
  else{queueMicrotask(()=>rove($('#results')));const per=ultPer=porFila();let rows='';for(let i=0;i<r.length;i+=per){const g=r.slice(i,i+per);rows+=shelfRow(g,[...new Set(g.map(d=>d.org?'Internacional':d.area))].slice(0,3).join(' · '),i)}out.innerHTML=`<div class="estanteria">${rows}</div>`}}
 const porFila=()=>innerWidth>=1100?12:innerWidth>=761?9:6;let ultPer=0;
 function renderFilters(){$('#mchips').innerHTML=`<button class="chip" data-area="all" aria-pressed="true">Todas</button>`+Object.keys(AREA).map(a=>`<button class="chip" data-area="${a}" style="--k:${AREA[a].c}" aria-pressed="false"><i></i>${esc(a)}</button>`).join('');
@@ -381,11 +258,15 @@ $('#ctype').addEventListener('change',e=>{S.type=e.target.value;S.limit=24;catal
 $('#sort').addEventListener('change',e=>{S.sort=e.target.value;catalogo()});
 $('#cest').addEventListener('change',e=>{S.est=e.target.value;S.limit=24;catalogo()});
 $('#onlyfav').addEventListener('click',()=>{S.fav=!S.fav;catalogo()});
+$('#cfilt').addEventListener('click',()=>{const a=$('#ctool').classList.toggle('abierto');$('#cfilt').setAttribute('aria-expanded',a);if(a)$('#ctype').focus({preventScroll:true})});
 /* Mientras dura una transición de vista, el navegador dirige todos los toques a <html> (así lo define la especificación) y se
    perdían: una segunda pestaña tocada enseguida o un cambio de opinión a mitad del círculo del tema. Ahora el toque termina la
    transición en el acto y se entrega al control que hay debajo; si entretanto llega un toque más nuevo, gana el más nuevo. */
 let vtActiva=null,repTok=0;
-function transicion(fn){const vt=document.startViewTransition(fn);vtActiva=vt;vt.finished.finally(()=>{if(vtActiva===vt)vtActiva=null});return vt}
+/* «ready» se rechaza cuando una transición más nueva salta la anterior (cambios de vista seguidos): es lo previsto y no un
+   error, así que se atiende aquí; los fallos reales del cambio siguen apareciendo por «updateCallbackDone». */
+const sinAviso=vt=>{vt.ready.catch(()=>{});return vt};
+function transicion(fn){const vt=sinAviso(document.startViewTransition(fn));vtActiva=vt;vt.finished.finally(()=>{if(vtActiva===vt)vtActiva=null});return vt}
 document.addEventListener('click',e=>{
  if(!vtActiva||e.target!==document.documentElement){if(e.isTrusted)repTok++;return}
  e.preventDefault();e.stopPropagation();const x=e.clientX,y=e.clientY,t=++repTok,vt=vtActiva;vt.skipTransition();
@@ -396,7 +277,7 @@ const swap=fn=>{if(document.startViewTransition&&!reduce)transicion(fn);else fn(
 /* ---------- international room ---------- */
 /* las definiciones de los actos (firma, ratificación…) están en index.html: son fijas y así se ven desde la primera pintura */
 let T={org:'all',sub:'all',sit:'all'};
-function renderTreatyUI(){const orgs=['all',...new Set(TRE.map(t=>t.org))];$('#orgs').innerHTML=orgs.map(o=>`<button class="chip" data-org="${o}" aria-pressed="${o===T.org}" style="--k:${ORGC[o]||'#888'}">${o==='all'?'Todos los organismos':`<i></i>${esc(o)}`}</button>`).join('');
+function renderTreatyUI(){const orgs=['all',...new Set(TRE.map(t=>t.org))];$('#orgs').innerHTML=orgs.map(o=>`<button class="chip" data-org="${o}" aria-pressed="${o===T.org}" style="--k:${ORGL[o]||'#888'}">${o==='all'?'Todos los organismos':`<i></i>${esc(o)}`}</button>`).join('');
  $('#tmat').innerHTML='<option value="all">Todas</option>'+[...new Set(TRE.map(t=>t.sub))].map(s=>`<option>${esc(s)}</option>`).join('');
  const n=ALL.filter(d=>d.org).length;$('#tsit').innerHTML=`<option value="all">Todas</option><option value="pend">Pendiente de verificación (${n})</option><option value="rat" disabled>Ratificado o adherido (0 verificados)</option><option value="firm" disabled>Firmado sin ratificar (0 verificados)</option><option value="den" disabled>Denunciado (0 verificados)</option>`}
 function renderTreaties(){$$('#orgs .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.org===T.org));
@@ -409,8 +290,9 @@ $('#tsit').addEventListener('change',e=>{T.sit=e.target.value;asegurar('tratados
 let globo=null,globoP=null;
 const orgGlobo=()=>T.org==='all'?null:T.org;
 function cargarGlobo(){if(globoP)return globoP;
- const colores=Object.fromEntries(Object.entries(ORGC).map(([k,c])=>[k,{arco:c==='#3B4060'?'#9aa3d6':mix(c,'#fff',.25),punto:mix(c,'#fff',.3)}]));
- return globoP=import('./biblioteca/globo.js').then(m=>{globo=m.montarGlobo($('#globe'),{colores,reducido:()=>reduce,fino:fine});globo?.fijar(orgGlobo());return globo}).catch(()=>null)}
+ /* en el globo, cada organismo usa la versión clara de su tela (el «dorado» de su color), legible sobre el mar y sobre la tierra; la sede, un punto algo más claro que su arco */
+ const colores=Object.fromEntries(Object.keys(ORGL).map(k=>[k,{arco:ORGL[k],punto:mix(ORGL[k],'#fff',.2)}]));
+ return globoP=import('./biblioteca/globo.js').then(m=>{globo=m.montarGlobo($('#globe'),{colores,reducido:()=>reduce,fino:fine,elegir:o=>$(`#orgs [data-org="${CSS.escape(o)}"]`)?.click()});globo?.fijar(orgGlobo());return globo}).catch(()=>null)}
 /* señalar un organismo en los filtros lo ilumina en el globo; el elegido queda resaltado */
 const orgSenalado=e=>{const b=e.target.closest&&e.target.closest('[data-org]');return b&&b.dataset.org!=='all'?b.dataset.org:null};
 $('#orgs').addEventListener('pointerover',e=>globo?.resaltar(orgSenalado(e)));
@@ -423,95 +305,69 @@ $('#orgs').addEventListener('focusout',()=>globo?.resaltar(null));
 const pidLab=etiquetaId;
 function renderLector(){const o=k=>{const v=store.get(k,{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
  const lec=o('lectura'),pag=o('lecturapag'),bm=o('marcadores'),sb=o('subrayados'),na=o('notasart');
- const claves=TEXTOS.flatMap(id=>PRINCIPAL.has(id)?[id+'@lex',id]:[id]);
+ /* toda edición con algo guardado (también una que ya no sea la principal o que hoy no esté en el lector), en el orden del catálogo */
+ const orden=new Map(ALL.map((d,i)=>[d.id,i])),claves=[...new Set([...TEXTOS.flatMap(id=>PRINCIPAL.has(id)?[id+'@lex',id]:[id]),...[lec,pag,bm,sb,na].flatMap(Object.keys)])]
+  .filter(k=>/^(n\d{1,3}|t-[a-z0-9]{1,24})(@lex)?$/.test(k)).sort((a,b)=>(orden.get(a.replace('@lex',''))??1e9)-(orden.get(b.replace('@lex',''))??1e9)||(b.endsWith('@lex')?1:0)-(a.endsWith('@lex')?1:0));
  const ids=claves.filter(id=>byId[id.replace('@lex','')]&&(lec[id]||pag[id]||(bm[id]||[]).length||(sb[id]||[]).length||Object.keys(na[id]||{}).length));
  const n=(x,a,b)=>x?`${x} ${x===1?a:b}`:'';
  $('#enlector').innerHTML=ids.length?ids.map(id=>{const n0=id.replace('@lex',''),d=byId[n0],ed=PRINCIPAL.has(n0)?(id===n0?'&ed=fuente':''):'',k=new Set((sb[id]||[]).map(h=>h&&h.k)).size,det=[n((bm[id]||[]).length,'marcador','marcadores'),n(k,'subrayado','subrayados'),n(Object.keys(na[id]||{}).length,'nota','notas')].filter(Boolean).join(' · ');
   const p=typeof lec[id]==='string'&&PID.test(lec[id])?lec[id]:'';
-  return `<div class="nt">${cvr(d)}<div><b>${esc(d.t)}</b>${PRINCIPAL.has(n0)&&id===n0?' <small>(fuente documental histórica)</small>':''}<p>${p?`Ibas en ${esc(pidLab(p))}`:pag[id]?`Ibas en la página ${+pag[id]} del original`:'Sin lectura en curso'}${det?` · ${det}`:''}</p></div><a class="btn" href="lector.html?n=${n0}${ed}${p?'#'+p:pag[id]?'&vista=original#pagina-'+(+pag[id]):''}">Continuar</a></div>`}).join(''):`<div class="empty">Lo que leas, marques, subrayes o anotes en el lector aparecerá aquí. Ya puedes leer ${TEXTOS.filter(id=>byId[id]).map(id=>`<a href="lector.html?n=${id}">${esc(byId[id].ab||byId[id].t)}</a>`).join(', ')}.</div>`}
+  return `<div class="nt">${cvr(d)}<div><b>${esc(d.t)}</b>${PRINCIPAL.has(n0)&&id===n0?' <small>(fuente documental histórica)</small>':''}<p>${p?`Ibas en ${esc(pidLab(p))}`:pag[id]?`Ibas en la página ${+pag[id]} del original`:'Sin lectura en curso'}${det?` · ${det}`:''}</p></div><a class="btn" href="lector.html?n=${n0}${ed}${p?'#'+p:pag[id]?'&vista=original#pagina-'+(+pag[id]):''}">Continuar</a>${apuntes(n0,ed,sb[id],na[id])}</div>`}).join(''):`<div class="empty">Lo que leas, marques, subrayes o anotes en el lector aparecerá aquí. Ya puedes leer ${TEXTOS.filter(id=>byId[id]).map(id=>`<a href="lector.html?n=${id}">${esc(byId[id].ab||byId[id].t)}</a>`).join(', ')}.</div>`}
+/* «Mis apuntes»: las notas y los subrayados de cada norma, en el orden del texto y con enlace a su artículo, para repasar
+   sin abrir el lector. Todo sale de este navegador; nada se envía. */
+const HCOL={am:'#f2d16b',ve:'#9fd3a2',az:'#9cc3ec',ro:'#efa7bf'};
+function apuntes(n0,ed,sb,na){const L=[];const num=pid=>{const m=/(\d+)/.exec(pid||'');return m?+m[1]:1e9};
+ Object.entries(na&&typeof na==='object'?na:{}).forEach(([pid,v])=>{const t=v&&typeof v==='object'?v.t:v;if(PID.test(pid)&&typeof t==='string'&&t.trim())L.push({pid,o:num(pid),nota:t})});
+ (Array.isArray(sb)?sb:[]).forEach(h=>{if(h&&PID.test(h.a)&&typeof h.t==='string'&&h.t.trim())L.push({pid:h.a,o:num(h.a)+.5,cita:h.t,c:HCOL[h.c]||HCOL.am,nota:typeof h.n==='string'?h.n:''})});
+ if(!L.length)return '';L.sort((a,b)=>a.o-b.o);
+ return `<details class="apuntes"><summary>Mis apuntes (${L.length})</summary><ol>${L.slice(0,200).map(x=>`<li><a href="lector.html?n=${n0}${ed}#${x.pid}">${esc(pidLab(x.pid))}</a>${x.cita?`<q style="--hc:${x.c}">${esc(x.cita.slice(0,280))}</q>`:''}${x.nota?`<p>${esc(x.nota.slice(0,600))}</p>`:''}</li>`).join('')}</ol></details>`}
 function renderReads(){renderLector();const rec=recent.filter(id=>byId[id]);const show=rec.length?rec:['n1','n3','n4'];
  $('#rtitle').textContent=rec.length?'Consultados recientemente':'Para empezar';$('#recent').innerHTML=show.map(id=>card(byId[id])).join('');
  $('#favs').innerHTML=favs.size?[...favs].filter(id=>byId[id]).map(id=>card(byId[id])).join(''):'<div class="empty" style="flex:1">Guarda una norma desde su ficha y aparecerá aquí.</div>';
  $('#ucols').innerHTML=ucols.length?ucols.map(c=>`<div class="uc"><div class="ms">${c.ids.filter(id=>byId[id]).slice(0,4).map(id=>cvr(byId[id])).join('')}</div><b>${esc(c.n)} <small style="color:var(--mute);font-weight:400">· ${c.ids.length}</small></b><button data-col="${c.id}">Ver</button><button data-delcol="${c.id}" aria-label="Eliminar ${esc(c.n)}">Eliminar</button></div>`).join(''):'<p style="color:var(--mute);font-size:14px">Todavía no tienes colecciones.</p>';renderDesk()}
 $('#newc').addEventListener('submit',e=>{e.preventDefault();const n=$('#newcn').value.trim().slice(0,80);if(!n)return;ucols.push({id:'u'+Date.now(),n,ids:[]});store.set('ucols',ucols);$('#newcn').value='';renderReads();toast(`Colección «${n}» creada`)});
 
-/* ---------- verificación ---------- */
-const EST={ok:'Verificada',act:'Necesita actualización',pend:'Información pendiente'};
-const ORD={2:'Segundo',3:'Tercer',4:'Cuarto',5:'Quinto',6:'Sexto',7:'Séptimo',8:'Octavo',9:'Noveno'};
-/* «S 180» → «Suplemento del Registro Oficial n.º 180»; «2S 52» → «Segundo Suplemento del Registro Oficial n.º 52» */
-const roTxt=r=>{const m=/^(RO|EC|EE|(\d)?S)\s+(\d+)(.*)$/.exec(r||'');if(!m)return r||'';const [,k,o,n,x]=m;
- return (k==='RO'?'Registro Oficial':k==='EC'?'Edición Constitucional del Registro Oficial':k==='EE'?'Edición Especial del Registro Oficial':(o?ORD[o]+' Suplemento':'Suplemento')+' del Registro Oficial')+' n.º '+n+x};
-const fmtc=s=>s&&s.length===10?fmt(s):(s||'');
-const estTag=d=>d.est?`<span class="tag est e-${d.est}"><i></i>${EST[d.est]}</span>`:'';
-const detV=d=>d.v&&d.v.reformas_posteriores_detectadas?d.v.reformas_posteriores_detectadas.filter(x=>x.tipo!=='fe de erratas'):[];
 
 /* ---------- ficha ---------- */
-const bd=(s,txt)=>`<span class="bd ${s}">${txt||(s==='ref'?'Referencia, por cotejar':s==='ok'?'Revisado':'Pendiente de verificación')}</span>`;
-const PV='Pendiente de verificación';
-function rows(d){if(d.org&&d.v){const v=d.v,c=v.consentimiento,e=v.entrada_en_vigor_ecuador,r=v.registro_oficial;
-  return[['Nombre',d.t,'ref'],['Organismo',ORGN[d.org],'ref'],['Materia',d.sub,''],['Tipo',d.ty,''],['Adopción',`${fmt(d.ad)}, ${d.pl}`,'ref'],['Depositario',DEP[d.org]||PV,DEP[d.org]?'ref':'pend'],
-   ['Firma de Ecuador',v.firma&&v.firma.fecha?fmt(v.firma.fecha):PV,v.firma&&v.firma.fecha?v.firma.estado:'pend'],
-   ['Ratificación o adhesión',c.fecha?`${c.tipo.charAt(0).toUpperCase()+c.tipo.slice(1)}: ${fmt(c.fecha)}`:PV,c.fecha?c.estado:'pend'],
-   ...(c.nota?[['Nota de verificación',c.nota,'']]:[]),
-   ['Entrada en vigor general',v.entrada_en_vigor_general?fmt(v.entrada_en_vigor_general):PV,v.entrada_en_vigor_general?'ok':'pend'],
-   ['Entrada en vigor para Ecuador',e.fecha?fmt(e.fecha):PV+(e.nota?'. '+e.nota:''),e.fecha?e.estado:'pend'],
-   ['Reservas y declaraciones',PV,'pend'],
-   ['Publicación en el Registro Oficial',r&&r.registro?`${roTxt(r.registro)}, ${fmt(r.fecha)}. ${r.nota||''}`:PV,r&&r.registro?r.estado:'pend']]}
- if(d.org)return[['Nombre',d.t,'ref'],['Organismo',ORGN[d.org],'ref'],['Materia',d.sub,''],['Tipo',d.ty,''],['Adopción',`${fmt(d.ad)}, ${d.pl}`,'ref'],['Depositario',DEP[d.org]||PV,DEP[d.org]?'ref':'pend'],['Firma de Ecuador',PV,'pend'],['Ratificación o adhesión',PV,'pend'],['Depósito del instrumento',PV,'pend'],['Entrada en vigor para Ecuador',PV,'pend'],['Reservas y declaraciones',PV,'pend'],['Publicación en el Registro Oficial',PV,'pend']];
- const base=[['Nombre registrado',d.t,''],['Nombre abreviado',d.ab||'Sin sigla registrada',''],['Materia',d.area,''],['Tipo',d.ty,''],['Número en el catálogo',`${AREA[d.area].code} ${String(d.n).padStart(2,'0')}`,'']];
- if(d.v&&d.v.publicacion){const v=d.v,p=v.publicacion,u=v.ultima_reforma_conocida,t=v.texto_disponible||{},det=detV(d).filter(x=>!(u.incorporada&&t.corte)||x.fecha>t.corte);
-  return[...base,...(d.n===1?[['Aprobación','24 jul 2008, Asamblea Constituyente','ref']]:[]),
-   ['Publicación original',`${roTxt(p.registro)}, ${fmt(p.fecha)}`,p.estado],
-   [u.incorporada?'Última reforma incorporada':'Última reforma conocida',u.registro?`${roTxt(u.registro)}, ${fmt(u.fecha)}${u.segun?' ('+(u.incorporada?'en la ':'según ')+u.segun+')':''}`:PV,u.estado],
-   ...(v.ultima_busqueda_documental?[['Última búsqueda documental',fmt(v.ultima_busqueda_documental),'ok']]:[]),
-   ['Reformas posteriores al texto enlazado',det.length?det.map(x=>`${x.tipo.charAt(0).toUpperCase()+x.tipo.slice(1)}: ${x.edicion}, ${fmt(x.fecha)}`).join(' · '):'Ninguna detectada en los sumarios de 2021 a 2026',det.length?'ok':'ref'],
-   ['Vigencia',v.vigencia.ficha||(v.vigencia.estado==='pend'?v.vigencia.texto:'Sin derogación expresa detectada en los sumarios de 2021 a 2026'),v.vigencia.estado],
-   ['Texto enlazado',`${t.tipo||''}${t.corte?', corte '+fmtc(t.corte):''}`,t.tipo?'ref':'pend'],
-   ...(v.discrepancias&&v.discrepancias.length?[['Discrepancias entre fuentes',v.discrepancias.join(' '),'pend']]:[]),
-   ['Edición o reforma indicada por la fuente',d.edition||'La fuente no la indica',d.edition?'ref':'pend'],['Entrada en vigor',PV,'pend'],
-   ['Enlace a la fuente',host(d.url)||PV,d.url?'ok':'pend'],['Revisión del enlace',d.review||PV,d.review?'ok':'pend']]}
- if(d.n===1)return[...base,['Aprobación','24 jul 2008, Asamblea Constituyente','ref'],['Publicación','20 oct 2008, Registro Oficial N.º 449','ref'],['Entrada en vigor','20 oct 2008','ref'],['Última reforma verificada',PV,'pend'],['Estado','Vigente','ref'],['Enlace a la fuente',host(d.url),'ok'],['Revisión del enlace',d.review||PV,d.review?'ok':'pend']];
- return[...base,['Edición o reforma indicada por la fuente',d.edition||'La fuente no la indica',d.edition?'ref':'pend'],['Aprobación y publicación',PV,'pend'],['Entrada en vigor',PV,'pend'],['Registro Oficial',PV,'pend'],['Estado',PV,'pend'],['Enlace a la fuente',host(d.url)||PV,d.url?'ok':'pend'],['Revisión del enlace',d.review||PV,d.review?'ok':'pend']]}
-function timeline(){const V1=byId.n1.v||{},U1=V1.ultima_reforma_conocida||{},C1=U1.incorporada&&V1.texto_disponible?V1.texto_disponible.corte:null;
- const EV=[...CRE,...detV(byId.n1).map(x=>({k:'re',l:x.tipo==='enmienda'?'Enmienda publicada':'Reforma publicada',d:x.fecha,t:C1&&x.fecha<=C1?`${x.edicion}: incorporada en la compilación propia no oficial de Lex Studium`:`${x.edicion}: el sumario la nombra; su contenido está por documentar`,s:'ok'}))],y0=2008,y1=2027,pos=s=>{const[y,m,dd]=s.split('-').map(Number);return((y+(m-1)/12+dd/365-y0)/(y1-y0)*100).toFixed(2)};
- return `<section id="s-crono"><h2>Cronología</h2><p style="color:var(--mute);margin:-6px 0 10px;font-size:15px">Aprobación, publicación, vigencia y reforma son fechas distintas: cada una tiene su color.</p><div class="scale" aria-hidden="true">${[2008,2012,2016,2020,2024].map(y=>`<span class="y" style="left:${pos(y+'-01-01')}%">${y}</span>`).join('')}${EV.map(e=>`<span class="dt" style="left:${pos(e.d)}%;--k:${KC[e.k]}"></span>`).join('')}</div><div class="ladder">${EV.map(e=>`<div class="ev" style="--k:${KC[e.k]}"><time datetime="${e.d}">${fmt(e.d)}</time><span class="k"></span><div><em>${esc(e.l)}</em><b>${esc(e.t)}</b>${bd(e.s)}</div></div>`).join('')}${C1?`<div class="ev" style="--k:var(--ref)"><time>después del ${fmt(C1)}</time><span class="k"></span><div><em>Reformas posteriores</em><b>Ninguna detectada en los sumarios del Registro Oficial${V1.ultima_busqueda_documental?' hasta el '+fmt(V1.ultima_busqueda_documental):''}; la vigencia no está certificada integralmente</b>${bd('ref')}</div></div>`:`<div class="ev" style="--k:var(--pend)"><time>después de 2018</time><span class="k"></span><div><em>Otras reformas posteriores</em><b>Por documentar con el Registro Oficial</b>${bd('pend')}</div></div>`}</div></section>`}
-function facts(d){if(d.org)return[['Organismo',d.org,ORGN[d.org]],['Adopción',fmt(d.ad),d.pl],d.v&&d.v.consentimiento.fecha?[d.v.consentimiento.tipo==='adhesión'?'Adhesión de Ecuador':'Ratificación de Ecuador',fmt(d.v.consentimiento.fecha),'Según el depositario']:['Situación para Ecuador','Por verificar','Ante el depositario'],['Depositario',d.org==='CAN'?'Por verificar':d.org,DEP[d.org]?'Ver ficha técnica':'']];
- if(d.n===1)return[['Estado','Vigente','Referencia por cotejar'],['Publicación','20 oct 2008','Registro Oficial N.º 449'],d.est?['Verificación',EST[d.est],'Ver ficha técnica']:['Última reforma','Por verificar','Ver cronología'],['Enlace revisado',d.review,host(d.url)]];
- if(d.est)return[['Verificación',EST[d.est],'Ver ficha técnica'],['Edición indicada',d.edition||'No indicada','Según la fuente'],['Texto completo',d.pdf?'PDF disponible':'En la fuente',host(d.pdf||d.url)],['Enlace revisado',d.review||'—','Catálogo Lex Studium']];
- return[['Edición indicada',d.edition||'No indicada','Según la fuente'],['Tipo',d.ty,d.area],['Texto completo',d.pdf?'PDF disponible':'En la fuente',host(d.pdf||d.url)],['Enlace revisado',d.review||'—','Catálogo Lex Studium']]}
-function renderFicha(id){const d=byId[id],p=pal(d),sp=split(d);
- const rel=d.n===1?['n16','n17','t-cadh','t-pidcp','n4']:ALL.filter(x=>x.id!==d.id&&(x.area===d.area||(d.org&&x.org===d.org))).slice(0,6).map(x=>x.id);
- const srcs=d.org?[[SRC[d.org][0],SRC[d.org][1],'Fuente del depositario. El estado de Ecuador debe consultarse ahí.'],['Cancillería del Ecuador','https://www.cancilleria.gob.ec','Política exterior y tratados suscritos por Ecuador.']]:[[[39,40,41].includes(d.n)?'Portal oficial':'Ficha de la fuente',d.url,d.note]];
- const note=store.get('note.'+id,'');
- $('#ficha').innerHTML=`<div class="fbar"><button class="btn ghost" id="fback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Biblioteca</button><span class="crumb">${esc(d.org?'Sala internacional · '+d.org:d.area+' · '+d.ty)}</span></div>
- <div class="fhead" style="--k:${p.c}"><div class="fh"><div class="cov3" id="fcover">${cvr(d)}</div><div class="hd"><div class="kick">${esc(sp.k)}${d.n?' · '+AREA[d.area].code+' '+String(d.n).padStart(2,'0'):''}</div><h1>${esc(d.t)}</h1>
- <div class="tags"><span class="tag" style="--k:${p.c}"><i></i>${esc(d.org?d.sub:d.area)}</span><span class="tag">${esc(d.ty)}</span>${d.ab?`<span class="tag">${esc(d.ab)}</span>`:''}${d.n===1?'<span class="tag" style="--k:var(--ok)"><i></i>Vigente</span>':''}${estTag(d)}</div></div>
- ${d.desc?`<p class="desc">${esc(d.desc)}</p>`:'<span></span>'}
- <div class="fa"><button class="btn ghost fav" id="favb" aria-pressed="${favs.has(id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>${favs.has(id)?'Guardado':'Guardar'}</span></button>${TEXTOS.includes(id)?`<a class="btn" href="lector.html?n=${id}">Leer aquí</a>`:''}${d.url?`<a class="btn${TEXTOS.includes(id)?' ghost':''}" href="${esc(d.pdf||d.url)}" target="_blank" rel="noopener"${TEXTOS.includes(id)?' title="Texto de otra fuente, fuera de Lex Studium"':''}>${TEXTOS.includes(id)?'Otra fuente':d.pdf?'Abrir PDF':'Leer'}</a>`:`<a class="btn" href="#s-fuentes">Fuentes</a>`}<a class="btn ghost" href="#s-notas">Notas</a><select id="addcol" aria-label="Añadir a una colección"><option value="">Añadir a una colección…</option>${ucols.map(c=>`<option value="${c.id}">${esc(c.n)}${c.ids.includes(id)?' ✓':''}</option>`).join('')}</select></div></div></div>
- <div class="facts">${facts(d).map(([a,b,c])=>`<div class="fact"><small>${esc(a)}</small><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join('')}</div>
- <div class="fbody"><nav class="toc" aria-label="Índice de la ficha">${d.n===1?'<a href="#s-crono">Cronología</a>':''}<a href="#s-datos">Ficha técnica</a><a href="#s-fuentes">Fuente y texto completo</a><a href="#s-cita">Cómo citar</a><a href="#s-notas">Mis notas</a><a href="#s-rel">Relacionados</a></nav><article class="fm">
- <div class="legend"><span>Estado de cada dato:</span>${bd('ok','Revisado: comprobado en la fuente oficial')}${bd('ref')}${bd('pend')}</div>
- ${d.n===1?timeline():''}
- <section id="s-datos"><h2>Ficha técnica</h2>${d.est?`<p class="vmot"><b>${EST[d.est]}.</b> ${esc(d.v.estado_ficha.motivo)} <a href="metodologia.html#verificacion">Cómo verificamos</a></p>`:''}<dl class="dl">${rows(d).map(([k,v,s])=>`<dt>${esc(k)}</dt><dd><span>${esc(v)}</span>${s?bd(s):''}</dd>`).join('')}</dl></section>
- <section id="s-fuentes"><h2>Fuente y texto completo</h2><div class="srcs">${srcs.map(([n,u,t])=>`<div class="src"><h3>${esc(n)}</h3><span class="host">${esc(host(u))}</span><p>${esc(t||'')}</p><a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">Abrir la fuente ↗</a></div>`).join('')}${d.pdf?`<div class="src"><h3>Documento PDF</h3><span class="host">${esc(host(d.pdf))}</span><p>Archivo enlazado por el catálogo. Algunos portales no permiten mostrarlo dentro de otra página.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${esc(d.pdf)}" target="_blank" rel="noopener">Abrir PDF ↗</a><button class="btn ghost" id="viewpdf">Mostrar aquí</button></div></div>`:''}</div><div id="viewer"></div></section>
-  ${(c=>`<section id="s-cita"><h2>Cómo citar</h2><p class="cita-intro">Cita la norma por su publicación oficial. Cita Lex Studium solo si usas algo propio de esta ficha, como su resumen o su cronología.</p><div class="citas">
-   <div class="cita"><h3>La norma <small>fuente oficial</small></h3><p class="ctx" id="cnorma">${esc(c.t)}</p><p class="cnote">${bd(c.s)} ${esc(c.n)} Completa lo que está entre corchetes y adapta el orden al estilo que pida tu facultad.</p><button class="btn ghost" type="button" data-copy="cnorma" data-ok="Cita de la norma copiada">Copiar cita de la norma</button></div>
-   <div class="cita"><h3>Lex Studium <small>esta ficha</small></h3><p class="ctx" id="clex">${esc(citaLex(d))}</p><p class="cnote">Formato APA 7.ª edición para páginas web, con la fecha de hoy como fecha de consulta.</p><button class="btn ghost" type="button" data-copy="clex" data-ok="Cita de la ficha copiada">Copiar cita de la ficha</button></div></div></section>`)(citaNorma(d))}
- <section id="s-notas"><h2>Mis notas</h2><textarea class="notes" id="notes" placeholder="Artículos clave, dudas o conexiones con otras normas">${esc(note)}</textarea><div class="saved" id="saved">${note?'Guardado en este navegador':''}</div></section>
- <section id="s-rel"><h2>Relacionados</h2><div class="rel">${rel.map(x=>card(byId[x])).join('')}</div></section>
-  <p class="report">¿Ves un dato incorrecto o un enlace roto? <a href="${esc(reportUrl(d))}" target="_blank" rel="noopener">Reportar un error en esta ficha</a> <span>(se abre en GitHub; necesitas una cuenta gratuita)</span> · <a href="metodologia.html">Cómo revisamos los datos</a></p></article></div>`;
- $('#fback').onclick=closeFicha;
-  $$('#ficha [data-copy]').forEach(b=>b.onclick=()=>copiar($('#'+b.dataset.copy).textContent,b.dataset.ok));
+/* iconos de la ficha (trazo, heredan el color del texto) */
+/* enlace propio de cada norma: biblioteca/enlaces.json (lo escribe scripts/paginas-normas.mjs); sin él, el enlace a la ficha */
+let ENL={};
+const enlaceNorma=d=>urlNorma(d,ENL);
+async function compartirNorma(d){const url=enlaceNorma(d);
+ if(navigator.share){try{await navigator.share({title:`${d.t} · Lex Studium`,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ copiar(url,'Enlace de la ficha copiado')}
+/* índice de la ficha: marca la sección que se está leyendo */
+let espia=null;
+function espiar(){if(espia)espia.disconnect();espia=null;const f=$('#ficha'),ls=$$('#ficha .fx-i a');if(!ls.length||!('IntersectionObserver' in window))return;
+ const vis=new Map();espia=new IntersectionObserver(es=>{es.forEach(e=>vis.set(e.target.id,e.isIntersecting));const act=ls.find(a=>vis.get(a.hash.slice(1)));
+  ls.forEach(a=>a===act?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))},{root:f,rootMargin:'-18% 0px -72% 0px'});
+ ls.forEach(a=>{const t=f.querySelector(a.hash);if(t)espia.observe(t)})}
+function renderFicha(id){const d=byId[id],url=enlaceNorma(d),note=store.get('note.'+id,''),lee=TEXTOS.includes(id),src=d.pdf||d.url;
+ const acc=(lee?`<a class="btn" href="lector.html?n=${id}">${I_LEER}Leer el texto</a>`:src?`<a class="btn" href="${esc(src)}" target="_blank" rel="noopener">${d.pdf?'Abrir el PDF':'Leer en la fuente'} ↗</a>`:'<a class="btn" href="#s-fuentes">Ver las fuentes</a>')
+  +(lee&&src?`<a class="btn ghost" href="${esc(src)}" target="_blank" rel="noopener" title="Texto de otra fuente, fuera de Lex Studium"><span class="lg">Ver en la fuente</span><span class="ct">Fuente</span> ↗</a>`:'')
+  +`<button class="btn ghost fav" id="favb" type="button" aria-pressed="${favs.has(id)}">${I_MARCA}<span>${favs.has(id)?'Guardado':'Guardar'}</span></button>`
+  +`<span class="btn ghost sel">${I_MAS}<span aria-hidden="true">Colección</span><select id="addcol" aria-label="Añadir a una colección"><option value="">Añadir a una colección…</option>${ucols.map(c=>`<option value="${c.id}">${esc(c.n)}${c.ids.includes(id)?' ✓':''}</option>`).join('')}</select></span>`;
+ const toc=[d.n===1&&['s-crono','Cronología'],['s-datos','Ficha técnica'],['s-fuentes','Fuente y texto completo'],['s-cita','Cómo citar'],['s-notas','Mis notas'],['s-rel','Relacionados']].filter(Boolean);
+ $('#ficha').innerHTML=`<div class="fbar"><button class="btn ghost" id="fback" type="button">${I_ATRAS}Biblioteca</button><span class="crumb">${esc(d.org?'Sala internacional · '+d.org:d.area+' · '+d.ty)}</span><button class="btn ghost comp" id="fshare" type="button" aria-label="Compartir el enlace de esta norma">${I_COMP}<span>Compartir</span></button></div>`
+  +cabeceraHTML(d,acc)+registroHTML(d)
+  +`<div class="fx-c"><nav class="fx-i" aria-label="Índice de la ficha">${toc.map(([h,t])=>`<a href="#${h}">${t}</a>`).join('')}</nav><article class="fx-a">`
+  +(d.n===1?timeline():'')+tecnicaHTML(d)+fuentesHTML(d,{visor:true})+citasHTML(d,url)
+  +`<section id="s-notas" aria-labelledby="h-notas"><h2 id="h-notas">Mis notas</h2><p class="lead">Se guardan solo en este navegador. Puedes descargarlas desde Mi espacio.</p><textarea class="notes" id="notes" aria-labelledby="h-notas" placeholder="Artículos clave, dudas o conexiones con otras normas">${esc(note)}</textarea><div class="saved" id="saved" role="status">${note?'Guardado en este navegador':''}</div></section>`
+  +`<section id="s-rel" aria-labelledby="h-rel"><h2 id="h-rel">Relacionados</h2><div class="rel">${relacionados(d).map(x=>card(byId[x])).join('')}</div></section>`
+  +`<p class="report">¿Ves un dato incorrecto o un enlace roto? <a href="${esc(reportUrl(d))}" target="_blank" rel="noopener">Reportar un error en esta ficha</a> <span>(se abre en GitHub; necesitas una cuenta gratuita)</span> · <a href="metodologia.html">Cómo revisamos los datos</a></p></article></div>`;
+ $('#fback').onclick=closeFicha;$('#fshare').onclick=()=>compartirNorma(d);
+ $$('#ficha [data-copy]').forEach(b=>b.onclick=()=>copiar($('#'+b.dataset.copy).textContent,b.dataset.ok));
  $('#favb').onclick=e=>{const b=e.currentTarget,on=!favs.has(id);on?favs.add(id):favs.delete(id);store.set('favs',[...favs]);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Guardado':'Guardar';b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');toast(on?'Guardado en favoritos':'Quitado de favoritos');renderReads();if(hechas.has('catalogo'))renderCatalog()};
  $('#addcol').onchange=e=>{const c=ucols.find(x=>x.id===e.target.value);if(!c)return;if(!c.ids.includes(id))c.ids.push(id);store.set('ucols',ucols);toast(`Añadido a «${c.n}»`);renderReads();e.target.value=''};
  const vp=$('#viewpdf');if(vp)vp.onclick=()=>{$('#viewer').innerHTML=`<div class="viewer"><iframe src="${esc(d.pdf)}" title="PDF: ${esc(d.t)}" loading="lazy"></iframe><p>Si el visor queda en blanco, el portal no permite mostrar su archivo aquí: usa «Abrir PDF». Zoom, búsqueda y páginas son los del visor de tu navegador.</p></div>`;vp.remove()};
- let nt;$('#notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{store.set('note.'+id,e.target.value);$('#saved').textContent='Guardado en este navegador'},400)};
- $$('#ficha .toc a,#ficha .fa a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$('#ficha '+a.getAttribute('href'));t&&t.scrollIntoView({behavior:reduce?'auto':'smooth'})})}
+ let nt;$('#notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{$('#saved').textContent=store.set('note.'+id,e.target.value)?'Guardado en este navegador':'No se pudo guardar: el navegador no tiene espacio o lo bloquea'},400)};
+ $$('#ficha a[href^="#s-"]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$('#ficha '+a.getAttribute('href'));t&&t.scrollIntoView({behavior:reduce?'auto':'smooth'})});
+ espiar()}
 function openFicha(id,src,push=true){if(!byId[id])return;if($('#ficha').hidden||preId===id)fichaReturn=openFicha.ret||document.activeElement;openFicha.ret=null;$('#sugg').hidden=true;recent=[id,...recent.filter(x=>x!==id)].slice(0,12);store.set('recent',recent);
  if(push)history.pushState({f:id},'','#ficha-'+id);
  const go=()=>{const f=$('#ficha');if(preId!==id)renderFicha(id);preId=null;f.style.removeProperty('opacity');f.style.removeProperty('will-change');f.inert=false;f.hidden=false;f.scrollTop=0;document.body.style.overflow='hidden';syncInertSoon(420);const h=$('#ficha h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}};
  const sv=src&&src.querySelector('svg');
- if(document.startViewTransition&&!reduce&&sv){sv.style.viewTransitionName='book';const vt=document.startViewTransition(()=>{sv.style.viewTransitionName='';go();const f=$('#fcover svg');if(f)f.style.viewTransitionName='book'});vt.finished.finally(()=>{const f=$('#fcover svg');if(f)f.style.viewTransitionName=''})}
+ if(document.startViewTransition&&!reduce&&sv){sv.style.viewTransitionName='book';const vt=sinAviso(document.startViewTransition(()=>{sv.style.viewTransitionName='';go();const f=$('#fcover svg');if(f)f.style.viewTransitionName='book'}));vt.finished.finally(()=>{const f=$('#fcover svg');if(f)f.style.viewTransitionName=''})}
  else{go();$('#ficha').classList.remove('enter');void $('#ficha').offsetWidth;$('#ficha').classList.add('enter')}}
 /* Ficha preparada de antemano (desde el escenario): se construye invisible e inerte mientras el libro se abre, y go() solo la muestra */
 let preId=null;
@@ -670,7 +526,14 @@ $('#dimp').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
  try{const o=JSON.parse(await f.text());if(!o||o.app!=='Lex Studium'||!o.datos||typeof o.datos!=='object'||Array.isArray(o.datos))throw 0;
   /* Solo se aceptan claves conocidas y valores con la forma esperada; todo lo demás se descarta sin ejecutarse ni guardarse. */
   const ok=[];let skip=0;for(const [k,raw] of Object.entries(o.datos)){let v;try{v=typeof raw==='string'?JSON.parse(raw):undefined}catch(_){v=undefined}const c=v===undefined?undefined:cleanEntry(k,v);if(c===undefined){skip++;continue}ok.push(['lexv2.'+k,JSON.stringify(c)])}
-  if(!ok.length)throw 0;ok.forEach(([k,v])=>localStorage.setItem(k,v));
+  if(!ok.length)throw 0;
+  /* reemplaza solo con permiso: lo que ya hay en este navegador y la copia cambiaría */
+  const cambia=ok.filter(([k,v])=>{const a=localStorage.getItem(k);return a!==null&&a!==v}).length;
+  if(cambia&&!confirm(`La copia reemplazará ${cambia} ${cambia===1?'dato que ya tienes':'datos que ya tienes'} en este navegador (por ejemplo, notas o favoritos). Si quieres conservarlos, cancela y exporta antes una copia. ¿Importar de todos modos?`)){toast('Importación cancelada: no se cambió nada');return}
+  /* todo o nada: si el navegador se queda sin espacio a mitad, se restaura lo que había */
+  const antes=ok.map(([k])=>[k,localStorage.getItem(k)]);
+  try{ok.forEach(([k,v])=>localStorage.setItem(k,v))}
+  catch(_){antes.forEach(([k,v])=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}});toast('No se pudo importar: el navegador no tiene espacio suficiente o bloquea el almacenamiento. No se cambió nada.',7000);return}
   toast(`Copia importada: ${ok.length} ${ok.length===1?'dato':'datos'}${skip?`, ${skip} descartados por no ser válidos`:''}`);setTimeout(()=>location.reload(),1400)}
  catch(_){toast('Ese archivo no es una copia válida de Lex Studium')}});
 const sure=(b,fn)=>{if(b.dataset.sure){fn();delete b.dataset.sure;b.textContent=b.dataset.t}else{b.dataset.t=b.textContent;b.dataset.sure=1;b.textContent='¿Seguro?';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=b.dataset.t}},4000)}};
@@ -722,11 +585,13 @@ async function drenar(){if(drenando)return;drenando=true;while(cola.size){const 
 const secIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)cola.add(e.target.id)});drenar()},{rootMargin:'900px 0px'});
 const catalogo=()=>hechas.has('catalogo')?renderCatalog():asegurar('catalogo');
 function diferir(){['colecciones','materias'].forEach(k=>{if(!hechas.has(k))secIO.observe($('#'+k))})}
-let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf'&&hechas.has('catalogo')&&porFila()!==ultPer)renderCatalog()},150)});
+/* sin datos no se redibuja: taparía el aviso de que el catálogo no cargó (el celular emite un resize al arrancar) */
+let rt;addEventListener('resize',()=>{if(!listo)return;clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf'&&hechas.has('catalogo')&&porFila()!==ultPer)renderCatalog()},150)});
 /* la vista de la dirección se fija antes de que lleguen los datos: un enlace a otra vista no enseña antes la Sala */
 aplicar(vista=vistaDe(hashDe(location.hash))||'sala');
-Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos()]).then(async([cat,ver,tx])=>{TEXTOS=tx;build(cat,ver);migrate();renderHall();renderDesk();renderAvatar();listo=true;root.classList.add('datos');construir(vista);
+/* las fichas y sus estados, de la red; sin ella, la copia guardada (sw.js), y el aviso dice de qué fecha es */
+Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);copiaDe(guardadoEn(r));return r.json()}),fetch('biblioteca/verificacion.json').then(r=>{if(!r.ok)return null;copiaDe(guardadoEn(r));return r.json()}).catch(()=>null),cargarTextos(),fetch('biblioteca/enlaces.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(async([cat,ver,tx,enl])=>{TEXTOS=tx;ENL=Object.fromEntries(Object.entries(enl&&typeof enl==='object'?enl:{}).filter(([k,v])=>ID_RE.test(k)&&typeof v==='string'&&/^[a-z0-9-]{1,80}$/.test(v)));build(cat,ver);migrate();await fuenteLista;renderHall();renderDesk();renderAvatar();listo=true;root.classList.add('datos');construir(vista);
  const h=hashDe(location.hash),an=anclaDe(h),y=posVista[vista];
  /* tras el primer fotograma, con las secciones ya medidas: la sección pedida o el punto donde se dejó la vista */
  if(an||y)requestAnimationFrame(()=>requestAnimationFrame(()=>{const t=an&&document.getElementById(an);if(t){asegurar(an);t.scrollIntoView({block:'start',behavior:'instant'})}else scrollTo({top:y,behavior:'instant'})}));
- await pausa();diferir();if(h.startsWith('ficha-')||ROOMS[h])route()}).catch(err=>{root.classList.add('datos');$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Abre la página desde un servidor local.</p>`});
+ await pausa();diferir();if(h.startsWith('ficha-')||ROOMS[h])route()}).catch(err=>{root.classList.add('datos');$('#bayL').innerHTML=`<p style="color:#f1e7d3;padding:24px">No se pudo cargar el catálogo (${esc(err.message)}). Comprueba la conexión y <a href="" style="color:inherit;text-decoration:underline">vuelve a intentarlo</a>. Lo guardado en Mi espacio sigue en este navegador.</p>`});

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Metodología y aviso legal · Lex Studium</title>
 <meta name="description" content="Cómo reúne, revisa y marca Lex Studium los datos de cada norma, qué significa cada estado, cómo citar, cómo reportar un error y el aviso legal.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2dJpDa8eZKrKB8DLatHqX9DEwLyJQ03Wc+FbCMt6Yus='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2dJpDa8eZKrKB8DLatHqX9DEwLyJQ03Wc+FbCMt6Yus='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://cuentautmach-svg.github.io/lex-studium/metodologia.html">
 <meta property="og:type" content="website">
@@ -15,13 +15,18 @@
 <meta property="og:description" content="Cómo reúne, revisa y marca Lex Studium los datos de cada norma.">
 <meta property="og:url" content="https://cuentautmach-svg.github.io/lex-studium/metodologia.html">
 <meta property="og:image" content="https://cuentautmach-svg.github.io/lex-studium/assets/og/lex-studium-1200x630.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Estantería de Lex Studium con el emblema y el lema «Biblioteca jurídica del Ecuador»">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://cuentautmach-svg.github.io/lex-studium/assets/og/lex-studium-1200x630.jpg">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icons/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#0a0b0f" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#eceef2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f0e0c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f0e9" media="(prefers-color-scheme: light)">
 <script data-cabecera>(()=>{const R=document.documentElement,leer=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 R.classList.add('js');
 /* color de la barra: con un tema elegido, las dos etiquetas theme-color toman el de ese tema; js/biblioteca.js la llama al cambiarlo */
@@ -36,10 +41,14 @@ if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComp
  const v={catalogo:'catalogo',tratados:'tratados','mi-espacio':'espacio',lecturas:'espacio',espacio:'espacio'}[h]||(/^e-(lecturas|col|notas|perfil|pref)$/.test(h)?'espacio':'');
  if(v)R.dataset.vistaInicial=v}
 })();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fuentes/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* base: css/base.css (copia de scripts/estilos.mjs; no editar aquí) */
+/* Fuentes alojadas en el propio sitio (licencia OFL; procedencia en assets/fuentes/LEEME.md): sin peticiones a terceros */
+@font-face{font-family:Archivo;src:url(assets/fuentes/archivo.woff2) format("woff2");font-style:normal;font-weight:400 800;font-stretch:62% 100%;font-display:swap}
+@font-face{font-family:Newsreader;src:url(assets/fuentes/newsreader.woff2) format("woff2");font-style:normal;font-weight:400 700;font-display:swap}
+@font-face{font-family:Newsreader;src:url(assets/fuentes/newsreader-italic.woff2) format("woff2");font-style:italic;font-weight:400;font-display:swap}
 /* Respaldos con métricas ajustadas mientras llegan Newsreader y Archivo: el texto ocupa casi lo mismo con una u otra fuente y no
    salta de línea al cambiar (size-adjust medido con el texto del sitio; Times New Roman y Arial, o Noto Serif y Roboto en Android) */
 @font-face{font-family:"Newsreader respaldo";unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif"),local("Tinos");font-weight:400;size-adjust:99.6%;ascent-override:73.8%;descent-override:26.6%;line-gap-override:0%}
@@ -55,8 +64,17 @@ if(R.hasAttribute('data-comp')){let h=location.hash.slice(1);try{h=decodeURIComp
 @font-face{font-family:"Archivo respaldo A";unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:local("Roboto Medium"),local("Roboto-Medium"),local("Roboto");font-weight:500;size-adjust:101%;ascent-override:86.9%;descent-override:20.8%;line-gap-override:0%}
 @font-face{font-family:"Archivo respaldo A";unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;src:local("Roboto Bold"),local("Roboto-Bold");font-weight:600 800;size-adjust:104%;ascent-override:84.4%;descent-override:20.2%;line-gap-override:0%}
 :root{--serif:Newsreader,"Newsreader respaldo","Newsreader respaldo A",Georgia,serif;--sans:Archivo,"Archivo respaldo","Archivo respaldo A",system-ui,sans-serif}
+/* Identidad: piel granate del emblema, dorado de lomo y la noche de la sala (también en favicon.svg y assets/marca/) */
+:root{--granate:#5c1d22;--dorado:#d6b46a;--dorado-viejo:#a8853f;--noche:#0f0e0c;--laton:#b8975a}
+/* Colores del sitio: papel cálido de día y negro cálido de noche; granate como acento; contraste AA comprobado (texto ≥ 4,5:1) */
+:root{color-scheme:light dark;--bg:light-dark(#f3f0e9,#0f0e0c);--bg2:light-dark(#fdfcf9,#171513);--panel:light-dark(#f8f6f0,#141210);--ink:light-dark(#1b1915,#ece6da);--mute:light-dark(#5d584f,#a7a094);--line:light-dark(#dbd5c9,#2b2824);--acc:light-dark(#9a2b22,#e8846c);--gold:light-dark(#7a5a1c,#d9b76e);--ok:light-dark(#2c6a44,#6cc08e);--ref:light-dark(#8a5300,#e8b25a);--cc:light-dark(#67468a,#ad90d8);--rfc:light-dark(#375a8f,#8eaad8);--pend:light-dark(#5f5b55,#9a958c)}
+/* texto solo para lectores de pantalla (p. ej., el nombre de la marca de color de un dato) */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* aviso sin conexión (js/nucleo/util.js): discreto, arriba y sin tapar las barras de herramientas */
+.sin-red{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:90;margin:0;max-width:min(560px,calc(100% - 24px));padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);font:500 13.5px/1.4 var(--sans);box-shadow:0 8px 24px -10px rgba(0,0,0,.5)}
+/* fin de la base */
 
-:root{color-scheme:light dark;--bg:light-dark(#eceef2,#0a0b0f);--bg2:light-dark(#ffffff,#111319);--ink:light-dark(#14161c,#ece8df);--mute:light-dark(#585d6a,#a0a4b2);--line:light-dark(#d3d6dd,#242731);--panel:light-dark(#f7f8fa,#14171e);--acc:light-dark(#b8341a,#ff6b4a);--gold:light-dark(#7d560f,#e6c57a);--ok:light-dark(#17693b,#56c98a);--ref:light-dark(#8a5000,#f1b450);--pend:light-dark(#5e616e,#8d90a0);--paper:light-dark(#f7f3ea,#14120e)}
+:root{--paper:light-dark(#f7f3ea,#14120e)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -70,58 +88,102 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.02em;line-hei
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:31}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:600 19px var(--serif)}
-.logo svg{width:28px;height:28px}
+.logo .emblema{display:block;width:16px;height:31px;flex:none}
 /* área de toque de al menos 44 px sin cambiar el aspecto */
 .logo{position:relative}.logo::after{content:"";position:absolute;inset:-8px -6px}
 .back{margin-left:auto;font-size:15px;color:var(--mute);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 @media(hover:hover) and (pointer:fine){.back:hover{color:var(--ink)}}
-.head{padding:clamp(40px,6vw,76px) max(5vw,16px) clamp(26px,3vw,40px);background:radial-gradient(60% 90% at 20% 0,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%)}
+/* metodología: la noche de la Sala arriba y debajo una página impresa, con índice numerado, apartados sobre hilos finos y
+   las mismas marcas de color que las fichas */
+.head{color-scheme:dark;position:relative;padding:clamp(46px,7vw,92px) max(5vw,16px) clamp(34px,4vw,54px);color:#f4ecdc;background:radial-gradient(70% 120% at 16% 0,rgba(214,180,106,.16),transparent 62%),radial-gradient(60% 90% at 92% 100%,rgba(92,29,34,.32),transparent 70%),#100e0c;border-bottom:1px solid rgba(214,180,106,.34)}
 .head .in,.wrap{max-width:1160px;margin:0 auto}
-.head h1{font-size:clamp(36px,5vw,58px);max-width:16ch}
-.lead{font:400 clamp(19px,1.9vw,22px)/1.5 var(--serif);max-width:60ch;margin:16px 0 0}
-.stamp{margin-top:14px;font-size:14px;color:var(--mute)}
-.wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(24px,4vw,64px);padding:8px max(5vw,16px) 80px}
-.toc{position:sticky;top:84px;align-self:start;display:grid;gap:2px;font-size:14.5px}
-.toc a{text-decoration:none;color:var(--mute);padding:6px 10px;border-left:2px solid var(--line)}
-@media(hover:hover) and (pointer:fine){.toc a:hover{color:var(--ink);border-color:var(--gold)}}
-main section{padding:8px 0 34px;border-bottom:1px solid var(--line);margin-bottom:30px}
-main section:last-child{border-bottom:0}
-main h2{font-size:clamp(28px,3vw,36px);margin-bottom:12px}
-main h3{font-size:21px;margin:18px 0 6px}
-main p,main li{max-width:68ch}
-main ul{padding-left:22px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:8px}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.box h3{margin:0 0 6px}
-.box p{margin:0;font-size:15.5px;color:var(--mute)}
-.no h3::before{content:"No es ";color:var(--acc)}
-.states{display:grid;gap:10px;margin-top:6px}
-.state{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line)}
-.bd{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;border:1px solid currentColor}
-.bd.ok{color:var(--ok)}.bd.ref{color:var(--ref)}.bd.pend{color:var(--pend)}.bd.act{color:var(--acc)}
-.state p{margin:0}
-.dates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:14px 0 6px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.dates div{padding:14px;border-right:1px solid var(--line);background:var(--panel)}
-.dates div:last-child{border-right:0}
-.dates b{display:block;font:500 19px var(--serif)}
-.dates span{font-size:14px;color:var(--mute)}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg2);margin-top:10px}
+.head .ey{margin:0 0 18px;font:600 11.5px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--dorado)}
+.head h1{font-size:clamp(40px,5.6vw,70px);line-height:1.02;max-width:14ch}
+.lead{font:400 clamp(19px,1.9vw,23px)/1.5 var(--serif);max-width:58ch;margin:22px 0 0;color:#d8cfbf}
+.stamp{margin:26px 0 0;padding-top:16px;border-top:1px solid rgba(236,230,218,.14);max-width:58ch;font-size:13px;letter-spacing:.02em;color:#a9a091}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);gap:clamp(32px,5vw,88px);padding:clamp(34px,4vw,60px) max(5vw,16px) 96px}
+/* índice numerado: sigue la lectura (js/metodologia.js marca el apartado a la vista) */
+.toc{position:sticky;top:84px;align-self:start;display:grid;counter-reset:t;font-size:14px;border-top:1px solid var(--line)}
+.toc::before{content:"En esta página";padding:14px 0 10px;font:600 11px/1.3 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.toc a{counter-increment:t;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:baseline;padding:8px 0;color:var(--mute);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);transition:color .2s}
+.toc a::before{content:counter(t,decimal-leading-zero);font:600 11px/1 var(--sans);letter-spacing:.08em;color:color-mix(in srgb,var(--mute) 70%,transparent);font-variant-numeric:tabular-nums}
+.toc a[aria-current]{color:var(--ink);font-weight:600}.toc a[aria-current]::before{color:var(--gold)}
+@media(hover:hover) and (pointer:fine){.toc a:hover{color:var(--ink)}}
+/* apartados: número en versalitas doradas, título en serifa y texto de lectura en Newsreader */
+main{counter-reset:s;max-width:760px}
+main section{counter-increment:s;padding:0 0 clamp(36px,4vw,52px);margin:0 0 clamp(36px,4vw,52px);border-bottom:1px solid var(--line)}
+main section:last-child{border-bottom:0;margin-bottom:0}
+main h2{font-size:clamp(30px,3.2vw,40px);margin-bottom:18px}
+main h2::before{content:counter(s,decimal-leading-zero);display:block;margin-bottom:14px;font:600 12px/1 var(--sans);letter-spacing:.16em;color:var(--gold);font-variant-numeric:tabular-nums}
+main h3{font-size:22px;margin:28px 0 8px}
+main p,main li{max-width:64ch}
+main>section>p,main>section>ul>li{font:400 19px/1.62 var(--serif)}
+main>section>p{margin:0 0 16px}
+main ul{padding-left:0;list-style:none;margin:6px 0 20px}
+main>section>ul>li{position:relative;padding:0 0 10px 22px}
+main>section>ul>li::before{content:"";position:absolute;left:2px;top:.72em;width:7px;height:1px;background:var(--gold)}
+/* «No es…»: dos columnas sobre un filete granate, sin tarjetas */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:26px 0 4px;border-top:2px solid var(--acc)}
+.box{padding:18px 26px 6px 0}
+.box+.box{padding-left:26px;border-left:1px solid var(--line)}
+.box h3{margin:0 0 8px;font-size:21px}
+.box p{margin:0;font-size:15.5px;line-height:1.55;color:var(--mute)}
+.no h3::before{content:"No es ";font-style:italic;color:var(--acc)}
+/* marcas y estados: el mismo punto de color que en las fichas */
+.states{display:grid;margin:22px 0 10px;border-top:1px solid var(--line)}
+.state{display:grid;grid-template-columns:232px minmax(0,1fr);gap:24px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)}
+.bd{display:inline-flex;align-items:center;gap:10px;font:600 14.5px/1.3 var(--sans);color:var(--ink)}
+.bd::before{content:"";width:9px;height:9px;border-radius:50%;flex:none;background:var(--k,var(--pend));transform:translateY(-1px)}
+.bd.ok{--k:var(--ok)}.bd.ref{--k:var(--ref)}.bd.pend{--k:var(--pend)}.bd.act{--k:var(--acc)}
+.state p{margin:0;font:400 17.5px/1.55 var(--serif);color:var(--ink)}
+/* las cuatro fechas de una norma: un registro con filete dorado */
+.dates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0 18px;border-top:2px solid var(--gold)}
+.dates div{padding:16px 18px 4px 0}
+.dates div+div{padding-left:18px;border-left:1px solid var(--line)}
+.dates b{display:block;margin-bottom:6px;font:500 21px/1.2 var(--serif)}
+.dates span{display:block;font-size:14px;line-height:1.45;color:var(--mute)}
+/* tabla de portales: hilos finos y cifras alineadas */
+.scroll{overflow-x:auto;margin:14px 0 20px;border-top:1px solid var(--ink)}
 table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line)}
-th{font-size:13.5px;color:var(--mute);font-weight:600}
-tr:last-child td{border-bottom:0}
-td.n{text-align:right;font-variant-numeric:tabular-nums;width:6em}
-.cite{font:400 17px/1.5 var(--serif);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0 4px;overflow-wrap:anywhere}
-.legal{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,30px)}
-.legal ol{padding-left:22px;margin:10px 0 0}
-.legal li{margin:0 0 12px}
-.legal li b{font-family:var(--serif);font-weight:600;font-size:18px}
-.draft{display:inline-block;font:600 13px var(--sans);color:var(--mute);border:1px solid currentColor;border-radius:99px;padding:2px 10px;margin-left:10px;vertical-align:middle;letter-spacing:0}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);text-decoration:none;font-weight:600;font-size:15px}
-footer{border-top:1px solid var(--line);padding:24px max(5vw,16px) calc(24px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:14px}
+th,td{text-align:left;padding:11px 4px;border-bottom:1px solid var(--line)}
+th{font:600 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;width:6em}
+td.n{font:500 17px/1 var(--serif)}
+tr:last-child td{border-bottom:1px solid var(--ink)}
+.cite{margin:10px 0 18px;padding:14px 18px;border-left:2px solid var(--gold);background:color-mix(in srgb,var(--panel) 70%,transparent);font:400 17.5px/1.55 var(--serif);overflow-wrap:anywhere}
+/* aviso legal: un documento numerado, con la versión bajo el título */
+.draft{display:block;margin-top:12px;font:500 13.5px/1.4 var(--sans);letter-spacing:.02em;color:var(--mute)}
+.legal ol{counter-reset:l;list-style:none;padding:0;margin:6px 0 0;border-top:1px solid var(--line)}
+.legal li{counter-increment:l;position:relative;max-width:none;padding:18px 0 18px 52px;border-bottom:1px solid var(--line);font:400 17.5px/1.6 var(--serif)}
+.legal li::before{content:counter(l,decimal-leading-zero);position:absolute;left:0;top:22px;font:600 12px/1 var(--sans);letter-spacing:.1em;color:var(--gold);font-variant-numeric:tabular-nums}
+.legal li b{font:600 18px/1.4 var(--serif)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:11px 20px;border-radius:99px;border:1px solid var(--ink);background:none;color:var(--ink);text-decoration:none;font:600 15px/1.2 var(--sans);transition:background .2s,color .2s}
+.btn::after{content:"↗";font-weight:400}
+@media(hover:hover) and (pointer:fine){.btn:hover{background:var(--ink);color:var(--bg)}}
+footer{border-top:1px solid var(--line);padding:26px max(5vw,16px) calc(26px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:14px}
+footer a{display:inline-block;padding:5px 2px;margin:-5px -2px} /* objetivo táctil de 24 px o más sin mover el texto */
 footer .in{max-width:1160px;margin:0 auto}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.toc{position:static;display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;padding-bottom:4px}.toc a{flex:none;border:1px solid var(--line);border-radius:99px;white-space:nowrap}.dates{grid-template-columns:repeat(2,minmax(0,1fr))}.dates div:nth-child(2){border-right:0}.dates div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
-@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}body{font-size:16.5px}table{font-size:14px}th,td{padding:8px 10px}}
+/* tableta y celular: el índice pasa a ser una tabla de contenido al principio, en dos columnas */
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:40px}
+ .toc{position:static;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+ .toc::before{grid-column:1/-1}
+ .toc a{min-height:44px;align-items:center;padding:6px 0}
+ .dates{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dates div:nth-child(3){padding-left:0;border-left:0}
+ .dates div:nth-child(n+3){border-top:1px solid var(--line);margin-top:12px}}
+@media(max-width:640px){body{font-size:16.5px}
+ .head{padding-top:40px}
+ .head h1{font-size:40px}
+ .lead{font-size:19px}
+ main>section>p,main>section>ul>li{font-size:18px}
+ .two{grid-template-columns:minmax(0,1fr)}
+ .box,.box+.box{padding:16px 0 14px;border-left:0}
+ .box+.box{border-top:1px solid var(--line)}
+ .state{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 0}
+ .state p{font-size:17px}
+ table{font-size:14px}th,td{padding:10px 2px}
+ .legal li{padding-left:38px;font-size:17px}
+ .legal li::before{top:23px}}
 button,a,select,label,[role=button]{touch-action:manipulation}
 </style>
 </head>
@@ -129,16 +191,17 @@ button,a,select,label,[role=button]{touch-action:manipulation}
 <header class="top">
   <a class="skip" href="#contenido">Ir al contenido</a>
   <a class="logo" href="./" aria-label="Lex Studium, volver a la biblioteca">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="6" height="21" rx="1.2" fill="#c99a3a"/><rect x="10" y="3" width="5" height="24" rx="1.2" fill="#1B2A6B"/><rect x="16.5" y="7" width="5" height="20" rx="1.2" fill="#8E2150" transform="rotate(-9 19 27)"/><rect x="2" y="27" width="28" height="2.6" fill="currentColor"/></svg>
+    <img class="emblema" src="assets/marca/emblema.svg" width="16" height="31" alt="">
     Lex Studium
   </a>
   <a class="back" href="./">← Volver a la biblioteca</a>
 </header>
 
 <section class="head" aria-label="Presentación"><div class="in">
+  <p class="ey">Metodología y aviso legal</p>
   <h1>Cómo trabaja Lex Studium</h1>
   <p class="lead">De dónde vienen los datos de cada norma, qué revisamos, qué todavía no y cómo distinguirlo en cada ficha. Las normas que tienen validez son las de la publicación oficial; Lex Studium te ayuda a llegar a ellas y a estudiarlas.</p>
-  <p class="stamp">Página actualizada el 14 de diciembre de 2026.</p>
+  <p class="stamp">Página actualizada el 29 de diciembre de 2026.</p>
 </div></section>
 
 <div class="wrap">
@@ -221,7 +284,7 @@ button,a,select,label,[role=button]{touch-action:manipulation}
 
     <section id="portadas" aria-labelledby="h-portadas">
       <h2 id="h-portadas">Portadas y lomos</h2>
-      <p>Las portadas y los lomos son ilustraciones originales de Lex Studium. Llevan la marca «Representación no oficial» y no reproducen sellos, escudos ni logotipos institucionales. El color de cada libro indica su materia; no tiene significado jurídico.</p>
+      <p>Las portadas y los lomos son diseños originales de Lex Studium. Llevan la marca «Representación no oficial» y no reproducen sellos, escudos ni logotipos institucionales. El color de cada libro indica su materia; no tiene significado jurídico.</p>
     </section>
 
     <section id="citar" aria-labelledby="h-citar">
@@ -249,13 +312,13 @@ button,a,select,label,[role=button]{touch-action:manipulation}
         <li>Lex Studium no tiene cuentas ni servidor propio. Tu perfil, tus favoritos, colecciones, notas y preferencias se guardan solo en este navegador.</li>
         <li>Desde «Mi espacio» puedes descargar una copia, importarla en otro navegador o borrarlo todo.</li>
         <li>Si borras los datos del navegador o usas una ventana privada, esa información se pierde. Por eso conviene descargar una copia de vez en cuando.</li>
-        <li>Las tipografías se cargan desde Google Fonts, así que Google recibe la dirección IP de tu dispositivo al abrir el sitio. Al abrir una fuente o un PDF, te conectas con el portal correspondiente, y al reportar un error, con GitHub.</li>
+        <li>Las tipografías se alojan en el propio sitio y no se piden a Google Fonts ni a otros servicios. El sitio se sirve desde GitHub Pages, que, como cualquier alojamiento web, recibe la dirección IP de tu dispositivo. Al abrir una fuente o un PDF, te conectas con el portal correspondiente, y al reportar un error, con GitHub.</li>
         <li>Lex Studium no usa publicidad ni herramientas de analítica.</li>
       </ul>
     </section>
 
     <section id="aviso-legal" aria-labelledby="h-aviso">
-      <h2 id="h-aviso">Aviso legal <span class="draft">Versión del 14 de diciembre de 2026</span></h2>
+      <h2 id="h-aviso">Aviso legal <span class="draft">Versión del 29 de diciembre de 2026</span></h2>
       <div class="legal">
         <ol>
           <li><b>Qué es Lex Studium.</b> Lex Studium es un proyecto académico independiente: una biblioteca de estudio para estudiantes de Derecho del Ecuador. No es una publicación oficial. No pertenece a ninguna institución pública, universidad ni organismo, ni los representa, y no cuenta con su aval.</li>
@@ -264,7 +327,7 @@ button,a,select,label,[role=button]{touch-action:manipulation}
           <li><b>Exactitud y vigencia.</b> Cada ficha indica qué datos están revisados, cuáles son una referencia por cotejar y cuáles siguen pendientes de verificación. Que una ficha enlace a una fuente oficial no significa que se haya comprobado la vigencia de la norma ni sus reformas. Antes de usar una norma en un trabajo, un trámite o un proceso, verifica su texto vigente en la fuente oficial.</li>
           <li><b>Enlaces externos.</b> Las fuentes y los documentos enlazados pertenecen a sus titulares, que responden por su contenido y disponibilidad. Un enlace puede dejar de funcionar sin aviso; puedes reportarlo.</li>
           <li><b>Derechos sobre el sitio.</b> Por ahora Lex Studium no ofrece el código, las ilustraciones ni los textos propios del sitio bajo una licencia de reutilización. Los derechos de cada recurso se están revisando. Las portadas son ilustraciones originales y no oficiales. Los nombres de normas, instituciones y organismos se usan solo para identificarlos. Las tipografías pertenecen a sus autores y se usan bajo sus propias licencias.</li>
-          <li><b>Datos personales.</b> Lex Studium no tiene cuentas ni servidor propio, y no recoge datos personales. Lo que guardas en «Mi espacio» se queda en tu navegador. Los servicios de terceros mencionados en «Tus datos» (Google Fonts, los portales de las fuentes y GitHub) aplican sus propias políticas.</li>
+          <li><b>Datos personales.</b> Lex Studium no tiene cuentas ni servidor propio, y no recoge datos personales. Lo que guardas en «Mi espacio» se queda en tu navegador. Los servicios de terceros mencionados en «Tus datos» (GitHub Pages, que aloja el sitio, los portales de las fuentes y GitHub) aplican sus propias políticas.</li>
           <li><b>Contacto.</b> Mientras no exista un canal oficial, los errores y las consultas se reciben en el formulario público de GitHub enlazado en esta página. No escribas en él datos personales.</li>
           <li><b>Sin garantía.</b> El sitio se ofrece tal como está. En la medida en que la ley lo permita, Lex Studium no responde por decisiones tomadas solo a partir de su contenido.</li>
           <li><b>Cambios.</b> Este aviso puede actualizarse. La fecha de la última versión aparece al inicio de esta página.</li>
@@ -274,5 +337,6 @@ button,a,select,label,[role=button]{touch-action:manipulation}
   </main>
 </div>
 <footer><div class="in">Lex Studium · <a href="./">Biblioteca</a> · <a href="#aviso-legal">Aviso legal</a> · <a href="https://github.com/cuentautmach-svg/lex-studium/issues/new?template=error-en-ficha.yml" target="_blank" rel="noopener">Reportar un error</a></div></footer>
+<script type="module" src="js/metodologia.js"></script>
 </body>
 </html>
