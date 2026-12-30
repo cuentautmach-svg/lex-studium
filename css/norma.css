@@ -141,7 +141,7 @@
 .fx .scale .dt{position:absolute;bottom:-7px;width:12px;height:12px;border-radius:50%;background:var(--k);border:2px solid var(--bg);translate:-50% 0}
 .fx .ladder{margin-top:34px}
 .fx .ev{display:grid;grid-template-columns:120px 18px minmax(0,1fr);gap:14px;padding-bottom:18px}
-.fx .ev time{font:500 15px var(--sans);text-align:right;white-space:nowrap}
+.fx .ev time{font:500 15px/1.35 var(--sans);text-align:right;text-wrap:balance}
 .fx .ev .k{position:relative}
 .fx .ev .k::before{content:"";position:absolute;left:5px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--k)}
 .fx .ev .k::after{content:"";position:absolute;left:9px;top:20px;bottom:-18px;width:2px;background:var(--line)}

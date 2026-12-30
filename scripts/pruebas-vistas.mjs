@@ -151,11 +151,24 @@ const tab = h => `nav.tabs a[href="${h}"]`;
   await listo(p);
   await p.waitForTimeout(1200);
   check('un enlace a una ficha la abre sobre la portada', await p.evaluate(() => !document.querySelector('#ficha').hidden));
+  /* las fechas de la cronología caben en su columna (antes, «después del 30 may 2024» se montaba sobre el punto) */
+  const fechas = await p.evaluate(() => [...document.querySelectorAll('#ficha .ev time')].filter(t => t.scrollWidth > t.clientWidth + 1).map(t => t.textContent));
+  check('las fechas de la cronología no se montan sobre la línea', fechas.length === 0, fechas);
   await p.keyboard.press('Escape');
   await p.waitForTimeout(800);
   e = await estado(p);
   check('al cerrarla se pasa al Catálogo', e.visibles.join() === 'catalogo' && e.catalogo > 0 && await p.evaluate(() => document.querySelector('#ficha').hidden), e);
   check('sin errores de JavaScript', p.errores.length === 0, p.errores);
+  await p.context().close();
+}
+
+{ /* la cronología de la ficha en el celular: columna de fechas más estrecha */
+  grupo('vistas · celular');
+  const p = await pagina(MOVIL);
+  await p.goto(base + 'index.html#ficha-n1', { waitUntil: 'load' });
+  await listo(p); await p.waitForTimeout(1200);
+  const fechas = await p.evaluate(() => [...document.querySelectorAll('#ficha .ev time')].filter(t => t.scrollWidth > t.clientWidth + 1).map(t => t.textContent));
+  check('las fechas de la cronología no se montan sobre la línea', fechas.length === 0, fechas);
   await p.context().close();
 }
 
