@@ -1,0 +1,126 @@
+{
+ "herramienta": "scripts/medicion/apertura-lector.mjs --veces 3",
+ "nota": "Laboratorio: Chromium sin interfaz; red y CPU limitadas por emulación (no son teléfonos ni redes reales).",
+ "perfiles": "escritorio sin limitación; celular_4g_lenta: Pixel 7 emulado, CPU ÷4, 1,6 Mbit/s, 150 ms; celular_3g: CPU ÷4, 400 kbit/s, 400 ms",
+ "metricas": "primer_texto_s: primer artículo en pantalla y visible; lector_listo_s: lector completo (clase listo); mediana de 3 cargas en frío",
+ "antes": {
+  "fecha": "2026-12-30T00:11:57.643Z",
+  "resultados": {
+   "coip·escritorio": {
+    "primer_texto_s": 0.12,
+    "lector_listo_s": 0.11,
+    "texto_pedido_s": 0.06,
+    "texto_recibido_s": 0.07,
+    "kb_texto": 185,
+    "cargas": 3,
+    "errores": []
+   },
+   "constitucion·escritorio": {
+    "primer_texto_s": 0.12,
+    "lector_listo_s": 0.1,
+    "texto_pedido_s": 0.05,
+    "texto_recibido_s": 0.06,
+    "kb_texto": 120,
+    "cargas": 3,
+    "errores": []
+   },
+   "coip·celular_4g_lenta": {
+    "primer_texto_s": 2.48,
+    "lector_listo_s": 2.42,
+    "texto_pedido_s": 0.7,
+    "texto_recibido_s": 2.28,
+    "kb_texto": 185,
+    "cargas": 3,
+    "errores": []
+   },
+   "constitucion·celular_4g_lenta": {
+    "primer_texto_s": 2.17,
+    "lector_listo_s": 2.12,
+    "texto_pedido_s": 0.7,
+    "texto_recibido_s": 1.95,
+    "kb_texto": 120,
+    "cargas": 3,
+    "errores": []
+   },
+   "coip·celular_3g": {
+    "primer_texto_s": 8.88,
+    "lector_listo_s": 8.82,
+    "texto_pedido_s": 2.12,
+    "texto_recibido_s": 8.67,
+    "kb_texto": 185,
+    "cargas": 3,
+    "errores": []
+   },
+   "constitucion·celular_3g": {
+    "primer_texto_s": 7.53,
+    "lector_listo_s": 7.48,
+    "texto_pedido_s": 2.12,
+    "texto_recibido_s": 7.35,
+    "kb_texto": 120,
+    "cargas": 3,
+    "errores": []
+   }
+  },
+  "version": "1b26e23 (sin carga progresiva)"
+ },
+ "despues": {
+  "fecha": "2026-12-30T00:10:49.697Z",
+  "resultados": {
+   "coip·escritorio": {
+    "primer_texto_s": 0.16,
+    "lector_listo_s": 0.15,
+    "texto_pedido_s": 0.06,
+    "texto_recibido_s": 0.06,
+    "kb_texto": 185,
+    "cargas": 3,
+    "errores": []
+   },
+   "constitucion·escritorio": {
+    "primer_texto_s": 0.12,
+    "lector_listo_s": 0.11,
+    "texto_pedido_s": 0.05,
+    "texto_recibido_s": 0.07,
+    "kb_texto": 120,
+    "cargas": 3,
+    "errores": []
+   },
+   "coip·celular_4g_lenta": {
+    "primer_texto_s": 1.27,
+    "lector_listo_s": 2.41,
+    "texto_pedido_s": 0.74,
+    "texto_recibido_s": 2.29,
+    "kb_texto": 185,
+    "cargas": 3,
+    "errores": []
+   },
+   "constitucion·celular_4g_lenta": {
+    "primer_texto_s": 1.27,
+    "lector_listo_s": 2.09,
+    "texto_pedido_s": 0.74,
+    "texto_recibido_s": 1.96,
+    "kb_texto": 120,
+    "cargas": 3,
+    "errores": []
+   },
+   "coip·celular_3g": {
+    "primer_texto_s": 3.86,
+    "lector_listo_s": 8.84,
+    "texto_pedido_s": 2.3,
+    "texto_recibido_s": 8.73,
+    "kb_texto": 185,
+    "cargas": 3,
+    "errores": []
+   },
+   "constitucion·celular_3g": {
+    "primer_texto_s": 3.84,
+    "lector_listo_s": 7.5,
+    "texto_pedido_s": 2.3,
+    "texto_recibido_s": 7.41,
+    "kb_texto": 120,
+    "cargas": 3,
+    "errores": []
+   }
+  },
+  "version": "esta versión (carga progresiva)"
+ }
+}

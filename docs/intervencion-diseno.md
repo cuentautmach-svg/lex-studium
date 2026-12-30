@@ -8,6 +8,86 @@ privado; la vigilancia sigue igual y Comunidad sigue desactivada.
 interfaz (celular emulado: Pixel 7) y con WebKitGTK por WebDriver. No hubo teléfonos ni personas reales. Los números
 sirven para comparar la versión anterior con la nueva en las mismas condiciones, no para prometer tiempos en un teléfono.
 
+## 0. Segunda etapa: versión candidata a publicación
+
+Lo pedido tras abrir la solicitud n.º 9: terminar las tres pantallas que no estaban al nivel comercial (ficha, catálogo y
+metodología), enlaces propios por norma, carga progresiva de las normas extensas, avisos sin conexión, conservación de lo
+guardado en las actualizaciones y una comparativa visual con lo publicado. Sigue sin publicarse ni fusionarse nada.
+
+### Qué cambió
+
+- **Ficha de la norma** (biblioteca y página propia): cabecera nocturna con la portada, la signatura y el estado; cuatro
+  datos clave con su marca; índice lateral que sigue la lectura; ficha técnica por grupos; cronología (Constitución);
+  fuentes, citas, notas y normas relacionadas sobre hilos finos, y «Cómo citarla» con copia en un toque. El marcado sale
+  de un solo módulo (`js/nucleo/fichas.js`) que usan la biblioteca, las páginas propias y las imágenes para compartir.
+- **Catálogo jurídico**: encabezado con las cifras de la Sala y el estado de las fichas, una sola barra de búsqueda y
+  filtros (plegables en el celular, con contador), fichas con la materia en versalitas y el título en serifa, y una Lista
+  con signatura, tipo y estado.
+- **Metodología**: cabecera con la noche de la Sala, índice numerado que sigue la lectura (en el celular, tabla de
+  contenido en dos columnas), apartados con su número en versalitas doradas, texto de lectura en Newsreader y el aviso
+  legal como documento numerado con su versión. No cambia ningún texto.
+- **Página propia por norma** (`normas/<nombre>/`, 62 páginas generadas por `scripts/paginas-normas.mjs`): título,
+  descripción e imagen propias para WhatsApp y buscadores (`og:image` de 1200 × 630 con la portada de la norma), datos
+  estructurados `Legislation` sin fechas inventadas, CSP propia y `sitemap.xml` con todas. Las direcciones son estables
+  (`biblioteca/enlaces.json` conserva las anteriores) y «Copiar el enlace» de un artículo comparte
+  `normas/coip/#art-2`, que lleva al artículo en el lector. GitHub comprueba en cada cambio que estén al día con el
+  catálogo (paso nuevo de `guardia.yml`).
+- **Carga progresiva** (lector): el texto se lee mientras llega y su primer bloque (40 partes) se pinta en cuanto está
+  completo, con la cabecera, los avisos y el estado de la norma; el índice, las marcas, los ajustes y el paso de una parte
+  a otra arrancan con el texto entero, y una búsqueda escrita mientras tanto se hace al terminar. El bloque provisional es
+  idéntico al definitivo (prueba de regresión) y la página no salta al completarse. Con un enlace a un artículo
+  (`#art-…`) o la vista Original se espera al texto entero, como antes. El texto que se usa es siempre `JSON.parse` del
+  archivo completo: la lectura anticipada solo sirve para pintar antes y, si falla, se abandona sin afectar al texto.
+- **Sin conexión, con fecha**: cada copia guardada lleva la fecha en que se guardó. Sin red, el lector dice «Copia
+  guardada en este dispositivo el …» y que no se puede comprobar si el texto o su estado cambiaron; al volver la red
+  compara la huella (ETag) de la copia con la del texto publicado, sin descargarlo, y dice si coincide o si hay una
+  versión más reciente, con «Cargar la versión actual». La biblioteca y las páginas propias también dicen la fecha de lo
+  que muestran. Una página propia nunca abierta lleva, sin red, a la ficha guardada en la biblioteca.
+- **Conservación de lo guardado** (véase la tabla de errores): subrayados, notas y marcadores de partes que una versión
+  nueva del texto renombre o retire ya no se borran; los subrayados cuyo inciso cambió se vuelven a situar por su texto y,
+  si no se puede, no se pintan sobre un texto distinto; todo lo que una versión no puede mostrar aparece en el panel de
+  marcas, «Guardado en una versión anterior del texto», con su texto y la opción de quitarlo a mano. Si la edición
+  principal de una norma cambia (como pasó con la Constitución), se avisa de lo anotado en la otra edición. Las copias de
+  seguridad admiten 2000 normas y nombres de partes futuros, y Mi espacio cuenta todas las ediciones con algo guardado.
+
+### Errores encontrados y corregidos en esta etapa
+
+| Error | Dónde | Corrección | Prueba |
+| --- | --- | --- | --- |
+| Subrayar o quitar un subrayado reescribía solo los visibles: los de partes que una versión nueva del texto hubiera renombrado o retirado se borraban en silencio (también en la versión publicada) | Lector | Se escribe siempre sobre todo lo guardado | `test:estres` actualizaciones |
+| Un subrayado cuyo inciso cambió se pintaba sobre otro texto (mismas posiciones, texto distinto) | Lector | Se comprueba su texto; se vuelve a situar o no se pinta | `test:estres` actualizaciones |
+| Marcadores y notas de partes retiradas: guardados pero invisibles, imposibles de quitar | Lector | Lista «Guardado en una versión anterior del texto» | `test:estres` actualizaciones |
+| Importar una copia descartaba normas más allá de 300, favoritos más allá de 500, nombres de partes nuevos y colores de subrayado desconocidos | Mi espacio | Límites de escala y validación por forma, no por lista cerrada | `test:estres` exportar e importar |
+| Mi espacio solo mostraba las ediciones del índice actual: lo anotado en una edición que dejara de ser la principal no se veía | Mi espacio | Toda edición con algo guardado | `test:estres` actualizaciones |
+| Sin red, el lector mostraba una copia guardada sin decir de cuándo era | Lector, biblioteca | Fecha de la copia y comparación de huella al volver la red | `test:estres` sin conexión |
+| Si la descarga del texto se cortaba, decía «esta norma todavía no tiene su texto» | Lector | «No se pudo descargar el texto… Volver a intentarlo» | `test:estres` carga progresiva |
+| El bloque provisional se insertaba pero quedaba oculto hasta el final (introducido y corregido en esta etapa; la primera medición no comprobaba la visibilidad) | Lector | Visible desde el primer bloque; la medición exige `visibility: visible` | `test:estres` carga progresiva |
+| Con el bloque provisional, la cursiva pedía 66 kB que competían con el texto en redes lentas (introducido y corregido) | Lector | Cursiva local hasta que llega el texto entero | lista de recursos en 3G |
+| Las portadas de las imágenes para compartir cambiaban su huella en cada generación (número de trama global) | Imágenes | La huella ignora ese número | `test:normas` |
+
+### Apertura de normas extensas (laboratorio)
+
+`scripts/medicion/apertura-lector.mjs`, mediana de tres cargas en frío por caso, la misma máquina y el mismo método para
+las dos versiones (antes: 1b26e23, sin carga progresiva). Primer texto: el primer artículo en pantalla y visible.
+Celular: Pixel 7 emulado, CPU ÷4; 4G lento: 1,6 Mbit/s y 150 ms; 3G: 400 kbit/s y 400 ms.
+
+| Norma · perfil | Primer texto visible | Lector completo |
+| --- | --- | --- |
+| COIP · 4G lento | 2,48 s → **1,27 s** | 2,42 s → 2,41 s |
+| COIP · 3G | 8,88 s → **3,86 s** | 8,82 s → 8,84 s |
+| Constitución · 4G lento | 2,17 s → **1,27 s** | 2,12 s → 2,09 s |
+| Constitución · 3G | 7,53 s → **3,84 s** | 7,48 s → 7,50 s |
+| COIP · escritorio | 0,12 s → 0,16 s | 0,11 s → 0,15 s |
+
+El texto legible llega en la mitad de tiempo o menos en redes lentas; el lector completo tarda lo mismo, porque el límite
+es descargar 185 kB comprimidos. En escritorio la diferencia es de centésimas.
+
+### Pruebas de esta etapa
+
+Nuevas: grupo 10 de `test:usuario` (páginas propias) y, en `test:estres`, «carga progresiva del texto en red lenta»,
+«actualizaciones: lo guardado se conserva» (incluye exportar e importar la copia) y las comprobaciones de fecha y huella
+de «sin conexión». El servidor de pruebas envía ETag, como GitHub Pages.
+
 ## 1. Vista previa funcional
 
 Sin publicar nada ni contratar servicios, igual que para la solicitud #8:
@@ -232,11 +312,12 @@ Apple Books o vLex en las pantallas secundarias (ficha, catálogo, metodología)
 - **Firefox no se probó.** En este contenedor solo se instala como paquete snap, que no funciona aquí.
 - **Sin GPU.** Las cifras del globo miden rasterizado por software; en un teléfono real con GPU deberían ser mejores, pero
   no está comprobado.
-- **Conexión lenta.** Con 3G emulado (400 kbit/s) el texto del COIP tarda unos 9,6 s: el límite es el tamaño del archivo
-  (185 kB comprimido), no el código. Partir cada norma en índice y tramos lo bajaría; no se hizo porque cambia cómo se
-  publican los textos.
-- **Buscadores y WhatsApp por norma.** El lector no se indexa (`noindex`, a propósito) y su tarjeta al compartir es la
-  misma para todas las normas. Una tarjeta por norma exige páginas estáticas generadas para cada una.
+- **Conexión lenta.** Con 3G emulado (400 kbit/s), el primer bloque del COIP ya se lee a los 3,9 s, pero el lector
+  completo (índice, búsqueda y anotaciones) sigue esperando a los 185 kB comprimidos del texto entero: unos 8,8 s. Partir
+  cada norma en índice y tramos lo bajaría; no se hizo porque cambia cómo se publican los textos.
+- **Buscadores y WhatsApp por norma.** Resuelto con las páginas propias (`normas/<nombre>/`). El lector sigue sin
+  indexarse (`noindex`, a propósito) y un artículo compartido usa la tarjeta de su norma, no una propia. Cómo se ve la
+  tarjeta en WhatsApp real solo se podrá comprobar una vez publicada (WhatsApp lee la página desde internet).
 - **Sin conexión.** Solo funciona en direcciones seguras (GitHub Pages o `localhost`); en la vista previa por wifi
   (`http://192.168…`) el teléfono no lo activará. Los PDF originales no se guardan para leer sin conexión.
 - **WCAG 2.2 AA como referencia**, no como conformidad: contraste medido, foco, teclado y lectores de pantalla en lo

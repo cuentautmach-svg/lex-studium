@@ -196,6 +196,139 @@ for (const [nombre, opciones] of [['escritorio', ESCRITORIO], ['celular', MOVIL]
   await p.context().close();
 }
 
+/* carga progresiva: en una red lenta, el primer bloque del COIP aparece antes de que llegue el texto completo; es idéntico
+   al definitivo; mientras tanto no se puede interactuar con él a medias, y una búsqueda escrita durante la carga se hace al
+   terminar. Con un enlace a un artículo (#art-…) se espera al texto completo, como antes. */
+{
+  grupo('carga progresiva del texto en red lenta');
+  const lenta = async p => { const s = await p.context().newCDPSession(p); await s.send('Network.enable');
+    await s.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 2.4e6 / 8, uploadThroughput: 2.4e6 / 8 }); };
+  const sinActual = h => h.replace(/ actual(?=")/g, '').replace(/ tabindex="-1"/g, '');
+  let p = await abrir({ ...MOVIL });
+  await lenta(p);
+  await p.goto(base + 'lector.html?n=n3', { waitUntil: 'commit' });
+  const prov = await p.waitForFunction(() => { const t = document.querySelector('#texto'); const b = t?.querySelector('.blq');
+    return t?.getAttribute('aria-busy') === 'true' && b ? { arts: t.querySelectorAll('.art').length, html: b.outerHTML, carga: /Cargando el resto del texto/.test(t.textContent),
+      inerte: t.inert, tit: document.querySelector('#tit').textContent, listo: document.documentElement.classList.contains('listo'),
+      visible: getComputedStyle(t.querySelector('.art')).visibility === 'visible' && getComputedStyle(document.querySelector('#q')).visibility === 'visible' } : null; }, null, { timeout: 40000, polling: 40 })
+    .then(h => h.jsonValue()).catch(() => null);
+  check('el primer bloque aparece antes de que llegue el texto completo', !!prov && prov.arts > 10 && prov.carga && !prov.listo, prov && { ...prov, html: prov.html.length });
+  check('y se ve (no queda oculto hasta el final), con el buscador a mano', !!prov && prov.visible === true, prov && prov.visible);
+  check('con el título de la norma y sin poder tocar el texto a medias', !!prov && /Código Orgánico Integral Penal/.test(prov.tit) && prov.inerte === true, prov && prov.tit);
+  /* una búsqueda escrita mientras llega el resto se hace al terminar */
+  if (prov) { await p.fill('#q', 'femicidio'); await p.press('#q', 'Enter'); }
+  const espera1 = await p.evaluate(() => document.querySelector('#res')?.textContent || '');
+  check('una búsqueda escrita durante la carga avisa que se hará al terminar', /se hará en cuanto termine/.test(espera1), espera1.slice(0, 120));
+  await p.waitForFunction(() => document.documentElement.classList.contains('listo'), null, { timeout: 60000 });
+  await espera(600);
+  const fin1 = await p.evaluate(() => { const t = document.querySelector('#texto');
+    return { busy: t.getAttribute('aria-busy'), inerte: t.inert, html: t.querySelector('.blq').outerHTML, carga: !!t.querySelector('.msg.carga'), res: document.querySelector('#res')?.textContent || '' }; });
+  check('al terminar, el bloque provisional es idéntico al definitivo', !!prov && sinActual(prov.html) === sinActual(fin1.html), prov && [prov.html.length, fin1.html.length]);
+  check('y el texto deja de estar inerte', fin1.busy === null && !fin1.inerte && !fin1.carga, fin1);
+  check('y la búsqueda pendiente da sus resultados', /141|Femicidio/i.test(fin1.res) && !/se hará en cuanto termine/.test(fin1.res), fin1.res.slice(0, 160));
+  check('sin errores de JavaScript ni promesas sin atender', (await problemas(p)).length === 0, await problemas(p));
+  await p.context().close();
+
+  /* un enlace a un artículo abre ese artículo, aunque esté lejos del primer bloque */
+  p = await abrir({ ...MOVIL });
+  await lenta(p);
+  await p.goto(base + 'lector.html?n=n3#art-520', { waitUntil: 'commit' });
+  await p.waitForFunction(() => document.documentElement.classList.contains('listo'), null, { timeout: 60000 }); await espera(900);
+  const ir = await p.evaluate(() => { const a = document.getElementById('art-520'), r = a?.getBoundingClientRect(); return { hay: !!a, top: r ? Math.round(r.top) : null, alto: innerHeight }; });
+  check('un enlace a un artículo lejano lo abre a la vista', ir.hay && ir.top >= 0 && ir.top < ir.alto * 0.6, ir);
+  check('sin errores de JavaScript ni promesas sin atender', (await problemas(p)).length === 0, await problemas(p));
+  await p.context().close();
+
+  /* si la descarga se corta, se dice y se ofrece volver a intentarlo */
+  p = await abrir(ESCRITORIO);
+  await p.route(/biblioteca\/textos\/n3\.json/, r => r.abort('internetdisconnected'));
+  await p.goto(base + 'lector.html?n=n3', { waitUntil: 'load' }); await espera(1500);
+  const corte = await p.evaluate(() => document.querySelector('#texto')?.textContent.replace(/\s+/g, ' ') || '');
+  check('si el texto no se puede descargar, lo dice y ofrece volver a intentarlo', /no hay conexión|se interrumpió/.test(corte) && /Volver a intentarlo/.test(corte), corte.slice(0, 200));
+  check('sin errores de JavaScript ni promesas sin atender', (await problemas(p)).length === 0, await problemas(p));
+  await p.context().close();
+}
+
+/* actualizaciones del texto o del sitio: nada de lo guardado se pierde. Datos como los que dejaría una versión anterior:
+   un subrayado intacto, uno cuyo inciso cambió de lugar, uno de un artículo que ya no existe, otro cuyo texto cambió; un
+   marcador y una nota de un artículo retirado; anotaciones en la otra edición de una norma; favoritos, colecciones y apuntes. */
+{
+  grupo('actualizaciones: lo guardado se conserva');
+  const texto = await (await fetch(base + 'biblioteca/textos/n3.json')).json();
+  const parte = id => texto.partes.find(x => x.id === id);
+  const t1 = 'pena privativa de libertad de veintidós a veintiséis años', s1 = parte('art-140').p[0].indexOf(t1);
+  const t3 = 'relaciones de poder', s3 = parte('art-141').p[0].indexOf(t3);
+  const datos = {
+    favs: ['n3', 'n1', 't-cadh'], ucols: [{ id: 'u1700000000000', n: 'Penal', ids: ['n3', 'n4'] }], 'note.n3': 'Apunte de la ficha del COIP',
+    marcadores: { n3: ['art-2', 'art-9999'] },
+    subrayados: { n3: [
+      { k: 'a1', a: 'art-140', i: 0, s: s1, e: s1 + t1.length, c: 'am', t: t1, f: '2026-01-02' },
+      { k: 'a2', a: 'art-9999', i: 0, s: 0, e: 11, c: 've', t: 'texto viejo', f: '2025-03-04' },
+      { k: 'a3', a: 'art-141', i: 0, s: s3 + 4, e: s3 + 4 + t3.length, c: 'az', t: t3, f: '2026-01-02' },
+      { k: 'a4', a: 'art-140', i: 1, s: 0, e: 22, c: 'ro', t: 'texto que ya no existe', f: '2025-03-04' }] },
+    notasart: { n3: { 'art-140': { t: 'Mi nota del asesinato', f: '2026-01-02' }, 'art-9999': { t: 'Nota de un artículo retirado', f: '2025-03-04' } },
+      n1: { 'art-66': { t: 'Nota en la fuente documental', f: '2025-01-01' } } },
+    lectura: { n3: 'art-140' }
+  };
+  const sembrar = `if(!sessionStorage.getItem('sembrado')){sessionStorage.setItem('sembrado','1');${Object.entries(datos).map(([k, v]) => `localStorage.setItem(${JSON.stringify('lexv2.' + k)},${JSON.stringify(JSON.stringify(v))});`).join('')}}`;
+  const p = await abrir(ESCRITORIO, sembrar);
+  const leer = () => p.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith('lexv2.')).map(k => [k.slice(6), JSON.parse(localStorage.getItem(k))])));
+  await p.goto(base + 'lector.html?n=n3#art-140', { waitUntil: 'load' });
+  await p.waitForSelector('html.listo'); await espera(700);
+  const pint = await p.evaluate(() => ({ a1: document.querySelector('#art-140 mark[data-h="a1"]')?.textContent, a3: document.querySelector('#art-141 mark[data-h="a3"]')?.textContent,
+    a4: !!document.querySelector('mark[data-h="a4"]'), nota: document.querySelector('#art-140 .anot')?.textContent || '' }));
+  check('un subrayado de la versión anterior se pinta sobre su texto', pint.a1 === t1, pint.a1);
+  check('si su inciso cambió de lugar, se busca su texto y se pinta allí', pint.a3 === t3, pint.a3);
+  check('si su texto ya no está, no se marca un texto distinto', pint.a4 === false);
+  check('la nota de un artículo que sigue existiendo se ve', /Mi nota del asesinato/.test(pint.nota), pint.nota.slice(0, 80));
+  /* subrayar algo nuevo no borra lo que esta versión no puede mostrar (antes se perdía en silencio) */
+  await p.evaluate(() => { const q = document.querySelector('#art-141 p[data-i="0"]'), w = document.createTreeWalker(q, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode()) && !n.textContent.includes('muerte a una mujer'));
+    const i = n.textContent.indexOf('muerte a una mujer'), r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 18); q.scrollIntoView({ block: 'center' }); const s = getSelection(); s.removeAllRanges(); s.addRange(r); });
+  await espera(600);
+  await pulsar(p, '#selbar [data-c=ve]'); await espera(500);
+  let g = await leer();
+  const ks = (g.subrayados?.n3 || []).map(h => h.k);
+  check('subrayar algo nuevo guarda el subrayado', ks.length === 5, ks);
+  check('y conserva los que esta versión del texto no puede mostrar', ['a1', 'a2', 'a3', 'a4'].every(k => ks.includes(k)), ks);
+  /* lo que no se puede mostrar queda en el panel de marcas, con su texto, y se puede quitar a mano */
+  await pulsar(p, '#bMarcas'); await espera(400);
+  await pulsar(p, '#marcas [data-tab=sb]'); await espera(300);
+  const panel = await p.evaluate(() => document.querySelector('#mlist').textContent.replace(/\s+/g, ' '));
+  check('el panel muestra lo guardado en una versión anterior del texto', /Guardado en una versión anterior/.test(panel) && /texto viejo/.test(panel) && /texto que ya no existe/.test(panel) && /Nota de un artículo retirado/.test(panel), panel.slice(0, 300));
+  check('sin repetir arriba lo que no se puede mostrar', (panel.match(/texto que ya no existe/g) || []).length === 1, panel.slice(0, 300));
+  await pulsar(p, '#mlist [data-qnota="art-9999"]'); await espera(300);
+  g = await leer();
+  check('quitar a mano una nota de un artículo retirado no toca las demás', !g.notasart.n3['art-9999'] && g.notasart.n3['art-140']?.t === 'Mi nota del asesinato' && g.notasart.n1['art-66'], g.notasart);
+  await pulsar(p, '#marcas [data-tab=bm]'); await espera(300);
+  check('y los marcadores de partes retiradas también se ven', /art-9999/.test(await p.evaluate(() => document.querySelector('#mlist').textContent)));
+  check('sin errores de JavaScript ni promesas sin atender', (await problemas(p)).length === 0, await problemas(p));
+  /* la otra edición: si la principal cambia (como pasó con la Constitución), lo anotado en la anterior se señala */
+  await p.goto(base + 'lector.html?n=n1', { waitUntil: 'load' }); await p.waitForSelector('html.listo'); await espera(500);
+  const otra = await p.evaluate(() => ({ t: document.querySelector('#cont-ed')?.textContent || '', href: document.querySelector('#cont-ed a')?.getAttribute('href') }));
+  check('lo anotado en la otra edición de una norma se señala al abrirla', /1 nota en el texto de la fuente documental/.test(otra.t) && otra.href === '?n=n1&ed=fuente', otra);
+  /* la biblioteca no reescribe ni recorta nada al abrirse, y Mi espacio cuenta todo */
+  await p.goto(base + '#espacio', { waitUntil: 'load' }); await espera(1500);
+  const g2 = await leer();
+  check('abrir la biblioteca conserva favoritos, colecciones y apuntes tal cual', JSON.stringify([g2.favs, g2.ucols, g2['note.n3']]) === JSON.stringify([datos.favs, datos.ucols, datos['note.n3']]), [g2.favs, g2.ucols]);
+  const esp = await p.evaluate(() => document.querySelector('#enlector')?.textContent.replace(/\s+/g, ' ') || '');
+  check('Mi espacio cuenta también la edición que ya no es la principal', /fuente documental histórica/.test(esp) && /1 nota/.test(esp), esp.slice(0, 300));
+  /* copia de seguridad: exportar y volver a importar deja exactamente lo mismo */
+  const [bajada] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => document.querySelector('#dexp').click())]);
+  const copia = JSON.parse(await (await import('node:fs/promises')).readFile(await bajada.path(), 'utf8'));
+  const antes = await leer();
+  await p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('lexv2.') && k !== 'lexv2.migrated').forEach(k => localStorage.removeItem(k)));
+  const ruta = (await import('node:path')).join((await import('node:os')).tmpdir(), `lex-copia-${process.pid}.json`);
+  await (await import('node:fs/promises')).writeFile(ruta, JSON.stringify(copia));
+  await p.setInputFiles('#dimp', ruta); await espera(2600);
+  await p.waitForLoadState('load'); await espera(800);
+  const despues = await leer();
+  const claves = ['favs', 'ucols', 'note.n3', 'marcadores', 'subrayados', 'notasart', 'lectura'];
+  check('exportar e importar la copia devuelve las mismas notas, favoritos, subrayados y marcadores', claves.every(k => JSON.stringify(antes[k]) === JSON.stringify(despues[k])), claves.filter(k => JSON.stringify(antes[k]) !== JSON.stringify(despues[k])));
+  await (await import('node:fs/promises')).rm(ruta, { force: true });
+  check('sin errores de JavaScript ni promesas sin atender', (await problemas(p)).length === 0, await problemas(p));
+  await p.context().close();
+}
+
 /* sin conexión: con el trabajador de servicio activo (en las pruebas solo se registra si se pide), lo ya abierto se
    vuelve a abrir sin red, con un aviso; lo nunca abierto no se inventa */
 {
@@ -215,8 +348,12 @@ for (const [nombre, opciones] of [['escritorio', ESCRITORIO], ['celular', MOVIL]
   const ok = await p.waitForFunction(() => document.querySelector('#texto .art'), null, { timeout: 10000 }).then(() => true).catch(() => false);
   check('sin red, la norma ya leída se vuelve a abrir', ok);
   check('y un aviso dice que no hay conexión', await p.evaluate(() => /Sin conexión/.test(document.querySelector('.sin-red')?.textContent || '')));
+  const copiaL = await p.evaluate(() => document.querySelector('#copia:not([hidden])')?.textContent || '');
+  check('el lector dice que el texto es la copia guardada y de qué fecha', /Copia guardada en este dispositivo el \d{1,2} de [a-z]+ de \d{4}/.test(copiaL) && /no se puede comprobar/.test(copiaL), copiaL);
   await p.goto(base, { waitUntil: 'load' }).catch(() => {});
   check('sin red, la biblioteca abre con su estantería', await p.waitForFunction(() => document.querySelector('.hall .sp'), null, { timeout: 10000 }).then(() => true).catch(() => false));
+  check('y su aviso dice de qué fecha son los datos guardados', await p.waitForFunction(() => /guardados en este dispositivo el \d/.test(document.querySelector('.sin-red')?.textContent || ''), null, { timeout: 4000 }).then(() => true).catch(() => false),
+    await p.evaluate(() => document.querySelector('.sin-red')?.textContent || ''));
   await p.goto(base + 'normas/coip/', { waitUntil: 'load' }).catch(() => {});
   check('sin red, la página propia de una norma ya abierta se vuelve a abrir', await p.evaluate(() => /Código Orgánico Integral Penal/.test(document.querySelector('h1')?.textContent || '')).catch(() => false));
   check('y dice que es la copia guardada y de qué fecha', await p.waitForFunction(() => /copia de esta ficha guardada el \d/.test(document.querySelector('.sin-red')?.textContent || ''), null, { timeout: 4000 }).then(() => true).catch(() => false));
@@ -225,9 +362,14 @@ for (const [nombre, opciones] of [['escritorio', ESCRITORIO], ['celular', MOVIL]
   await p.goto(base + 'lector.html?n=n12', { waitUntil: 'load' }).catch(() => {});
   await espera(2500);
   check('una norma nunca abierta no muestra texto inventado', await p.evaluate(() => !document.querySelector('#texto .art')));
+  await p.goto(base + 'lector.html?n=n3', { waitUntil: 'load' }).catch(() => {});
+  await p.waitForFunction(() => document.querySelector('#texto .art'), null, { timeout: 10000 }).catch(() => {});
   await p.context().setOffline(false);
   await espera(300);
   check('al volver la red, el aviso desaparece', await p.evaluate(() => !document.querySelector('.sin-red')));
+  /* al volver la red, la huella de la copia se compara con la del texto publicado (sin descargarlo) */
+  const vuelta = await p.waitForFunction(() => /coincide con el texto publicado/.test(document.querySelector('#copia')?.textContent || ''), null, { timeout: 5000 }).then(() => true).catch(() => false);
+  check('y el lector comprueba que su copia coincide con el texto publicado', vuelta, await p.evaluate(() => document.querySelector('#copia')?.textContent || ''));
   check('sin errores de JavaScript', p.errores.length === 0, p.errores);
   await p.context().close();
 }

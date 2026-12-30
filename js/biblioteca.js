@@ -1,6 +1,6 @@
 /* Lex Studium · biblioteca: estantería, escenario del libro, catálogo, ficha y Mi espacio (módulo; sin scripts en línea por la CSP).
    Comparte con el lector el núcleo de js/nucleo: utilidades, datos personales y nombres de las partes de una norma. */
-import {$,$$,esc,norm,toast,sinConexion} from './nucleo/util.js';
+import {$,$$,esc,norm,toast,sinConexion,copiaDe,guardadoEn} from './nucleo/util.js';
 sinConexion();
 import {store,PID,ID_RE,str,safeImg,idList,clean,cleanEntry,cargarTextos,PRINCIPAL} from './nucleo/datos.js';
 import {etiquetaId} from './nucleo/etiquetas.js';
@@ -305,7 +305,9 @@ $('#orgs').addEventListener('focusout',()=>globo?.resaltar(null));
 const pidLab=etiquetaId;
 function renderLector(){const o=k=>{const v=store.get(k,{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
  const lec=o('lectura'),pag=o('lecturapag'),bm=o('marcadores'),sb=o('subrayados'),na=o('notasart');
- const claves=TEXTOS.flatMap(id=>PRINCIPAL.has(id)?[id+'@lex',id]:[id]);
+ /* toda edición con algo guardado (también una que ya no sea la principal o que hoy no esté en el lector), en el orden del catálogo */
+ const orden=new Map(ALL.map((d,i)=>[d.id,i])),claves=[...new Set([...TEXTOS.flatMap(id=>PRINCIPAL.has(id)?[id+'@lex',id]:[id]),...[lec,pag,bm,sb,na].flatMap(Object.keys)])]
+  .filter(k=>/^(n\d{1,3}|t-[a-z0-9]{1,24})(@lex)?$/.test(k)).sort((a,b)=>(orden.get(a.replace('@lex',''))??1e9)-(orden.get(b.replace('@lex',''))??1e9)||(b.endsWith('@lex')?1:0)-(a.endsWith('@lex')?1:0));
  const ids=claves.filter(id=>byId[id.replace('@lex','')]&&(lec[id]||pag[id]||(bm[id]||[]).length||(sb[id]||[]).length||Object.keys(na[id]||{}).length));
  const n=(x,a,b)=>x?`${x} ${x===1?a:b}`:'';
  $('#enlector').innerHTML=ids.length?ids.map(id=>{const n0=id.replace('@lex',''),d=byId[n0],ed=PRINCIPAL.has(n0)?(id===n0?'&ed=fuente':''):'',k=new Set((sb[id]||[]).map(h=>h&&h.k)).size,det=[n((bm[id]||[]).length,'marcador','marcadores'),n(k,'subrayado','subrayados'),n(Object.keys(na[id]||{}).length,'nota','notas')].filter(Boolean).join(' · ');
@@ -587,7 +589,8 @@ function diferir(){['colecciones','materias'].forEach(k=>{if(!hechas.has(k))secI
 let rt;addEventListener('resize',()=>{if(!listo)return;clearTimeout(rt);rt=setTimeout(()=>{renderHall();if(S.view==='shelf'&&hechas.has('catalogo')&&porFila()!==ultPer)renderCatalog()},150)});
 /* la vista de la dirección se fija antes de que lleguen los datos: un enlace a otra vista no enseña antes la Sala */
 aplicar(vista=vistaDe(hashDe(location.hash))||'sala');
-Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null),cargarTextos(),fetch('biblioteca/enlaces.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(async([cat,ver,tx,enl])=>{TEXTOS=tx;ENL=Object.fromEntries(Object.entries(enl&&typeof enl==='object'?enl:{}).filter(([k,v])=>ID_RE.test(k)&&typeof v==='string'&&/^[a-z0-9-]{1,80}$/.test(v)));build(cat,ver);migrate();await fuenteLista;renderHall();renderDesk();renderAvatar();listo=true;root.classList.add('datos');construir(vista);
+/* las fichas y sus estados, de la red; sin ella, la copia guardada (sw.js), y el aviso dice de qué fecha es */
+Promise.all([fetch('biblioteca/catalogo.json').then(r=>{if(!r.ok)throw new Error(r.status);copiaDe(guardadoEn(r));return r.json()}),fetch('biblioteca/verificacion.json').then(r=>{if(!r.ok)return null;copiaDe(guardadoEn(r));return r.json()}).catch(()=>null),cargarTextos(),fetch('biblioteca/enlaces.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(async([cat,ver,tx,enl])=>{TEXTOS=tx;ENL=Object.fromEntries(Object.entries(enl&&typeof enl==='object'?enl:{}).filter(([k,v])=>ID_RE.test(k)&&typeof v==='string'&&/^[a-z0-9-]{1,80}$/.test(v)));build(cat,ver);migrate();await fuenteLista;renderHall();renderDesk();renderAvatar();listo=true;root.classList.add('datos');construir(vista);
  const h=hashDe(location.hash),an=anclaDe(h),y=posVista[vista];
  /* tras el primer fotograma, con las secciones ya medidas: la sección pedida o el punto donde se dejó la vista */
  if(an||y)requestAnimationFrame(()=>requestAnimationFrame(()=>{const t=an&&document.getElementById(an);if(t){asegurar(an);t.scrollIntoView({block:'start',behavior:'instant'})}else scrollTo({top:y,behavior:'instant'})}));

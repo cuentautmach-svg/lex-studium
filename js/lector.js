@@ -4,7 +4,7 @@
    Lo personal se guarda solo en este navegador (localStorage, prefijo lexv2.): lectura {norma: parte}, lecturapag {norma: página},
    lectorpref, marcadores {norma: [parte]}, subrayados {norma: [tramo]}, notasart {norma: {parte: {t,f}}} y favs [norma].
    Mi espacio (index.html) muestra, exporta e importa las mismas claves. */
-import {$,$$,esc,norm,obj,hoy,fechaES,toast,enReposo,store,sinConexion} from './nucleo/util.js';
+import {$,$$,esc,norm,obj,hoy,fechaES,fechaLarga,toast,enReposo,store,sinConexion,copiaDe,guardadoEn} from './nucleo/util.js';
 sinConexion();
 import {cuerpo,lab,corto,enCita} from './nucleo/etiquetas.js';
 import {PRINCIPAL} from './nucleo/datos.js';
@@ -47,11 +47,70 @@ aplicar();
 /* ---------- datos ---------- */
 let D,PARTES=[],ARTS=[],BY={},HEAD={},HS={},IDX={},ORIG='',ORIGQ='Buscar palabras en el documento original';
 /* la verificación (estado de vigencia) se pide a la vez que el texto y se pinta con él: si llegara después, empujaría el texto hacia abajo */
-const VER=valido?fetch('biblioteca/verificacion.json').then(r=>r.ok?r.json():null).catch(()=>null):null;
-(valido?Promise.all([fetch(ED?`biblioteca/compilaciones/${id}/texto.json`:`biblioteca/textos/${id}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}),VER]):Promise.reject())
- .then(([d,v])=>init(d,v)).catch(e=>{if(D)throw e;fail('Esta norma todavía no tiene su texto en el lector. Puedes abrir el documento original desde su ficha.')});
+let verP=null;
+const VER=valido?fetch('biblioteca/verificacion.json').then(r=>{if(!r.ok)return null;copiaDe(guardadoEn(r));return r.json()}).catch(()=>null).then(v=>(verP={v},v)):null;
+/* carga progresiva: las normas extensas (el COIP pesa 770 kB) se leen mientras llegan, y su primer bloque se pinta en cuanto
+   está completo, con la cabecera, los avisos y el estado de la norma. El lector completo (índice, búsqueda, enlaces a
+   artículos, anotaciones, continuar la lectura) arranca con el texto entero; hasta entonces ese bloque se lee pero no responde
+   a toques ni selecciones, y una búsqueda escrita se hace al terminar. Con un enlace a un artículo (#art-…) o la vista del
+   original, se espera al texto entero, como antes. */
+let completo=false,provisional=false,guardado=null,busquedaPendiente=false;
+const RUTA=ED?`biblioteca/compilaciones/${id}/texto.json`:`biblioteca/textos/${id}.json`,RED='red';
+const PROGRESIVA=!location.hash&&new URLSearchParams(location.search).get('vista')!=='original';
+(valido?Promise.all([fetch(RUTA).then(r=>{if(!r.ok)throw 0;guardado=guardadoEn(r);copiaDe(guardado);return leerPorPartes(r,PROGRESIVA?parcial:null)},()=>{throw RED}),VER]):Promise.reject(0))
+ .then(([d,v])=>init(d,v)).catch(e=>{if(completo)throw e;const red=e===RED||e instanceof TypeError;
+  fail(red?'No se pudo descargar el texto: no hay conexión o la descarga se interrumpió.':'Esta norma todavía no tiene su texto en el lector. Puedes abrir el documento original desde su ficha.',red)});
 
-function fail(m){root.classList.add('fallo');$('#tit').textContent='Texto no disponible';$('#texto').innerHTML=`<p class="msg">${esc(m)} <a href="./">Volver a la biblioteca</a>.</p>`;$('#toc').hidden=true;$('.bar').hidden=true;$('#prog').hidden=true;listo()}
+/* lee el JSON del texto a medida que llega. Mientras alAvanzar(cabecera, partes) no devuelva true, recibe la cabecera (todo
+   lo anterior a «partes») y las partes ya completas. El resultado es siempre JSON.parse del archivo entero: lo leído por
+   partes solo sirve para pintar antes, y cualquier fallo de esa lectura anticipada la abandona sin afectar al texto. */
+async function leerPorPartes(r,alAvanzar){
+ if(!alAvanzar||!r.body||!window.TextDecoder)return r.json();
+ const lec=r.body.getReader(),dec=new TextDecoder(),partes=[];
+ let txt='',i=0,prof=0,cad=false,bs=false,ini=-1,cab=null,en=false;
+ const leer=()=>{for(const n=txt.length;i<n;i++){const c=txt.charCodeAt(i);
+   if(cad){if(bs)bs=false;else if(c===92)bs=true;else if(c===34)cad=false;continue}
+   if(c===34){cad=true;continue}
+   if(c===123||c===91){prof++;
+    if(en){if(prof===3&&c===123)ini=i}
+    else if(prof===2&&c===91&&/"partes"\s*:\s*$/.test(txt.slice(Math.max(0,i-16),i))){en=true;cab=JSON.parse(txt.slice(0,txt.lastIndexOf('"partes"',i)).replace(/,\s*$/,'')+'}')}}
+   else if(c===125||c===93){if(en&&prof===3&&c===125&&ini>=0){partes.push(JSON.parse(txt.slice(ini,i+1)));ini=-1}else if(en&&prof===2&&c===93)return true;prof--}}
+  return false};
+ for(;;){const {done,value}=await lec.read();if(done)break;txt+=dec.decode(value,{stream:true});
+  if(alAvanzar)try{if(leer()||(cab&&alAvanzar(cab,partes)))alAvanzar=null}catch(e){alAvanzar=null}}
+ return JSON.parse(txt+dec.decode())}
+/* primer bloque provisional: el mismo marcado que tendrá al terminar (por eso no se pinta si una de sus partes lleva una nota
+   al pie del original, que va al final del archivo) */
+function parcial(cab,partes){
+ if(completo||provisional||!verP)return false;
+ const k=partes.findIndex(p=>p.pie&&p.pie.length),listas=k<0?partes:partes.slice(0,k);
+ if(listas.length<BLQ)return k>=0;
+ const d={...cab,partes:listas.slice(0,BLQ),notas_pie:{},notas_anexo:{}};
+ cabecera(d);estado(verP.v);favInit();
+ D=d;PARTES=d.partes;nBloques=1;hechos=0;const arts=PARTES.filter(p=>p.tipo==='art');arts.forEach(p=>{BY[p.id]=p});const h=bloque(0,anot());arts.forEach(p=>{delete BY[p.id]});D=undefined;PARTES=[];nBloques=0;
+ const t=$('#texto');t.innerHTML=h+'<p class="msg carga" role="status">Cargando el resto del texto…</p>';t.inert=true;t.setAttribute('aria-busy','true');
+ provisional=true;root.classList.add('parcial');avisoCopia();return true}
+/* mientras llega el resto, las barras solo dejan buscar (la búsqueda se hace al terminar): el índice, las marcas, los ajustes
+   y el paso de una parte a otra necesitan el texto completo */
+for(const el of [$('.bar'),$('#prog')])el.addEventListener('click',e=>{const b=e.target.closest('button');if(!completo&&provisional&&b&&b.id!=='gBus'){e.preventDefault();e.stopImmediatePropagation();toast('Un momento: se está cargando el texto completo')}},true);
+
+/* «Volver a intentarlo» y «Cargar la versión actual» recargan la página (un enlace a la misma dirección con #art-… no recargaría) */
+document.addEventListener('click',e=>{if(e.target.closest('[data-actualizar]')){e.preventDefault();location.reload()}});
+function fail(m,red){root.classList.add('fallo');const t=$('#texto');t.inert=false;t.removeAttribute('aria-busy');if(!provisional)$('#tit').textContent='Texto no disponible';
+ t.innerHTML=`<p class="msg">${esc(m)} ${red?`<a href="${esc(location.href)}" data-actualizar>Volver a intentarlo</a> · `:''}<a href="./">Volver a la biblioteca</a>.</p>`;$('#toc').hidden=true;$('.bar').hidden=true;$('#prog').hidden=true;listo()}
+
+/* copia guardada (sin conexión o sin respuesta de la red): de qué fecha es el texto que se lee y, al volver la red, si hay una
+   versión publicada distinta. Se compara la huella (ETag) de la copia con la del archivo publicado, con una petición HEAD que
+   no descarga el texto; si no se puede comparar, se ofrece cargar la versión actual. */
+function avisoCopia(){const a=$('#copia');if(!guardado||!a)return;const f=fechaLarga(guardado);
+ const pinta=()=>{
+  if(!navigator.onLine){a.innerHTML=`<b>Copia guardada en este dispositivo el ${f}.</b> Sin conexión no se puede comprobar si el texto o su estado cambiaron después; al volver la red podrás cargar la versión actual.`;a.hidden=false;return}
+  a.innerHTML=`<b>Copia guardada en este dispositivo el ${f}.</b> Puede no incluir cambios posteriores. <a href="${esc(location.href)}" data-actualizar>Cargar la versión actual</a>`;a.hidden=false;
+  Promise.all([window.caches?caches.match(new URL(RUTA,location.href).href):null,fetch(RUTA,{method:'HEAD',cache:'no-store'})]).then(([c,h])=>{
+   const e1=c&&c.headers.get('etag'),e2=h.ok&&h.headers.get('etag');if(!e1||!e2)return;
+   if(e1===e2)a.innerHTML=`Ya hay conexión: la copia guardada el ${f} coincide con el texto publicado.`;
+   else a.innerHTML=`<b>Hay una versión más reciente de este texto.</b> La que lees es la copia guardada el ${f}. <a href="${esc(location.href)}" data-actualizar>Cargar la versión actual</a>`}).catch(()=>{})};
+ pinta();addEventListener('online',pinta);addEventListener('offline',pinta)}
 function listo(){requestAnimationFrame(()=>root.classList.add('listo'))}
 
 /* ---------- etiquetas: las de js/nucleo/etiquetas.js; aquí solo el formato de los encabezados ---------- */
@@ -59,7 +118,18 @@ const may=s=>s&&s===s.toUpperCase()&&/[A-ZÁÉÍÓÚÑ]{3}/.test(s);
 const nombreH=p=>p.nombre?(may(p.nombre)?`<span class="may">${esc(p.nombre.toLowerCase())}</span>`:esc(p.nombre)):'';
 
 function init(d,ver){
+ completo=true;const tx=$('#texto');tx.inert=false;tx.removeAttribute('aria-busy');root.classList.remove('parcial');
  D=d;PARTES=d.partes;ARTS=PARTES.filter(p=>p.tipo==='art');ARTS.forEach((p,i)=>{BY[p.id]=p;IDX[p.id]=i});
+ if(!provisional)cabecera(d);
+ /* tras el bloque provisional se pintan dos bloques: si ya se había bajado hasta el final del primero, la página no se acorta */
+ indexar();render(Math.max(BLK[decodeURIComponent(location.hash.slice(1))]||0,provisional?1:0));toc();if(!provisional)favInit();estado(ver);watch();prog();
+ if(new URLSearchParams(location.search).get('vista')==='original'&&ORIG)setVista('original',true);else restore();
+ if(!provisional)avisoCopia();
+ listo();resto();
+ if(busquedaPendiente){busquedaPendiente=false;$('#sf').dispatchEvent(new Event('submit',{cancelable:true}))}
+}
+/* cabecera: título, procedencia y avisos; solo usa lo que el archivo trae antes de las partes */
+function cabecera(d){
  ORIG=d.fuente.original||'';ORIGQ=d.fuente.original_corto?`Buscar en la ${d.fuente.original_corto}${movil.matches?'':' (sin reformas)'}`:'Buscar palabras en el documento original';
  document.title=`${d.titulo} · ${f0(d)?'Compilación no oficial':'Lector'} · Lex Studium`;
  $('#tit').textContent=d.titulo;$('#doc').textContent=d.titulo;
@@ -68,10 +138,7 @@ function init(d,ver){
  if(f.tipo==='compilacion')compilacion(d);else $('#src').innerHTML=`Fuente del texto: ${esc(f.editor)} (<a href="${esc(f.documento)}" target="_blank" rel="noopener">documento en el portal oficial</a>). ${esc(f.publicacion)}. ${esc(f.corte)}.${ORIG?` <a href="${QS}&amp;vista=original" data-vista-link>Ver el original página a página</a>.`:''}${f.compilacion?` <a href="?n=${id}${PRIN?'':'&amp;ed=lex'}">${PRIN?'Volver a la compilación actualizada (no oficial) de Lex Studium, vista principal':'Consultar la compilación actualizada (no oficial) de Lex Studium'}</a>.`:''}`;
  if(f.aviso&&f.tipo!=='compilacion'){$('#aviso').innerHTML=`<b>${PRIN?`Fuente documental: texto histórico de ${esc(f.editor)}, no actualizado.`:'Texto no actualizado.'}</b> ${esc(f.aviso)}`;$('#aviso').hidden=false}
  if(ORIG){$('#pDesc').href=ORIG;if(f.tipo==='compilacion'){const t=`Descargar el PDF de la ${f.original_desc||'edición oficial'}`;$('#pDesc').setAttribute('aria-label',t);$('#pDesc').title=t}}else $('#vorig').hidden=true;
- indexar();render(BLK[decodeURIComponent(location.hash.slice(1))]||0);toc();favInit();estado(ver);watch();prog();
  $('#proc').hidden=!$('#src').innerHTML.trim();plegarAviso();
- if(new URLSearchParams(location.search).get('vista')==='original'&&ORIG)setVista('original',true);else restore();
- listo();resto();
 }
 
 /* compilación no oficial: de dónde sale el texto, su versión, el PDF propio y cuánto queda por cotejar */
@@ -117,14 +184,31 @@ const MEM=new Map();
 const mio=k=>{if(!MEM.has(k))MEM.set(k,obj(store.get(k,{})));return MEM.get(k)};
 const guardar=(k,o)=>{MEM.set(k,o);return store.set(k,o)};
 addEventListener('storage',e=>{if(!e.key)MEM.clear();else if(e.key.startsWith('lexv2.'))MEM.delete(e.key.slice(6))});
-const SUB=()=>{const a=mio('subrayados')[CLAVE];return Array.isArray(a)?a.filter(h=>h&&BY[h.a]&&Number.isInteger(h.i)&&Number.isInteger(h.s)&&Number.isInteger(h.e)):[]};
+/* TODOS: cada subrayado guardado de esta edición, también los de partes que esta versión del texto ya no tiene; SUB: los que
+   se pueden pintar. Se escribe siempre sobre TODOS: antes, subrayar o quitar un subrayado reescribía solo los visibles y
+   borraba en silencio los de partes que una versión nueva del texto hubiera renombrado o retirado. */
+const TODOS=()=>{const a=mio('subrayados')[CLAVE];return Array.isArray(a)?a.filter(h=>h&&typeof h==='object'):[]};
+const SUB=()=>TODOS().filter(h=>BY[h.a]&&Number.isInteger(h.i)&&Number.isInteger(h.s)&&Number.isInteger(h.e));
 const setSUB=a=>{const o=mio('subrayados');if(a.length)o[CLAVE]=a;else delete o[CLAVE];guardar('subrayados',o)};
 const NOT=()=>obj(mio('notasart')[CLAVE]);
 const setNOT=n=>{const o=mio('notasart');if(Object.keys(n).length)o[CLAVE]=n;else delete o[CLAVE];guardar('notasart',o)};
 const BM=()=>{const a=mio('marcadores')[CLAVE];return Array.isArray(a)?a:[]};
 const setBM=a=>{const o=mio('marcadores');if(a.length)o[CLAVE]=a;else delete o[CLAVE];guardar('marcadores',o)};
 /* todo lo anotado en la norma, agrupado por parte: se calcula una vez por pintado y no una vez por artículo */
-function anot(){const hs=new Map();SUB().forEach(h=>{if(!hs.has(h.a))hs.set(h.a,[]);hs.get(h.a).push(h)});return {hs,bm:new Set(BM()),not:NOT()}}
+function anot(){const hs=new Map();SUB().forEach(h=>{const x=anclar(h);if(!x)return;if(!hs.has(x.a))hs.set(x.a,[]);hs.get(x.a).push(x)});return {hs,bm:new Set(BM()),not:NOT()}}
+/* un subrayado guarda su parte, su inciso, el tramo y el texto subrayado. Si una versión nueva del texto cambió ese inciso, el
+   tramo ya no señala lo que se subrayó: se busca el texto guardado en la misma parte y, si aparece una sola vez, se pinta
+   allí; si no, no se pinta (no se marca un texto distinto) y queda en la lista de marcas, sin borrarse. */
+const sinEsp=s=>String(s||'').replace(/\s+/g,' ').trim();
+function anclar(h){const p=BY[h.a];if(!p)return null;const t=Number.isInteger(h.i)?p.p[h.i]:null,g=sinEsp(h.t),largo=String(h.t||'').length>=590;
+ if(typeof t==='string'&&Number.isInteger(h.s)&&Number.isInteger(h.e)&&h.e<=t.length&&(!g||largo||g.includes(sinEsp(t.slice(h.s,h.e)))))return h;
+ if(!g||largo)return null;
+ let x=null;for(let i=0;i<p.p.length;i++){const j=p.p[i].indexOf(h.t);if(j<0)continue;if(x||p.p[i].indexOf(h.t,j+1)>=0)return null;x={...h,i,s:j,e:j+h.t.length}}
+ return x}
+/* lo guardado que esta versión del texto no puede mostrar: partes que ya no tiene o subrayados cuyo texto cambió */
+function huerfanos(){const todos=TODOS(),ok=new Set(todos.filter(h=>anclar(h)).map(h=>h.k)),sb=[],vistos=new Set();
+ todos.forEach(h=>{if(ok.has(h.k)||vistos.has(h.k))return;vistos.add(h.k);sb.push(h)});
+ return {ok,bm:BM().filter(k=>!BY[k]),sb,not:Object.entries(NOT()).filter(([k,n])=>!BY[k]&&n&&n.t)}}
 const HC={am:'#e2b100',ve:'#2f9e5b',az:'#3478d4',ro:'#d0457f'};
 
 /* ---------- texto ---------- */
@@ -330,7 +414,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#selbar,mark.h
 addEventListener('scroll',()=>{if(selEdit)ocultarBarra();else if(sel$.classList.contains('on')&&selRange){const i=selInfo();if(i)mostrarBarra(i.rect)}},{passive:true});
 ['pointerdown','mousedown'].forEach(t=>sel$.addEventListener(t,e=>e.preventDefault()));
 const clave=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function subrayar(c){const info=selRange;if(!info)return null;const a=SUB(),k=clave();
+function subrayar(c){const info=selRange;if(!info)return null;const a=TODOS(),k=clave();
  info.partes.forEach(x=>{
   /* lo que se solape con otro subrayado del mismo inciso toma el color nuevo */
   for(let j=a.length-1;j>=0;j--){const h=a[j];if(h.a!==info.a||h.i!==x.i||h.e<=x.s||h.s>=x.e)continue;
@@ -339,9 +423,9 @@ function subrayar(c){const info=selRange;if(!info)return null;const a=SUB(),k=cl
  setSUB(a);getSelection().removeAllRanges();ocultarBarra();repintar(info.a);selRange=null;toast('Subrayado guardado');return k}
 function editarHl(mk){const h=SUB().find(x=>x.k===mk.dataset.h);if(h)mostrarBarra(mk.getBoundingClientRect(),h)}
 sel$.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.c){if(selEdit){const a=SUB(),k=selEdit.k,pid=selEdit.a;a.filter(x=>x.k===k).forEach(x=>x.c=b.dataset.c);setSUB(a);ocultarBarra();repintar(pid)}else subrayar(b.dataset.c);return}
+ if(b.dataset.c){if(selEdit){const a=TODOS(),k=selEdit.k,pid=selEdit.a;a.filter(x=>x.k===k).forEach(x=>x.c=b.dataset.c);setSUB(a);ocultarBarra();repintar(pid)}else subrayar(b.dataset.c);return}
  const act=b.dataset.sa;
- if(act==='quitar'&&selEdit){const k=selEdit.k,pid=selEdit.a;setSUB(SUB().filter(x=>x.k!==k));ocultarBarra();repintar(pid);toast('Subrayado quitado');return}
+ if(act==='quitar'&&selEdit){const k=selEdit.k,pid=selEdit.a;setSUB(TODOS().filter(x=>x.k!==k));ocultarBarra();repintar(pid);toast('Subrayado quitado');return}
  if(act==='copiar'){const t=selEdit?selEdit.t:selRange?.t,pid=selEdit?selEdit.a:selRange?.a;if(t&&pid)copy(P.cita?`«${t}»\n\n${cita(BY[pid])}`:t,P.cita?'Copiado con la cita':'Texto copiado');ocultarBarra();return}
  if(act==='nota'){if(selEdit){const k=selEdit.k;ocultarBarra();notaHl(k)}else{const k=subrayar('am');if(k)notaHl(k)}}});
 
@@ -355,7 +439,7 @@ nd.addEventListener('close',()=>{if(!ndCtx)return;const c=ndCtx;ndCtx=null;if(nd
 $('#ndb').addEventListener('click',()=>{const c=ndCtx;ndCtx=null;nd.close();guardarNota(c,'');toast('Nota eliminada')});
 function guardarNota(c,t){
  if(c.tipo==='art'){const n=NOT();if(t)n[c.pid]={t:t.slice(0,20000),f:hoy()};else delete n[c.pid];setNOT(n)}
- else{const a=SUB();a.filter(x=>x.k===c.k).forEach((x,j)=>{delete x.n;if(j===0&&t)x.n=t.slice(0,20000)});setSUB(a)}
+ else{const a=TODOS();a.filter(x=>x.k===c.k).forEach((x,j)=>{delete x.n;if(j===0&&t)x.n=t.slice(0,20000)});setSUB(a)}
  repintar(c.pid);if(t)toast('Nota guardada');if($('#marcas').classList.contains('on'))listaMarcas()}
 
 /* ---------- paneles: ajustes y mis marcas ---------- */
@@ -376,15 +460,21 @@ $('#marcas .tabs').addEventListener('click',e=>{const b=e.target.closest('[data-
 function listaMarcas(){let h;
  if(tabM==='bm'){const a=BM().filter(k=>BY[k]).sort((x,y)=>IDX[x]-IDX[y]);
   h=a.length?`<ul class="lista">${a.map(k=>{const p=BY[k],t=p.p[0]||'';return `<li><div class="fila"><a href="#${k}">${esc(lab(p))}${p.tit?` · ${esc(p.tit)}`:''}</a><button class="x" type="button" data-qbm="${k}" aria-label="Quitar el marcador de ${esc(lab(p))}">Quitar</button></div><p>${esc(t.slice(0,140))}${t.length>140?'…':''}</p></li>`}).join('')}</ul>`:'<p class="vacio">Aún no tienes marcadores en esta norma. Usa el icono de marcador junto a cada artículo o la tecla <kbd>m</kbd>.</p>'}
- else{const vistos=new Set(),items=[],s=SUB();
+ else{const vistos=new Set(),items=[],ok=huerfanos().ok,s=SUB().filter(h=>ok.has(h.k));
   s.forEach(x=>{if(vistos.has(x.k))return;vistos.add(x.k);const n=s.find(y=>y.k===x.k&&y.n)?.n;items.push({o:IDX[x.a]*1e3+x.i,h:`<li style="--hc:${HC[x.c]||HC.am}"><div class="fila"><a href="#${x.a}">${esc(lab(BY[x.a]))}</a><button class="x" type="button" data-qhl="${esc(x.k)}">Quitar</button></div><q>${esc(x.t)}</q>${n?`<p>${esc(n)}</p>`:''}</li>`})});
   Object.entries(NOT()).forEach(([k,n])=>{if(BY[k]&&n&&n.t)items.push({o:IDX[k]*1e3-1,h:`<li><div class="fila"><a href="#${k}">${esc(lab(BY[k]))} · nota</a><button class="x" type="button" data-nota="${k}">Editar</button></div><p>${esc(n.t)}</p></li>`})});
   items.sort((a,b)=>a.o-b.o);
   h=items.length?`<ul class="lista">${items.map(i=>i.h).join('')}</ul>`:'<p class="vacio">Selecciona texto en cualquier artículo para subrayarlo en cuatro colores o añadirle una nota.</p>'}
+ const hu=huerfanos(),fu=tabM==='bm'?hu.bm.map(k=>`<li><div class="fila"><span>${esc(k)}</span><button class="x" type="button" data-qbm="${esc(k)}">Quitar</button></div></li>`)
+  :[...hu.sb.map(x=>`<li style="--hc:${HC[x.c]||HC.am}"><div class="fila"><span>${esc(x.a)}</span><button class="x" type="button" data-qhl="${esc(x.k)}">Quitar</button></div><q>${esc(x.t)}</q>${x.n?`<p>${esc(x.n)}</p>`:''}</li>`),
+    ...hu.not.map(([k,n])=>`<li><div class="fila"><span>${esc(k)} · nota</span><button class="x" type="button" data-qnota="${esc(k)}">Quitar</button></div><p>${esc(n.t)}</p></li>`)];
+ if(fu.length)h+=`<h3 class="hu">Guardado en una versión anterior del texto</h3><p class="hu">Esta versión ya no tiene estas partes o su texto cambió. Se conservan tal como las guardaste.</p><ul class="lista">${fu.join('')}</ul>`;
+ const o=otra();if(o)h+=`<p class="hu otra">También tienes ${o.lista} en ${o.cual} de esta norma. <a href="${o.url}">Verlos allí</a></p>`;
  $('#mlist').innerHTML=h}
 $('#mlist').addEventListener('click',e=>{if(e.target.closest('a[href^="#"]')){cerrarPanel(true);return}
  const q=e.target.closest('[data-qbm]');if(q){marcar(q.dataset.qbm);return}
- const r=e.target.closest('[data-qhl]');if(r){const k=r.dataset.qhl,h=SUB().find(x=>x.k===k);setSUB(SUB().filter(x=>x.k!==k));if(h)repintar(h.a);listaMarcas();toast('Subrayado quitado')}});
+ const qn=e.target.closest('[data-qnota]');if(qn){const n=NOT();delete n[qn.dataset.qnota];setNOT(n);listaMarcas();toast('Nota quitada');return}
+ const r=e.target.closest('[data-qhl]');if(r){const k=r.dataset.qhl,h=SUB().find(x=>x.k===k);setSUB(TODOS().filter(x=>x.k!==k));if(h)repintar(h.a);listaMarcas();toast('Subrayado quitado')}});
 
 /* ---------- favorito: la misma lista que la biblioteca ---------- */
 function favInit(){const b=$('#fav');if(!/^n\d/.test(id))return;b.hidden=false;   /* los tratados de la sala internacional no tienen ficha con favoritos */
@@ -408,6 +498,7 @@ function directa(q){let m;
  for(const [z,re] of ZQ){if((m=re.exec(q))){if(!m[1])return BY[z]?z:BY[z+'-1']?z+'-1':null;const n=ordN(m[1]);if(n&&BY[`${z}-${n}`])return `${z}-${n}`;if(n===1&&BY[z])return z}}
  return null}
 $('#sf').addEventListener('submit',e=>{e.preventDefault();const raw=$('#q').value.trim();if(!raw){$('#res').innerHTML='';return}
+ if(!completo){busquedaPendiente=true;box('Cargando el texto completo: la búsqueda se hará en cuanto termine.',[]);return}
  if(vista==='original'){original().then(o=>o.buscar(raw),()=>{});return}
  const q=norm(raw).replace(/[«»"“”]/g,'').trim(),d=directa(q);
  if(d){go(d);$('#res').innerHTML='';return}
@@ -446,6 +537,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(!menu$.hidden){cerrarMenu(true);return}if(sel$.classList.contains('on')){ocultarBarra();return}if(panel){cerrarPanel();return}
   if(toc$.classList.contains('open')){closeToc();$('#ib').focus();return}if(root.classList.contains('foco')){foco(false);return}if(!escr&&$('#res').innerHTML){$('#res').innerHTML='';return}return}
  if(escr||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!completo&&e.key!=='/'&&e.key!=='c')return;
  if(e.key==='/'){e.preventDefault();$('#q').focus();$('#q').select()}
  else if(e.key===']'){e.preventDefault();paso(1)}else if(e.key==='['){e.preventDefault();paso(-1)}
  else if(e.key==='m'&&vista==='texto'&&actual)marcar(actual);
@@ -461,8 +553,17 @@ function restore(){
  let txt='',val='';
  if(s&&BY[s]&&s!==ARTS[0].id){txt=`Continúa donde lo dejaste: <b>${esc(lab(BY[s]))}</b>`;val=s}
  else if(Number.isInteger(pg)&&pg>1&&ORIG){txt=`Continúa en el original: <b>página ${pg}</b>`;val='p'+pg}
- if(!val)return;
+ if(!val)return otraEdicion();
  const c=document.createElement('div');c.className='cont';c.id='cont';c.innerHTML=`<span>${txt}</span><button class="btn" type="button" data-cont="${val}">Continuar</button><button class="btn ghost" type="button" data-cont-x>Desde el inicio</button>`;$('.head .in').append(c)}
+/* cada edición de una norma guarda aparte la lectura y las anotaciones («n3» y «n3@lex»). Si la edición principal cambia
+   (p. ej., cuando se publique una compilación de Lex Studium), lo anotado en la otra no se ve aquí: se dice dónde está. */
+function otra(){const o=ED?id:`${id}@lex`,sb=mio('subrayados')[o],bm=mio('marcadores')[o];
+ const n=Array.isArray(sb)?new Set(sb.map(h=>h&&h.k)).size:0,m=Array.isArray(bm)?bm.length:0,t=Object.keys(obj(mio('notasart')[o])).length;
+ if(!n&&!m&&!t)return null;
+ return {lista:[n&&`${n} ${n===1?'subrayado':'subrayados'}`,t&&`${t} ${t===1?'nota':'notas'}`,m&&`${m} ${m===1?'marcador':'marcadores'}`].filter(Boolean).join(', '),
+  url:`?n=${id}${ED?(PRIN?'&ed=fuente':''):(PRIN?'':'&ed=lex')}`,cual:ED?'el texto de la fuente documental':'la compilación de Lex Studium'}}
+function otraEdicion(){const o=otra();if(!o)return;
+ const c=document.createElement('div');c.className='cont';c.id='cont-ed';c.innerHTML=`<span>Tienes ${o.lista} en ${o.cual} de esta norma; se guardan aparte de esta edición.</span><a class="btn ghost" href="${o.url}">Verlos allí</a>`;$('.head .in').append(c)}
 const PH={};
 function marcarActual(pid){if(pid===actual||!BY[pid])return;document.getElementById(actual)?.classList.remove('actual');actual=pid;document.getElementById(pid)?.classList.add('actual');
  toc$.querySelector('[aria-current]')?.removeAttribute('aria-current');const hs=HEAD[pid]||[],ta=hs.length?abrirRuta(hs[hs.length-1]):null;
@@ -503,6 +604,7 @@ $$('[data-vista]').forEach(b=>b.addEventListener('click',()=>setVista(b.dataset.
 let yTexto=0;
 /* pag: página que se pide al abrir el original (enlace #pagina-N, «continuar», «ver en el original») */
 function setVista(v,inicial,pag){if((v===vista&&!inicial)||(v==='original'&&!ORIG))return;
+ if(!completo){toast('Un momento: se está cargando el texto completo');return}
  if(vista==='texto'&&!inicial)yTexto=scrollY;
  vista=v;root.classList.toggle('v-orig',v==='original');$$('[data-vista]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.vista===v)));
  $('#texto').hidden=v!=='texto';$('#pdfv').hidden=v!=='original';
