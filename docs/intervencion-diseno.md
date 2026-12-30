@@ -64,6 +64,7 @@ guardado en las actualizaciones y una comparativa visual con lo publicado. Sigue
 | El bloque provisional se insertaba pero quedaba oculto hasta el final (introducido y corregido en esta etapa; la primera medición no comprobaba la visibilidad) | Lector | Visible desde el primer bloque; la medición exige `visibility: visible` | `test:estres` carga progresiva |
 | Con el bloque provisional, la cursiva pedía 66 kB que competían con el texto en redes lentas (introducido y corregido) | Lector | Cursiva local hasta que llega el texto entero | lista de recursos en 3G |
 | Las portadas de las imágenes para compartir cambiaban su huella en cada generación (número de trama global) | Imágenes | La huella ignora ese número | `test:normas` |
+| «después del 30 may 2024» no cabía en la columna de fechas de la cronología y se montaba sobre la línea (también en la versión publicada; visto al revisar la comparativa) | Ficha | Las fechas no se parten por dentro; si no caben, pasan a dos líneas | `test:vistas`, escritorio y celular |
 
 ### Apertura de normas extensas (laboratorio)
 
@@ -82,11 +83,37 @@ Celular: Pixel 7 emulado, CPU ÷4; 4G lento: 1,6 Mbit/s y 150 ms; 3G: 400 kbit/s
 El texto legible llega en la mitad de tiempo o menos en redes lentas; el lector completo tarda lo mismo, porque el límite
 es descargar 185 kB comprimidos. En escritorio la diferencia es de centésimas.
 
+### Comparativa visual
+
+Un PDF de 42 láminas, entregado aparte (13 MB; no se guarda en el repositorio): las mismas pantallas en la versión
+publicada (`main`, 9ac54e7: 31 capturas) y en la propuesta (esta rama: 35; las cuatro de más son las páginas propias, que
+no existen en la publicada), con Chromium a 1440 × 900 y un celular emulado de 390 × 844 a 2×, en claro y en oscuro:
+Sala, Catálogo, Sala internacional, Mi espacio, fichas de la Constitución y del COIP, lector (Constitución, COIP y
+documento original), metodología, norma inexistente y páginas propias. La versión publicada pide sus tipografías a Google
+Fonts; para comparar en igualdad se sirven en local los mismos archivos. Son capturas de laboratorio, no de teléfonos
+reales. Se repite así (las salidas, fuera del repositorio):
+
+```
+mkdir -p ../cmp-pub && git archive origin/main | tar -x -C ../cmp-pub
+node scripts/medicion/comparativa.mjs --raiz ../cmp-pub --salida ../cmp/publicada --fuentes-google assets/fuentes
+node scripts/medicion/comparativa.mjs --raiz . --salida ../cmp/propuesta
+python3 -I scripts/medicion/laminas.py ../cmp/publicada ../cmp/propuesta ../cmp/laminas assets/fuentes \
+  "main, versión 9ac54e7" "intervencion/diseno-experiencia, versión <commit>" "<fecha>"
+```
+
 ### Pruebas de esta etapa
 
 Nuevas: grupo 10 de `test:usuario` (páginas propias) y, en `test:estres`, «carga progresiva del texto en red lenta»,
 «actualizaciones: lo guardado se conserva» (incluye exportar e importar la copia) y las comprobaciones de fecha y huella
-de «sin conexión». El servidor de pruebas envía ETag, como GitHub Pages.
+de «sin conexión»; en `test:vistas`, que ninguna fecha de la cronología desborde su columna. El servidor de pruebas
+envía ETag, como GitHub Pages.
+
+Resultados sobre 9419137 (todas las suites): `test:usuario` 214 ✓, `test:estres` 91 ✓, `test:vistas` 60 ✓,
+`test:bloqueos` 37 ✓, `test:globo` 49 ✓, `test:webkit` 8 ✓ y `test:lex` 390 ✓, sin ningún fallo; `test:cabecera`,
+`test:estilos`, `test:csp`, `test:normas`, `test:content` y `test:compilaciones`, sin problemas. Tras la corrección de
+la cronología (f9f827b) se repitieron las afectadas: `test:vistas` (con las dos comprobaciones nuevas), `test:usuario`,
+`test:webkit` y las rápidas, sin fallos. Las comprobaciones de GitHub pasan en la rama. No se probó Firefox (no está en
+el entorno) ni ningún teléfono real.
 
 ## 1. Vista previa funcional
 
@@ -289,21 +316,31 @@ los lomos encuadernados y el globo forman un mismo mundo, sin efectos de relleno
 abre rápido, salta bien a cualquier artículo (ahora también en Safari), se maneja con el pulgar y nunca oculta que el texto
 no es oficial. La diferencia entre compilación propia y facsímil histórico se ve en la etiqueta, en el aviso y en la cita.
 
-**Lo que todavía no está al nivel de una plataforma comercial.**
-- **La ficha de la norma** es correcta pero plana: mucho texto seguido, sin jerarquía clara entre «qué es», «en qué estado
-  está» y «qué puedo hacer». Es la pantalla que menos ha cambiado y la que más ganaría con un diseño editorial.
-- **El catálogo** es funcional, no memorable: una buena lista, no todavía un índice que invite a explorar.
+**Lo que todavía no está al nivel de una plataforma comercial** (revisado en la segunda etapa, con la comparativa).
+- **La ficha, el catálogo y la metodología**, que en la primera entrega eran planos, ya comparten la identidad de la Sala:
+  la ficha dice en la primera pantalla qué es la norma, en qué estado está y qué se puede hacer; el catálogo tiene
+  cabecera, una sola barra de filtros y portadas de la misma encuadernación que los lomos; la metodología tiene índice y
+  tipografía de lectura. Lo que les queda: la ficha de la Constitución sigue siendo larga, sobre todo en el celular,
+  porque la cronología ocupa casi la mitad; el catálogo es una cuadrícula ordenada, no un índice temático para explorar
+  (eso sería el Índice Normativo, que sigue en espera), y sus portadas, todas de la misma encuadernación, se distinguen
+  por el color de la colección y el título, no por una imagen; la metodología se lee mejor, pero sigue siendo un texto
+  largo por naturaleza.
+- **En 3G, el lector completo** (índice, búsqueda y anotaciones) sigue esperando a que llegue el texto entero, unos 9 s
+  en el COIP, aunque el primer bloque ya se lea a los 4 s.
 - **El globo** tiene presencia y realismo suficientes para su función, pero sigue siendo lo más costoso de la página. En el
   laboratorio sin GPU da 60 cuadros por segundo con la CPU normal, 22-29 con la CPU dividida por cuatro y solo 5-6 con la
   CPU dividida por seis, donde pasa al modo ligero. Falta medirlo en un teléfono de gama baja real.
-- **La metodología** es un documento largo sin índice lateral; cumple, pero se lee como un aviso legal.
-- **La identidad depende de dos fuentes web** (Newsreader y Archivo): con conexión lenta se ve primero la del sistema.
+- **La identidad depende de dos tipografías web** (Newsreader y Archivo, alojadas en el propio sitio): con conexión lenta
+  se ve primero una de respaldo ajustada a sus medidas.
 - **No hay todavía presentación de jurisprudencia ni de reformas por artículo** en el lector: la estructura está preparada,
   pero hasta que haya contenido aprobado no se puede juzgar el diseño de esa parte.
 
-**Juicio de conjunto.** Lex Studium ya no parece una plantilla: tiene una identidad propia, sobria y reconocible, y su
-lector resuelve bien lo esencial (abrir, encontrar, leer, anotar y citar). No está todavía al nivel de acabado de
-Apple Books o vLex en las pantallas secundarias (ficha, catálogo, metodología). Ese trabajo es editorial, no técnico.
+**Juicio de conjunto.** Lex Studium ya no parece una plantilla: tiene una identidad propia, sobria y reconocible, que
+desde la segunda etapa se mantiene también en la ficha, el catálogo, la metodología y la página de cada norma. Su lector
+resuelve bien lo esencial (abrir, encontrar, leer, anotar y citar) y ya no pierde lo anotado cuando cambia un texto. A mi
+juicio, por las capturas de laboratorio, las pantallas principales ya tienen el acabado visual de una plataforma
+comercial. Para afirmarlo sin reservas no falta diseño: faltan la prueba en teléfonos reales y contenido aprobado que
+mostrar (jurisprudencia, reformas por artículo). La aprobación visual es tuya.
 
 ## 8. Limitaciones que permanecen
 
@@ -328,16 +365,21 @@ Apple Books o vLex en las pantallas secundarias (ficha, catálogo, metodología)
 
 1. **Primero, la solicitud #8.** Esta rama parte de `intervencion/calidad-integral`; conviene fusionar antes aquella
    (tras tu prueba en el teléfono) para revisar aquí solo el diseño.
-2. **Prueba en el teléfono** con la vista previa (sección 1): la Sala, un libro, el globo, la Constitución y el COIP,
-   «Mis apuntes». Si puedes, prueba también en un iPhone: es la parte que solo se ha comprobado con WebKitGTK.
-3. **Abrir una segunda solicitud de cambios** de `intervencion/diseno-experiencia` hacia `main`, cuando me lo indiques.
-   Las comprobaciones de GitHub (guardia, verificación y contenido) se ejecutan solas.
+2. **Aprobación visual** con la comparativa (PDF) y, para verla en movimiento, con la vista previa de la sección 1 en el
+   teléfono: la Sala, un libro y su ficha, el catálogo, el globo, la Constitución y el COIP, «Mis apuntes», la página
+   propia de una norma (`normas/coip/`) y la metodología. Si puedes, prueba también en un iPhone: es la parte que solo se
+   ha comprobado con WebKitGTK.
+3. **La solicitud n.º 9 ya está abierta como borrador**, de `intervencion/diseno-experiencia` hacia `main`. Cuando la
+   apruebes, pulsa «Ready for review» en GitHub. Las comprobaciones (guardia, verificación, contenido y páginas propias)
+   se ejecutan solas en cada cambio y hoy pasan.
 4. **Fusión por ti**, tras revisar la solicitud. GitHub Pages publica en unos minutos. El trabajador sin conexión se
    instala en la primera visita y se actualiza solo; si algo fallara, revertir la fusión lo retira en la visita siguiente.
-5. **Comprobación tras publicar** (5 minutos): abrir el sitio, compartir un enlace por WhatsApp y ver la tarjeta, abrir
-   una norma, ponerse en modo avión y volver a abrirla.
+5. **Comprobación tras publicar** (5 minutos): abrir el sitio; compartir por WhatsApp el enlace de una norma (por
+   ejemplo, `…/normas/coip/`) y ver su tarjeta propia; abrir una norma, ponerse en modo avión y volver a abrirla: debe
+   decir de qué fecha es la copia. Los buscadores tardarán días o semanas en incorporar las páginas nuevas.
 
 No incluye ninguna compilación pendiente, ningún cambio de texto normativo ni ninguna de las decisiones H1–H6.
 
-**Siguiente etapa propuesta** (sin coste, cuando lo decidas): ficha de la norma con diseño editorial, textos partidos en
-tramos para conexiones lentas, y el diseño editorial de los PDF propios que dejamos pendiente.
+**Siguiente etapa propuesta** (sin coste, cuando lo decidas): el diseño editorial de los PDF propios que dejamos
+pendiente y, si hace falta, textos partidos en tramos para que también el índice y la búsqueda lleguen antes en
+conexiones lentas.
